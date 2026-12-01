@@ -22,3 +22,9 @@ overrides:
   'satori>fflate': '0.7.5'
   'ajv>fast-uri': '3.1.9'
   '@tailwindcss/typography>postcss-selector-parser': '6.1.5'
+  # 安全修复（pnpm audit，2026-12-01）：
+  # cross-spawn 命令注入（critical，eslint 链）、source-map-js 事件循环 DoS
+  # （high，astro → svgo / css-tree）、fast-xml-parser 解析 DoS（low，@astrojs/rss）
+  'cross-spawn': '7.1.0'
+  'source-map-js': '1.2.2'
+  'fast-xml-parser': '5.12.1'
