@@ -22,7 +22,7 @@
 # Architecture
 
 - 布局三层：`Layout.astro`（唯一根布局：head / SEO / 主题初始化 / 全局 backdrop / 全局 SearchModal）→ `Main` / `PostDetails` / `AboutLayout` → 各页面。新页面必须经过 `Layout`。
-- 页面全部在 `src/pages` 静态生成：文章 `/posts/<slug>/`、画廊 `/galleries/<slug>/`、标签 `/tags/<tag>/`、分页 `/posts/2/`、友链 `/friends`、朋友圈 `/moments` 等；端点另有 `rss.xml`、`robots.txt`、`og.png`、`version.json`、`comment-titles.json` 与 `api/`。
+- 页面全部在 `src/pages` 静态生成：文章 `/posts/<slug>/`、画廊 `/galleries/<slug>/`、标签 `/tags/<tag>/`、分页 `/posts/2/`、友链 `/friends`、朋友圈 `/moments`、AI 用量 `/ai-usage` 等；端点另有 `rss.xml`、`robots.txt`、`og.png`、`version.json`、`comment-titles.json` 与 `api/`。
 - 内容与代码分离：文章/画廊在 `src/data`，schema 在 `src/content.config.ts`，路由不感知具体内容文件。
 - 工具函数集中在 `src/utils`（排序 / 过滤 / slug / 路径 / OG / 阅读时间 / 音频 store）。
 - 客户端脚本默认写在 Astro 组件 `<script>` 内，统一模式：`astro:page-load` 初始化 + `AbortController` 清理 + 防重复绑定（View Transitions 兼容）。**已知例外**：画廊 Lightbox（`src/pages/galleries/[gallery].astro`）与 `src/components/GalleryEmbed.astro` 挂在 `astro:after-swap` 上，见 `docs/pitfalls.md`。
@@ -60,7 +60,7 @@ src/
   data/blog/           # 文章 .md / .mdx（扁平存放）
   data/galleries/      # 每个画廊一个文件夹：index.md + 图片
   layouts/             # Layout / Main / PostDetails / AboutLayout
-  pages/               # 路由页面与端点（含 moments/、friends、api/）
+  pages/               # 路由页面与端点（含 moments/、friends、ai-usage、api/）
   components/          # 可复用 Astro 组件
   styles/              # global.css（tokens / 搜索样式）、typography.css（app-prose）、hero-aurora.css（Aurora hero）
   utils/               # 内容处理、OG 生成、音频 store、小程序导出管线（export/）、工具
