@@ -1,0 +1,166 @@
+---
+/**
+ * AiBrandLogo — 常用 Agent / 模型前的品牌图标（/ai-usage 页面）。
+ *
+ * 图标资产复制自同作者 token-usage 仓的 `public/brand-logos`（MIT，源自 TokenTracker /
+ * juejin-usage），按 label 前缀匹配；没有对应标记时退化为带确定性底色的字母块，
+ * 保证任何新出现的 Agent / 模型都不会渲染成空位。不引图标库，只用静态文件。
+ */
+interface Props {
+  label: string;
+  size?: number;
+}
+
+const { label, size = 20 } = Astro.props;
+
+type Logo = { file: string; dark?: string; mono?: boolean };
+
+// 顺序敏感、只用 startsWith：标签是展示名（ZCode / Claude Code / GLM-5.3-Flash…），
+// 用 includes 会让 "zhipu" 之类误命中 "pi"。
+const LOGOS: Array<[test: string, logo: Logo]> = [
+  ["zcode", { file: "zcode.svg", dark: "zcode-dark.svg" }],
+  ["glm", { file: "zcode.svg", dark: "zcode-dark.svg" }],
+  ["z-ai", { file: "zcode.svg", dark: "zcode-dark.svg" }],
+  ["zai", { file: "zcode.svg", dark: "zcode-dark.svg" }],
+  ["opencode", { file: "opencode.svg" }],
+  ["trae", { file: "trae.svg", mono: true }],
+  ["deepseek", { file: "deepseek.svg" }],
+  ["workbuddy", { file: "workbuddy.svg" }],
+  ["codebuddy", { file: "codebuddy.svg" }],
+  ["claude", { file: "claude-code.svg" }],
+  ["codex", { file: "codex.svg", dark: "codex-dark.svg" }],
+  ["openai", { file: "codex.svg", dark: "codex-dark.svg" }],
+  ["gpt", { file: "codex.svg", dark: "codex-dark.svg" }],
+  ["cursor", { file: "cursor.svg" }],
+  ["composer", { file: "cursor.svg" }],
+  ["gemini", { file: "gemini.svg" }],
+  ["kimi", { file: "kimi.svg" }],
+  ["k3", { file: "kimi.svg" }],
+  ["copilot", { file: "copilot.svg" }],
+  ["qoder", { file: "qoder.svg" }],
+  ["cline", { file: "cline.png" }],
+  ["kiro", { file: "kiro.svg" }],
+  ["minimax", { file: "minimax.svg" }],
+  ["pi", { file: "pi.svg" }],
+  ["freebuff", { file: "freebuff.png" }],
+  ["mimo", { file: "mimo.svg" }],
+  ["grok", { file: "grok.svg" }],
+  ["zed", { file: "zed.svg" }],
+  ["antigravity", { file: "antigravity.svg" }],
+  ["step", { file: "stepfun.png" }],
+  ["hy", { file: "hunyuan.svg" }],
+  ["nemotron", { file: "nvidia.svg" }],
+  ["ling-", { file: "bailing.png" }],
+];
+
+const key = label.trim().toLowerCase();
+const logo = LOGOS.find(([test]) => key.startsWith(test))?.[1] ?? null;
+
+const TILE_COLORS = [
+  "#2563eb",
+  "#0891b2",
+  "#16a34a",
+  "#ca8a04",
+  "#ea580c",
+  "#dc2626",
+  "#9333ea",
+  "#0f766e",
+];
+
+const initials = label
+  .replace(/[^A-Za-z0-9]/g, " ")
+  .trim()
+  .split(/\s+/)
+  .slice(0, 2)
+  .map(word => word.charAt(0))
+  .join("")
+  .toUpperCase();
+
+let hash = 0;
+for (const char of label) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+const tileColor = TILE_COLORS[hash % TILE_COLORS.length];
+---
+
+<span
+  class:list={["ai-logo", logo?.mono && "ai-logo-mono"]}
+  style={`width: ${size}px; height: ${size}px`}
+  aria-hidden="true"
+>
+  {
+    logo ? (
+      <>
+        <img
+          class="ai-logo-img ai-logo-light"
+          src={`/brand-logos/${logo.file}`}
+          alt=""
+          width={size}
+          height={size}
+          loading="lazy"
+          decoding="async"
+        />
+        {logo.dark && (
+          <img
+            class="ai-logo-img ai-logo-dark"
+            src={`/brand-logos/${logo.dark}`}
+            alt=""
+            width={size}
+            height={size}
+            loading="lazy"
+            decoding="async"
+          />
+        )}
+      </>
+    ) : (
+      <span class="ai-logo-tile" style={`background: ${tileColor}`}>
+        {initials || "?"}
+      </span>
+    )
+  }
+</span>
+
+<style>
+  .ai-logo {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .ai-logo-dark {
+    display: none;
+  }
+
+  :global([data-theme="dark"]) .ai-logo-light {
+    display: none;
+  }
+
+  :global([data-theme="dark"]) .ai-logo-dark {
+    display: block;
+  }
+
+  /* 只有深色墨迹、又没有 dark 版本（如 Trae）：深色主题下反白 */
+  :global([data-theme="dark"]) .ai-logo-mono .ai-logo-img {
+    filter: brightness(0) invert(1);
+  }
+
+  .ai-logo-tile {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    font-family: var(--font-firacode, monospace);
+    font-size: 8px;
+    font-weight: 600;
+    line-height: 1;
+    color: #fff;
+    letter-spacing: 0.02em;
+  }
+</style>

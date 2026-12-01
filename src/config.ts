@@ -30,6 +30,7 @@ export const SITE = {
   showMoments: true, // show moments (瞬间) page in navigation
   showProjects: true, // show projects page in navigation
   showFriends: true, // show friends (友链) page in navigation
+  showAiUsage: true, // show AI usage page in the Explore menu (data from self-hosted token-usage snapshot)
   showGalleriesInIndex: true, // Show galleries in the general paginated list (only if showGalleries is true)
   showBackButton: true, // show back button in post detail
   copyNotice: true, // 复制正文（不少于 30 字）时，剪贴板自动追加版权声明与原文链接

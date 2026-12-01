@@ -1,0 +1,347 @@
+---
+/**
+ * AiUsageHeatmap — AI 用量的近一年热力图（/ai-usage 页面）。
+ *
+ * 与 ContributionCalendar 同款「周列 × 日行」布局、accent 色阶与玻璃拟态 tooltip。
+ * 数据来自 token-usage 公开快照的 cells（week-major：[日期, tokens, 等级 0-4]）。
+ *
+ * 对齐：快照的起始日 = 「今天 - 364 天」，不保证是周一，因此先按首日星期补 null
+ * 再切周，保证每行固定对应 星期一…星期日，与左侧星期标签严格对齐。
+ */
+type Cell = [string, number, number];
+
+interface Props {
+  cells: Cell[];
+  activeDays: number;
+}
+
+const { cells, activeDays } = Astro.props;
+
+const GAP = 5; // 格子间距
+const DAY_COL = 22; // 左侧星期标签列宽
+const MIN_W = 740; // 低于此宽度时容器横向滚动
+
+const firstDay = cells[0]?.[0];
+const firstWeekday = firstDay
+  ? new Date(`${firstDay}T00:00:00Z`).getUTCDay() // 0 = 周日
+  : 1;
+const leading = (firstWeekday + 6) % 7; // 距本周周一的空位数
+
+const padded: Array<Cell | null> = [
+  ...Array.from({ length: leading }, () => null),
+  ...cells,
+];
+while (padded.length % 7 !== 0) padded.push(null);
+
+const weeks: Array<Array<Cell | null>> = [];
+for (let index = 0; index < padded.length; index += 7) {
+  weeks.push(padded.slice(index, index + 7));
+}
+
+// 月份标签：每周首个有效日期所在月份变化时打一个
+const monthLabels = weeks
+  .map((week, column) => {
+    const day = week.find((cell): cell is Cell => cell !== null)?.[0];
+    if (!day) return null;
+    const month = Number(day.slice(5, 7));
+    const prevDay = weeks[column - 1]
+      ?.find((cell): cell is Cell => cell !== null)
+      ?.[0].slice(5, 7);
+    const prevMonth = prevDay ? Number(prevDay) : null;
+    return column === 0 || month !== prevMonth
+      ? { label: `${month}月`, column }
+      : null;
+  })
+  .filter((entry): entry is { label: string; column: number } => entry !== null);
+
+const lastLabelColumn = monthLabels.length
+  ? monthLabels[monthLabels.length - 1].column
+  : -1;
+const monthAtColumn = new Map<number, string>(
+  monthLabels.map(({ label, column }) => [column, label])
+);
+
+const formatDay = (day: string): string => {
+  const [year, month, date] = day.split("-");
+  return `${year}年${Number(month)}月${Number(date)}日`;
+};
+---
+
+<div class="ai-heatmap relative" data-ai-section>
+  <div class="overflow-x-auto pb-1">
+    <div class="w-full pr-1.5 pb-1" style={`min-width: ${MIN_W}px`}>
+      {/* 月份标签：与下方网格同构（同宽星期列 + 每周等宽列） */}
+      <div class="relative flex" style={`gap: ${GAP}px`}>
+        <div class="shrink-0" style={`width: ${DAY_COL}px`} />
+        {
+          weeks.map((_, column) => {
+            const label = monthAtColumn.get(column);
+            const flushRight =
+              column === lastLabelColumn && column >= weeks.length - 2;
+            return (
+              <div class="min-w-0 flex-1">
+                {label && (
+                  <span
+                    class:list={[
+                      "block font-firacode text-[10px] leading-none whitespace-nowrap text-foreground/45",
+                      flushRight && "absolute top-0 right-0",
+                    ]}
+                  >
+                    {label}
+                  </span>
+                )}
+              </div>
+            );
+          })
+        }
+      </div>
+
+      <div class="mt-1 flex" style={`gap: ${GAP}px`}>
+        {/* 星期标签：一 / 三 / 五 */}
+        <div
+          class="flex shrink-0 flex-col"
+          style={`width: ${DAY_COL}px; gap: ${GAP}px`}
+          aria-hidden="true"
+        >
+          {
+            Array.from({ length: 7 }, (_, row) => (
+              <span class="flex flex-1 items-center font-firacode text-[10px] leading-none text-foreground/45">
+                {row === 1 ? "一" : row === 3 ? "三" : row === 5 ? "五" : ""}
+              </span>
+            ))
+          }
+        </div>
+
+        {/* 用量格子：每列一周（周一 → 周日）、每行一天 */}
+        {
+          weeks.map(week => (
+            <div class="flex min-w-0 flex-1 flex-col" style={`gap: ${GAP}px`}>
+              {week.map(cell =>
+                cell ? (
+                  <span
+                    class:list={[
+                      "ai-cell block aspect-square w-full shrink-0",
+                      `ai-level-${Math.min(4, Math.max(0, cell[2]))}`,
+                    ]}
+                    data-ai-cell
+                    data-date={cell[0]}
+                    data-tokens={cell[1]}
+                    role="img"
+                    aria-label={`${formatDay(cell[0])}：${cell[1]} tokens`}
+                  />
+                ) : (
+                  <span class="block aspect-square w-full shrink-0" />
+                )
+              )}
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  {/* 图例 */}
+  <div class="mt-2.5 flex items-center justify-between gap-3">
+    <span class="text-xs text-foreground/45">{activeDays} 天有记录</span>
+    <div class="flex items-center">
+      <span class="mr-1 text-[10px] text-foreground/50">少</span>
+      {
+        [0, 1, 2, 3, 4].map(level => (
+          <span
+            class={`ai-cell ai-level-${level} mx-[1.5px] size-[10px]`}
+            aria-hidden="true"
+          />
+        ))
+      }
+      <span class="ml-1 text-[10px] text-foreground/50">多</span>
+    </div>
+  </div>
+
+  {/* 自定义 tooltip（相对整块定位，玻璃拟态，跟随主题） */}
+  <div
+    class="ai-tooltip font-app"
+    data-ai-tooltip
+    role="tooltip"
+    aria-hidden="true"
+  />
+</div>
+
+<script>
+  let aiTooltipCleanup: AbortController | null = null;
+
+  const formatDate = (date: string): string => {
+    const [year, month, day] = date.split("-").map(Number);
+    return `${year}年${month}月${day}日`;
+  };
+
+  const positionTooltip = (
+    section: HTMLElement,
+    cell: HTMLElement,
+    tooltip: HTMLElement
+  ): void => {
+    const sectionRect = section.getBoundingClientRect();
+    const rect = cell.getBoundingClientRect();
+    const tw = tooltip.offsetWidth;
+    const th = tooltip.offsetHeight;
+
+    let left = rect.left - sectionRect.left + rect.width / 2 - tw / 2;
+    left = Math.max(6, Math.min(left, sectionRect.width - tw - 6));
+
+    let top = rect.top - sectionRect.top - th - 8;
+    let placement = "above";
+    if (top < 6) {
+      top = rect.bottom - sectionRect.top + 8;
+      placement = "below";
+    }
+    const maxTop = window.innerHeight - sectionRect.top - th - 8;
+    top = Math.min(top, maxTop);
+
+    tooltip.style.left = `${left}px`;
+    tooltip.style.top = `${top}px`;
+    tooltip.dataset.placement = placement;
+  };
+
+  function initAiUsageTooltip() {
+    if (aiTooltipCleanup) aiTooltipCleanup.abort();
+    aiTooltipCleanup = new AbortController();
+    const { signal } = aiTooltipCleanup;
+
+    const section = document.querySelector<HTMLElement>("[data-ai-section]");
+    const tooltip = document.querySelector<HTMLElement>("[data-ai-tooltip]");
+    if (!section || !tooltip) return;
+
+    const hide = () => tooltip.classList.remove("ai-tooltip-visible");
+
+    section.querySelectorAll<HTMLElement>("[data-ai-cell]").forEach(cell => {
+      cell.addEventListener(
+        "mouseenter",
+        () => {
+          const date = cell.dataset.date;
+          const tokens = cell.dataset.tokens;
+          if (!date || tokens === undefined) return;
+
+          const dateEl = document.createElement("span");
+          dateEl.className = "ai-tooltip-date";
+          dateEl.textContent = formatDate(date);
+
+          const countEl = document.createElement("span");
+          countEl.className = "ai-tooltip-count";
+          countEl.textContent = `${Number(tokens).toLocaleString("zh-CN")} tokens`;
+
+          tooltip.replaceChildren(dateEl, countEl);
+          positionTooltip(section, cell, tooltip);
+          tooltip.classList.add("ai-tooltip-visible");
+        },
+        { signal }
+      );
+      cell.addEventListener("mouseleave", hide, { signal });
+    });
+
+    // 滚动时隐藏，避免 tooltip 停留在错误位置
+    window.addEventListener("scroll", hide, { signal, passive: true });
+  }
+
+  document.addEventListener("astro:page-load", initAiUsageTooltip);
+</script>
+
+<style>
+  /* 颜色全部走 accent 语义色，随主题色轮换与 light/dark 自动切换 */
+  .ai-cell {
+    border-radius: 3px;
+    outline: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
+    transition: transform 0.1s ease;
+  }
+
+  .ai-cell:hover {
+    transform: scale(1.3);
+  }
+
+  .ai-level-0 {
+    background: color-mix(in srgb, var(--foreground) 16%, var(--background));
+  }
+
+  .ai-level-1 {
+    background: color-mix(in srgb, var(--accent) 32%, var(--background));
+  }
+
+  .ai-level-2 {
+    background: color-mix(in srgb, var(--accent) 56%, var(--background));
+  }
+
+  .ai-level-3 {
+    background: color-mix(in srgb, var(--accent) 78%, var(--background));
+  }
+
+  .ai-level-4 {
+    background: color-mix(in srgb, var(--accent) 100%, var(--background));
+  }
+
+  /* ── tooltip（与 ContributionCalendar 同款玻璃拟态）── */
+  .ai-tooltip {
+    position: absolute;
+    z-index: 50;
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    padding: 0.35rem 0.65rem;
+    border-radius: 0.5rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+    background: color-mix(in srgb, var(--background) 88%, transparent);
+    backdrop-filter: blur(12px);
+    box-shadow:
+      0 8px 24px -8px color-mix(in srgb, var(--accent) 25%, transparent),
+      0 4px 12px rgba(0, 0, 0, 0.15);
+    font-family: inherit;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+  }
+
+  .ai-tooltip-visible {
+    opacity: 1;
+  }
+
+  :global(.ai-tooltip-date) {
+    color: color-mix(in srgb, var(--foreground) 70%, transparent);
+  }
+
+  :global(.ai-tooltip-count) {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .ai-tooltip::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    transform: translateX(-50%) rotate(45deg);
+    background: color-mix(in srgb, var(--background) 88%, transparent);
+  }
+
+  .ai-tooltip[data-placement="above"]::after {
+    bottom: -4px;
+  }
+
+  .ai-tooltip[data-placement="below"]::after {
+    top: -4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ai-cell {
+      transition: none;
+    }
+
+    .ai-cell:hover {
+      transform: none;
+    }
+
+    .ai-tooltip {
+      transition: none;
+    }
+  }
+</style>

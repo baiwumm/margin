@@ -61,8 +61,30 @@ const { frontmatter } = Astro.props;
               <path d="M10 9l-6 5 6 5"></path>
               <path d="M14 9l6 5-6 5"></path>
             </svg>
-            前端工程师
+            🤖 AI Developer
           </span>
+          {
+            SITE.showAiUsage && (
+              <a class="badge" data-badge href="/ai-usage">
+                <svg
+                  class="size-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M4 20V10" />
+                  <path d="M10 20V4" />
+                  <path d="M16 20v-7" />
+                  <path d="M22 20H2" />
+                </svg>
+                AI Usage
+              </a>
+            )
+          }
           <span class="badge" data-badge>
             <svg
               class="size-4"
