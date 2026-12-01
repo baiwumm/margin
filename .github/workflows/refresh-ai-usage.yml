@@ -1,0 +1,63 @@
+name: Refresh AI Usage
+
+# AI 用量快照刷新（/ai-usage 的数据）。
+# GitHub cron 不支持「每 3 天」，所以按日触发、在任务里用 epoch 天数取模节流，
+# 保证真实间隔是 3 天；workflow_dispatch 手动触发不受节流限制。
+# 数据有变化才 auto-commit src/data/ai-usage.json，提交后 EdgeOne 跟随重建；
+# 数据没变就什么都不提交，也省掉一次被动构建。
+# 需要仓库配置：变量 TOKEN_USAGE_ORIGIN、密钥 TOKEN_USAGE_PAGE_TOKEN。
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-ai-usage
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Sync snapshot
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check 3-day cadence
+        id: cadence
+        if: github.event_name == 'schedule'
+        run: |
+          if [ $(( $(date -u +%s) / 86400 % 3 )) -ne 0 ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Not a refresh day — skipping."
+          fi
+
+      - uses: actions/setup-node@v7
+        if: steps.cadence.outputs.skip != 'true'
+        with:
+          node-version: 24
+
+      # 只跑纯 Node 脚本：不装依赖、不构建整站
+      - name: Refresh snapshot
+        if: steps.cadence.outputs.skip != 'true'
+        env:
+          TOKEN_USAGE_ORIGIN: ${{ vars.TOKEN_USAGE_ORIGIN }}
+          TOKEN_USAGE_PAGE_TOKEN: ${{ secrets.TOKEN_USAGE_PAGE_TOKEN }}
+        run: node scripts/sync-ai-usage.mjs
+
+      - name: Commit and push when changed
+        if: steps.cadence.outputs.skip != 'true'
+        run: |
+          if git diff --quiet -- src/data/ai-usage.json; then
+            echo "Snapshot unchanged — nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/ai-usage.json
+          git commit -m "chore(data): 刷新 AI 用量快照"
+          git push

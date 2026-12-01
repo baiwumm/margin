@@ -79,6 +79,7 @@ edgeone.json           # EdgeOne Makers 项目配置（输出目录、边缘规�
 - 规范域名是 **www**：`SITE.website = https://www.baiwumm.com/`，canonical / sitemap / RSS / 动态 OG 全部由它生成。裸域 `baiwumm.com` 只做 301 入口，不承载内容 URL。
 - 裸域重定向：`redirects` 用 `$host` → `$wwwhost`（301，仅对自定义域名生效）。生效前提是 Makers 域名管理里 `baiwumm.com` 与 `www.baiwumm.com` **都**已添加并配好证书。
 - 导出层的 D19「裸域改写为 www」（`export/builders.ts` 的 `finalizeData` + `base.ts` 的 `assertUrls` 断言）继续保留，作为历史正文里手写裸链的兜底。
+- AI 用量快照刷新：`.github/workflows/refresh-ai-usage.yml` 按日触发、用 epoch 天数取模节流成每 3 天一次，执行 `scripts/sync-ai-usage.mjs`（纯 Node，不装依赖、不构建）；数据有变化才 auto-commit `src/data/ai-usage.json`，提交后 EdgeOne 跟随重建。仓库需配置变量 `TOKEN_USAGE_ORIGIN` 与密钥 `TOKEN_USAGE_PAGE_TOKEN`。
 
 # Development Commands
 
