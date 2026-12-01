@@ -7,6 +7,7 @@
  * 标题左侧显示 GitHub 图标，点击标题跳转仓库；
  * 有 `npmUrl` 时标题旁追加 npm 图标链接；
  * 有 `homepageUrl` 时卡片底部显示「在线体验」胶囊按钮；
+ * 有 `actionUrl` 时在其左侧追加一个自定义入口（如 token-usage 的「用量看板」）；
  * 描述与标签跟随仓库端（构建期从 GitHub API 拉取），
  * 标签最多展示 3 个（含 +N 计数），保证标签行不折行。
  */
@@ -27,7 +28,12 @@ const {
   forks,
   tags,
   featured = false,
+  actionUrl,
+  actionLabel,
 } = Astro.props as Props;
+
+// 额外入口：站内路径不新开窗口，外链才带 target/rel
+const actionExternal = actionUrl ? /^https?:\/\//.test(actionUrl) : false;
 
 // Astro props 不做运行时校验，查不到颜色时由模板回退到 accent
 const languageColor = language ? LANGUAGE_COLORS[language] : undefined;
@@ -214,10 +220,36 @@ const hiddenTags = tags.slice(visibleTags.length);
       )
     }
 
-    <!-- 在线体验：底部对齐 -->
+    <!-- 底部入口：站内看板 + 在线体验，右对齐 -->
     {
-      homepageUrl && (
-        <div class="relative z-20 mt-auto flex justify-end pt-4">
+      (homepageUrl || actionUrl) && (
+        <div class="relative z-20 mt-auto flex flex-wrap justify-end gap-2 pt-4">
+          {actionUrl && (
+            <a
+              href={actionUrl}
+              target={actionExternal ? "_blank" : undefined}
+              rel={actionExternal ? "noopener noreferrer" : undefined}
+              class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border/30 bg-background/40 px-3 py-1.5 text-xs font-medium text-foreground/70 backdrop-blur-sm transition-[border-color,background-color,transform] duration-300 hover:-translate-y-px hover:border-accent/40 hover:bg-accent/10 hover:text-accent focus-visible:ring-2 focus-visible:ring-accent/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+            >
+              <svg
+                class="size-3.5 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 20V10" />
+                <path d="M10 20V4" />
+                <path d="M16 20v-7" />
+                <path d="M22 20H2" />
+              </svg>
+              {actionLabel ?? "看板"}
+            </a>
+          )}
+          {homepageUrl && (
           <a
             href={homepageUrl}
             target="_blank"
@@ -240,6 +272,7 @@ const hiddenTags = tags.slice(visibleTags.length);
             </svg>
             在线体验
           </a>
+          )}
         </div>
       )
     }

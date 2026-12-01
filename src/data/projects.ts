@@ -38,6 +38,10 @@ export type Project = {
   tags: string[];
   /** 是否置顶 */
   featured?: boolean;
+  /** 卡片底部的额外入口（站内路径或外链），如 token-usage → /ai-usage */
+  actionUrl?: string;
+  /** 额外入口的文案 */
+  actionLabel?: string;
 };
 
 /** 项目配置：只维护仓库名与可选的 npm 链接、置顶标记。 */
@@ -48,6 +52,10 @@ export type ProjectConfig = {
   npmUrl?: string;
   /** 是否置顶 */
   featured?: boolean;
+  /** 卡片底部的额外入口（站内路径或外链），如 token-usage → /ai-usage */
+  actionUrl?: string;
+  /** 额外入口的文案 */
+  actionLabel?: string;
 };
 
 export const projects: ProjectConfig[] = [
@@ -55,6 +63,8 @@ export const projects: ProjectConfig[] = [
     name: "token-usage",
     npmUrl: "https://www.npmjs.com/package/tokenusage-cli",
     featured: true,
+    actionUrl: "/ai-usage",
+    actionLabel: "用量看板",
   },
   { name: "better-admin", featured: true },
   {

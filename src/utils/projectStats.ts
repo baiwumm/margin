@@ -151,6 +151,8 @@ export const getProjectStats = async (
       description: repo.description,
       repoUrl: `https://github.com/${owner}/${repo.name}`,
       npmUrl: config.npmUrl,
+      actionUrl: config.actionUrl,
+      actionLabel: config.actionLabel,
       homepageUrl: repo.homepage || undefined,
       language: repo.language || undefined,
       stars: repo.stargazers_count,
