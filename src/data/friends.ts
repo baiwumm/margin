@@ -285,6 +285,11 @@ const kindred: Friend[] = [
     url: "https://blog.ruinet.com/",
     avatar: "https://blog.ruinet.com/favicon.ico",
   },
+  {
+    name: "谨言慎行",
+    description: "分享技术、新知、生活中的琐碎日常。",
+    url: "https://poise.ink",
+  },
 ];
 
 const services: Friend[] = [
