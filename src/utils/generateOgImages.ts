@@ -1,5 +1,7 @@
 import { Resvg } from "@resvg/resvg-js";
 import { type CollectionEntry } from "astro:content";
+import type { AiUsageSnapshot } from "./aiUsage";
+import aiUsageOgImage from "./og-templates/aiUsage";
 import postOgImage from "./og-templates/post";
 import siteOgImage from "./og-templates/site";
 import tagOgImage from "./og-templates/tag";
@@ -22,5 +24,10 @@ export async function generateOgImageForSite() {
 
 export async function generateOgImageForTag(tagName: string) {
   const svg = await tagOgImage(tagName);
+  return svgBufferToPngBuffer(svg);
+}
+
+export async function generateOgImageForAiUsage(snapshot: AiUsageSnapshot) {
+  const svg = await aiUsageOgImage(snapshot);
   return svgBufferToPngBuffer(svg);
 }

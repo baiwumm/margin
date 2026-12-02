@@ -13,7 +13,7 @@
 - 内容集合：`astro:content` + glob loader（`blog` 与 `galleries` 两个集合，schema 在 `src/content.config.ts`）
 - 代码高亮：Shiki（Astro 内置，双主题） + `@shikijs/transformers` + 自定义 `transformerFileName`
 - 搜索：Pagefind 1.5（构建期生成索引） + `@pagefind/default-ui`（弹窗 / 搜索页 / 文章列表三处）
-- 动态 OG 图：Satori + `@resvg/resvg-js`（帖子 / 站点 / 标签三类模板）
+- 动态 OG 图：Satori + `@resvg/resvg-js`（帖子 / 站点 / 标签 / AI 用量四类模板）
 - SEO：`@astrojs/sitemap`、`@astrojs/rss`、Layout 内 JSON-LD / OpenGraph / Twitter meta
 - 工具库：dayjs（utc/timezone 插件）、slugify、lodash.kebabcase；Markdown 插件 `remarkRemoveTocMarker` / `remarkLinkCard` / `remarkMusic` / `remarkVideo` 与 `rehypeExternalLinks`（全部在 `astro.config.ts` 的 `markdown.processor` 注册，项目未使用 `remark-toc` / `remark-collapse`）
 - 包管理 pnpm；ESLint（`no-console` 为 error）+ Prettier（astro / tailwind 插件）
