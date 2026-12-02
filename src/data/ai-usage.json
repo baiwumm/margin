@@ -1,12 +1,12 @@
 {
-  "syncedAt": "2026-12-01T09:15:04.528Z",
+  "syncedAt": "2026-12-02T01:27:18.088Z",
   "snapshot": {
     "schemaVersion": 1,
-    "fetchedAt": "2026-12-01",
-    "updatedAt": "2026-12-01T09:00:36.992+00:00",
+    "fetchedAt": "2026-12-02",
+    "updatedAt": "2026-12-01T15:00:13.807+00:00",
     "totals": {
-      "tokens": 29702041461,
-      "costUsd": 5696.2,
+      "tokens": 29962719467,
+      "costUsd": 5747.69,
       "activeDays": 124
     },
     "meta": {
@@ -21,15 +21,10 @@
       }
     },
     "heatmap": {
-      "from": "2025-12-03",
-      "to": "2026-12-01",
+      "from": "2025-12-04",
+      "to": "2026-12-02",
       "activeDays": 115,
       "cells": [
-        [
-          "2025-12-03",
-          0,
-          0
-        ],
         [
           "2025-12-04",
           0,
@@ -1842,42 +1837,47 @@
         ],
         [
           "2026-12-01",
-          47656886,
-          1
+          308334892,
+          2
+        ],
+        [
+          "2026-12-02",
+          0,
+          0
         ]
       ]
     },
     "sources": [
       {
         "label": "ZCode",
-        "tokens": 17996042696,
-        "share": 0.6059
+        "tokens": 18233710179,
+        "share": 0.6085
       },
       {
         "label": "OpenCode",
         "tokens": 2192449064,
-        "share": 0.0738
+        "share": 0.0732
       },
       {
         "label": "Trae",
         "tokens": 1921304393,
-        "share": 0.0647
+        "share": 0.0641
       },
       {
         "label": "DeepSeek Harness",
         "tokens": 1867917651,
-        "share": 0.0629
+        "share": 0.0623
       },
       {
         "label": "WorkBuddy",
         "tokens": 1442633217,
-        "share": 0.0486
+        "share": 0.0481
       }
     ],
     "models": [
       {
         "label": "GLM-5.3-Flash",
-        "tokens": 16302315092
+        "tokens": 16522967903
       },
       {
         "label": "deepseek-v4-flash",
@@ -1889,7 +1889,7 @@
       },
       {
         "label": "step-5-preview",
-        "tokens": 1578825908
+        "tokens": 1580310807
       },
       {
         "label": "deepseek-v4.1-flash-free",
@@ -1897,7 +1897,6 @@
       }
     ],
     "series": [
-      225577809,
       309596780,
       295966582,
       379758266,
@@ -1926,7 +1925,8 @@
       0,
       0,
       272735497,
-      47656886
+      308334892,
+      0
     ]
   }
 }
