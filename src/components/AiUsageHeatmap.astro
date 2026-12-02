@@ -61,13 +61,17 @@ const monthAtColumn = new Map<number, string>(
   monthLabels.map(({ label, column }) => [column, label])
 );
 
-const formatDay = (day: string): string => {
-  const [year, month, date] = day.split("-");
-  return `${year}年${Number(month)}月${Number(date)}日`;
-};
+// 无障碍：整块作为一个 role="img" 朗读一句汇总，364 个格子不再逐个暴露给读屏
+const totalTokens = cells.reduce((sum, cell) => sum + cell[1], 0);
+const summary = `近一年 AI 用量热力图：${activeDays} 天有记录，累计 ${totalTokens.toLocaleString("zh-CN")} tokens（逐日数值见悬停提示）`;
 ---
 
-<div class="ai-heatmap relative" data-ai-section>
+<div
+  class="ai-heatmap relative"
+  data-ai-section
+  role="img"
+  aria-label={summary}
+>
   <div class="overflow-x-auto pb-1">
     <div class="w-full pr-1.5 pb-1" style={`min-width: ${MIN_W}px`}>
       {/* 月份标签：与下方网格同构（同宽星期列 + 每周等宽列） */}
@@ -126,8 +130,7 @@ const formatDay = (day: string): string => {
                     data-ai-cell
                     data-date={cell[0]}
                     data-tokens={cell[1]}
-                    role="img"
-                    aria-label={`${formatDay(cell[0])}：${cell[1]} tokens`}
+                    aria-hidden="true"
                   />
                 ) : (
                   <span class="block aspect-square w-full shrink-0" />
