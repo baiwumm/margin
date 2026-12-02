@@ -39,7 +39,7 @@ for (let index = 0; index < padded.length; index += 7) {
 }
 
 // 月份标签：每周首个有效日期所在月份变化时打一个
-const monthLabels = weeks
+const rawMonthLabels = weeks
   .map((week, column) => {
     const day = week.find((cell): cell is Cell => cell !== null)?.[0];
     if (!day) return null;
@@ -53,6 +53,14 @@ const monthLabels = weeks
       : null;
   })
   .filter((entry): entry is { label: string; column: number } => entry !== null);
+
+// 首日若是「上个月最后一天」，那个月只占 1 列，标签会和下个月的叠在一起；
+// 相邻标签间隔 ≤ 1 列时丢掉更早的「残月」
+const monthLabels = rawMonthLabels.filter(
+  (entry, index) =>
+    index === rawMonthLabels.length - 1 ||
+    rawMonthLabels[index + 1].column - entry.column > 1
+);
 
 const lastLabelColumn = monthLabels.length
   ? monthLabels[monthLabels.length - 1].column

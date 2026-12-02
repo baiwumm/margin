@@ -22,11 +22,19 @@ const MIN_W = 740; // 日历最小宽度，低于此宽度时容器横向滚动
 // 月份标签（按列升序）。滚动一年窗口首尾常落在同一月份（如去年 10 月 → 今年 10 月），
 // 末尾标签与开头标签重复时不渲染，避免同一月份出现两次
 const rawMonthLabels = calendar?.monthLabels ?? [];
-const monthLabels =
+const dedupedMonthLabels =
   rawMonthLabels.length > 1 &&
   rawMonthLabels[rawMonthLabels.length - 1].label === rawMonthLabels[0].label
     ? rawMonthLabels.slice(0, -1)
     : rawMonthLabels;
+// 范围起点是 52 周前的周日，常落在「上月最后一两天」：那个月只占 1 列，
+// 月份标签会和下一列的标签叠在一起（列宽 ~13px，文字 ~20px）。
+// 相邻标签间隔 ≤ 1 列时丢掉更早的「残月」，让首个月份从完整的一列开始。
+const monthLabels = dedupedMonthLabels.filter(
+  (entry, index) =>
+    index === dedupedMonthLabels.length - 1 ||
+    dedupedMonthLabels[index + 1].column - entry.column > 1
+);
 
 // 月份 → 起始列映射，供月份标签行定位（标签允许溢出到后续空列）
 const monthAtColumn = new Map<number, string>(
