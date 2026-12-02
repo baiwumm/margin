@@ -5,8 +5,8 @@
  * - 复用私有环境变量 `GITHUB_TOKEN`，构建时向 GraphQL 端点请求一次
  *   `contributionsCollection.contributionCalendar`（REST API 不提供贡献日历）；
  * - 账号从 `PUBLIC_SOCIAL_GITHUB` 解析，缺失时返回 null（调用方隐藏整个区块）；
- * - 日期范围对齐 GitHub 官方日历：从 52 周前的周日到今天（53 列 × 7 行），
- *   未来日期以 null 占位；
+ * - 日期范围与 /ai-usage 热力图一致：从「今天 − 363 天」到今天（共 364 天），
+ *   列为「周一起始」，首日不足一周时在前面补空位，尾部补空到整周；
  * - 无 Token / 请求失败 / 响应异常时返回 null，调用方隐藏整个区块，构建不中断；
  * - Token 为私有变量，绝不能带 `PUBLIC_` 前缀（否则会打进客户端产物）。
  */
@@ -26,7 +26,7 @@ export type ContributionCalendarData = {
   login: string;
   /** 过去一年贡献总数 */
   totalContributions: number;
-  /** 53 列（周）× 7 行（日），未来日期为 null */
+  /** 每列一周（周一 → 周日）、每行一天，补位日期为 null */
   weeks: Array<Array<ContributionDay | null>>;
   /** 月份标签：{ 标签, 所在列索引 } */
   monthLabels: Array<{ label: string; column: number }>;
@@ -77,19 +77,15 @@ const resolveLogin = (): string | null =>
   parseLogin(getEnv("PUBLIC_SOCIAL_GITHUB"));
 
 /**
- * 构建 53 周对齐的日期范围：结束为今天，起始为 52 周前所在周的周日（UTC），
- * 与 GitHub 官方贡献日历的列结构一致。
+ * 构建日期范围：结束为今天，起始为「今天 − 363 天」（共 364 天），
+ * 与 /ai-usage 热力图完全一致；列的对齐交给调用处的「周一起始补空位」。
  */
-const buildDateRange = (): { from: Date; today: Date; weekCount: number } => {
+const buildDateRange = (): { from: Date; today: Date } => {
   const now = new Date();
   const today = new Date(
     Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
   );
-  const from = addDays(today, -364); // 52 周前
-  from.setUTCDate(from.getUTCDate() - from.getUTCDay()); // 对齐到周日
-  const weekCount =
-    Math.floor((today.getTime() - from.getTime()) / 86_400_000 / 7) + 1;
-  return { from, today, weekCount };
+  return { from: addDays(today, -363), today };
 };
 
 const fetchContributionCalendar = async (
@@ -152,45 +148,59 @@ export const getContributionCalendar =
       const data = await fetchContributionCalendar(login);
       if (!data) return null;
 
-      const { from, today, weekCount } = buildDateRange();
+      const { from, today } = buildDateRange();
       const calendar = data.user?.contributionsCollection.contributionCalendar;
       if (!calendar) return null;
-      const rawWeeks = calendar.weeks;
 
-      const weeks: Array<Array<ContributionDay | null>> = [];
-      for (let w = 0; w < weekCount; w++) {
-        const days: Array<ContributionDay | null> = [];
-        for (let d = 0; d < 7; d++) {
-          const date = addDays(from, w * 7 + d);
-          if (date.getTime() > today.getTime()) {
-            days.push(null); // 本周未来日期
-            continue;
-          }
-          const iso = toISODate(date);
-          const raw = rawWeeks[w]?.contributionDays.find(
-            day => day.date === iso
-          );
-          if (!raw) {
-            days.push(null);
-            continue;
-          }
-          days.push({
-            date: iso,
-            count: raw.contributionCount,
-            level: LEVEL_MAP[raw.contributionLevel] ?? 0,
+      // 先按日期拍平，避免依赖 GitHub 返回的周数组下标（与本地补位后的列不一定对应）
+      const dayMap = new Map<string, { count: number; level: ContributionDay["level"] }>();
+      for (const week of calendar.weeks) {
+        for (const day of week.contributionDays) {
+          dayMap.set(day.date, {
+            count: day.contributionCount,
+            level: LEVEL_MAP[day.contributionLevel] ?? 0,
           });
         }
-        weeks.push(days);
       }
 
-      const monthLabels: Array<{ label: string; column: number }> = [];
-      for (let w = 0; w < weekCount; w++) {
-        const firstDay = addDays(from, w * 7);
-        const month = firstDay.getUTCMonth();
-        if (w === 0 || month !== addDays(from, (w - 1) * 7).getUTCMonth()) {
-          monthLabels.push({ label: `${month + 1}月`, column: w });
-        }
+      // 周一起始：首日不足一周时在前面补空位（与 /ai-usage 热力图同款对齐）
+      const leading = (from.getUTCDay() + 6) % 7;
+      const cells: Array<ContributionDay | null> = Array.from(
+        { length: leading },
+        () => null
+      );
+      for (let offset = 0; ; offset++) {
+        const date = addDays(from, offset);
+        if (date.getTime() > today.getTime()) break;
+        const iso = toISODate(date);
+        const raw = dayMap.get(iso);
+        cells.push(
+          raw ? { date: iso, count: raw.count, level: raw.level } : null
+        );
       }
+      while (cells.length % 7 !== 0) cells.push(null);
+
+      const weeks: Array<Array<ContributionDay | null>> = [];
+      for (let index = 0; index < cells.length; index += 7) {
+        weeks.push(cells.slice(index, index + 7));
+      }
+
+      // 月份标签：每列首个有效日期所在月份变化时打一个（与 /ai-usage 热力图一致）
+      const monthLabels: Array<{ label: string; column: number }> = [];
+      weeks.forEach((week, column) => {
+        const day = week.find(
+          (cell): cell is ContributionDay => cell !== null
+        );
+        if (!day) return;
+        const month = Number(day.date.slice(5, 7));
+        const prevDay = weeks[column - 1]?.find(
+          (cell): cell is ContributionDay => cell !== null
+        );
+        const prevMonth = prevDay ? Number(prevDay.date.slice(5, 7)) : null;
+        if (column === 0 || month !== prevMonth) {
+          monthLabels.push({ label: `${month}月`, column });
+        }
+      });
 
       return {
         login,

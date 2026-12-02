@@ -118,7 +118,7 @@ const summary = `近一年 AI 用量热力图：${activeDays} 天有记录，累
           {
             Array.from({ length: 7 }, (_, row) => (
               <span class="flex flex-1 items-center font-firacode text-[10px] leading-none text-foreground/45">
-                {row === 1 ? "一" : row === 3 ? "三" : row === 5 ? "五" : ""}
+                {row === 0 ? "一" : row === 2 ? "三" : row === 4 ? "五" : ""}
               </span>
             ))
           }

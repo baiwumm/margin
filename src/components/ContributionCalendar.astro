@@ -3,7 +3,7 @@
  * ContributionCalendar — GitHub 贡献日历（Projects 页面，项目卡片上方）。
  *
  * - 构建期（SSR）由 GitHub GraphQL 拉取用户一整年贡献数据，纯静态渲染；
- * - 布局对齐 GitHub 官方日历：每列是一周、每行是一天，53 列 × 7 行，未来日期留空；
+ * - 布局与 /ai-usage 热力图一致：每列一周（周一 → 周日）、每行一天，首日不足一周时补空位；
  * - 网格随容器宽度自适应撑满（flex-1 + aspect-square），窄屏以最小宽度横向滚动；
  * - 颜色全部由 CSS 变量推导（var(--accent) 强度分级），自动跟随主题色轮换与 light/dark；
  * - 悬停 tooltip 为自定义玻璃拟态样式（终端等宽字体 + accent 高亮），同样跟随主题；
@@ -145,11 +145,11 @@ const lastLabelColumn = monthLabels.length
               >
                 {Array.from({ length: 7 }, (_, row) => (
                   <span class="flex flex-1 items-center font-firacode text-[10px] leading-none text-foreground/45">
-                    {row === 1
+                    {row === 0
                       ? "一"
-                      : row === 3
+                      : row === 2
                         ? "三"
-                        : row === 5
+                        : row === 4
                           ? "五"
                           : ""}
                   </span>
@@ -175,7 +175,10 @@ const lastLabelColumn = monthLabels.length
                         aria-label={`${day.date}：${day.count} 次贡献`}
                         role="img"
                       />
-                    ) : null
+                    ) : (
+                      /* 补位：必须占位，否则同一列后续格子会被 flex 挤上去，星期对齐错位 */
+                      <span class="block aspect-square w-full shrink-0" />
+                    )
                   )}
                 </div>
               ))}
