@@ -1,17 +1,17 @@
 {
-  "syncedAt": "2026-12-02T02:03:59.030Z",
+  "syncedAt": "2026-12-02T02:11:52.027Z",
   "snapshot": {
     "schemaVersion": 1,
     "fetchedAt": "2026-12-02",
-    "updatedAt": "2026-12-01T15:00:13.807+00:00",
+    "updatedAt": "2026-12-02T02:00:40.42+00:00",
     "totals": {
-      "tokens": 29962719467,
-      "costUsd": 5747.69,
-      "activeDays": 124
+      "tokens": 29969520484,
+      "costUsd": 5748.26,
+      "activeDays": 125
     },
     "meta": {
       "firstDay": "2025-07-20",
-      "lastDay": "2026-12-01",
+      "lastDay": "2026-12-02",
       "sourceCount": 25,
       "modelCount": 68,
       "longestStreakDays": 53,
@@ -23,7 +23,7 @@
     "heatmap": {
       "from": "2025-12-04",
       "to": "2026-12-02",
-      "activeDays": 115,
+      "activeDays": 116,
       "cells": [
         [
           "2025-12-04",
@@ -1837,21 +1837,21 @@
         ],
         [
           "2026-12-01",
-          308334892,
+          313259458,
           2
         ],
         [
           "2026-12-02",
-          0,
-          0
+          1876451,
+          1
         ]
       ]
     },
     "sources": [
       {
         "label": "ZCode",
-        "tokens": 18233710179,
-        "share": 0.6085
+        "tokens": 18234106924,
+        "share": 0.6084
       },
       {
         "label": "OpenCode",
@@ -1860,8 +1860,8 @@
       },
       {
         "label": "Trae",
-        "tokens": 1921304393,
-        "share": 0.0641
+        "tokens": 1922784099,
+        "share": 0.0642
       },
       {
         "label": "DeepSeek Harness",
@@ -1885,7 +1885,7 @@
       },
       {
         "label": "deepseek-v4.1-flash",
-        "tokens": 2381530214
+        "tokens": 2383009920
       },
       {
         "label": "step-5-preview",
@@ -1925,8 +1925,8 @@
       0,
       0,
       272735497,
-      308334892,
-      0
+      313259458,
+      1876451
     ]
   }
 }
