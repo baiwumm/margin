@@ -108,6 +108,7 @@ MDX 内嵌画廊（无需 import）：
 - 社交链接与 Giscus 评论参数来自环境变量（不硬编码个人数据）：复制 `.env.example` 为 `.env` 并填写；未设置的项自动隐藏对应入口
 - Giscus 需配置 `PUBLIC_GISCUS_REPO` / `PUBLIC_GISCUS_REPO_ID` / `PUBLIC_GISCUS_CATEGORY` / `PUBLIC_GISCUS_CATEGORY_ID`，并在 `SITE.comments.enabled` 开启
 - AI 用量页 `/ai-usage` 的数据来自自托管 [token-usage](https://github.com/baiwumm/token-usage) 的公开聚合快照：在 token-usage 的 Settings → 公开徽章 复制公开页链接，配置 `TOKEN_USAGE_ORIGIN` 与 `TOKEN_USAGE_PAGE_TOKEN`（私有变量，勿加 `PUBLIC_` 前缀）；未配置时页面显示空状态，拉取失败时沿用仓库里的上一次快照，构建不会中断
+- 该数据与 `/projects` 一样**只在构建期回源、没有定时任务**，所以部署平台（如 EdgeOne）的构建环境也要配这两个变量，否则页面会一直用仓库快照 `src/data/ai-usage.json` 里的数据
 
 ## 📱 扫码体验
 
