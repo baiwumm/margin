@@ -21,5 +21,5 @@
 - **pnpm 原生依赖构建白名单**：`pnpm-workspace.yaml` 的 `allowBuilds` / `onlyBuiltDependencies` 已放行 esbuild 与 sharp；新增带原生构建脚本的依赖时必须同步该白名单（且按 AGENTS.md「修改原则」先征得用户同意）。
 - **tsconfig 中的 `jsx: "react-jsx"` 是上游遗留**（项目无 React 依赖），不要据此引入 React 组件。
 - 不要删除 `public/` 下被页面引用的资源（favicon、`audio/` 等）。`default-og.webp` 已随 OG 动态化退役删除（2026-10-20，`SITE.ogImage` 改指 `/og.png`），勿再恢复。
-- **AI 用量页的快照与对齐口径**：`/ai-usage` 的数据在构建期从 token-usage 的 `GET /api/badge/data` 拉取，写回 `src/data/ai-usage.json`（入 git；同步窗口 6 小时，`TOKEN_USAGE_SYNC=off` 跳过联网）。两个易踩点：① 缓存路径要用 `process.cwd()` 拼 `src/data/ai-usage.json`——用 `import.meta.url` 在构建产物里会指向 Vite 的中间 chunk，写不进仓库；② 快照的起始日是「今天 − 364 天」而不是周一，热力图切周前必须按首日星期补空位（见 `src/components/AiUsageHeatmap.astro`），否则整列会错 1–6 行、与星期标签对不上。
+- **AI 用量页的快照与对齐口径**：`/ai-usage` 的数据在构建期从 token-usage 的 `GET /api/badge/data` 拉取，写回 `src/data/ai-usage.json`（入 git；配了变量就每次构建回源，`TOKEN_USAGE_SYNC=off` 跳过联网）。两个易踩点：① 缓存路径要用 `process.cwd()` 拼 `src/data/ai-usage.json`——用 `import.meta.url` 在构建产物里会指向 Vite 的中间 chunk，写不进仓库；② 快照的起始日是「今天 − 364 天」而不是周一，热力图切周前必须按首日星期补空位（见 `src/components/AiUsageHeatmap.astro`），否则整列会错 1–6 行、与星期标签对不上。
 - **画廊 Lightbox / GalleryEmbed 走的是 `astro:after-swap`，不是统一模式**：`src/pages/galleries/[gallery].astro` 与 `src/components/GalleryEmbed.astro` 的脚本挂在 `astro:after-swap` 上（画廊列表页 `galleries/index.astro` 用的是 `astro:page-load`）；不要按「统一模式」把它们改写掉，否则 View Transitions 切换后可能不初始化。

@@ -55,8 +55,6 @@ type CacheFile = { syncedAt: string; snapshot: AiUsageSnapshot };
  */
 const CACHE_PATH = join(process.cwd(), "src", "data", "ai-usage.json");
 const REQUEST_TIMEOUT_MS = 10_000;
-/** 同一进程内（dev 重复渲染）的复用窗口，避免每次请求都回源。 */
-const SYNC_TTL_MS = 6 * 60 * 60 * 1000;
 const SCHEMA_VERSION = 1;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -143,11 +141,7 @@ const loadSnapshot = async (): Promise<AiUsageSnapshot | null> => {
 
   if (syncDisabled || !origin || !token) return cached?.snapshot ?? null;
 
-  const syncedAt = cached ? Date.parse(cached.syncedAt) : Number.NaN;
-  if (cached && Number.isFinite(syncedAt) && Date.now() - syncedAt < SYNC_TTL_MS) {
-    return cached.snapshot;
-  }
-
+  // 与 /projects 一致：每次构建都回源，不做时间窗判断；同一次进程内由 pending 去重。
   const fresh = await fetchSnapshot(origin, token);
   if (!fresh) return cached?.snapshot ?? null;
 
