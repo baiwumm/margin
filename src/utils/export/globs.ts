@@ -44,6 +44,6 @@ for (const map of [
 
 export function imageKeys(prefix: string): string[] {
   return [...sourceImages.keys()]
-    .filter(key => key.startsWith(prefix) && !key.includes("index"))
+    .filter(key => key.startsWith(prefix))
     .sort((a, b) => a.localeCompare(b));
 }

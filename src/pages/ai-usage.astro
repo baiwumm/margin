@@ -9,13 +9,17 @@ import AiBrandLogo from "@/components/AiBrandLogo.astro";
 import { SITE } from "@/config";
 import { getAiUsage, getAiUsageOrigin } from "@/utils/aiUsage";
 
+if (!SITE.showAiUsage) {
+  return Astro.redirect("/404");
+}
+
 const snapshot = await getAiUsage();
 const origin = getAiUsageOrigin();
 
 const agents = snapshot?.sources ?? [];
 const models = snapshot?.models ?? [];
 const series = snapshot?.series ?? [];
-const modelMax = models[0]?.tokens ?? 1;
+const modelMax = Math.max(1, ...models.map(model => model.tokens));
 const seriesMax = Math.max(1, ...series);
 
 const formatTokens = (value: number): string => {

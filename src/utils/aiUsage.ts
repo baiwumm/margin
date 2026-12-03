@@ -64,25 +64,117 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isFiniteNumber = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value);
 
+const isNonNegativeNumber = (value: unknown): value is number =>
+  isFiniteNumber(value) && value >= 0;
+
+const isNonNegativeInteger = (value: unknown): value is number =>
+  isNonNegativeNumber(value) && Number.isInteger(value);
+
+const isDateString = (value: unknown): value is string => {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+  const date = new Date(`${value}T00:00:00Z`);
+  return (
+    !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
+  );
+};
+
+const isNullableDateString = (value: unknown): value is string | null =>
+  value === null || isDateString(value);
+
 /** 只接受完整合法的快照：坏数据不得覆盖已有缓存。 */
 const isValidSnapshot = (value: unknown): value is AiUsageSnapshot => {
   if (!isRecord(value) || value.schemaVersion !== SCHEMA_VERSION) return false;
-  if (!isRecord(value.totals)) return false;
+  if (!isDateString(value.fetchedAt)) return false;
   if (
-    !isFiniteNumber(value.totals.tokens) ||
-    !isFiniteNumber(value.totals.costUsd) ||
-    !isFiniteNumber(value.totals.activeDays)
+    value.updatedAt !== null &&
+    (typeof value.updatedAt !== "string" ||
+      !Number.isFinite(Date.parse(value.updatedAt)))
   ) {
     return false;
   }
+
+  if (!isRecord(value.totals)) return false;
+  if (
+    !isNonNegativeNumber(value.totals.tokens) ||
+    !isNonNegativeNumber(value.totals.costUsd) ||
+    !isNonNegativeInteger(value.totals.activeDays)
+  ) {
+    return false;
+  }
+
   if (!isRecord(value.meta) || !isRecord(value.heatmap)) return false;
-  if (!Array.isArray(value.heatmap.cells) || !Array.isArray(value.sources)) {
+  if (
+    !isNullableDateString(value.meta.firstDay) ||
+    !isNullableDateString(value.meta.lastDay) ||
+    !isNonNegativeInteger(value.meta.sourceCount) ||
+    !isNonNegativeInteger(value.meta.modelCount) ||
+    !isNonNegativeInteger(value.meta.longestStreakDays)
+  ) {
     return false;
   }
-  if (!Array.isArray(value.models) || !Array.isArray(value.series)) {
+  if (value.meta.peakDay !== null) {
+    if (
+      !isRecord(value.meta.peakDay) ||
+      !isDateString(value.meta.peakDay.day) ||
+      !isNonNegativeNumber(value.meta.peakDay.tokens)
+    ) {
+      return false;
+    }
+  }
+
+  if (
+    !isDateString(value.heatmap.from) ||
+    !isDateString(value.heatmap.to) ||
+    !isNonNegativeInteger(value.heatmap.activeDays) ||
+    !Array.isArray(value.heatmap.cells)
+  ) {
     return false;
   }
-  return true;
+  for (const cell of value.heatmap.cells) {
+    if (
+      !Array.isArray(cell) ||
+      cell.length !== 3 ||
+      !isDateString(cell[0]) ||
+      !isNonNegativeNumber(cell[1]) ||
+      !isNonNegativeInteger(cell[2]) ||
+      cell[2] > 4
+    ) {
+      return false;
+    }
+  }
+
+  if (!Array.isArray(value.sources) || !Array.isArray(value.models)) {
+    return false;
+  }
+  for (const source of value.sources) {
+    if (
+      !isRecord(source) ||
+      typeof source.label !== "string" ||
+      !source.label.trim() ||
+      !isNonNegativeNumber(source.tokens) ||
+      !isNonNegativeNumber(source.share) ||
+      source.share > 1
+    ) {
+      return false;
+    }
+  }
+  for (const model of value.models) {
+    if (
+      !isRecord(model) ||
+      typeof model.label !== "string" ||
+      !model.label.trim() ||
+      !isNonNegativeNumber(model.tokens)
+    ) {
+      return false;
+    }
+  }
+
+  return (
+    Array.isArray(value.series) &&
+    value.series.every(item => isNonNegativeNumber(item))
+  );
 };
 
 const readCache = (): CacheFile | null => {

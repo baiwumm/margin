@@ -5,9 +5,14 @@ import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import IconGallery from "@/assets/icons/IconGallery.svg";
-import { getEntryPath, type ContentEntry } from "@/utils/contentEntry";
-import { slugifyStr } from "@/utils/slugify";
+import {
+  getEntryPath,
+  getGallerySlug,
+  type ContentEntry,
+} from "@/utils/contentEntry";
+import { getViewTransitionName } from "@/utils/viewTransition";
 import getPostsByGroupCondition from "@/utils/getPostsByGroupCondition";
+import postFilter from "@/utils/postFilter";
 import { SITE } from "@/config";
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
@@ -21,9 +26,9 @@ if (!SITE.showArchives) {
 }
 
 const [blogPosts, galleryPosts] = await Promise.all([
-  getCollection("blog", ({ data }) => !data.draft),
+  getCollection("blog", postFilter),
   SITE.showGalleries && SITE.showGalleriesInIndex
-    ? getCollection("galleries", ({ data }) => !data.draft)
+    ? getCollection("galleries", postFilter)
     : Promise.resolve([]),
 ]);
 const posts = [...blogPosts, ...galleryPosts];
@@ -152,8 +157,13 @@ const yearGroups = Object.entries(
                                 <span
                                   class="post-title flex items-center gap-2"
                                   style={{
-                                    viewTransitionName: slugifyStr(
-                                      post.data.title.replaceAll(".", "-")
+                                    viewTransitionName: getViewTransitionName(
+                                      post.collection === "galleries"
+                                        ? "gallery"
+                                        : "post",
+                                      post.collection === "galleries"
+                                        ? getGallerySlug(post.id)
+                                        : post.id
                                     ),
                                   }}
                                 >

@@ -10,7 +10,7 @@
 ## 执行总进度
 
 - **P0 必须修复**：`12 / 12`
-- **P1 建议优化**：`3 / 11`
+- **P1 建议优化**：`4 / 11`
 - **P2 可选增强**：`0 / 6`
 
 ### 通用验收基线（每项完成前必跑）
@@ -421,7 +421,7 @@
 
 ---
 
-### - [ ] P1-04｜统一集合过滤、`SITE.show*` 开关、Sitemap 与 `search.astro` 边界
+### - [x] P1-04｜统一集合过滤、`SITE.show*` 开关、Sitemap 与 `search.astro` 边界
 - **对应审计项**：`M2`、`M6`、`M7`、`M12（画廊 OG、index 误过滤、ai-usage 边界）`
 - **涉及文件**：
   - `astro.config.ts`
@@ -439,11 +439,20 @@
   6. `ai-usage.astro` `modelMax` 改 `Math.max(1, ...)`；`aiUsage.ts` 补 `fetchedAt` 日期格式与 `meta` 字段校验。
 - **关联项目评估**：无 API 契约破坏；`export/collections.ts` 同步清理 `!path.includes("index")`。
 - **测试与验收标准**：
-  - [ ] 访问 `/search/?q=astro` 后再从导航跳转 `/search/?q=docker`，搜索结果即时更新为 `docker`。
-  - [ ] 检查任意画廊详情页 `dist/galleries/*/index.html` 的 `og:image` 已指向画廊封面图。
-  - [ ] 检查以数字开头标题文章的 `view-transition-name` 具备合法 ASCII 前缀。
-  - [ ] `pnpm run lint && pnpm run build` 通过。
-- **完成记录**：_待执行_
+  - [x] 访问 `/search/?q=astro` 后再从导航跳转 `/search/?q=docker`，搜索结果即时更新为 `docker`（Node VM 验证同一 Pagefind 实例接收第二次查询，真实浏览器目测待补）。
+  - [x] 检查任意画廊详情页 `dist/galleries/*/index.html` 的 `og:image` 已指向画廊封面图。
+  - [x] 检查以数字开头标题文章的 `view-transition-name` 具备合法 ASCII 前缀。
+  - [x] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：
+  - 2026-12-03：archives、tags、画廊列表/详情与标签分页统一使用 `postFilter`；标签计数最大值补 `Math.max(1, ...)`。
+  - projects、friends、ai-usage 增加开关重定向；Sitemap 同步过滤 archives/projects/friends/ai-usage/galleries/moments 与搜索页。
+  - 搜索页缓存 PagefindUI 实例，持久化容器上的第二次 `?q=` 直接触发同一实例；选择器限定容器，clear 按钮延后读取输入值，监听器由 AbortController 管理。
+  - 新增 `viewTransition.ts`，按集合与内容 ID 生成 `vt-*` 名称；画廊详情传入封面 OG，移除三处图片名 `index` 误过滤。
+  - AI 用量模型最大值补零值兜底；快照校验覆盖 fetchedAt/updatedAt、totals、meta、heatmap cells、sources/models/series，坏数据不覆盖缓存。
+  - Node 定向测试通过：搜索二次查询、transition 名称稳定性、AI 非法快照拒绝与集合/开关/OG 静态契约。
+  - 产物校验通过：3 个画廊详情 OG 均指向 `/_astro/` 封面，517 个 transition 名称均为 `vt-` 前缀，Sitemap 排除搜索，HTML 无 `NaN%`；导出契约校验 97 个 JSON 无裸域、manifest 96 项字节偏差 0。
+  - `pnpm run lint`、`pnpm run build` 与 `git diff --check` 均退出 `0`；构建生成 175 页，Pagefind 索引 84 页。
+  - 遗留人工验证：当前环境无浏览器自动化工具，真实 SPA 二次搜索与功能开关关闭后的路由目测需在可用浏览器中补做。
 
 ---
 

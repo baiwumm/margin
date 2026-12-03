@@ -10,6 +10,10 @@ import { projects } from "@/data/projects";
 import { getProjectStats } from "@/utils/projectStats";
 import { SITE } from "@/config";
 
+if (!SITE.showProjects) {
+  return Astro.redirect("/404");
+}
+
 const { projects: effectiveProjects, unmatched, accountStars, joinedAt } =
   await getProjectStats(projects);
 const featuredProjects = effectiveProjects.filter(({ featured }) => featured);

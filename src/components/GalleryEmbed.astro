@@ -59,10 +59,7 @@ function filenameToAlt(filename: string, fallback: string): string {
 }
 
 const folderImages: GalleryImage[] = Object.entries(allImages)
-  .filter(
-    ([path]) =>
-      path.startsWith(`/src/data/galleries/${slug}/`) && !path.includes("index")
-  )
+  .filter(([path]) => path.startsWith(`/src/data/galleries/${slug}/`))
   .sort(([a], [b]) => a.localeCompare(b))
   .map(([path, mod]) => {
     const filename = path.split("/").pop() ?? "";

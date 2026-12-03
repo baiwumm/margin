@@ -13,6 +13,10 @@ import IconMail from "@/assets/icons/IconMail.svg";
 import IconRss from "@/assets/icons/IconRss.svg";
 import { PUBLIC_SOCIAL_EMAIL } from "astro:env/client";
 
+if (!SITE.showFriends) {
+  return Astro.redirect("/404");
+}
+
 // 分组按数据渲染，空组自动过滤
 const visibleGroups = friendGroups
   .map(group => ({

@@ -5,6 +5,7 @@ import { Image } from "astro:assets";
 import { slugifyStr } from "@/utils/slugify";
 import { getEntryPath, getGallerySlug } from "@/utils/contentEntry";
 import { getReadingTime } from "@/utils/readingTime";
+import { getViewTransitionName } from "@/utils/viewTransition";
 import Datetime from "./Datetime.astro";
 import IconGallery from "@/assets/icons/IconGallery.svg";
 import IconClock from "@/assets/icons/IconClock.svg";
@@ -37,7 +38,10 @@ const href = getEntryPath({ collection, id, filePath });
 const isGallery = collection === "galleries";
 const headingId = `${collection}-${slugifyStr(String(id))}-title`;
 const descriptionId = `${collection}-${slugifyStr(String(id))}-description`;
-const viewTransitionName = slugifyStr(String(title).replaceAll(".", "-"));
+const viewTransitionName = getViewTransitionName(
+  isGallery ? "gallery" : "post",
+  isGallery ? getGallerySlug(id) : id
+);
 const readingTime = body ? getReadingTime(body) : null;
 
 // Resolve cover image source

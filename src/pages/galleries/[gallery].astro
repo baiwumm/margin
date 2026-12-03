@@ -10,7 +10,9 @@ import Datetime from "@/components/Datetime.astro";
 import Comments from "@/components/Comments.astro";
 import IconGallery from "@/assets/icons/IconGallery.svg";
 import { slugifyStr } from "@/utils/slugify";
+import { getViewTransitionName } from "@/utils/viewTransition";
 import { SITE } from "@/config";
+import postFilter from "@/utils/postFilter";
 
 export async function getStaticPaths() {
   if (!SITE.showGalleries) return [];
@@ -18,7 +20,7 @@ export async function getStaticPaths() {
   const slugOf = (id: string) =>
     id.replace(/\/index\.(md|mdx)$/, "").replace(/\.(md|mdx)$/, "");
 
-  const galleries = await getCollection("galleries", ({ data }) => !data.draft);
+  const galleries = await getCollection("galleries", postFilter);
   const sorted = [...galleries].sort(
     (a, b) =>
       new Date(b.data.pubDatetime).getTime() -
@@ -64,10 +66,7 @@ function filenameToAlt(filename: string): string {
 }
 
 const images: GalleryImage[] = Object.entries(allImages)
-  .filter(
-    ([path]) =>
-      path.startsWith(`/src/data/galleries/${slug}/`) && !path.includes("index")
-  )
+  .filter(([path]) => path.startsWith(`/src/data/galleries/${slug}/`))
   .sort(([a], [b]) => a.localeCompare(b))
   .map(([path, mod]) => {
     const filename = path.split("/").pop() ?? "";
@@ -115,6 +114,7 @@ import Lightbox from "@/components/Lightbox.astro";
   title={`${title} | 画廊 | ${SITE.title}`}
   description={description}
   structuredData={gallerySchema}
+  ogImage={coverImageSrc}
   keywords={tags}
   breadcrumbTrail={[
     { name: "画廊", path: "/galleries/" },
@@ -134,7 +134,7 @@ import Lightbox from "@/components/Lightbox.astro";
         class="relative z-10 rounded-3xl border border-border/20 bg-muted/5 px-6 py-8 backdrop-blur-md sm:px-10 sm:py-12"
       >
         <h1
-          transition:name={slugifyStr(String(title).replaceAll(".", "-"))}
+          transition:name={getViewTransitionName("gallery", slug)}
           class="post-title text-3xl leading-tight font-bold tracking-tight sm:text-4xl lg:text-[2.75rem]"
         >
           {title}

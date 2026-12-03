@@ -9,6 +9,7 @@ import EmptyState from "@/components/EmptyState.astro";
 import GalleryCard from "@/components/GalleryCard.astro";
 import { SITE } from "@/config";
 import { getGallerySlug } from "@/utils/contentEntry";
+import postFilter from "@/utils/postFilter";
 
 if (!SITE.showGalleries) {
   return Astro.redirect("/404");
@@ -33,10 +34,7 @@ function getGalleryImages(slug: string): ImageMetadata[] {
     .map(([, mod]) => mod.default);
 }
 
-const rawGalleries = await getCollection(
-  "galleries",
-  ({ data }) => !data.draft
-);
+const rawGalleries = await getCollection("galleries", postFilter);
 
 const galleries = rawGalleries
   .sort(

@@ -3,7 +3,7 @@ import type { CollectionEntry } from "astro:content";
 import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
 import Datetime from "./Datetime.astro";
-import { slugifyStr } from "@/utils/slugify";
+import { getViewTransitionName } from "@/utils/viewTransition";
 
 type Props = {
   gallery: CollectionEntry<"galleries">;
@@ -15,7 +15,7 @@ type Props = {
 const { gallery, slug, fallbackImage, imageCount } = Astro.props;
 const { title, description, pubDatetime, coverImage } = gallery.data;
 const coverSrc = coverImage ?? fallbackImage;
-const viewTransitionName = slugifyStr(String(title).replaceAll(".", "-"));
+const viewTransitionName = getViewTransitionName("gallery", slug);
 ---
 
 <a

@@ -31,10 +31,23 @@ export default defineConfig({
       extendMarkdownConfig: true,
     }),
     sitemap({
-      // page 是完整 URL 且带尾斜杠：站内搜索页不参与索引，归档页跟随开关
-      filter: page =>
-        !page.endsWith("/search/") &&
-        (SITE.showArchives || !page.endsWith("/archives/")),
+      // page 是完整 URL 且带尾斜杠：搜索页不参与索引，功能页跟随各自开关。
+      filter: page => {
+        const pathname = new URL(page).pathname.replace(/\/+$/, "") || "/";
+        if (pathname === "/search") return false;
+        const gatedRoutes: Array<[boolean, string]> = [
+          [SITE.showArchives, "/archives"],
+          [SITE.showProjects, "/projects"],
+          [SITE.showFriends, "/friends"],
+          [SITE.showAiUsage, "/ai-usage"],
+          [SITE.showGalleries, "/galleries"],
+          [SITE.showMoments, "/moments"],
+        ];
+        return !gatedRoutes.some(
+          ([enabled, route]) =>
+            !enabled && (pathname === route || pathname.startsWith(`${route}/`))
+        );
+      },
     }),
   ],
   markdown: {
