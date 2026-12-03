@@ -5,17 +5,22 @@
  * and creates a styled label showing the filename. It supports two different
  * styling options; in v2 the label sits in the title bar next to the traffic
  * lights, and `hideDot` only controls the left padding (no dot is rendered).
- *
- * @param {Object} options - Configuration options for the transformer
- * @param {string} [options.style="v2"] - The styling variant to use
- *   - `"v1"`: Tab-style with rounded top corners, positioned at top-left
- *   - `"v2"`: Mac 窗口风格——文件名收进代码块标题栏（Traffic lights 右侧），超长截断
- * @param {boolean} [options.hideDot=false] - v2 标题栏文件名是否预留左侧圆点间距
  */
+import type { ShikiConfig } from "@astrojs/markdown-remark";
+
+type ShikiTransformer = NonNullable<ShikiConfig["transformers"]>[number];
+
+export interface FileNameOptions {
+  /** `"v1"`：Tab 样式，骑跨代码块顶边；`"v2"`：Mac 窗口标题栏（默认） */
+  style?: "v1" | "v2";
+  /** v2 标题栏文件名是否预留左侧圆点间距 */
+  hideDot?: boolean;
+}
+
 export const transformerFileName = ({
   style = "v2",
   hideDot = false,
-} = {}) => ({
+}: FileNameOptions = {}): ShikiTransformer => ({
   pre(node) {
     // v1 徽章骑跨顶边，需要偏移量；v2 并入标题栏后无需偏移
     if (style === "v1") {

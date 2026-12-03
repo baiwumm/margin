@@ -4,15 +4,28 @@
 import dayjs from "dayjs";
 import utc from "dayjs/plugin/utc";
 import timezone from "dayjs/plugin/timezone";
+import satori from "satori";
+import type { SatoriOptions } from "satori";
 import { SITE } from "@/config";
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
 
-export const coverYear = (date = new Date()) =>
+/** satori 的入参是 ReactNode，但模板按 vdom 字面量书写，这里给出可复用的结构类型 */
+export type CoverStyle = Record<string, string | number>;
+
+export interface CoverNode {
+  type: string;
+  props: {
+    style?: CoverStyle;
+    children?: unknown;
+  };
+}
+
+export const coverYear = (date: Date | string = new Date()): string =>
   dayjs(date).tz(SITE.timezone).format("YYYY");
 
-export const coverMonth = date =>
+export const coverMonth = (date: Date | string): string =>
   dayjs(date).tz(SITE.timezone).format("YYYY.MM");
 
 export const COVER = {
@@ -28,7 +41,7 @@ export const COVER = {
   height: 1260, // 630 × 2
 };
 
-export function coverRoot() {
+export function coverRoot(): CoverStyle {
   return {
     height: "100%",
     width: "100%",
@@ -41,7 +54,7 @@ export function coverRoot() {
   };
 }
 
-export function coverTopBar(left, right) {
+export function coverTopBar(left: string, right: string): CoverNode {
   return {
     type: "div",
     props: {
@@ -64,7 +77,7 @@ export function coverTopBar(left, right) {
   };
 }
 
-export function coverKicker(text) {
+export function coverKicker(text: string): CoverNode {
   return {
     type: "div",
     props: {
@@ -89,7 +102,13 @@ export function coverKicker(text) {
   };
 }
 
-export function coverSatoriOptions(fonts) {
+/** vdom 字面量 → satori 入参：运行时同构，只在类型边界转换一次 */
+export const toSatori = (node: CoverNode): Parameters<typeof satori>[0] =>
+  node as unknown as Parameters<typeof satori>[0];
+
+export function coverSatoriOptions(
+  fonts: SatoriOptions["fonts"]
+): SatoriOptions {
   return {
     width: COVER.width,
     height: COVER.height,

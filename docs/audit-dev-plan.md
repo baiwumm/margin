@@ -11,7 +11,7 @@
 
 - **P0 必须修复**：`12 / 12`
 - **P1 建议优化**：`11 / 11`
-- **P2 可选增强**：`2 / 6`
+- **P2 可选增强**：`3 / 6`
 
 ### 通用验收基线（每项完成前必跑）
 1. `pnpm run lint` 退出码 `0`
@@ -663,11 +663,16 @@
 
 ---
 
-### - [ ] P2-02｜将 `og-templates/*.js` 与 `transformers/fileName.js` 迁移至 TypeScript
+### - [x] P2-02｜将 `og-templates/*.js` 与 `transformers/fileName.js` 迁移至 TypeScript
 - **对应审计项**：`L4（无类型 JS）`
 - **涉及文件**：`src/utils/og-templates/*.ts`、`src/utils/transformers/fileName.ts` 及其引用方。
 - **测试与验收标准**：`astro check` 覆盖全部 OG 模板与 Shiki transformer，`export/markdown.ts` 移除 `as ShikiTransformer` 强转，构建产物 OG 图与代码块文件名一致。
-- **完成记录**：_待执行_
+- **完成记录**：
+  - 2026-12-03：`git mv` 将 `og-templates/{frame,post,site,tag,aiUsage}.js` 与 `transformers/fileName.js` 改为 `.ts`，`astro check` 现在会检查这 6 个文件（148 个文件 0 error / 0 warning / 0 hint）。
+  - `frame.ts` 新增 `CoverStyle` / `CoverNode` 类型与 `toSatori()`：模板按 vdom 字面量书写，只在 satori 入参边界做一次类型转换（运行时同构）；`coverTopBar` / `coverKicker` 补 `string` 参数类型，`coverSatoriOptions` 返回 `SatoriOptions`。
+  - `loadGoogleFont.ts` 的 `FontData` 改为 `NonNullable<SatoriOptions["fonts"]>[number]`，字体不再需要强转即可传给 satori（原先 `weight: number` 与 `Weight` 不兼容）。
+  - `fileName.ts` 用 `@astrojs/markdown-remark` 的 `ShikiConfig` 推导 `ShikiTransformer` 类型，`export/markdown.ts` 移除该处 `as ShikiTransformer` 强转（另三处 `@shikijs/transformers` 的强转保留，属第三方类型差异）。
+  - 验证：`pnpm exec astro check` 0 error；`pnpm run build` 通过，`dist/posts/a9gdueyj/index.png` 尺寸 2400×1260、中文与标题排版正常；`dist/posts/m7k3q9x2/index.html` 仍含 `file-name-label` 文件名徽章；`pnpm run lint` 与改动文件 Prettier 检查均通过。
 
 ---
 

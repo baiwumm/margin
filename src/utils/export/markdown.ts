@@ -55,7 +55,7 @@ const shikiConfig: ShikiConfig = {
   defaultColor: false,
   wrap: false,
   transformers: [
-    transformerFileName({ style: "v2", hideDot: false }) as ShikiTransformer,
+    transformerFileName({ style: "v2", hideDot: false }),
     transformerNotationHighlight() as ShikiTransformer,
     transformerNotationWordHighlight() as ShikiTransformer,
     transformerNotationDiff({ matchAlgorithm: "v3" }) as ShikiTransformer,

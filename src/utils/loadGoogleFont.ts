@@ -1,12 +1,9 @@
 import fs from "fs";
 import path from "path";
+import type { SatoriOptions } from "satori";
 
-type FontData = {
-  name: string;
-  data: ArrayBuffer;
-  weight: number;
-  style: string;
-};
+/** 直接复用 satori 的字体声明类型，避免 OG 模板再做一次强转 */
+type FontData = NonNullable<SatoriOptions["fonts"]>[number];
 
 let fontsPromise: Promise<FontData[]> | null = null;
 
