@@ -187,7 +187,10 @@ import Lightbox from "@/components/Lightbox.astro";
 {entry && <Lightbox id={lbId} label={`查看图片：${entry.data.title}`} />}
 
 <script>
-  import { attachLightboxGestures } from "@/utils/lightboxGestures";
+  import {
+    createLightboxController,
+    largestSrc,
+  } from "@/utils/lightboxController";
 
   let galleryCleanup: AbortController | null = null;
 
@@ -198,252 +201,36 @@ import Lightbox from "@/components/Lightbox.astro";
     const { signal } = galleryCleanup;
 
     // Initialize all gallery-embeds present on the page
-    const preloadCache = new Set<string>();
-
-    // 从 srcset 中取最大尺寸的版本，保证灯箱放大后清晰
-    function pickLargestSrc(el: HTMLImageElement): string {
-      const srcset = el.srcset;
-      if (!srcset) return el.src;
-      let best = "";
-      let bestW = 0;
-      for (const part of srcset.split(",")) {
-        const pieces = part.trim().split(/\s+/);
-        const w = pieces[1]?.endsWith("w") ? parseInt(pieces[1], 10) : 0;
-        if (w > bestW) {
-          bestW = w;
-          best = pieces[0];
-        }
-      }
-      return best || el.src;
-    }
-
-    // 预加载相邻图片，切换时无需等待网络
-    function preloadImage(url: string) {
-      if (!url || preloadCache.has(url)) return;
-      preloadCache.add(url);
-      const pre = new Image();
-      pre.src = url;
-    }
-
     document
       .querySelectorAll<HTMLElement>("[data-gallery-embed]")
       .forEach(embed => {
         const lbId = embed.dataset.lightboxId;
         if (!lbId) return;
-        const lb = document.getElementById(lbId) as HTMLDialogElement | null;
-        if (!lb) return;
-        const dialog = lb; // typed alias for closures
+        const dialog = document.getElementById(
+          lbId
+        ) as HTMLDialogElement | null;
+        if (!dialog) return;
 
         const items = Array.from(
           embed.querySelectorAll<HTMLButtonElement>("[data-lb]")
         );
         if (items.length === 0) return;
 
-        const lbImg = document.getElementById(
-          `${lbId}-img`
-        ) as HTMLImageElement | null;
-        const lbCaption = document.getElementById(`${lbId}-caption`);
-        const lbCounter = document.getElementById(`${lbId}-counter`);
-
-        const reduceMotion = window.matchMedia(
-          "(prefers-reduced-motion: reduce)"
-        ).matches;
-
-        function setScrollLock(locked: boolean) {
-          const docEl = document.documentElement;
-          const body = document.body;
-          if (locked) {
-            docEl.style.overflow = "hidden";
-            body.style.overflow = "hidden";
-            body.style.overscrollBehavior = "none";
-          } else {
-            docEl.style.overflow = "";
-            body.style.overflow = "";
-            body.style.overscrollBehavior = "";
-          }
-        }
-
-        // 手势引擎：滚轮/双指缩放、平移、双击、旋转、单指滑动切换（四处灯箱共用）；
-        // lbImg 缺失时降级为 no-op，灯箱仅退化为无缩放/手势的查看器
-        const lbGestures = lbImg
-          ? attachLightboxGestures({
-              img: lbImg,
-              viewport: dialog,
-              signal,
-              onSwipe: direction => {
-                const next = current + direction;
-                if (next >= 0 && next < items.length) open(next);
-              },
-            })
-          : null;
-
-        let current = 0;
-        let openSeq = 0;
-        const stage = lb.querySelector(".lightbox-stage") as HTMLElement | null;
-
-        stage?.addEventListener(
-          "animationend",
-          () => {
-            stage.classList.remove("slide-in-left", "slide-in-right");
-          },
-          { signal }
-        );
-
-        async function open(idx: number) {
-          const seq = ++openSeq;
-          const direction = idx > current ? 1 : idx < current ? -1 : 0;
-          current = Math.max(0, Math.min(idx, items.length - 1));
-          const img = items[current].querySelector("img");
-          if (!img || !lbImg) return;
-
-          const largeSrc = pickLargestSrc(img);
-          lbImg.src = largeSrc;
-          lbImg.alt = img.alt;
-
-          // 预加载相邻图片
-          for (const neighbor of [current - 1, current + 1]) {
-            const nb = items[neighbor]?.querySelector("img");
-            if (nb) preloadImage(pickLargestSrc(nb));
-          }
-
-          // 等新图解码完成再一起更新文案并播放动画，避免“先显示 Alt”；
-          // 带超时兜底（dialog 未打开时图片不可见，decode 可能迟迟不兑现），
-          // 与 MomentLightbox 一致，不卡死交互
-          if (!reduceMotion && direction !== 0) {
-            try {
-              await Promise.race([
-                lbImg.decode(),
-                new Promise(resolve => setTimeout(resolve, 600)),
-              ]);
-            } catch {
-              // 解码失败时直接显示
-            }
-          }
-          if (seq !== openSeq) return;
-
-          if (lbCaption) lbCaption.textContent = img.alt;
-          if (lbCounter)
-            lbCounter.textContent = `${current + 1} / ${items.length}`;
-          lbGestures?.resetTransform();
-
-          if (!reduceMotion && stage && direction !== 0) {
-            stage.classList.remove("slide-in-left", "slide-in-right");
-            void stage.offsetWidth; // 强制回流，保证动画可重复触发
-            stage.classList.add(
-              direction > 0 ? "slide-in-right" : "slide-in-left"
-            );
-          }
-
-          if (!dialog.open) dialog.showModal();
-          setScrollLock(true);
-        }
-
-        function close() {
-          dialog.close();
-          setScrollLock(false);
-        }
-
-        dialog.addEventListener("close", () => setScrollLock(false), {
+        // 开合 / 切图 / 缩放 / 键盘 / 滚动锁统一由 lightboxController 提供
+        const controller = createLightboxController({
+          dialog,
           signal,
+          items: items.map(btn => {
+            const img = btn.querySelector("img");
+            return { src: img ? largestSrc(img) : "", alt: img?.alt ?? "" };
+          }),
         });
-        document.addEventListener(
-          "astro:before-swap",
-          () => setScrollLock(false),
-          { signal }
-        );
 
-        // Image buttons
         items.forEach((btn, idx) => {
-          btn.addEventListener("click", () => open(idx), { signal });
+          btn.addEventListener("click", () => void controller.open(idx), {
+            signal,
+          });
         });
-
-        // Lightbox controls
-        lb.querySelector("[data-lb-close]")?.addEventListener("click", close, {
-          signal,
-        });
-        lb.querySelector("[data-lb-prev]")?.addEventListener(
-          "click",
-          () => open(current - 1),
-          { signal }
-        );
-        lb.querySelector("[data-lb-next]")?.addEventListener(
-          "click",
-          () => open(current + 1),
-          { signal }
-        );
-        lb.querySelector("[data-lb-zoom-in]")?.addEventListener(
-          "click",
-          () => lbGestures?.zoomBy(1.5),
-          { signal }
-        );
-        lb.querySelector("[data-lb-zoom-out]")?.addEventListener(
-          "click",
-          () => lbGestures?.zoomBy(1 / 1.5),
-          { signal }
-        );
-        lb.querySelector("[data-lb-reset]")?.addEventListener(
-          "click",
-          () => lbGestures?.resetTransform(),
-          { signal }
-        );
-        lb.querySelector("[data-lb-rotate]")?.addEventListener(
-          "click",
-          () => lbGestures?.rotate(),
-          { signal }
-        );
-
-        // 手势（滚轮 / 双指 / 双击 / 滑动）由 attachLightboxGestures 统一绑定
-
-        dialog.addEventListener(
-          "click",
-          e => {
-            const target = e.target;
-            if (
-              target === dialog ||
-              (target instanceof HTMLElement &&
-                (target.classList.contains("lightbox-main") ||
-                  target.classList.contains("lightbox-figure") ||
-                  target.classList.contains("lightbox-stage")))
-            ) {
-              close();
-            }
-          },
-          { signal }
-        );
-
-        // Keyboard — only if THIS lightbox is open
-        document.addEventListener(
-          "keydown",
-          e => {
-            if (!dialog.open) return;
-            const key = e.key.toLowerCase();
-            if (
-              ![
-                "escape",
-                "arrowleft",
-                "arrowright",
-                "+",
-                "=",
-                "-",
-                "_",
-                "0",
-                "r",
-              ].includes(key)
-            ) {
-              return;
-            }
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            if (key === "escape") close();
-            if (key === "arrowleft") open(current - 1);
-            if (key === "arrowright") open(current + 1);
-            if (key === "+" || key === "=") lbGestures?.zoomBy(1.25);
-            if (key === "-" || key === "_") lbGestures?.zoomBy(1 / 1.25);
-            if (key === "0") lbGestures?.resetTransform();
-            if (key === "r") lbGestures?.rotate();
-          },
-          { signal }
-        );
       });
   }
 

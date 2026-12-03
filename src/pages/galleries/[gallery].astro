@@ -387,7 +387,10 @@ import Lightbox from "@/components/Lightbox.astro";
 <Lightbox id="lightbox" />
 
 <script>
-  import { attachLightboxGestures } from "@/utils/lightboxGestures";
+  import {
+    createLightboxController,
+    largestSrc,
+  } from "@/utils/lightboxController";
 
   // Build image array from DOM
   let galleryLightboxCleanup: AbortController | null = null;
@@ -401,231 +404,30 @@ import Lightbox from "@/components/Lightbox.astro";
     const { signal } = galleryLightboxCleanup;
 
     const grid = document.getElementById("gallery-grid");
-    const lightbox = document.getElementById(
+    const dialog = document.getElementById(
       "lightbox"
     ) as HTMLDialogElement | null;
-    if (!grid || !lightbox) return;
-
-    // From here TypeScript does not carry narrowing to closures; we use the local variable
-    const lb = lightbox;
+    if (!grid || !dialog) return;
 
     const items = Array.from(
       grid.querySelectorAll<HTMLButtonElement>(".gallery-item")
     );
-    const lightboxImg = document.getElementById(
-      "lightbox-img"
-    ) as HTMLImageElement;
-    const lightboxCaption = document.getElementById(
-      "lightbox-caption"
-    ) as HTMLElement;
-    const lightboxCounter = document.getElementById(
-      "lightbox-counter"
-    ) as HTMLElement;
-    const closeBtn = document.getElementById("lightbox-close");
-    const prevBtn = document.getElementById("lightbox-prev");
-    const nextBtn = document.getElementById("lightbox-next");
-    const zoomInBtn = document.getElementById("lightbox-zoom-in");
-    const zoomOutBtn = document.getElementById("lightbox-zoom-out");
-    const resetBtn = document.getElementById("lightbox-reset");
-    const rotateBtn = document.getElementById("lightbox-rotate");
 
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    function setScrollLock(locked: boolean) {
-      const docEl = document.documentElement;
-      const body = document.body;
-      if (locked) {
-        docEl.style.overflow = "hidden";
-        body.style.overflow = "hidden";
-        body.style.overscrollBehavior = "none";
-      } else {
-        docEl.style.overflow = "";
-        body.style.overflow = "";
-        body.style.overscrollBehavior = "";
-      }
-    }
-
-    let current = 0;
-    let openSeq = 0;
-    const lightboxStage = document.getElementById(
-      "lightbox-stage"
-    ) as HTMLElement | null;
-    const preloadCache = new Set<string>();
-
-    lightboxStage?.addEventListener(
-      "animationend",
-      () => {
-        lightboxStage.classList.remove("slide-in-left", "slide-in-right");
-      },
-      { signal }
-    );
-
-    // 从 srcset 中取最大尺寸的版本，保证灯箱放大后清晰
-    function pickLargestSrc(el: HTMLImageElement): string {
-      const srcset = el.srcset;
-      if (!srcset) return el.src;
-      let best = "";
-      let bestW = 0;
-      for (const part of srcset.split(",")) {
-        const pieces = part.trim().split(/\s+/);
-        const w = pieces[1]?.endsWith("w") ? parseInt(pieces[1], 10) : 0;
-        if (w > bestW) {
-          bestW = w;
-          best = pieces[0];
-        }
-      }
-      return best || el.src;
-    }
-
-    // 预加载相邻图片，切换时无需等待网络
-    function preloadImage(url: string) {
-      if (!url || preloadCache.has(url)) return;
-      preloadCache.add(url);
-      const pre = new Image();
-      pre.src = url;
-    }
-
-    // 手势引擎：滚轮/双指缩放、平移、双击、旋转、单指滑动切换（四处灯箱共用）
-    const { zoomBy, resetTransform, rotate } = attachLightboxGestures({
-      img: lightboxImg,
-      viewport: lb,
+    // 开合 / 切图 / 缩放 / 键盘 / 滚动锁统一由 lightboxController 提供
+    const controller = createLightboxController({
+      dialog,
       signal,
-      onSwipe: direction => {
-        const next = current + direction;
-        if (next >= 0 && next < items.length) open(next);
-      },
-    });
-
-    async function open(idx: number) {
-      const seq = ++openSeq;
-      const direction = idx > current ? 1 : idx < current ? -1 : 0;
-      current = Math.max(0, Math.min(idx, items.length - 1));
-      const btn = items[current];
-      const img = btn.querySelector("img");
-      if (!img) return;
-
-      const largeSrc = pickLargestSrc(img);
-      lightboxImg.src = largeSrc;
-      lightboxImg.alt = img.alt;
-
-      // 预加载相邻图片
-      for (const neighbor of [current - 1, current + 1]) {
-        const nb = items[neighbor]?.querySelector("img");
-        if (nb) preloadImage(pickLargestSrc(nb));
-      }
-
-      // 等新图解码完成再一起更新文案并播放动画，避免“先显示 Alt”；
-      // 带超时兜底（dialog 未打开时图片不可见，decode 可能迟迟不兑现），
-      // 与 MomentLightbox 一致，不卡死交互
-      if (!reduceMotion && direction !== 0) {
-        try {
-          await Promise.race([
-            lightboxImg.decode(),
-            new Promise(resolve => setTimeout(resolve, 600)),
-          ]);
-        } catch {
-          // 解码失败时直接显示
-        }
-      }
-      if (seq !== openSeq) return;
-
-      lightboxCaption.textContent = img.alt;
-      lightboxCounter.textContent = `${current + 1} / ${items.length}`;
-      resetTransform();
-
-      if (!reduceMotion && lightboxStage && direction !== 0) {
-        lightboxStage.classList.remove("slide-in-left", "slide-in-right");
-        void lightboxStage.offsetWidth; // 强制回流，保证动画可重复触发
-        lightboxStage.classList.add(
-          direction > 0 ? "slide-in-right" : "slide-in-left"
-        );
-      }
-
-      if (prevBtn)
-        prevBtn.style.visibility = current === 0 ? "hidden" : "visible";
-      if (nextBtn)
-        nextBtn.style.visibility =
-          current === items.length - 1 ? "hidden" : "visible";
-
-      if (!lb.open) lb.showModal();
-      setScrollLock(true);
-    }
-
-    function close() {
-      lb.close();
-      setScrollLock(false);
-    }
-
-    lb.addEventListener("close", () => setScrollLock(false), { signal });
-    document.addEventListener("astro:before-swap", () => setScrollLock(false), {
-      signal,
+      items: items.map(btn => {
+        const img = btn.querySelector("img");
+        return { src: img ? largestSrc(img) : "", alt: img?.alt ?? "" };
+      }),
     });
 
     items.forEach((btn, idx) => {
-      btn.addEventListener("click", () => open(idx), { signal });
+      btn.addEventListener("click", () => void controller.open(idx), {
+        signal,
+      });
     });
-
-    closeBtn?.addEventListener("click", close, { signal });
-    prevBtn?.addEventListener("click", () => open(current - 1), { signal });
-    nextBtn?.addEventListener("click", () => open(current + 1), { signal });
-    zoomInBtn?.addEventListener("click", () => zoomBy(1.5), { signal });
-    zoomOutBtn?.addEventListener("click", () => zoomBy(1 / 1.5), { signal });
-    resetBtn?.addEventListener("click", resetTransform, { signal });
-    rotateBtn?.addEventListener("click", rotate, { signal });
-
-    // 手势（滚轮 / 双指 / 双击 / 滑动）由 attachLightboxGestures 统一绑定
-
-    lb.addEventListener(
-      "click",
-      e => {
-        const target = e.target;
-        if (
-          target === lb ||
-          (target instanceof HTMLElement &&
-            (target.classList.contains("lightbox-main") ||
-              target.classList.contains("lightbox-figure") ||
-              target.classList.contains("lightbox-stage")))
-        ) {
-          close();
-        }
-      },
-      { signal }
-    );
-
-    document.addEventListener(
-      "keydown",
-      e => {
-        if (!lb.open) return;
-        const key = e.key.toLowerCase();
-        if (
-          ![
-            "escape",
-            "arrowleft",
-            "arrowright",
-            "+",
-            "=",
-            "-",
-            "_",
-            "0",
-            "r",
-          ].includes(key)
-        ) {
-          return;
-        }
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        if (key === "escape") close();
-        if (key === "arrowleft") open(current - 1);
-        if (key === "arrowright") open(current + 1);
-        if (key === "+" || key === "=") zoomBy(1.25);
-        if (key === "-" || key === "_") zoomBy(1 / 1.25);
-        if (key === "0") resetTransform();
-        if (key === "r") rotate();
-      },
-      { signal }
-    );
   }
 
   // Initialize on first load and SPA navigations (View Transitions)

@@ -2,9 +2,10 @@
 /**
  * Lightbox — 图片查看器外壳（文章正文 / 瞬间 / 画廊详情 / 画廊内嵌四处共用）。
  *
- * 只负责 dialog 的结构与样式；开合、换图、键盘、滚动锁等仍由各调用方的脚本处理，
- * 因此元素 id 统一为 `<id>-{counter,img,stage,caption,zoom-in,zoom-out,reset,rotate,close,prev,next}`，
- * 调用方按自己的前缀取值即可。画廊内嵌另用 `data-lb-*` 属性在多实例之间区分。
+ * 只负责 dialog 的结构与样式；开合、换图、键盘、滚动锁统一由
+ * `src/utils/lightboxController.ts` 处理（四处调用方共用），元素 id 约定为
+ * `<id>-{counter,img,stage,caption,zoom-in,zoom-out,reset,rotate,close,prev,next}`，
+ * 控制按钮同时带 `data-lb-*` 属性，控制器据此在 dialog 内查找，多实例共存不冲突。
  */
 interface Props {
   /** dialog 与内部元素的 id 前缀，如 "post-lightbox" */

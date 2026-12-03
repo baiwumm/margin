@@ -4,7 +4,8 @@
  *
  * 每张 MomentCard 都会携带全部图片的 src/alt 列表（data-moment-images），
  * 灯箱按卡片分组：点击某张卡片的图片或「+N」角标格，只预览该卡片的全部图片，
- * 不会串入其他动态的图片。支持上一张/下一张、缩放、旋转、平移、键盘与双指手势。
+ * 不会串入其他动态的图片。开合 / 切图 / 缩放 / 键盘 / 滚动锁由
+ * `lightboxController` 提供，本组件只负责按卡片切换图片序列。
  */
 import Lightbox from "@/components/Lightbox.astro";
 ---
@@ -12,9 +13,23 @@ import Lightbox from "@/components/Lightbox.astro";
 <Lightbox id="moment-lightbox" />
 
 <script>
-  import { attachLightboxGestures } from "@/utils/lightboxGestures";
+  import { createLightboxController } from "@/utils/lightboxController";
+
+  type MomentImage = { src: string; alt: string };
 
   let momentLightboxCleanup: AbortController | null = null;
+
+  // 从卡片读取全部图片数据（含未展示的隐藏图）
+  function getCardImages(card: HTMLElement | null): MomentImage[] | null {
+    const raw = card?.dataset.momentImages;
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw) as MomentImage[];
+      return Array.isArray(parsed) && parsed.length > 0 ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
 
   function initMomentLightbox() {
     // 清理上一次初始化绑定的事件，避免 View Transitions 下监听器累积
@@ -26,260 +41,40 @@ import Lightbox from "@/components/Lightbox.astro";
       "moment-lightbox"
     ) as HTMLDialogElement | null;
     if (!dialog) return;
-    // From here TypeScript does not carry narrowing to closures; use the local variable
-    const lb = dialog;
 
-    const lbImg = document.getElementById(
-      "moment-lightbox-img"
-    ) as HTMLImageElement;
-    const lbCaption = document.getElementById("moment-lightbox-caption");
-    const lbCounter = document.getElementById("moment-lightbox-counter");
-    const prevBtn = document.getElementById("moment-lightbox-prev");
-    const nextBtn = document.getElementById("moment-lightbox-next");
-
-    // 卡片图片条目（含未展示的隐藏图），从卡片 data-moment-images 解析
-    type MomentImage = { src: string; alt: string };
-
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    function setScrollLock(locked: boolean) {
-      const docEl = document.documentElement;
-      const body = document.body;
-      if (locked) {
-        docEl.style.overflow = "hidden";
-        body.style.overflow = "hidden";
-        body.style.overscrollBehavior = "none";
-      } else {
-        docEl.style.overflow = "";
-        body.style.overflow = "";
-        body.style.overscrollBehavior = "";
-      }
-    }
-
-    // 当前打开的卡片图片序列（含隐藏图），仅包含本卡片的图片
-    let currentImages: MomentImage[] = [];
-    let current = 0;
-    let openSeq = 0;
-    const stage = document.getElementById(
-      "moment-lightbox-stage"
-    ) as HTMLElement | null;
-    const preloadCache = new Set<string>();
-
-    stage?.addEventListener(
-      "animationend",
-      () => {
-        stage.classList.remove("slide-in-left", "slide-in-right");
-      },
-      { signal }
-    );
-
-    // 从卡片读取全部图片数据（含未展示的隐藏图）
-    function getCardImages(card: HTMLElement | null): MomentImage[] | null {
-      const raw = card?.dataset.momentImages;
-      if (!raw) return null;
-      try {
-        const parsed = JSON.parse(raw) as MomentImage[];
-        return Array.isArray(parsed) && parsed.length > 0 ? parsed : null;
-      } catch {
-        return null;
-      }
-    }
-
-    // 预加载相邻图片，切换时无需等待网络
-    function preloadImage(url: string) {
-      if (!url || preloadCache.has(url)) return;
-      preloadCache.add(url);
-      const pre = new Image();
-      pre.src = url;
-    }
-
-    // 手势引擎：滚轮/双指缩放、平移、双击、旋转、单指滑动切换（四处灯箱共用）
-    const { zoomBy, resetTransform, rotate } = attachLightboxGestures({
-      img: lbImg,
-      viewport: lb,
+    const controller = createLightboxController({
+      dialog,
       signal,
-      onSwipe: direction => {
-        const next = current + direction;
-        if (next >= 0 && next < currentImages.length) open(next);
-      },
+      fade: true,
+      alwaysDecode: true,
     });
-
-    async function open(idx: number) {
-      if (currentImages.length === 0) return;
-      const seq = ++openSeq;
-      const direction = idx > current ? 1 : idx < current ? -1 : 0;
-      current = Math.max(0, Math.min(idx, currentImages.length - 1));
-      const item = currentImages[current];
-
-      // 先隐藏旧帧，避免新图加载期间残留上一张图
-      lbImg.style.opacity = "0";
-
-      lbImg.src = item.src;
-      lbImg.alt = item.alt;
-
-      // 预加载相邻图片
-      for (const neighbor of [current - 1, current + 1]) {
-        const nb = currentImages[neighbor];
-        if (nb) preloadImage(nb.src);
-      }
-
-      // 等新图解码完成再显示（带超时兜底，慢网下不卡死交互），
-      // 避免“先显示上一张 / 空白闪一下”的延迟
-      try {
-        await Promise.race([
-          lbImg.decode(),
-          new Promise(resolve => setTimeout(resolve, 600)),
-        ]);
-      } catch {
-        // 解码失败时直接显示
-      }
-      if (seq !== openSeq) return;
-
-      // 淡入新图
-      lbImg.style.opacity = "1";
-
-      if (lbCaption) lbCaption.textContent = item.alt;
-      if (lbCounter)
-        lbCounter.textContent = `${current + 1} / ${currentImages.length}`;
-      resetTransform();
-
-      if (!reduceMotion && stage && direction !== 0) {
-        stage.classList.remove("slide-in-left", "slide-in-right");
-        void stage.offsetWidth; // 强制回流，保证动画可重复触发
-        stage.classList.add(direction > 0 ? "slide-in-right" : "slide-in-left");
-      }
-
-      // 首图隐藏“上一张”，尾图隐藏“下一张”（与画廊灯箱一致）
-      if (prevBtn)
-        prevBtn.style.visibility = current === 0 ? "hidden" : "visible";
-      if (nextBtn)
-        nextBtn.style.visibility =
-          current === currentImages.length - 1 ? "hidden" : "visible";
-
-      if (!lb.open) lb.showModal();
-      setScrollLock(true);
-    }
 
     // 打开某张卡片的灯箱（startIdx 为该卡片内的图片下标）
     function openCard(card: HTMLElement | null, startIdx: number) {
       const images = getCardImages(card);
       if (!images) return;
-      currentImages = images;
       // 预热本卡片全部图片（含隐藏图），后续切换/查看时缓存命中、几乎无延迟
-      for (const img of images) preloadImage(img.src);
-      current = Math.max(0, Math.min(startIdx, images.length - 1));
-      open(current);
+      controller.setItems(images, { preloadAll: true, startIndex: startIdx });
+      void controller.open(startIdx);
     }
-
-    function close() {
-      // 重置为隐藏态，下次打开时从透明度 0 开始，杜绝旧帧残留
-      lbImg.style.opacity = "0";
-      lb.close();
-      setScrollLock(false);
-    }
-
-    lb.addEventListener("close", () => setScrollLock(false), { signal });
-    document.addEventListener("astro:before-swap", () => setScrollLock(false), {
-      signal,
-    });
 
     // 按卡片绑定：图片按钮与「+N」角标格只打开本卡片的灯箱
     document
       .querySelectorAll<HTMLElement>("[data-moment-card]")
       .forEach(card => {
-        const imgBtns = Array.from(
-          card.querySelectorAll<HTMLButtonElement>("[data-moment-img]")
-        );
-        imgBtns.forEach((btn, idx) => {
-          btn.addEventListener("click", () => openCard(card, idx), { signal });
-        });
         card
-          .querySelectorAll<HTMLButtonElement>("[data-moment-more]")
-          .forEach(btn => {
-            btn.addEventListener("click", () => openCard(card, 0), {
+          .querySelectorAll<HTMLButtonElement>("[data-moment-img]")
+          .forEach((btn, idx) => {
+            btn.addEventListener("click", () => openCard(card, idx), {
               signal,
             });
           });
+        card
+          .querySelectorAll<HTMLButtonElement>("[data-moment-more]")
+          .forEach(btn => {
+            btn.addEventListener("click", () => openCard(card, 0), { signal });
+          });
       });
-
-    // 灯箱控制按钮
-    document
-      .getElementById("moment-lightbox-close")
-      ?.addEventListener("click", close, { signal });
-    document
-      .getElementById("moment-lightbox-prev")
-      ?.addEventListener("click", () => open(current - 1), { signal });
-    document
-      .getElementById("moment-lightbox-next")
-      ?.addEventListener("click", () => open(current + 1), { signal });
-    document
-      .getElementById("moment-lightbox-zoom-in")
-      ?.addEventListener("click", () => zoomBy(1.5), { signal });
-    document
-      .getElementById("moment-lightbox-zoom-out")
-      ?.addEventListener("click", () => zoomBy(1 / 1.5), { signal });
-    document
-      .getElementById("moment-lightbox-reset")
-      ?.addEventListener("click", resetTransform, { signal });
-    document
-      .getElementById("moment-lightbox-rotate")
-      ?.addEventListener("click", rotate, { signal });
-
-    // 手势（滚轮 / 双指 / 双击 / 滑动）由 attachLightboxGestures 统一绑定
-
-    // 点击背景关闭
-    lb.addEventListener(
-      "click",
-      e => {
-        const target = e.target;
-        if (
-          target === lb ||
-          (target instanceof HTMLElement &&
-            (target.classList.contains("lightbox-main") ||
-              target.classList.contains("lightbox-figure") ||
-              target.classList.contains("lightbox-stage")))
-        ) {
-          close();
-        }
-      },
-      { signal }
-    );
-
-    // 键盘控制——仅在灯箱打开时生效
-    document.addEventListener(
-      "keydown",
-      e => {
-        if (!lb.open) return;
-        const key = e.key.toLowerCase();
-        if (
-          ![
-            "escape",
-            "arrowleft",
-            "arrowright",
-            "+",
-            "=",
-            "-",
-            "_",
-            "0",
-            "r",
-          ].includes(key)
-        ) {
-          return;
-        }
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        if (key === "escape") close();
-        if (key === "arrowleft") open(current - 1);
-        if (key === "arrowright") open(current + 1);
-        if (key === "+" || key === "=") zoomBy(1.25);
-        if (key === "-" || key === "_") zoomBy(1 / 1.25);
-        if (key === "0") resetTransform();
-        if (key === "r") rotate();
-      },
-      { signal }
-    );
   }
 
   initMomentLightbox();

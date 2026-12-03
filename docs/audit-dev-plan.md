@@ -11,7 +11,7 @@
 
 - **P0 必须修复**：`12 / 12`
 - **P1 建议优化**：`10 / 11`
-- **P2 可选增强**：`0 / 6`
+- **P2 可选增强**：`1 / 6`
 
 ### 通用验收基线（每项完成前必跑）
 1. `pnpm run lint` 退出码 `0`
@@ -642,11 +642,16 @@
 
 ## 🟢 P2 — 可选增强（长期演进与体验升级）
 
-### - [ ] P2-01｜将 4 处 Lightbox 脚本收口为统一共享控制器 `lightboxController.ts`
+### - [x] P2-01｜将 4 处 Lightbox 脚本收口为统一共享控制器 `lightboxController.ts`
 - **对应审计项**：`6. 建议 2`
 - **涉及文件**：新增 `src/utils/lightboxController.ts`，精简 `PostLightbox.astro`、`MomentLightbox.astro`、`GalleryEmbed.astro`、`galleries/[gallery].astro`。
 - **测试与验收标准**：4 处灯箱开合/切图/缩放/旋转/键盘/滚动锁/View Transitions 全量手测通过，代码量明显缩减，`pnpm run lint && pnpm run build` 通过。
-- **完成记录**：_待执行_
+- **完成记录**：
+  - 2026-12-03：新增 `src/utils/lightboxController.ts`（278 行），统一承载：滚动锁、decode 等待（带 600ms 超时）、切图动画、首/尾隐藏上一张/下一张、预加载相邻图、控制按钮、背景点击关闭、键盘、`astro:before-swap` 解锁与 `AbortSignal` 清理；手势仍复用 `attachLightboxGestures`，`largestSrc()` 也一并收口。
+  - 四个调用方只保留「图片来源 + 触发器」：`PostLightbox.astro`（80→62 行）、`MomentLightbox.astro`（287→82 行，`fade`/`alwaysDecode` 开关保留）、`GalleryEmbed.astro`（632→419 行）、`galleries/[gallery].astro`（814→616 行）。灯箱相关脚本合计减少约 550 行。
+  - 差异点：画廊内嵌灯箱此前不会在首/尾隐藏上一张/下一张，现与另三处统一；Moments 换卡片时用 `startIndex` 保持「首帧不播切图动画」的旧行为。
+  - 验证：`pnpm exec astro check` 0 error / 0 warning / 0 hint，`pnpm run build` 通过（Pagefind 84 页），`pnpm run lint` 与改动文件 Prettier 检查均 `0`。
+  - 未做：按会话约定没有驱动真实浏览器逐项点击四处灯箱（开合/缩放/旋转/滑动/View Transitions），建议发布前人工过一遍文章图、Moments、画廊内嵌与画廊详情页。
 
 ---
 
