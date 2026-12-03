@@ -28,7 +28,20 @@ const shouldRender = enabled && !missingConfig;
             <div class="h-px flex-1 bg-linear-to-r from-accent/20 to-transparent" />
           </div>
 
-          <div id="giscus-container" class="giscus" />
+          <div
+            id="giscus-container"
+            class="giscus"
+            data-repo={giscus.repo}
+            data-repo-id={giscus.repoId}
+            data-category={giscus.category}
+            data-category-id={giscus.categoryId}
+            data-mapping={giscus.mapping}
+            data-strict={giscus.strict}
+            data-reactions-enabled={giscus.reactionsEnabled}
+            data-emit-metadata={giscus.emitMetadata}
+            data-input-position={giscus.inputPosition}
+            data-lang={giscus.lang}
+          />
         </div>
       </div>
     </section>
@@ -66,17 +79,37 @@ const shouldRender = enabled && !missingConfig;
   )
 }
 
-<script is:inline define:vars={{ giscus }}>
-  let cleanup = null;
+<script>
+  let cleanup: AbortController | null = null;
 
   function initComments() {
-    // Clean up previous listeners on view transitions navigation
-    if (cleanup) cleanup.abort();
+    const container = document.getElementById("giscus-container");
+    if (!container || container.dataset.giscusReady) return;
+
+    cleanup?.abort();
     cleanup = new AbortController();
     const { signal } = cleanup;
 
-    const container = document.getElementById("giscus-container");
-    if (!container || container.dataset.giscusReady) return;
+    const config = {
+      repo: container.dataset.repo,
+      repoId: container.dataset.repoId,
+      category: container.dataset.category,
+      categoryId: container.dataset.categoryId,
+      mapping: container.dataset.mapping,
+      strict: container.dataset.strict,
+      reactionsEnabled: container.dataset.reactionsEnabled,
+      emitMetadata: container.dataset.emitMetadata,
+      inputPosition: container.dataset.inputPosition,
+      lang: container.dataset.lang,
+    };
+    if (
+      !config.repo ||
+      !config.repoId ||
+      !config.category ||
+      !config.categoryId
+    ) {
+      return;
+    }
     container.dataset.giscusReady = "true";
 
     // Giscus only accepts https:// custom theme URLs, so dev/preview
@@ -102,16 +135,16 @@ const shouldRender = enabled && !missingConfig;
     script.src = "https://giscus.app/client.js";
     script.async = true;
     script.crossOrigin = "anonymous";
-    script.dataset.repo = giscus.repo;
-    script.dataset.repoId = giscus.repoId;
-    script.dataset.category = giscus.category;
-    script.dataset.categoryId = giscus.categoryId;
-    script.dataset.mapping = giscus.mapping;
-    script.dataset.strict = giscus.strict;
-    script.dataset.reactionsEnabled = giscus.reactionsEnabled;
-    script.dataset.emitMetadata = giscus.emitMetadata;
-    script.dataset.inputPosition = giscus.inputPosition;
-    script.dataset.lang = giscus.lang;
+    script.dataset.repo = config.repo;
+    script.dataset.repoId = config.repoId;
+    script.dataset.category = config.category;
+    script.dataset.categoryId = config.categoryId;
+    script.dataset.mapping = config.mapping;
+    script.dataset.strict = config.strict;
+    script.dataset.reactionsEnabled = config.reactionsEnabled;
+    script.dataset.emitMetadata = config.emitMetadata;
+    script.dataset.inputPosition = config.inputPosition;
+    script.dataset.lang = config.lang;
     script.dataset.loading = "lazy";
     script.dataset.theme = currentTheme();
     container.appendChild(script);
@@ -122,7 +155,7 @@ const shouldRender = enabled && !missingConfig;
     const syncTheme = () => {
       const theme = currentTheme();
       script.dataset.theme = theme;
-      const iframe = container.querySelector(
+      const iframe = container.querySelector<HTMLIFrameElement>(
         'iframe.giscus-frame, iframe[src*="giscus"]'
       );
       if (iframe?.contentWindow) {
@@ -132,8 +165,11 @@ const shouldRender = enabled && !missingConfig;
         );
       }
       // Keep a fallback for setups where the react-style API is available
-      if (window.giscus?.setConfig) {
-        window.giscus.setConfig({ theme });
+      const giscusWindow = window as Window & {
+        giscus?: { setConfig?: (config: { theme: string }) => void };
+      };
+      if (giscusWindow.giscus?.setConfig) {
+        giscusWindow.giscus.setConfig({ theme });
       }
     };
 
@@ -149,15 +185,15 @@ const shouldRender = enabled && !missingConfig;
     // Push the current theme as soon as the iframe appears (and again once it
     // finishes loading) so the switch applies without a refresh.
     const containerObserver = new MutationObserver(() => {
-      const iframe = container.querySelector(
+      const iframe = container.querySelector<HTMLIFrameElement>(
         'iframe.giscus-frame, iframe[src*="giscus"]'
       );
       if (!iframe) return;
       if (!iframe.dataset.themeSynced) {
         iframe.dataset.themeSynced = "true";
         syncTheme();
+        iframe.addEventListener("load", syncTheme, { once: true, signal });
       }
-      iframe.addEventListener("load", syncTheme, { once: true });
     });
     containerObserver.observe(container, { childList: true, subtree: true });
 

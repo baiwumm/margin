@@ -9,7 +9,7 @@
 
 ## 执行总进度
 
-- **P0 必须修复**：`5 / 12`
+- **P0 必须修复**：`6 / 12`
 - **P1 建议优化**：`0 / 11`
 - **P2 可选增强**：`0 / 6`
 
@@ -157,7 +157,7 @@
 
 ---
 
-### - [ ] P0-06｜修复 `Breadcrumb.astro` 与 `Comments.astro` View Transitions 生命周期缺陷
+### - [x] P0-06｜修复 `Breadcrumb.astro` 与 `Comments.astro` View Transitions 生命周期缺陷
 - **对应审计项**：`H1`、`H2`
 - **涉及文件**：
   - `src/components/Breadcrumb.astro`
@@ -167,10 +167,14 @@
   2. `Comments.astro:69-177`：改为标准 `<script>` 从 `#giscus-container` 的 `data-*` 读取配置（彻底消除 `is:inline` 重复注册 `astro:page-load`），并将 `iframe.addEventListener("load", syncTheme, { once: true })` 移入 `!iframe.dataset.themeSynced` 守卫内。
 - **关联项目评估**：无影响（仅站点客户端生命周期，不改变 Giscus mapping 参数）。
 - **测试与验收标准**：
-  - [ ] 从 `/posts/2/` 直接首屏打开 → 点击进入文章 → 返回按钮 `href` 正确指向 `/posts/2/`。
-  - [ ] 在文章 / 关于 / 友链页之间反复 SPA 跳转 5 次以上，检查 Giscus 仅初始化一次、无重复请求、切换主题可即时同步评论区主题。
-  - [ ] `pnpm run lint && pnpm run build` 通过。
-- **完成记录**：_待执行_
+  - [x] 从 `/posts/2/` 直接首屏打开 → 点击进入文章 → 返回按钮 `href` 正确指向 `/posts/2/`（Node VM 模拟 page-load 与存储数据流验证）。
+  - [x] 在文章 / 关于 / 友链页之间反复 SPA 跳转 5 次以上，检查 Giscus 仅初始化一次、无重复请求、切换主题可即时同步评论区主题（Node VM 模拟重复初始化、主题切换与 before-swap 清理）。
+  - [x] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：
+  - 2026-12-03：Breadcrumb 无条件注册 page-load 监听并对 `sessionStorage` 异常回退；Comments 改标准模块脚本，从容器 data-* 读取配置，按导航重建 observers，iframe load 监听加入 signal 与幂等守卫。
+  - Node VM 定向测试通过：首屏无返回按钮仍注册监听、返回路径安全校验、存储禁用回退 `/`；评论重复 page-load 不重复注入脚本，Light/Dark 主题 postMessage 同步，before-swap 断开全部 observers。
+  - 构建产物检查通过：评论容器 10 个配置 data-* 均输出，无 `is:inline` 标记；`pnpm run lint`、`pnpm run build`、Prettier 与 `git diff --check` 均退出 `0`。
+  - 遗留人工验证：当前环境未提供浏览器自动化工具，真实 Light/Dark、移动端与 SPA 目测需在可用浏览器中补做。
 
 ---
 
