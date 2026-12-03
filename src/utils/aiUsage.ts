@@ -230,7 +230,8 @@ const loadSnapshot = async (): Promise<AiUsageSnapshot | null> => {
   const cached = readCache();
   const origin = getAiUsageOrigin();
   const token = getEnv("TOKEN_USAGE_PAGE_TOKEN").trim();
-  const syncDisabled = getEnv("TOKEN_USAGE_SYNC").trim().toLowerCase() === "off";
+  const syncDisabled =
+    getEnv("TOKEN_USAGE_SYNC").trim().toLowerCase() === "off";
 
   if (syncDisabled || !origin || !token) return cached?.snapshot ?? null;
 

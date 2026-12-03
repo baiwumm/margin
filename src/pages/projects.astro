@@ -14,8 +14,12 @@ if (!SITE.showProjects) {
   return Astro.redirect("/404");
 }
 
-const { projects: effectiveProjects, unmatched, accountStars, joinedAt } =
-  await getProjectStats(projects);
+const {
+  projects: effectiveProjects,
+  unmatched,
+  accountStars,
+  joinedAt,
+} = await getProjectStats(projects);
 const featuredProjects = effectiveProjects.filter(({ featured }) => featured);
 const regularProjects = effectiveProjects.filter(({ featured }) => !featured);
 const totalProjects = effectiveProjects.length;
@@ -74,13 +78,17 @@ if (joinedAt) {
           我的开源项目与作品。
         </p>
         <div class="mt-4 flex flex-wrap items-center gap-2">
-          {accountStars ? (
-            <span class="hero-badge">{accountStars} Stars</span>
-          ) : null}
+          {
+            accountStars ? (
+              <span class="hero-badge">{accountStars} Stars</span>
+            ) : null
+          }
           <span class="hero-badge">{totalProjects} 个开源项目</span>
-          {joinedLabel && (
-            <span class="hero-badge">加入 GitHub {joinedLabel}</span>
-          )}
+          {
+            joinedLabel && (
+              <span class="hero-badge">加入 GitHub {joinedLabel}</span>
+            )
+          }
         </div>
       </div>
     </div>

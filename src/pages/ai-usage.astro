@@ -101,7 +101,9 @@ const trendPoints = series.map((tokens, index) => {
   return {
     x: Number(((index / Math.max(1, series.length - 1)) * 100).toFixed(2)),
     y: Number((((CHART_H - 3 - value) / CHART_H) * 100).toFixed(2)),
-    day: snapshot ? shiftDay(snapshot.fetchedAt, index - (series.length - 1)) : "",
+    day: snapshot
+      ? shiftDay(snapshot.fetchedAt, index - (series.length - 1))
+      : "",
     tokens,
   };
 });
@@ -143,8 +145,12 @@ const areaPoints = `0,${CHART_H} ${linePoints} ${CHART_W},${CHART_H}`;
                 我这一年和 AI 一起写了多少代码。
               </p>
               <div class="mt-4 flex flex-wrap items-center gap-2">
-                <span class="hero-badge">{snapshot.meta.modelCount} 个模型</span>
-                <span class="hero-badge">{snapshot.meta.sourceCount} 个 Agent</span>
+                <span class="hero-badge">
+                  {snapshot.meta.modelCount} 个模型
+                </span>
+                <span class="hero-badge">
+                  {snapshot.meta.sourceCount} 个 Agent
+                </span>
                 <span class="hero-badge">
                   更新于 {formatDay(snapshot.fetchedAt)}
                 </span>
@@ -180,7 +186,7 @@ const areaPoints = `0,${CHART_H} ${linePoints} ${CHART_W},${CHART_H}`;
           <section class="mt-4 rounded-2xl border border-border/25 bg-muted/10 p-4 backdrop-blur-sm sm:p-5">
             <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
               <h2 class="font-firacode text-sm font-semibold">近一年用量</h2>
-              <span class="text-xs tabular-nums text-foreground/45">
+              <span class="text-xs text-foreground/45 tabular-nums">
                 {snapshot.heatmap.from} → {snapshot.heatmap.to}
               </span>
             </div>
@@ -204,7 +210,7 @@ const areaPoints = `0,${CHART_H} ${linePoints} ${CHART_W},${CHART_H}`;
                           {agent.label}
                         </span>
                       </span>
-                      <span class="shrink-0 text-xs tabular-nums text-foreground/50">
+                      <span class="shrink-0 text-xs text-foreground/50 tabular-nums">
                         {formatTokens(agent.tokens)} ·{" "}
                         {(agent.share * 100).toFixed(1)}%
                       </span>
@@ -231,7 +237,7 @@ const areaPoints = `0,${CHART_H} ${linePoints} ${CHART_W},${CHART_H}`;
                           {model.label}
                         </span>
                       </span>
-                      <span class="shrink-0 text-xs tabular-nums text-foreground/50">
+                      <span class="shrink-0 text-xs text-foreground/50 tabular-nums">
                         {formatTokens(model.tokens)}
                       </span>
                     </div>
@@ -247,62 +253,60 @@ const areaPoints = `0,${CHART_H} ${linePoints} ${CHART_W},${CHART_H}`;
           </div>
 
           {/* 最近 30 天（悬停显示当天日期与用量） */}
-          {
-            series.length > 1 && (
-              <section class="mt-4 rounded-2xl border border-border/25 bg-muted/10 p-4 backdrop-blur-sm sm:p-5">
-                <div class="flex flex-wrap items-baseline justify-between gap-2">
-                  <h2 class="font-firacode text-sm font-semibold">最近 30 天</h2>
-                  <span class="text-xs tabular-nums text-foreground/45">
-                    峰值 {formatTokens(seriesMax)}
-                  </span>
-                </div>
-                <div
-                  class="relative mt-9 h-20"
-                  data-ai-trend-chart
-                  data-points={JSON.stringify(trendPoints)}
+          {series.length > 1 && (
+            <section class="mt-4 rounded-2xl border border-border/25 bg-muted/10 p-4 backdrop-blur-sm sm:p-5">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 class="font-firacode text-sm font-semibold">最近 30 天</h2>
+                <span class="text-xs text-foreground/45 tabular-nums">
+                  峰值 {formatTokens(seriesMax)}
+                </span>
+              </div>
+              <div
+                class="relative mt-9 h-20"
+                data-ai-trend-chart
+                data-points={JSON.stringify(trendPoints)}
+              >
+                <svg
+                  class="h-full w-full text-accent"
+                  viewBox={`0 0 ${CHART_W} ${CHART_H}`}
+                  preserveAspectRatio="none"
+                  role="img"
+                  aria-label="最近 30 天每日 token 用量趋势"
                 >
-                  <svg
-                    class="h-full w-full text-accent"
-                    viewBox={`0 0 ${CHART_W} ${CHART_H}`}
-                    preserveAspectRatio="none"
-                    role="img"
-                    aria-label="最近 30 天每日 token 用量趋势"
-                  >
-                    <polygon
-                      points={areaPoints}
-                      fill="currentColor"
-                      opacity="0.12"
-                    />
-                    <polyline
-                      points={linePoints}
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linejoin="round"
-                      stroke-linecap="round"
-                      vector-effect="non-scaling-stroke"
-                    />
-                  </svg>
-                  <span
-                    class="ai-trend-guide"
-                    data-ai-trend-guide
-                    aria-hidden="true"
+                  <polygon
+                    points={areaPoints}
+                    fill="currentColor"
+                    opacity="0.12"
                   />
-                  <span
-                    class="ai-trend-dot"
-                    data-ai-trend-dot
-                    aria-hidden="true"
+                  <polyline
+                    points={linePoints}
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linejoin="round"
+                    stroke-linecap="round"
+                    vector-effect="non-scaling-stroke"
                   />
-                  <div
-                    class="ai-trend-tip"
-                    data-ai-trend-tip
-                    role="tooltip"
-                    aria-hidden="true"
-                  />
-                </div>
-              </section>
-            )
-          }
+                </svg>
+                <span
+                  class="ai-trend-guide"
+                  data-ai-trend-guide
+                  aria-hidden="true"
+                />
+                <span
+                  class="ai-trend-dot"
+                  data-ai-trend-dot
+                  aria-hidden="true"
+                />
+                <div
+                  class="ai-trend-tip"
+                  data-ai-trend-tip
+                  role="tooltip"
+                  aria-hidden="true"
+                />
+              </div>
+            </section>
+          )}
 
           <p class="mt-6 text-center text-xs text-foreground/45">
             数据来自{" "}
@@ -317,7 +321,8 @@ const areaPoints = `0,${CHART_H} ${linePoints} ${CHART_W},${CHART_H}`;
               </a>
             ) : (
               "token-usage"
-            )}（自托管统计）· 仅公开聚合数字 · 排行按全时段 token 总量各取前 5
+            )}
+            （自托管统计）· 仅公开聚合数字 · 排行按全时段 token 总量各取前 5
           </p>
         </>
       ) : (
@@ -388,9 +393,7 @@ const areaPoints = `0,${CHART_H} ${linePoints} ${CHART_W},${CHART_H}`;
     trendCleanup = new AbortController();
     const { signal } = trendCleanup;
 
-    const chart = document.querySelector<HTMLElement>(
-      "[data-ai-trend-chart]"
-    );
+    const chart = document.querySelector<HTMLElement>("[data-ai-trend-chart]");
     if (!chart) return;
 
     const tip = chart.querySelector<HTMLElement>("[data-ai-trend-tip]");

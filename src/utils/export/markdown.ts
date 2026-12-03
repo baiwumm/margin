@@ -68,7 +68,10 @@ interface RendererResult {
 }
 
 interface SiteRenderer {
-  render: (content: string, opts?: { fileURL?: URL }) => Promise<RendererResult>;
+  render: (
+    content: string,
+    opts?: { fileURL?: URL }
+  ) => Promise<RendererResult>;
 }
 
 let rendererPromise: Promise<SiteRenderer> | null = null;
@@ -260,9 +263,14 @@ function linkCardBlock(before: MdNode): Block | null {
   if (!card) return null;
   const { url, note, overrideTitle, overrideDescription } = card;
   const internal = isInternalUrl(url);
-  const tdk = internal ? localTdkMap.get(normalizeInternalPath(url)) : undefined;
+  const tdk = internal
+    ? localTdkMap.get(normalizeInternalPath(url))
+    : undefined;
   const title =
-    overrideTitle ?? (tdk?.draft === "true" ? undefined : tdk?.title) ?? note ?? getDomain(url);
+    overrideTitle ??
+    (tdk?.draft === "true" ? undefined : tdk?.title) ??
+    note ??
+    getDomain(url);
   const desc =
     overrideDescription ??
     (tdk?.draft === "true" ? undefined : tdk?.description) ??
@@ -383,13 +391,27 @@ function buildInline(
         if (node.value) out.push({ t: "text", v: node.value, ...flags });
         break;
       case "strong":
-        out.push(...buildInline(node.children ?? [], { ...flags, bold: true }, onImage));
+        out.push(
+          ...buildInline(node.children ?? [], { ...flags, bold: true }, onImage)
+        );
         break;
       case "emphasis":
-        out.push(...buildInline(node.children ?? [], { ...flags, italic: true }, onImage));
+        out.push(
+          ...buildInline(
+            node.children ?? [],
+            { ...flags, italic: true },
+            onImage
+          )
+        );
         break;
       case "delete":
-        out.push(...buildInline(node.children ?? [], { ...flags, strike: true }, onImage));
+        out.push(
+          ...buildInline(
+            node.children ?? [],
+            { ...flags, strike: true },
+            onImage
+          )
+        );
         break;
       case "inlineCode":
         if (node.value) out.push({ t: "code", v: node.value, ...flags });
@@ -451,7 +473,10 @@ export async function toBlocks(
     fileURL: pathToFileURL(join(process.cwd(), filePath)),
   });
   const root = state.root as MdNode | null;
-  if (!root) throw new Error("[mp-export] markdown 渲染未捕获 AST（captureAfter 未执行）");
+  if (!root)
+    throw new Error(
+      "[mp-export] markdown 渲染未捕获 AST（captureAfter 未执行）"
+    );
 
   const headings = result.metadata.headings ?? [];
   const pres = parsePreBlocks(result.code);
@@ -487,7 +512,11 @@ export async function toBlocks(
     try {
       const index = await resolveImage(globKey);
       assets++;
-      blocks.push({ t: "img", a: index, ...(node.alt ? { alt: node.alt } : {}) });
+      blocks.push({
+        t: "img",
+        a: index,
+        ...(node.alt ? { alt: node.alt } : {}),
+      });
     } catch (error) {
       unknownCount++;
       warnBuild(`${filePath} 图片解析失败 ${raw}：${String(error)}`);
@@ -513,12 +542,14 @@ export async function toBlocks(
         const collectHtml = (current: MdNode) => {
           if (current.type === "html") {
             htmlNodes.push(current);
-          return;
-        }
+            return;
+          }
           for (const child of current.children ?? []) collectHtml(child);
         };
         collectHtml(node);
-        const inline = buildInline(node.children ?? [], {}, img => images.push(img));
+        const inline = buildInline(node.children ?? [], {}, img =>
+          images.push(img)
+        );
         if (inline.length > 0) blocks.push({ t: "p", i: inline });
         for (const img of images) await pushImageBlock(img);
         for (const html of htmlNodes) {
@@ -538,7 +569,10 @@ export async function toBlocks(
       }
       case "code": {
         const pre = pres[preCursor++];
-        if (!pre) throw new Error(`[mp-export] ${filePath} 代码块 HTML 与 AST 数量不齐（shiki 管线漂移）`);
+        if (!pre)
+          throw new Error(
+            `[mp-export] ${filePath} 代码块 HTML 与 AST 数量不齐（shiki 管线漂移）`
+          );
         const meta = node.meta ?? "";
         const fileMatch = /(?:^|\s)file=(?:"([^"]*)"|'([^']*)'|(\S+))/.exec(
           meta
@@ -591,7 +625,9 @@ export async function toBlocks(
       case "table": {
         const rows = node.children ?? [];
         const cells = (row: MdNode) =>
-          (row.children ?? []).map(c => buildInline(c.children ?? [], {}, () => {}));
+          (row.children ?? []).map(c =>
+            buildInline(c.children ?? [], {}, () => {})
+          );
         blocks.push({
           t: "table",
           head: rows[0] ? cells(rows[0]) : [],
@@ -605,10 +641,10 @@ export async function toBlocks(
       case "html": {
         const raw = node.value ?? "";
         const directive = parseExportSentinel(raw);
-          if (directive) {
-            blocks.push(directive);
-            return;
-          }
+        if (directive) {
+          blocks.push(directive);
+          return;
+        }
         pushUnknown(raw, "未识别 HTML/JSX 节点");
         return;
       }
@@ -624,7 +660,9 @@ export async function toBlocks(
         const text = node.value ?? "";
         if (text.trim()) {
           unknownCount++;
-          warnBuild(`${filePath} 未识别节点 ${node.type}：${text.slice(0, 60)}`);
+          warnBuild(
+            `${filePath} 未识别节点 ${node.type}：${text.slice(0, 60)}`
+          );
           blocks.push({ t: "unknown", raw: text });
         }
         return;

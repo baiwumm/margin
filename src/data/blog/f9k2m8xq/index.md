@@ -16,12 +16,12 @@ draft: false
 
 最有性价比的是这个正在进行的活动：MiniMax 和 GMI Cloud 合作，从 2026 年 8 月 24 日到 9 月 6 日，14 天内免费开放四款模型：
 
-| 模型 | 类型 | 说明 |
-| --- | --- | --- |
-| MiniMax M3 | 文本 / 推理 | 面向长周期 agentic 任务的前沿推理模型 |
-| MiniMax M2.7 | 文本 / Agent | 面向 Agent 和编程工具的快速推理 |
-| MiniMax Speech 2.8 | 语音 | 文本转语音与声音克隆 |
-| MiniMax Music 3.0 | 音乐 | 单个提示词生成完整曲目 |
+| 模型               | 类型         | 说明                                  |
+| ------------------ | ------------ | ------------------------------------- |
+| MiniMax M3         | 文本 / 推理  | 面向长周期 agentic 任务的前沿推理模型 |
+| MiniMax M2.7       | 文本 / Agent | 面向 Agent 和编程工具的快速推理       |
+| MiniMax Speech 2.8 | 语音         | 文本转语音与声音克隆                  |
+| MiniMax Music 3.0  | 音乐         | 单个提示词生成完整曲目                |
 
 注意视频模型 H3 **不在免费范围内**，仍按标准价格计费。
 
@@ -104,18 +104,18 @@ opencode 自家的模型网关 [Zen](https://opencode.ai/docs/zen/) 有专门的
 
 以上渠道之外，还有一批长期存在的免费 API 层。它们都是 OpenAI 兼容格式，配到 CCR、opencode 的 provider 或 Cline 里就能当模型后端用：
 
-| 渠道 | 免费额度 | 可用模型 | 官方链接 |
-| --- | --- | --- | --- |
-| OpenRouter `:free` | 20 RPM；50 次/天（充值满 $10 升到 1000 次/天） | 免费模型只剩 7 个左右，大幅缩水 | [openrouter.ai/models](https://openrouter.ai/models?max_price=0) |
-| Groq | 永久免费层，30 RPM / 6000 TPM | Llama 4 系列、Llama 3.3 70B、DeepSeek R1 Distill | [console.groq.com](https://console.groq.com/) |
-| Google AI Studio | 免费层无需信用卡 | Gemini 3.1 Flash（15 RPM）、Flash-Lite（30 RPM） | [aistudio.google.com](https://aistudio.google.com/) |
-| NVIDIA NIM | 约 1000 credits，可在个人资料页申请追加 | Kimi、GLM、Llama 等 100+ 模型 | [build.nvidia.com](https://build.nvidia.com/) |
-| Cloudflare Workers AI | 每天 10,000 neurons | gpt-oss-120b、DeepSeek 蒸馏版、Llama 3.3 70B | [developers.cloudflare.com/workers-ai](https://developers.cloudflare.com/workers-ai/) |
-| Cerebras | 注册送 $5 credits | 主打极速推理 | [cloud.cerebras.ai](https://cloud.cerebras.ai/) |
-| Mistral | 免费层 1 RPM，全模型可用 | 欧洲阵营代表 | [console.mistral.ai](https://console.mistral.ai/) |
-| 智谱 | GLM-4-Flash 永久免费 | 国内直连 | [open.bigmodel.cn](https://open.bigmodel.cn/) |
-| 硅基流动 | 十余个小模型免费 + ¥14 注册金 | 国内直连，Qwen / DeepSeek 系 | [siliconflow.cn](https://siliconflow.cn/) |
-| DeepSeek | 注册赠送额度；V3 / R1 有 50 次/天免费档 | 国内直连，价格便宜适合兜底 | [platform.deepseek.com](https://platform.deepseek.com/) |
+| 渠道                  | 免费额度                                       | 可用模型                                         | 官方链接                                                                              |
+| --------------------- | ---------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| OpenRouter `:free`    | 20 RPM；50 次/天（充值满 $10 升到 1000 次/天） | 免费模型只剩 7 个左右，大幅缩水                  | [openrouter.ai/models](https://openrouter.ai/models?max_price=0)                      |
+| Groq                  | 永久免费层，30 RPM / 6000 TPM                  | Llama 4 系列、Llama 3.3 70B、DeepSeek R1 Distill | [console.groq.com](https://console.groq.com/)                                         |
+| Google AI Studio      | 免费层无需信用卡                               | Gemini 3.1 Flash（15 RPM）、Flash-Lite（30 RPM） | [aistudio.google.com](https://aistudio.google.com/)                                   |
+| NVIDIA NIM            | 约 1000 credits，可在个人资料页申请追加        | Kimi、GLM、Llama 等 100+ 模型                    | [build.nvidia.com](https://build.nvidia.com/)                                         |
+| Cloudflare Workers AI | 每天 10,000 neurons                            | gpt-oss-120b、DeepSeek 蒸馏版、Llama 3.3 70B     | [developers.cloudflare.com/workers-ai](https://developers.cloudflare.com/workers-ai/) |
+| Cerebras              | 注册送 $5 credits                              | 主打极速推理                                     | [cloud.cerebras.ai](https://cloud.cerebras.ai/)                                       |
+| Mistral               | 免费层 1 RPM，全模型可用                       | 欧洲阵营代表                                     | [console.mistral.ai](https://console.mistral.ai/)                                     |
+| 智谱                  | GLM-4-Flash 永久免费                           | 国内直连                                         | [open.bigmodel.cn](https://open.bigmodel.cn/)                                         |
+| 硅基流动              | 十余个小模型免费 + ¥14 注册金                  | 国内直连，Qwen / DeepSeek 系                     | [siliconflow.cn](https://siliconflow.cn/)                                             |
+| DeepSeek              | 注册赠送额度；V3 / R1 有 50 次/天免费档        | 国内直连，价格便宜适合兜底                       | [platform.deepseek.com](https://platform.deepseek.com/)                               |
 
 国内渠道的优势是直连稳定，海外渠道的优势是模型阵容更强。CCR 的好处这时候就体现出来了：换免费源只需要在网关里加一个供应商，Claude Code 本身一行都不用改。
 

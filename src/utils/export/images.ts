@@ -60,10 +60,11 @@ function averageColor(fsPath: string): Promise<string> {
     .resize(1, 1)
     .raw()
     .toBuffer()
-    .then(data =>
-      `#${[data[0], data[1], data[2]]
-        .map(v => v.toString(16).padStart(2, "0"))
-        .join("")}`
+    .then(
+      data =>
+        `#${[data[0], data[1], data[2]]
+          .map(v => v.toString(16).padStart(2, "0"))
+          .join("")}`
     )
     .catch(error => {
       avgColorCache.delete(fsPath);
@@ -136,7 +137,10 @@ function inferKind(globKey: string): AssetKind {
   return "galleryPhoto";
 }
 
-async function buildAssetRef(globKey: string, kind: AssetKind): Promise<AssetRef> {
+async function buildAssetRef(
+  globKey: string,
+  kind: AssetKind
+): Promise<AssetRef> {
   const meta = sourceImages.get(globKey);
   if (!meta) {
     throw new Error(`[mp-export] 图片未在集合 glob 中找到：${globKey}`);

@@ -60,10 +60,10 @@ astro.config.ts     # 站点配置、字体、Shiki、集成
 
 ## 🔤 字体
 
-| 用途                     | 字体                                      |
-| ------------------------ | ----------------------------------------- |
-| 正文 / 代码 / 终端风     | Maple Mono CN（本地子集化，Wotfard 兜底） |
-| OG 图（构建期）          | Wotfard + Maple Mono CN（TTF）            |
+| 用途                 | 字体                                      |
+| -------------------- | ----------------------------------------- |
+| 正文 / 代码 / 终端风 | Maple Mono CN（本地子集化，Wotfard 兜底） |
+| OG 图（构建期）      | Wotfard + Maple Mono CN（TTF）            |
 
 主站与 Giscus 评论共用 `public/giscus/fonts/` 下的字体（由 Layout 内联加载，避免重复请求）；Wotfard 与 OG 构建期 TTF 位于 `src/assets/fonts/`，由 `astro.config.ts` 注册。
 
@@ -114,8 +114,8 @@ MDX 内嵌画廊（无需 import）：
 
 Margin 的微信小程序阅读端（[margin-app](https://github.com/baiwumm/margin-app)），内容与本站同源（构建期导出管线），微信扫码即用。版本两轴独立（小程序 2.x / 站点 v1.x），接口兼容以本站 API v1 契约（`schemaVersion: 1`）为准：
 
-| 微信小程序 | 微信公众号 |
-| --- | --- |
+| 微信小程序                                      | 微信公众号                                               |
+| ----------------------------------------------- | -------------------------------------------------------- |
 | ![微信小程序码](docs/images/miniprogram-qr.jpg) | ![微信公众号二维码](docs/images/official-account-qr.jpg) |
 
 ## 🧩 相关项目

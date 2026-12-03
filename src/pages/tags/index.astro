@@ -74,11 +74,7 @@ const maxCount = Math.max(1, ...tagsWithCount.map(t => t.count));
         tagsWithCount.map(({ tag, tagName, count }) => {
           const intensity = count / maxCount;
           return (
-            <a
-              href={`/tags/${tag}/`}
-              class="tag-card group"
-              data-tag-card
-            >
+            <a href={`/tags/${tag}/`} class="tag-card group" data-tag-card>
               <div class="tag-aurora" data-tag-aurora />
               <div class="tag-border-glow" data-tag-border />
               <div class="tag-content">

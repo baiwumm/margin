@@ -51,9 +51,7 @@ const TOPIC_PRIORITY = [
 
 /** 命中关键字的标签排前，其余排后并保持 GitHub 的字母序。 */
 const topicRank = (topic: string): number => {
-  const index = TOPIC_PRIORITY.findIndex(keyword =>
-    topic.startsWith(keyword)
-  );
+  const index = TOPIC_PRIORITY.findIndex(keyword => topic.startsWith(keyword));
   return index === -1 ? TOPIC_PRIORITY.length : index;
 };
 
@@ -168,7 +166,9 @@ export const getProjectStats = async (
       language: repo.language || undefined,
       stars: repo.stargazers_count,
       forks: repo.forks_count,
-      tags: [...(repo.topics ?? [])].sort((a, b) => topicRank(a) - topicRank(b)),
+      tags: [...(repo.topics ?? [])].sort(
+        (a, b) => topicRank(a) - topicRank(b)
+      ),
       featured: config.featured,
     });
   }

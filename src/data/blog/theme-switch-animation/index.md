@@ -29,11 +29,11 @@ draft: false
 
 按实现归类其实只有三族：
 
-| 族 | 类型 | 蒙版形制 |
-| --- | --- | --- |
-| 中心扩散形状族 | `CIRCLE` `CIRCLE_BLUR` `SQUARE` `DIAMOND` `RECTANGLE` `HEXAGON` `TRIANGLE` `STAR` | SVG data-URI 形状，从触发点 0 尺寸长到覆盖视口 |
-| 条带与格子族 | `BLINDS`（百叶窗）`SCAN`（扫描）`QR_GRID`（方块格子）`CURTAIN`（双开门） | `@property` 注册属性 + 静止蒙版盒子，无触发点，`direction` 控制方向 |
-| 波形与角度族 | `RIPPLE`（水滴涟漪）`CLOCK_SWEEP`（时钟扇形）`FAN`（扇叶旋开） | 同一机制，把触发点写进渐变串作波源 / 轴心 |
+| 族             | 类型                                                                              | 蒙版形制                                                            |
+| -------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| 中心扩散形状族 | `CIRCLE` `CIRCLE_BLUR` `SQUARE` `DIAMOND` `RECTANGLE` `HEXAGON` `TRIANGLE` `STAR` | SVG data-URI 形状，从触发点 0 尺寸长到覆盖视口                      |
+| 条带与格子族   | `BLINDS`（百叶窗）`SCAN`（扫描）`QR_GRID`（方块格子）`CURTAIN`（双开门）          | `@property` 注册属性 + 静止蒙版盒子，无触发点，`direction` 控制方向 |
+| 波形与角度族   | `RIPPLE`（水滴涟漪）`CLOCK_SWEEP`（时钟扇形）`FAN`（扇叶旋开）                    | 同一机制，把触发点写进渐变串作波源 / 轴心                           |
 
 其中 9 个类型还支持 `reverse` 选项把「揭开」整个反过来：新主题从四周显出、向触发点收拢。各类型逐个的动态观感与参数档位，文档站上有完整画廊。
 
@@ -115,26 +115,29 @@ export function runThemeTransition(params: RunThemeTransitionParams): RunThemeTr
 ```ts file=masks.ts
 /** 触发点到视口四角的最大距离 */
 export function getMaxRadiusToCorners(center: Point, viewport: Size): number {
-  const { x, y } = center
-  const { width, height } = viewport
+  const { x, y } = center;
+  const { width, height } = viewport;
   return Math.max(
     Math.hypot(x, y),
     Math.hypot(width - x, y),
     Math.hypot(x, height - y),
-    Math.hypot(width - x, height - y),
-  )
+    Math.hypot(width - x, height - y)
+  );
 }
 
-export function getCircleMaskGeometry(center: Point, viewport: Size): MaskGeometry {
-  const endSize = getMaxRadiusToCorners(center, viewport) * CIRCLE_SIZE_FACTOR  // 2.1
+export function getCircleMaskGeometry(
+  center: Point,
+  viewport: Size
+): MaskGeometry {
+  const endSize = getMaxRadiusToCorners(center, viewport) * CIRCLE_SIZE_FACTOR; // 2.1
   return {
     maskImage: CIRCLE_MASK_IMAGE,
-    startSize: '0px 0px',
+    startSize: "0px 0px",
     startPosition: `${px(center.x)} ${px(center.y)}`,
     endSize: `${px(endSize)} ${px(endSize)}`,
     // 尺寸在长，位置同步往左上偏移一半边长 —— 圆心始终钉在触发点
     endPosition: `${px(center.x - endSize / 2)} ${px(center.y - endSize / 2)}`,
-  }
+  };
 }
 ```
 
@@ -148,26 +151,30 @@ export function getCircleMaskGeometry(center: Point, viewport: Size): MaskGeomet
 搞懂圆形之后，形状族的其余 6 个几何形状基本都是同一个套路：**换蒙版图形，几何计算按形状的内切半径重新推**。中心扩散的形状族全部走同一个函数：
 
 ```ts
-function pinCenterGeometry(maskImage: string, center: Point, endSize: Size): MaskGeometry {
+function pinCenterGeometry(
+  maskImage: string,
+  center: Point,
+  endSize: Size
+): MaskGeometry {
   return {
     maskImage,
-    startSize: '0px 0px',
+    startSize: "0px 0px",
     startPosition: `${px(center.x)} ${px(center.y)}`,
     endSize: `${px(endSize.width)} ${px(endSize.height)}`,
     endPosition: `${px(center.x - endSize.width / 2)} ${px(center.y - endSize.height / 2)}`,
-  }
+  };
 }
 ```
 
 区别只在 `endSize` 怎么算。判断依据是**「蒙版的内切半径必须盖住视口最远角」**，各形状的内切半径与外接半径比例不同，于是系数也不同：
 
-| 类型 | 终点边长 | 依据 |
-| --- | --- | --- |
-| `CIRCLE` / `SQUARE` | `maxRadius × 2.1` / `max(halfW, halfH) × 2 × 1.05` | 5% 余量防末帧缝隙 |
-| `RECTANGLE` | `halfW × 2 × 1.05` 与 `halfH × 2 × 1.05` | 贴合视口宽高比 |
-| `DIAMOND` / `HEXAGON` | `maxRadius × √2 × 1.05 × 2` | 内切半径 = 外接半径 × √2/2（六边形另有 cos30° 富余） |
-| `TRIANGLE` | `maxRadius × 2.2 × 2` | 内切半径 = 外接半径 / 2，自带 10% 余量 |
-| `STAR` | `maxRadius × 2.5 × 2` | 最差方向是内凹谷，半径比 0.42，故 1/0.42 × 1.05 ≈ 2.5 |
+| 类型                  | 终点边长                                           | 依据                                                  |
+| --------------------- | -------------------------------------------------- | ----------------------------------------------------- |
+| `CIRCLE` / `SQUARE`   | `maxRadius × 2.1` / `max(halfW, halfH) × 2 × 1.05` | 5% 余量防末帧缝隙                                     |
+| `RECTANGLE`           | `halfW × 2 × 1.05` 与 `halfH × 2 × 1.05`           | 贴合视口宽高比                                        |
+| `DIAMOND` / `HEXAGON` | `maxRadius × √2 × 1.05 × 2`                        | 内切半径 = 外接半径 × √2/2（六边形另有 cos30° 富余）  |
+| `TRIANGLE`            | `maxRadius × 2.2 × 2`                              | 内切半径 = 外接半径 / 2，自带 10% 余量                |
+| `STAR`                | `maxRadius × 2.5 × 2`                              | 最差方向是内凹谷，半径比 0.42，故 1/0.42 × 1.05 ≈ 2.5 |
 
 这里有一个**故意偏离参考实现**的决定：五角星的外接圆我取了 `2.5 × maxRadius`，而常见实现只取约 `1.45 ×`。原因是它们的蒙版走 `clip-path`，会随转场组一起销毁，末帧角落透出旧主题无所谓；而 mask 在样式移除前是**持续生效**的（`animation-fill-mode: both`），一旦盖不满，用户就会看到四个角残留旧主题。形状好不好看是次要的，盖得住是硬要求。
 
@@ -182,7 +189,7 @@ function pinCenterGeometry(maskImage: string, center: Point, endSize: Size): Mas
 方向怎么判断？在非受控模式下，转场前 `<html>` 的类名就是「当前旧主题」，toggle 之后必为取反；受控模式下外部系统可能写的是 `data-theme` 而不是 class，从类名反推会永远判成「扩散」，所以 `runThemeTransition` 提供了一个显式参数：
 
 ```ts
-const toDark = nextIsDark ?? !hasThemeClass(doc, resolved.darkClassName)
+const toDark = nextIsDark ?? !hasThemeClass(doc, resolved.darkClassName);
 ```
 
 但在「收起」这个方向上，第一版实现翻了车。
@@ -203,9 +210,11 @@ const toDark = nextIsDark ?? !hasThemeClass(doc, resolved.darkClassName)
 
 /* 圆内透明、圆外不透明 —— 视觉上等价于「旧层的暗色圆」，但层序回到 UA 默认 */
 ::view-transition-new(root) {
-  mask-image: radial-gradient(circle at 402px 104px,
+  mask-image: radial-gradient(
+    circle at 402px 104px,
     transparent calc(var(--theme-switch-radius) - 0.5px),
-    #000      calc(var(--theme-switch-radius) + 0.5px));
+    #000 calc(var(--theme-switch-radius) + 0.5px)
+  );
   mask-size: 100% 100%;
   mask-position: 0 0;
   mask-repeat: no-repeat;
@@ -213,8 +222,12 @@ const toDark = nextIsDark ?? !hasThemeClass(doc, resolved.darkClassName)
     var(--theme-switch-easing, ease-in-out) both;
 }
 @keyframes theme-switch-circle {
-  from { --theme-switch-radius: 490px; }
-  to   { --theme-switch-radius: 0px; }
+  from {
+    --theme-switch-radius: 490px;
+  }
+  to {
+    --theme-switch-radius: 0px;
+  }
 }
 ```
 
@@ -232,18 +245,21 @@ const toDark = nextIsDark ?? !hasThemeClass(doc, resolved.darkClassName)
 
 ```tsx
 // 0.3.x
-useThemeAnimation({ animationType: ThemeAnimationType.CIRCLE_REVERT })
+useThemeAnimation({ animationType: ThemeAnimationType.CIRCLE_REVERT });
 
 // 0.4.0
-useThemeAnimation({ animationType: ThemeAnimationType.CIRCLE, reverse: 'auto' })
+useThemeAnimation({
+  animationType: ThemeAnimationType.CIRCLE,
+  reverse: "auto",
+});
 ```
 
 ```tsx
 // 0.1.x
-useThemeAnimation({ animationType: ThemeAnimationType.RTL })
+useThemeAnimation({ animationType: ThemeAnimationType.RTL });
 
 // 0.2.0
-useThemeAnimation({ animationType: ThemeAnimationType.SCAN, direction: 'rtl' })
+useThemeAnimation({ animationType: ThemeAnimationType.SCAN, direction: "rtl" });
 ```
 
 回头看相当有意思：为了消灭半像素抖动发明的一个小机制，最后反过来收纳了新增类型的全部复杂度——`CURTAIN`（双开门）落进现成 dispatcher 时，编排层一行都没改。
@@ -281,10 +297,13 @@ export function waitForThemeSync({ doc, darkClassName, nextIsDark, timeoutMs = 3
 
 ```ts
 domUpdate: () => {
-  onChange(next)
-  return waitForThemeSync({ doc: document, darkClassName, nextIsDark: next })
-    .then((synced) => (synced ? undefined : SKIP_TRANSITION))
-}
+  onChange(next);
+  return waitForThemeSync({
+    doc: document,
+    darkClassName,
+    nextIsDark: next,
+  }).then(synced => (synced ? undefined : SKIP_TRANSITION));
+};
 ```
 
 `SKIP_TRANSITION` 是个哨兵值，`runThemeTransition` 收到它会立刻调用 `transition.skipTransition()`。原因很直白：**此刻新截图必然还是旧主题，继续演动画只会得到一段「旧 → 旧」的空转**，不如直接切换。状态已经由 `onChange` 落地了，跳过的只是视觉效果。
@@ -303,22 +322,22 @@ core 是完全框架无关的（约 95% 代码），框架差异被压缩到两�
 
 ```tsx
 domUpdate: () => {
-  const next = !hasThemeClass(document, resolved.darkClassName)
-  applyThemeClass(document, next, resolved.darkClassName)
-  writeStoredTheme(document, next)
-  flushSync(() => setUncontrolledIsDark(next))   // 截图前必须已提交
-}
+  const next = !hasThemeClass(document, resolved.darkClassName);
+  applyThemeClass(document, next, resolved.darkClassName);
+  writeStoredTheme(document, next);
+  flushSync(() => setUncontrolledIsDark(next)); // 截图前必须已提交
+};
 ```
 
 - **Vue** 更省事：`startViewTransition` 的回调允许返回 Promise，所以写成 `async () => { …; await nextTick() }` 就行，浏览器会等 DOM 更新完再截图。
 
 ```ts
 domUpdate: async () => {
-  const next = !hasThemeClass(document, resolved.darkClassName)
-  applyThemeClass(document, next, resolved.darkClassName)
-  uncontrolledIsDark.value = next
-  await nextTick()   // 等组件树渲染完成
-}
+  const next = !hasThemeClass(document, resolved.darkClassName);
+  applyThemeClass(document, next, resolved.darkClassName);
+  uncontrolledIsDark.value = next;
+  await nextTick(); // 等组件树渲染完成
+};
 ```
 
 Nuxt 模块本身很短，但有个不太显眼的坑：`addImportsDir` 扫描的是目录下文件的**命名导出**，而 `ThemeAnimationType` 既是值（`ThemeAnimationType.LTR`）又是同名类型（`animationType: ThemeAnimationType`）。自动导入只会给出值含义，用 `addImports()` 补类型又会变成「仅类型含义」，值用法直接报 TS1362。最后的解法是利用 TS 的值/类型命名空间相互独立——用 `addTypeTemplate` 额外补一个**全局类型别名**，与自动导入的全局 `const` 自然合并，两种用法同时可用。
@@ -329,17 +348,17 @@ Nuxt 模块本身很短，但有个不太显眼的坑：`addImportsDir` 扫描�
 
 ```ts file=tsup.config.ts
 export default defineConfig({
-  entry,                                   // index / react / vue / nuxt 四个入口
-  format: ['esm'],
-  outExtension: () => ({ js: '.mjs' }),
+  entry, // index / react / vue / nuxt 四个入口
+  format: ["esm"],
+  outExtension: () => ({ js: ".mjs" }),
   // 私有 workspace 包不会随根包发布，类型必须内联进各入口的 d.ts
   dts: { resolve: [/^@theme-switch-animation\//, /^\.\.?\//] },
   splitting: false,
   // 关掉 rollup 的二次摇树：它会剥掉入口顶部的 'use client' 指令（React / Next 客户端边界必需）
   treeshake: false,
-  external: ['react', 'react-dom', 'vue', '@nuxt/kit', '@nuxt/schema'],
-  noExternal: [/^@theme-switch-animation\//],  // core 被打进各入口
-})
+  external: ["react", "react-dom", "vue", "@nuxt/kit", "@nuxt/schema"],
+  noExternal: [/^@theme-switch-animation\//], // core 被打进各入口
+});
 ```
 
 - `dts.resolve` 里要同时放包名和相对路径的正则。它本质是 `resolveOnly` 过滤器，如果只写包名，`core/index.ts` 内部的相对导入会被留成 `from './types'` 这种指向不存在文件的引用。
@@ -350,16 +369,16 @@ export default defineConfig({
 
 最后把降级行为汇总一下，这也是我在 README 里最想强调的部分：
 
-| 场景 | 行为 |
-| --- | --- |
-| 浏览器不支持 View Transitions（Safari < 18、Firefox < 144 等） | 直接切换，无动画，状态正确 |
-| `prefers-reduced-motion: reduce` | 直接切换，无动画 |
-| SSR 渲染阶段 | 不触碰 `window` / `document` / `localStorage`，无 hydration 报错 |
-| `@property` 不可用（极旧引擎） | 属性驱动类型退化为直切，状态正确 |
-| 引擎不支持 `mask-composite: intersect` | `QR_GRID` 方块格自动降级为推进轴单层条带（观感同百叶窗），状态正确 |
-| 受控模式外部系统 300ms 未同步 | 跳过转场直切，不播放「旧 → 旧」空转 |
-| 快速连点 | 浏览器中止前一轮转场，状态不受影响，无 `unhandledrejection` |
-| `localStorage` 不可用（隐私模式 / 跨域 iframe） | 静默跳过持久化，状态仍以 `<html>` 类名为准 |
+| 场景                                                           | 行为                                                               |
+| -------------------------------------------------------------- | ------------------------------------------------------------------ |
+| 浏览器不支持 View Transitions（Safari < 18、Firefox < 144 等） | 直接切换，无动画，状态正确                                         |
+| `prefers-reduced-motion: reduce`                               | 直接切换，无动画                                                   |
+| SSR 渲染阶段                                                   | 不触碰 `window` / `document` / `localStorage`，无 hydration 报错   |
+| `@property` 不可用（极旧引擎）                                 | 属性驱动类型退化为直切，状态正确                                   |
+| 引擎不支持 `mask-composite: intersect`                         | `QR_GRID` 方块格自动降级为推进轴单层条带（观感同百叶窗），状态正确 |
+| 受控模式外部系统 300ms 未同步                                  | 跳过转场直切，不播放「旧 → 旧」空转                                |
+| 快速连点                                                       | 浏览器中止前一轮转场，状态不受影响，无 `unhandledrejection`        |
+| `localStorage` 不可用（隐私模式 / 跨域 iframe）                | 静默跳过持久化，状态仍以 `<html>` 类名为准                         |
 
 非受控模式下还有一个我比较满意的设计：**以 `<html>` 上的暗色类名作为事实源**。同页多个实例的 `isDark` 都镜像它，其它标签页的切换经 `storage` 事件同步。这样「多个按钮状态不一致」这类问题从结构上就不存在。
 
@@ -368,30 +387,33 @@ export default defineConfig({
 React / Next.js（App Router 的组件记得加 `'use client'`）：
 
 ```tsx
-import { useState } from 'react'
-import { useThemeAnimation, ThemeAnimationType } from 'theme-switch-animation/react'
+import { useState } from "react";
+import {
+  useThemeAnimation,
+  ThemeAnimationType,
+} from "theme-switch-animation/react";
 
 function ThemeButton() {
   const { ref, toggleTheme, isDark, finished } = useThemeAnimation({
     animationType: ThemeAnimationType.CIRCLE,
     duration: 750,
-    easing: 'ease-in-out',
-  })
-  const [animating, setAnimating] = useState(false)
+    easing: "ease-in-out",
+  });
+  const [animating, setAnimating] = useState(false);
   return (
     <button
       ref={ref}
       disabled={animating}
       onClick={async () => {
-        setAnimating(true)
-        toggleTheme()
-        await finished     // 动画期间禁用，降级时立即结算
-        setAnimating(false)
+        setAnimating(true);
+        toggleTheme();
+        await finished; // 动画期间禁用，降级时立即结算
+        setAnimating(false);
       }}
     >
-      {isDark ? '🌙' : '☀️'}
+      {isDark ? "🌙" : "☀️"}
     </button>
-  )
+  );
 }
 ```
 
@@ -401,13 +423,16 @@ Vue 3：
 
 ```vue
 <script setup lang="ts">
-const { triggerRef, toggleTheme, isDark } = useThemeAnimation<HTMLButtonElement>({
-  animationType: ThemeAnimationType.CIRCLE,
-})
+const { triggerRef, toggleTheme, isDark } =
+  useThemeAnimation<HTMLButtonElement>({
+    animationType: ThemeAnimationType.CIRCLE,
+  });
 </script>
 
 <template>
-  <button ref="triggerRef" @click="toggleTheme">{{ isDark ? '🌙' : '☀️' }}</button>
+  <button ref="triggerRef" @click="toggleTheme">
+    {{ isDark ? "🌙" : "☀️" }}
+  </button>
 </template>
 ```
 
@@ -415,8 +440,8 @@ Nuxt 3：
 
 ```ts
 export default defineNuxtConfig({
-  modules: ['theme-switch-animation/nuxt'],
-})
+  modules: ["theme-switch-animation/nuxt"],
+});
 ```
 
 `useThemeAnimation` / `ThemeAnimationType` 等全部自动导入，无需 import。
@@ -424,13 +449,13 @@ export default defineNuxtConfig({
 接入 `next-themes` 时切到受控模式即可——库不碰存储、不改 class，只负责把动画演出来：
 
 ```tsx
-const { resolvedTheme, setTheme } = useNextThemes()
+const { resolvedTheme, setTheme } = useNextThemes();
 const { ref, toggleTheme } = useThemeAnimation({
-  isDark: resolvedTheme === 'dark',
-  onChange: (next) => setTheme(next ? 'dark' : 'light'),
+  isDark: resolvedTheme === "dark",
+  onChange: next => setTheme(next ? "dark" : "light"),
   animationType: ThemeAnimationType.CIRCLE,
-  reverse: 'auto',   // 切暗向外扩散、切亮向触发点收起
-})
+  reverse: "auto", // 切暗向外扩散、切亮向触发点收起
+});
 ```
 
 ## 小结

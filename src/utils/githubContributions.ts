@@ -154,7 +154,10 @@ export const getContributionCalendar =
       if (!calendar) return null;
 
       // 先按日期拍平，避免依赖 GitHub 返回的周数组下标（与本地补位后的列不一定对应）
-      const dayMap = new Map<string, { count: number; level: ContributionDay["level"] }>();
+      const dayMap = new Map<
+        string,
+        { count: number; level: ContributionDay["level"] }
+      >();
       for (const week of calendar.weeks) {
         for (const day of week.contributionDays) {
           dayMap.set(day.date, {
@@ -189,9 +192,7 @@ export const getContributionCalendar =
       // 月份标签：每列首个有效日期所在月份变化时打一个（与 /ai-usage 热力图一致）
       const monthLabels: Array<{ label: string; column: number }> = [];
       weeks.forEach((week, column) => {
-        const day = week.find(
-          (cell): cell is ContributionDay => cell !== null
-        );
+        const day = week.find((cell): cell is ContributionDay => cell !== null);
         if (!day) return;
         const month = Number(day.date.slice(5, 7));
         const prevDay = weeks[column - 1]?.find(

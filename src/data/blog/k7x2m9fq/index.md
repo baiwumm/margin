@@ -19,14 +19,14 @@ ogImage: "./00-cover-og.png"
 
 DeepSeek 官方给这版起的标题是「许愿式编程一键成真」，定位是性能-费用的帕累托改进：模型全面变强，价格不变。公告页里最直观的是这组基准数据，编码和 Agent 任务是这轮提升的重点：
 
-| 基准 | 上一版 V4.1-Flash | V4.1-Flash-1017 |
-| --- | --- | --- |
-| Terminal-Bench 4.0 | 31.2 | **42.3** |
-| ProgramBench | 20.3 | **29.1** |
-| Apex Bench v1.1 | 64.6 | **72.1** |
-| Automation-Bench v1.0.6 | 54.8 | **60.5** |
-| DeepSWE v1.1 | 74.2 | **77.0** |
-| Agents' Last Exam | 31.8 | **35.4** |
+| 基准                    | 上一版 V4.1-Flash | V4.1-Flash-1017 |
+| ----------------------- | ----------------- | --------------- |
+| Terminal-Bench 4.0      | 31.2              | **42.3**        |
+| ProgramBench            | 20.3              | **29.1**        |
+| Apex Bench v1.1         | 64.6              | **72.1**        |
+| Automation-Bench v1.0.6 | 54.8              | **60.5**        |
+| DeepSWE v1.1            | 74.2              | **77.0**        |
+| Agents' Last Exam       | 31.8              | **35.4**        |
 
 Terminal-Bench 从 31.2 到 42.3，ProgramBench 从 20.3 到 29.1，这两项的跨度不算小修小补。同页对比里，1017 版在大多数基准上压过 GPT-5.6-Sol；Claude Opus 5 还占着约一半的领先项。
 

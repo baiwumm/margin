@@ -5,7 +5,10 @@ import { buildAll } from "@/utils/export/builders";
 export const getStaticPaths: GetStaticPaths = async () => {
   const all = await buildAll();
   return [...all.files.entries()]
-    .filter(([name]) => name.startsWith("galleries/") && name !== "galleries/index.json")
+    .filter(
+      ([name]) =>
+        name.startsWith("galleries/") && name !== "galleries/index.json"
+    )
     .map(([name, file]) => ({
       params: { slug: name.replace(/^galleries\//, "").replace(/\.json$/, "") },
       props: { json: file.json },

@@ -45,7 +45,9 @@ export async function collectPosts(): Promise<PostItem[]> {
       description: entry.data.description,
       tags: entry.data.tags,
       pubDatetime: new Date(entry.data.pubDatetime),
-      modDatetime: entry.data.modDatetime ? new Date(entry.data.modDatetime) : null,
+      modDatetime: entry.data.modDatetime
+        ? new Date(entry.data.modDatetime)
+        : null,
       featured: Boolean(entry.data.featured),
       ogImage:
         typeof entry.data.ogImage === "string"
@@ -123,7 +125,9 @@ export async function collectMoments(): Promise<MomentItem[]> {
             music: {
               platform: entry.data.music.platform,
               id: entry.data.music.id,
-              ...(entry.data.music.audio ? { audio: entry.data.music.audio } : {}),
+              ...(entry.data.music.audio
+                ? { audio: entry.data.music.audio }
+                : {}),
             },
           }
         : {}),
@@ -132,9 +136,15 @@ export async function collectMoments(): Promise<MomentItem[]> {
             video: {
               ...(entry.data.video.id ? { id: entry.data.video.id } : {}),
               ...(entry.data.video.src ? { src: entry.data.video.src } : {}),
-              ...(entry.data.video.poster ? { poster: entry.data.video.poster } : {}),
-              ...(entry.data.video.title ? { title: entry.data.video.title } : {}),
-              ...(entry.data.video.ratio ? { ratio: entry.data.video.ratio } : {}),
+              ...(entry.data.video.poster
+                ? { poster: entry.data.video.poster }
+                : {}),
+              ...(entry.data.video.title
+                ? { title: entry.data.video.title }
+                : {}),
+              ...(entry.data.video.ratio
+                ? { ratio: entry.data.video.ratio }
+                : {}),
             },
           }
         : {}),

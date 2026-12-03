@@ -76,13 +76,13 @@ Vue 这边一直缺一份同等知名度、能直接装给 Agent 的规范。Vue
 
 但两者不是一一对应：
 
-| 维度 | vercel-react-best-practices | vue-best-practices |
-| --- | --- | --- |
-| 维护方 | Vercel Engineering | Vue 社区，核心团队成员维护，非官方 |
-| 技术栈 | React / Next.js | Vue 3 / Vite / Router / Pinia |
-| 重点 | 性能：数据获取、包体积、渲染 | 架构与写法：组件边界、数据流、composable、响应式、性能 |
-| 形态 | 规则库，按影响级别组织 | `SKILL.md` 路由 + reference 按需加载 |
-| 证据 | Vercel 的工程实践沉淀 | 仓库评测很薄，本文做了一次 A/B 演示 |
+| 维度   | vercel-react-best-practices  | vue-best-practices                                     |
+| ------ | ---------------------------- | ------------------------------------------------------ |
+| 维护方 | Vercel Engineering           | Vue 社区，核心团队成员维护，非官方                     |
+| 技术栈 | React / Next.js              | Vue 3 / Vite / Router / Pinia                          |
+| 重点   | 性能：数据获取、包体积、渲染 | 架构与写法：组件边界、数据流、composable、响应式、性能 |
+| 形态   | 规则库，按影响级别组织       | `SKILL.md` 路由 + reference 按需加载                   |
+| 证据   | Vercel 的工程实践沉淀        | 仓库评测很薄，本文做了一次 A/B 演示                    |
 
 所以，在 Agent skill 这个生态里，React / Next.js 早就有 Vercel 的规范，Vue 这边终于有了一份能对标 Vercel 的社区版本。它不是 Vercel skill 的 Vue 翻译版：一个偏性能，一个偏架构与写法；填的是生态位，不是官方认证。真要选，还是看技术栈和团队约定。
 
@@ -115,10 +115,22 @@ baseline 比预想的好：拆成 5 个组件，用 `computed` 替掉 `watch`，
 ```ts
 // baseline：状态和动作混在一起，状态可写
 return {
-  members, loading, error, filters, filteredMembers,
-  selectedMember, isFormOpen, draft, lastUpdated,
-  refresh, openCreateForm, openEditForm, closeForm,
-  saveMember, removeMember, resetFilters,
+  members,
+  loading,
+  error,
+  filters,
+  filteredMembers,
+  selectedMember,
+  isFormOpen,
+  draft,
+  lastUpdated,
+  refresh,
+  openCreateForm,
+  openEditForm,
+  closeForm,
+  saveMember,
+  removeMember,
+  resetFilters,
 };
 ```
 
@@ -147,7 +159,8 @@ import MemberPage from "./components/MemberPage.vue";
 ```ts
 // with-skill：状态 readonly，动作单独暴露
 return {
-  totalCount, activeCount,
+  totalCount,
+  activeCount,
   filteredMembers: readonly(filteredMembers),
   loading: readonly(loading),
   error: readonly(error),
@@ -156,8 +169,15 @@ return {
   isFormOpen: readonly(isFormOpen),
   draft: readonly(draft),
   lastUpdated: readonly(lastUpdated),
-  refresh, openCreateForm, openEditForm, closeForm,
-  updateDraft, updateFilters, saveMember, removeMember, resetFilters,
+  refresh,
+  openCreateForm,
+  openEditForm,
+  closeForm,
+  updateDraft,
+  updateFilters,
+  saveMember,
+  removeMember,
+  resetFilters,
 };
 ```
 
@@ -188,17 +208,17 @@ function patchDraft(patch: Partial<MemberDraft>) {
 
 关键指标：
 
-| 检查项 | baseline | with-skill |
-| --- | --- | --- |
-| 组件数量 | 5 | 5 |
-| `App.vue` | 54 行 | 9 行 |
-| 状态归属 | App 持有 `useMembers` | `MemberPage` 持有 |
-| composable 返回 | 16 项，含可写 `members` | 19 项：8 个 readonly、2 个派生计数、9 个动作 |
-| `defineModel` | 4 处 | 0 处 |
-| `readonly(...)` 返回值 | 0 处 | 8 处 |
-| provide / inject | 未使用 | 未使用 |
-| `computed` | 2 处 | 3 处 |
-| 构建 / 初始渲染 | 通过 / 6 行 | 通过 / 6 行 |
+| 检查项                 | baseline                | with-skill                                   |
+| ---------------------- | ----------------------- | -------------------------------------------- |
+| 组件数量               | 5                       | 5                                            |
+| `App.vue`              | 54 行                   | 9 行                                         |
+| 状态归属               | App 持有 `useMembers`   | `MemberPage` 持有                            |
+| composable 返回        | 16 项，含可写 `members` | 19 项：8 个 readonly、2 个派生计数、9 个动作 |
+| `defineModel`          | 4 处                    | 0 处                                         |
+| `readonly(...)` 返回值 | 0 处                    | 8 处                                         |
+| provide / inject       | 未使用                  | 未使用                                       |
+| `computed`             | 2 处                    | 3 处                                         |
+| 构建 / 初始渲染        | 通过 / 6 行             | 通过 / 6 行                                  |
 
 **增量在「所有权」和「契约」，不在「会不会写 Vue」。**
 
@@ -215,12 +235,12 @@ function patchDraft(patch: Partial<MemberDraft>) {
 
 仓库自己也有评测，但很薄：截至 2026 年 10 月 21 日，只有 3 份 `results.json`，全部来自 `computed-vs-methods`。其中 sonnet 只跑了 with-skill，baseline 没有对照；haiku 的三个场景各有一份结果。这组数据能说明方向，但还不足以支撑「平均提升」。
 
-| 场景 | 模型 | baseline | with-skill |
-| --- | --- | --- | --- |
-| 1 | haiku | 失败 | 通过 |
-| 2 | haiku | 通过 | 通过 |
-| 3 | haiku | 通过 | 通过 |
-| 1–3 | sonnet | 未跑 | 通过 |
+| 场景 | 模型   | baseline | with-skill |
+| ---- | ------ | -------- | ---------- |
+| 1    | haiku  | 失败     | 通过       |
+| 2    | haiku  | 通过     | 通过       |
+| 3    | haiku  | 通过     | 通过       |
+| 1–3  | sonnet | 未跑     | 通过       |
 
 README 自己的标准是 Fail / Pass 保留、Pass / Pass 考虑移除；这里 3 个场景有 2 个 Pass / Pass，只有场景 1 是 Fail / Pass。所以不是规则没用，而是评测和规则维护还没闭环。判据又是文件内容正则，不是跑交互：能看写法，看不到行为有没有坏。
 

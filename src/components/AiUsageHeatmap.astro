@@ -45,14 +45,16 @@ const rawMonthLabels = weeks
     if (!day) return null;
     const month = Number(day.slice(5, 7));
     const prevDay = weeks[column - 1]
-      ?.find((cell): cell is Cell => cell !== null)
-      ?.[0].slice(5, 7);
+      ?.find((cell): cell is Cell => cell !== null)?.[0]
+      .slice(5, 7);
     const prevMonth = prevDay ? Number(prevDay) : null;
     return column === 0 || month !== prevMonth
       ? { label: `${month}月`, column }
       : null;
   })
-  .filter((entry): entry is { label: string; column: number } => entry !== null);
+  .filter(
+    (entry): entry is { label: string; column: number } => entry !== null
+  );
 
 // 首日若是「上个月最后一天」，那个月只占 1 列，标签会和下个月的叠在一起；
 // 相邻标签间隔 ≤ 1 列时丢掉更早的「残月」
@@ -84,7 +86,7 @@ const summary = `近一年 AI 用量热力图：${activeDays} 天有记录，累
     <div class="w-full pr-1.5 pb-1" style={`min-width: ${MIN_W}px`}>
       {/* 月份标签：与下方网格同构（同宽星期列 + 每周等宽列） */}
       <div class="relative flex" style={`gap: ${GAP}px`}>
-        <div class="shrink-0" style={`width: ${DAY_COL}px`} />
+        <div class="shrink-0" style={`width: ${DAY_COL}px`}></div>
         {
           weeks.map((_, column) => {
             const label = monthAtColumn.get(column);
@@ -174,7 +176,8 @@ const summary = `近一年 AI 用量热力图：${activeDays} 天有记录，累
     data-ai-tooltip
     role="tooltip"
     aria-hidden="true"
-  />
+  >
+  </div>
 </div>
 
 <script>

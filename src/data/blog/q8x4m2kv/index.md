@@ -94,6 +94,7 @@ npx skills add mattpocock/skills@grill-me -g
 
 ```md file=AGENTS.md
 用户当前明确需求 > docs/requirements.md
+
 > AGENTS.md > 项目现有代码与架构 > 框架官方最佳实践
 
 需求与既有规则冲突时：不静默修改、不自行选方案，
@@ -144,21 +145,21 @@ Skill 多了要当依赖管：`skills-lock.json` 记录来源仓库与内容 has
 
 > **这一步让 Agent 这样用 Skill**：使用 implement-spec，根据需求文档逐项实现——每项动手前先查对应 Skill 和 `node_modules` 内随版本安装的官方文档，不凭训练记忆；每装一个 Skill，同时在 AGENTS.md 里写好它的触发条件与冲突裁决。
 
-| Skill | 来源 | 安装量 | 管什么 |
-| --- | --- | --- | --- |
-| grill-me | mattpocock/skills | 140 万+ | 需求拷问 |
-| grill-with-docs | mattpocock/skills | 120 万+ | 拿文档对齐决策 |
-| to-prd | mattpocock/skills | 35 万+ | 决策清单转需求文档 |
-| frontend-design | anthropics/skills | 99 万+ | UI 结构与 Design Tokens |
-| web-design-guidelines | vercel-labs/agent-skills | 74 万+ | UI 代码审查 |
-| agents-md | getsentry/skills | — | AGENTS.md 写法 |
-| writing-for-agents | mattpocock/skills | 42 万+ | agent 文档写法 |
-| doc-coauthoring | anthropics/skills | 9 万+ | 文档协作流程 |
-| setup-pre-commit | mattpocock/skills | 46 万+ | 提交前钩子门禁 |
-| tdd | mattpocock/skills | 110 万+ | 测试驱动开发 |
-| implement-spec | mattpocock/skills | 24 万+ | 按 spec 实现 |
-| vercel-react-best-practices 三件套 | vercel-labs/agent-skills | — | React 代码生成 |
-| skill-creator / writing-great-skills | anthropics / mattpocock | — / 30 万+ | 自己写 Skill |
+| Skill                                | 来源                     | 安装量     | 管什么                  |
+| ------------------------------------ | ------------------------ | ---------- | ----------------------- |
+| grill-me                             | mattpocock/skills        | 140 万+    | 需求拷问                |
+| grill-with-docs                      | mattpocock/skills        | 120 万+    | 拿文档对齐决策          |
+| to-prd                               | mattpocock/skills        | 35 万+     | 决策清单转需求文档      |
+| frontend-design                      | anthropics/skills        | 99 万+     | UI 结构与 Design Tokens |
+| web-design-guidelines                | vercel-labs/agent-skills | 74 万+     | UI 代码审查             |
+| agents-md                            | getsentry/skills         | —          | AGENTS.md 写法          |
+| writing-for-agents                   | mattpocock/skills        | 42 万+     | agent 文档写法          |
+| doc-coauthoring                      | anthropics/skills        | 9 万+      | 文档协作流程            |
+| setup-pre-commit                     | mattpocock/skills        | 46 万+     | 提交前钩子门禁          |
+| tdd                                  | mattpocock/skills        | 110 万+    | 测试驱动开发            |
+| implement-spec                       | mattpocock/skills        | 24 万+     | 按 spec 实现            |
+| vercel-react-best-practices 三件套   | vercel-labs/agent-skills | —          | React 代码生成          |
+| skill-creator / writing-great-skills | anthropics / mattpocock  | — / 30 万+ | 自己写 Skill            |
 
 安装格式同一律：`npx skills add <来源>@<skill 名> -g`；项目级 Skill 装进 `.agents/skills/` 随仓库提交，不要只装在个人全局。
 
@@ -200,17 +201,17 @@ Skill 多了要当依赖管：`skills-lock.json` 记录来源仓库与内容 has
 
 ## 速查表
 
-| 步骤 | 做什么 | Skill | 产物 |
-| --- | --- | --- | --- |
-| ① 需求 | 一句话写成人话 | — | 一句话需求 |
-| ② 拷问 | 决策树逼到无默认假设 | grill-me | 决策清单 |
-| ③ 需求文档 | 范围 / 权限 / 边界 / 验收 | to-prd / grill-with-docs | requirements.md |
-| ④ UI | 规范先行 + 机器审查 | frontend-design / web-design-guidelines | ui-spec.md |
-| ⑤ 工程 | AGENTS + docs + 契约 | agents-md / writing-for-agents / doc-coauthoring | 规范三件套 |
-| ⑥ 门禁 | 行为护栏 + 机器红线 | setup-pre-commit | 开发规则 + CI |
-| ⑦ 开发 | Skill 接线 + 反幻觉 | implement-spec + 框架 Skill 全家桶 | 规范代码 |
-| ⑧ 测试 | 完成标准 + CI 全跑 | tdd | 测试与门禁 |
-| ⑨ 部署 | runbook + 自动发版 | — | runbook + 流水线 |
+| 步骤       | 做什么                    | Skill                                            | 产物             |
+| ---------- | ------------------------- | ------------------------------------------------ | ---------------- |
+| ① 需求     | 一句话写成人话            | —                                                | 一句话需求       |
+| ② 拷问     | 决策树逼到无默认假设      | grill-me                                         | 决策清单         |
+| ③ 需求文档 | 范围 / 权限 / 边界 / 验收 | to-prd / grill-with-docs                         | requirements.md  |
+| ④ UI       | 规范先行 + 机器审查       | frontend-design / web-design-guidelines          | ui-spec.md       |
+| ⑤ 工程     | AGENTS + docs + 契约      | agents-md / writing-for-agents / doc-coauthoring | 规范三件套       |
+| ⑥ 门禁     | 行为护栏 + 机器红线       | setup-pre-commit                                 | 开发规则 + CI    |
+| ⑦ 开发     | Skill 接线 + 反幻觉       | implement-spec + 框架 Skill 全家桶               | 规范代码         |
+| ⑧ 测试     | 完成标准 + CI 全跑        | tdd                                              | 测试与门禁       |
+| ⑨ 部署     | runbook + 自动发版        | —                                                | runbook + 流水线 |
 
 顺序本身就是质量：每一步都在把「不确定」换成「写下来的确定」，Agent 才能在不跑偏的前提下快起来。
 

@@ -17,7 +17,8 @@ export function bigramTokens(text: string): string[] {
     const flush = () => {
       if (!buf) return;
       if (bufIsCjk) {
-        for (let i = 0; i + 1 < buf.length; i++) tokens.push(buf.slice(i, i + 2));
+        for (let i = 0; i + 1 < buf.length; i++)
+          tokens.push(buf.slice(i, i + 2));
       } else {
         tokens.push(buf);
       }
@@ -86,7 +87,9 @@ export function blocksPlainText(blocks: Block[], maxBlocks: number): string {
           for (const cell of row) parts.push(inlineText(cell));
         break;
       case "code":
-        parts.push(block.tokens.map(line => line.map(t => t.v).join("")).join(" "));
+        parts.push(
+          block.tokens.map(line => line.map(t => t.v).join("")).join(" ")
+        );
         break;
       case "linkcard":
         parts.push(`${block.title} ${block.desc ?? ""}`);
@@ -118,7 +121,11 @@ export interface TermDocInput {
 /** 倒排索引：term → "docId:weight,..."（docId 为 titles.docs 下标） */
 export function buildTerms(docs: TermDocInput[]): TermIndex {
   const postings = new Map<string, Map<number, number>>();
-  const add = (docId: number, field: keyof typeof FIELD_WEIGHTS, text: string) => {
+  const add = (
+    docId: number,
+    field: keyof typeof FIELD_WEIGHTS,
+    text: string
+  ) => {
     if (!text) return;
     const weight = FIELD_WEIGHTS[field];
     for (const term of new Set(bigramTokens(text))) {
@@ -138,13 +145,20 @@ export function buildTerms(docs: TermDocInput[]): TermIndex {
     add(docId, "body", doc.bodyText);
   });
   const terms: Record<string, string> = {};
-  for (const [term, doc] of [...postings.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+  for (const [term, doc] of [...postings.entries()].sort((a, b) =>
+    a[0].localeCompare(b[0])
+  )) {
     terms[term] = [...doc.entries()]
       .sort((a, b) => a[0] - b[0])
       .map(([id, w]) => `${id}:${w}`)
       .join(",");
   }
-  return { buildId: "", fields: ["title", "tags", "description", "headings", "body"], terms, strategy: "bigram" };
+  return {
+    buildId: "",
+    fields: ["title", "tags", "description", "headings", "body"],
+    terms,
+    strategy: "bigram",
+  };
 }
 
 export function buildTitles(

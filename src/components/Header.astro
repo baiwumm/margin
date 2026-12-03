@@ -276,11 +276,7 @@ const isActive = (path: string) => {
                     <span class="menu-section-label">Preferences</span>
                     <div class="menu-row menu-row-between">
                       <span>Theme</span>
-                      <div
-                        class="theme-segment"
-                        role="group"
-                        aria-label="主题"
-                      >
+                      <div class="theme-segment" role="group" aria-label="主题">
                         <button
                           type="button"
                           data-theme-option="light"
@@ -303,11 +299,7 @@ const isActive = (path: string) => {
                     </div>
                     <div class="menu-row menu-row-between">
                       <span>Accent Color</span>
-                      <div
-                        class="accent-dots"
-                        role="group"
-                        aria-label="强调色"
-                      >
+                      <div class="accent-dots" role="group" aria-label="强调色">
                         <button
                           type="button"
                           class="accent-dot"
@@ -824,8 +816,8 @@ const isActive = (path: string) => {
     if (!menuBtn || !mobileMenu) return;
 
     const closeMenu = () => {
-              menuBtn.setAttribute("aria-expanded", "false");
-        menuBtn.setAttribute("aria-label", "打开菜单");
+      menuBtn.setAttribute("aria-expanded", "false");
+      menuBtn.setAttribute("aria-label", "打开菜单");
       mobileMenu.classList.remove("is-open");
       mobileMenu.setAttribute("aria-hidden", "true");
     };

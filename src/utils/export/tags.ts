@@ -57,7 +57,11 @@ export function shadeAt(i: number): {
   ink: string;
 } {
   const hue = (i * 36) % 360;
-  return { color: hex(hue, COLOR_S, COLOR_L), colorDark: hex(hue, DARK_S, DARK_L), ink: INK };
+  return {
+    color: hex(hue, COLOR_S, COLOR_L),
+    colorDark: hex(hue, DARK_S, DARK_L),
+    ink: INK,
+  };
 }
 
 export function assertPaletteWCAG(): void {
