@@ -41,6 +41,11 @@ const galleries = defineCollection({
       draft: z.boolean().optional(),
       coverImage: image().optional(),
       tags: z.array(z.string()).default([]),
+      // 可选：单图元数据（P2-04）。按文件名覆盖从文件名推导的 alt，
+      // 站点详情页 / MDX 内嵌 / 小程序导出三处共用；未配置的图片保持原推导。
+      images: z
+        .array(z.object({ file: z.string(), alt: z.string() }))
+        .optional(),
     }),
 });
 

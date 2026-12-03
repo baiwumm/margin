@@ -231,10 +231,12 @@ async function runBuild(): Promise<BuildOutput> {
         gallery.photoKeys.map(async key => {
           const ref = await toAssetRef(key);
           const filename = key.split("/").pop() ?? "";
+          const name = photoName(filename);
           return {
             asset: ref,
-            alt: photoName(filename),
-            name: photoName(filename),
+            // frontmatter images 的显式 alt 优先，否则按文件名推导
+            alt: gallery.imageAlts[filename] ?? name,
+            name,
           };
         })
       ),

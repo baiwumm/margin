@@ -11,7 +11,7 @@
 
 - **P0 必须修复**：`12 / 12`
 - **P1 建议优化**：`11 / 11`
-- **P2 可选增强**：`4 / 6`
+- **P2 可选增强**：`5 / 6`
 
 ### 通用验收基线（每项完成前必跑）
 1. `pnpm run lint` 退出码 `0`
@@ -689,12 +689,18 @@
 
 ---
 
-### - [ ] P2-04｜画廊可选单图元数据（`images`）+ 列表页 Vim `j/k` 快捷键全覆盖
+### - [x] P2-04｜画廊可选单图元数据（`images`）+ 列表页 Vim `j/k` 快捷键全覆盖
 - **对应审计项**：`6. 建议 4`
 - **涉及文件**：`src/content.config.ts`、`src/pages/galleries/[gallery].astro`、新增 `src/utils/listKeyboardNav.ts`（接入首页 / 文章列表 / 标签列表 / 画廊列表）。
 - **关联项目评估**：画廊 `images` 显式 alt 若同步小程序需在 `export/builders.ts` 对齐 `PhotoAsset.alt`。
 - **测试与验收标准**：配置显式 caption/alt 的画廊正确覆盖文件名推导；各列表页 `j`/`k`/`Enter` 正常响应且不与搜索/灯箱冲突。
-- **完成记录**：_待执行_
+- **完成记录**：
+  - 2026-12-03：`galleries` schema 新增可选 `images: [{ file, alt }]`（按文件名覆盖自动推导的 alt，同时作为灯箱说明）；未配置的图片保持原逻辑，旧画廊无需改动。
+  - 新增 `src/utils/galleryImages.ts`（`galleryAltOverrides`）作为单一口径，接入画廊详情页、`GalleryEmbed` 与导出层（`collections.ts` 新增 `imageAlts`，`builders.ts` 的 `PhotoAsset.alt` 优先取显式值）。
+  - 新增 `src/utils/listKeyboardNav.ts`：`j`/`k` 移动焦点、`Enter` 打开；只取顶层 `li`（排除卡片内标签列表），优先卡片标题链接；输入框、`#search-modal`、`.shortcuts-overlay`、`dialog.lightbox[open]` 一律不接管。首页 / 文章列表 / 标签列表 / 画廊列表四处接入，文章列表页原有内联实现改为调用该工具；`ShortcutsPanel` 的 `j/k/Enter` 说明改为「列表页」。
+  - 定向验证：临时给 `galleries/jinshawan/index.md` 配 `images: [{ file: 01-beach-sculpture-night.webp, alt: 金沙湾夜色测试覆盖 }]` 后构建，画廊详情页 `alt`、MDX 内嵌图与外导 `galleries/jinshawan.json` 的 `alt` 均被覆盖；验证后 frontmatter 已还原。预览浏览器实测：首页 `/`、`/posts/`、`/galleries/`、`/tags/nest.js/` 的 `j`/`k` 依次在卡片间移动（跳过标签链接），`Enter` 可跳转且 View Transitions 后仍生效。
+  - 关联项目：`PhotoAsset.alt` 仍为 `string`，仅取值口径可能变化（配置了 `images` 时），`margin-app` 无需改代码；无需契约变更。
+  - 验证：`pnpm run lint`、`pnpm run format:check`、`pnpm run build`、`pnpm test:dist`（7/7）均通过。
 
 ---
 

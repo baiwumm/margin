@@ -80,6 +80,7 @@ const isThinTag = page.total < 2;
     pageDesc={`包含标签「${tagName}」的全部内容。`}
   >
     <ul
+      data-list-nav
       class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 [&>li]:my-0"
     >
       {
@@ -98,3 +99,18 @@ const isThinTag = page.total < 2;
 
   <Footer noMarginTop={page.lastPage > 1} />
 </Layout>
+
+<script>
+  import { bindListKeyboardNav } from "@/utils/listKeyboardNav";
+
+  let tagListCleanup: AbortController | null = null;
+
+  document.addEventListener("astro:page-load", () => {
+    tagListCleanup?.abort();
+    tagListCleanup = new AbortController();
+    bindListKeyboardNav({
+      root: "[data-list-nav]",
+      signal: tagListCleanup.signal,
+    });
+  });
+</script>

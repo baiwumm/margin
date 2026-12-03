@@ -106,6 +106,7 @@ const totalImages = galleries.reduce(
         <EmptyState title="暂无画廊" description="敬请期待。" />
       ) : (
         <ul
+          data-list-nav
           class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
           role="list"
         >
@@ -128,6 +129,7 @@ const totalImages = galleries.reduce(
 
 <script>
   import { bindMouseGlow } from "@/utils/mouseGlow";
+  import { bindListKeyboardNav } from "@/utils/listKeyboardNav";
 
   let galleriesCleanup: AbortController | null = null;
 
@@ -145,6 +147,9 @@ const totalImages = galleries.reduce(
     if (hero && heroMouse) {
       bindMouseGlow(hero, heroMouse, { signal });
     }
+
+    // 画廊卡片 j / k / Enter 导航（与首页、文章、标签列表共用实现）
+    bindListKeyboardNav({ root: "[data-list-nav]", signal });
   });
 </script>
 

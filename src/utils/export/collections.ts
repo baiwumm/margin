@@ -6,6 +6,7 @@ import { getCollection } from "astro:content";
 import postFilter from "../postFilter";
 import { getEntryPath, getGallerySlug } from "../contentEntry";
 import { getReadingMinutes, getWordCount } from "../readingTime";
+import { galleryAltOverrides } from "../galleryImages";
 import { buildTags } from "./tags";
 import { imageKeys, rawGalleryFiles } from "./globs";
 import type { Moment, Tag } from "./types";
@@ -74,6 +75,8 @@ export interface GalleryItem {
   raw: string;
   /** 画廊图片 glob 键（文件名字典序 = 站点顺序） */
   photoKeys: string[];
+  /** frontmatter `images` 的 alt 覆盖表（文件名 → alt），未配置为空对象 */
+  imageAlts: Record<string, string>;
 }
 
 export function galleryPhotoKeys(base: string): string[] {
@@ -95,6 +98,7 @@ export async function collectGalleries(): Promise<GalleryItem[]> {
         filePath: entry.filePath ?? "",
         raw: rawGalleryFiles[`/${entry.filePath ?? ""}`] ?? "",
         photoKeys: galleryPhotoKeys(`galleries/${slug}`),
+        imageAlts: Object.fromEntries(galleryAltOverrides(entry.data.images)),
       };
     })
     .sort((a, b) => b.pubDatetime.getTime() - a.pubDatetime.getTime());

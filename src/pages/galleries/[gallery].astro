@@ -13,6 +13,7 @@ import { slugifyStr } from "@/utils/slugify";
 import { getViewTransitionName } from "@/utils/viewTransition";
 import { SITE } from "@/config";
 import postFilter from "@/utils/postFilter";
+import { galleryAltOverrides } from "@/utils/galleryImages";
 
 export async function getStaticPaths() {
   if (!SITE.showGalleries) return [];
@@ -45,6 +46,8 @@ export async function getStaticPaths() {
 const { entry, prevGallery, nextGallery, prevPath, nextPath } = Astro.props;
 const { gallery: slug } = Astro.params;
 const { title, description, pubDatetime, coverImage, tags } = entry.data;
+// frontmatter `images` 的显式 alt 覆盖（文件名 → alt），未配置的图片沿用文件名推导
+const altOverrides = galleryAltOverrides(entry.data.images);
 
 // Load all gallery images at build-time with a static glob
 const allImages = import.meta.glob<{ default: ImageMetadata }>(
@@ -70,7 +73,11 @@ const images: GalleryImage[] = Object.entries(allImages)
   .sort(([a], [b]) => a.localeCompare(b))
   .map(([path, mod]) => {
     const filename = path.split("/").pop() ?? "";
-    return { src: mod.default, alt: filenameToAlt(filename), filename };
+    return {
+      src: mod.default,
+      alt: altOverrides.get(filename) ?? filenameToAlt(filename),
+      filename,
+    };
   });
 
 // If the frontmatter has coverImage, include it at the beginning if it is not already in the list
