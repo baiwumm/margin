@@ -5,7 +5,7 @@
 import { getCollection } from "astro:content";
 import postFilter from "../postFilter";
 import { getEntryPath, getGallerySlug } from "../contentEntry";
-import { getWordCount } from "../readingTime";
+import { getReadingMinutes, getWordCount } from "../readingTime";
 import { buildTags } from "./tags";
 import type { Moment, Tag } from "./types";
 
@@ -22,11 +22,6 @@ export interface PostItem {
   body: string;
   wordCount: number;
   readingMinutes: number;
-}
-
-/** 与 readingTime.ts 同一口径的分钟数（那里返回的是格式化中文串） */
-export function readingMinutes(body: string): number {
-  return Math.max(1, Math.ceil(getWordCount(body) / 400));
 }
 
 const rawBlog = import.meta.glob<string>("/src/data/blog/**/[^_]*.{md,mdx}", {
@@ -64,7 +59,7 @@ export async function collectPosts(): Promise<PostItem[]> {
       filePath: entry.filePath ?? "",
       body,
       wordCount: getWordCount(body),
-      readingMinutes: readingMinutes(body),
+      readingMinutes: getReadingMinutes(body),
     };
   });
   items.sort((a, b) => b.pubDatetime.getTime() - a.pubDatetime.getTime());

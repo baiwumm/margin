@@ -9,7 +9,7 @@
 
 ## 执行总进度
 
-- **P0 必须修复**：`1 / 12`
+- **P0 必须修复**：`2 / 12`
 - **P1 建议优化**：`0 / 11`
 - **P2 可选增强**：`0 / 6`
 
@@ -50,7 +50,7 @@
 
 ---
 
-### - [ ] P0-02｜修复 `readingTime.ts` 链接正则 `$1` 缺陷并统一站点与导出层阅读时长口径
+### - [x] P0-02｜修复 `readingTime.ts` 链接正则 `$1` 缺陷并统一站点与导出层阅读时长口径
 - **对应审计项**：`H9`、`M11（阅读时长口径）`
 - **涉及文件**：
   - `src/utils/readingTime.ts`
@@ -60,9 +60,13 @@
   2. 导出 `getReadingMinutes(body: string): number`（`Math.max(1, Math.ceil(cjk / 400 + latin / 200))`），`getReadingTime` 与 `export/collections.ts:29` 共用同一计算口径。
 - **关联项目评估**：`margin-app` 消费 `PostMeta.readingTime`（整数分钟），字段类型与语义不变，修复后小程序与站点 83 篇文章时长 100% 一致，无需 `margin-app` 改代码。
 - **测试与验收标准**：
-  - [ ] 对含多链接文章（如 `f9k2m8xq`、`byjaq5eb`）验证清洗文本不再出现字面 `$1`，且站点与 `dist/api/v1/posts/index.json` 分钟数完全一致。
-  - [ ] `pnpm run lint && pnpm run build` 通过。
-- **完成记录**：_待执行_
+  - [x] 对含多链接文章（如 `f9k2m8xq`、`byjaq5eb`）验证清洗文本不再出现字面 `$1`，且站点与 `dist/api/v1/posts/index.json` 分钟数完全一致。
+  - [x] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：
+  - 2026-12-03：抽取 `stripMarkdown` / `countWords`，修复链接文本替换；新增 `getReadingMinutes`，站点展示与导出层共用 CJK 400 字/分钟、Latin 200 词/分钟口径。
+  - 定向测试：`f9k2m8xq` 为 6 分钟、`byjaq5eb` 为 2 分钟，链接文本保留且无独立字面 `$1`；正文中的 `$10` / `$25` 金额保持原样。
+  - 构建后全量比对 83 篇文章：站点显示、共享计算与 `dist/api/v1/posts/index.json` 的 `readingTime` 100% 一致。
+  - `pnpm run lint`、`pnpm run build`、`git diff --check` 均退出 `0`；构建生成 175 页，Pagefind 索引 84 页。
 
 ---
 
