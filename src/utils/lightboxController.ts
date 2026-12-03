@@ -194,6 +194,9 @@ export function createLightboxController(
   }
 
   function close() {
+    // 作废还在等 decode 的 open()：否则它会在关闭后再次 showModal，
+    // 表现为「解码期间按 Esc 关不掉」
+    openSeq++;
     // 重置为隐藏态，下次打开时从透明度 0 开始，杜绝旧帧残留
     if (options.fade && image) image.style.opacity = "0";
     dialog.close();

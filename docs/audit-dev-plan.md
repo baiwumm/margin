@@ -652,7 +652,14 @@
   - 四个调用方只保留「图片来源 + 触发器」：`PostLightbox.astro`（80→62 行）、`MomentLightbox.astro`（287→82 行，`fade`/`alwaysDecode` 开关保留）、`GalleryEmbed.astro`（632→419 行）、`galleries/[gallery].astro`（814→616 行）。灯箱相关脚本合计减少约 550 行。
   - 差异点：画廊内嵌灯箱此前不会在首/尾隐藏上一张/下一张，现与另三处统一；Moments 换卡片时用 `startIndex` 保持「首帧不播切图动画」的旧行为。
   - 验证：`pnpm exec astro check` 0 error / 0 warning / 0 hint，`pnpm run build` 通过（Pagefind 84 页），`pnpm run lint` 与改动文件 Prettier 检查均 `0`。
-  - 未做：按会话约定没有驱动真实浏览器逐项点击四处灯箱（开合/缩放/旋转/滑动/View Transitions），建议发布前人工过一遍文章图、Moments、画廊内嵌与画廊详情页。
+  - 2026-12-03（浏览器实测，`astro dev` + 预览浏览器）：
+    - 文章正文图（11 图文章）：真实点击开图、`1 / 11` 计数、下一张切图动画 `slide-in-right`、缩放 `scale(1.5)`、旋转 `rotate(90deg)`、键盘 `0`/`r`/`=`/`←`/`Esc`、滚动锁开合均正常；`srcset` 取最大宽度（w=1492）。
+    - View Transitions：首页 → 文章（真实点击）后灯箱仍能正常打开，`astro:after-swap` 重绑生效；灯箱打开时切换页面，`overflow` 能正确释放、无残留 open dialog。
+    - Moments：按卡片分组打开（`1 / 4`）、淡入（opacity 0→1）、下一张、`+N` 角标格、`Esc` 关闭后 opacity 重置为 0。
+    - 画廊内嵌（`GalleryEmbed`，3 图）：打开 `1 / 3`、首图隐藏上一张、末图隐藏下一张、`→` 切换、alt 进 caption。
+    - 画廊详情页：桌面与 432px 移动宽度下开图 `1 / 9`、切图、缩放/旋转、键盘 `0`/`→`/`Esc`、滚动锁均正常。
+  - 实测中发现并修复一个真实缺陷：`open()` 在 `await decode` 后才 `showModal()`，若在此期间关闭灯箱（`Esc` / 切页），回调仍会重新打开，表现为「解码中按 Esc 关不掉」。现在 `close()` 会递增 `openSeq` 作废待解码的打开请求。
+  - 补充说明：预览窗口未聚焦时浏览器不派发真实鼠标事件，部分控件改用 `element.click()` / 派发 `keydown` 验证；四处灯箱的核心路径（开合/切图/缩放/旋转/键盘/滚动锁/VT）均已至少一次真实输入验证。
 
 ---
 
