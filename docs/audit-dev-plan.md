@@ -509,7 +509,7 @@
   - 关联项目评估：`margin-app` 无影响（`comment-titles.json` 不参与小程序契约，导出产物未改动）；`margin-comments` 无需改代码（其尾斜杠剥离逻辑与新的键名契约完全对齐，`POST_URL` 拼接仍指向真实存在的地址）。
   - 定向测试：`normalizePagePath` 11 组输入（含 `/`、`/posts/2`、多尾斜杠、`/og.png`、`/rss.xml`）全部通过；构建产物内联模块确认 `replaceState` 位于 giscus 注入之前；`dist/comment-titles.json` 83 个键全部无尾斜杠，7 个真实 Discussion 标题（两种形态）按 `margin-comments` 的剥离逻辑全部命中；83 篇文章 canonical 全部带尾斜杠且可回查标题。
   - `pnpm run lint`、`pnpm run build` 均退出 `0`；构建生成 175 页，Pagefind 索引 84 页。
-  - 遗留人工操作（需博主在 GitHub 上手动改 Discussion 标题，改完评论内容与链接都保留）：把 `posts/iy5v650a`、`posts/k9x2m7p4`、`posts/r4aca87s`、`friends` 四个旧标题补上结尾 `/`。未改名前这 4 个旧讨论不会在页面显示（不删除、不合并），改名后即恢复。
+  - 2026-12-03 已办结（原列为遗留人工操作）：用 `gh api graphql` 的 `updateDiscussion` 把 `posts/iy5v650a`、`posts/k9x2m7p4`、`posts/r4aca87s`、`friends` 四个旧标题补上结尾 `/`（对应 Discussion #3 / #4 / #2 / #5，只改标题不动帖，评论内容与链接保留）；复核 `baiwumm/margin-comments` 全部 10 个讨论，除仓库默认欢迎帖外其余标题均为带尾斜杠形态。
   - 遗留人工验证：当前环境未做浏览器目测，真实 SPA 跳转后地址栏归一、Light/Dark 与移动端评论区表现需在可用浏览器中补做。
 
 ---
