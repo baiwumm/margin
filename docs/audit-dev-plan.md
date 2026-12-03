@@ -11,7 +11,7 @@
 
 - **P0 必须修复**：`12 / 12`
 - **P1 建议优化**：`10 / 11`
-- **P2 可选增强**：`1 / 6`
+- **P2 可选增强**：`2 / 6`
 
 ### 通用验收基线（每项完成前必跑）
 1. `pnpm run lint` 退出码 `0`
@@ -690,8 +690,11 @@
 
 ---
 
-### - [ ] P2-06｜新增独立友链健康巡检脚本
+### - [x] P2-06｜新增独立友链健康巡检脚本
 - **对应审计项**：`6. 建议 5`
 - **涉及文件**：新增 `scripts/check-links.mjs`（按需手动运行，不接入 `pnpm build`）。
 - **测试与验收标准**：运行脚本可并发检测 `src/data/friends.ts` 全部站点 URL 与头像可达性并输出清晰异常清单。
-- **完成记录**：_待执行_
+- **完成记录**：
+  - 2026-12-03：新增 `scripts/check-links.mjs`（零依赖，直接 import `src/data/friends.ts`，靠 Node 类型擦除），并发 6、10s 超时，先 HEAD 后 GET 兜底（405/501 时），跟随重定向，异常时退出码 1；不接入 `build` / CI。
+  - 首次运行（91 个地址：47 个站点 + 头像）：通过 78，13 个异常——5 个站点 404（`kunkunyu.com`、`webjing.cn`、`blog.yiyou.bj.cn`、`lik.cc`、`blog.iooioio.com`、`xgrsir.com`）、1 个站点与头像 403（`blog.xcnya.cn`，疑似反爬）、1 个头像 404（`liyinwaihe.com`）、3 个 DNS/TLS 失败（`www.inkheap.com`、`www.blogplanet.cn`、`blog.somoe.xyz`）。这些是外站状态，属友链数据维护事项，未擅自删改。
+  - 验证：`node scripts/check-links.mjs` 输出清晰报表；`pnpm run lint` 与 `prettier --check` 均通过。
