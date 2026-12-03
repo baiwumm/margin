@@ -1,7 +1,7 @@
 /**
  * videoPlayer — 视频播放器卡片的全局客户端逻辑。
  *
- * 统一管理所有 `.video-player` 卡片（文章 MD/MDX 与瞬间 Moment 共用同一套 HTML 结构）：
+ * 统一管理所有 `.video-card` 卡片（文章 MD/MDX 与瞬间 Moment 共用同一套 HTML 结构）：
  * - <video preload="none">：首屏不加载任何视频字节，点击播放时才开始加载。
  * - 单实例互斥：任一卡片开始播放时暂停页面上其他 <video>，并暂停全局音乐单例
  *   （introAudioStore），避免音乐与视频同时出声。

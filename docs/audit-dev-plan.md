@@ -10,7 +10,7 @@
 ## 执行总进度
 
 - **P0 必须修复**：`12 / 12`
-- **P1 建议优化**：`8 / 11`
+- **P1 建议优化**：`9 / 11`
 - **P2 可选增强**：`0 / 6`
 
 ### 通用验收基线（每项完成前必跑）
@@ -589,7 +589,7 @@
 
 ---
 
-### - [ ] P1-10｜全量同步项目文档与过期代码注释
+### - [x] P1-10｜全量同步项目文档与过期代码注释
 - **对应审计项**：`5. 文档与注释同步缺口`
 - **涉及文件**：
   - `docs/development.md`
@@ -602,9 +602,15 @@
   - 按审计报告第五节对照表逐项更新 `moments` 集合、Pagefind 1.6、`astro:after-swap` 清单、5 处图片 glob、`margin.svg` viewBox、移除不存在的 `Tag` 组件、刷新 API 路由头注释与过期代码注释，修正 `ShortcutsPanel` 快捷键作用域说明（或随 P2-04 补齐全局实现）。
 - **关联项目评估**：无代码逻辑变更。
 - **测试与验收标准**：
-  - [ ] 逐条核对审计报告第五节表格全部关闭。
-  - [ ] `pnpm run lint` 通过。
-- **完成记录**：_待执行_
+  - [x] 逐条核对审计报告第五节表格全部关闭（11 行逐项对齐代码现状）。
+  - [x] `pnpm run lint` 通过。
+- **完成记录**：
+  - 2026-12-03：`docs/development.md` 补齐第三集合 `moments`、Pagefind `1.6`、`data/blog` 支持 `<slug>/index.md` 目录格式，并把 `astro:after-swap` 例外清为实际清单。
+  - `docs/pitfalls.md`：图片 glob 由 4 处改为 5 处（含 `moments/index.astro`）且导出层改指 `export/globs.ts` 三处；`margin.svg` viewBox 更新为 `138.25 39.75 728.75 139`；`astro:after-swap` 清单改为实际上挂的 6 个文件。
+  - `docs/ui-guidelines.md`：从复用组件清单移除不存在的 `Tag`，同步 `after-swap` 清单。
+  - API 路由头注释去除写死量：文章列表/详情不再写「74 篇」，`titles.json` 预算改 64KB，`projects.json` 改为「拉取失败返回空列表」。
+  - 过期代码注释：`ShortcutsPanel` 的 `j/k/Enter` 标注「仅文章列表页生效」；`typography.css` 代码底色注释改指 `one-light` / `one-dark-pro`；`MomentCard` 单图改为「保持原图比例」；`videoPlayer.ts` 选择器由 `.video-player` 改为 `.video-card`；`fileName.js` 说明 `hideDot` 实际只控制标题栏左间距。
+  - 验证：`pnpm run lint`、`pnpm run format:check` 与改动文件的 Prettier 检查均退出 `0`；纯文档/注释改动，未重新跑构建（上一项构建为 175 页 / Pagefind 84 页）。
 
 ---
 

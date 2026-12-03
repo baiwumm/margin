@@ -1,7 +1,7 @@
 import type { APIRoute, GetStaticPaths } from "astro";
 import { buildAll } from "@/utils/export/builders";
 
-// 文章详情（含 Block AST 正文）：74 篇全量落盘。
+// 文章详情（含 Block AST 正文）：每篇文章一份静态文件。
 export const getStaticPaths: GetStaticPaths = async () => {
   const all = await buildAll();
   return [...all.files.entries()]

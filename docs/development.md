@@ -10,9 +10,9 @@
 - Tailwind CSS 4（CSS-first 模式）：`@import "tailwindcss"` + `@theme inline`，通过 `@tailwindcss/vite` 插件接入
 - `@tailwindcss/typography`（`app-prose` 文章排版）
 - `@astrojs/mdx`：MDX 内容支持，`extendMarkdownConfig: true`
-- 内容集合：`astro:content` + glob loader（`blog` 与 `galleries` 两个集合，schema 在 `src/content.config.ts`）
+- 内容集合：`astro:content` + glob loader（`blog`、`galleries`、`moments` 三个集合，schema 在 `src/content.config.ts`）
 - 代码高亮：Shiki（Astro 内置，双主题） + `@shikijs/transformers` + 自定义 `transformerFileName`
-- 搜索：Pagefind 1.5（构建期生成索引） + `@pagefind/default-ui`（弹窗 / 搜索页 / 文章列表三处）
+- 搜索：Pagefind 1.6（构建期生成索引） + `@pagefind/default-ui`（弹窗 / 搜索页 / 文章列表三处）
 - 动态 OG 图：Satori + `@resvg/resvg-js`（帖子 / 站点 / 标签 / AI 用量四类模板）
 - SEO：`@astrojs/sitemap`、`@astrojs/rss`、Layout 内 JSON-LD / OpenGraph / Twitter meta
 - 工具库：dayjs（utc/timezone 插件）、slugify、lodash.kebabcase；Markdown 插件 `remarkRemoveTocMarker` / `remarkLinkCard` / `remarkMusic` / `remarkVideo` 与 `rehypeExternalLinks`（全部在 `astro.config.ts` 的 `markdown.processor` 注册，项目未使用 `remark-toc` / `remark-collapse`）
@@ -25,7 +25,7 @@
 - 页面全部在 `src/pages` 静态生成：文章 `/posts/<slug>/`、画廊 `/galleries/<slug>/`、标签 `/tags/<tag>/`、分页 `/posts/2/`、友链 `/friends`、朋友圈 `/moments`、AI 用量 `/ai-usage` 等；端点另有 `rss.xml`、`robots.txt`、`og.png`、`version.json`、`comment-titles.json` 与 `api/`。
 - 内容与代码分离：文章/画廊在 `src/data`，schema 在 `src/content.config.ts`，路由不感知具体内容文件。
 - 工具函数集中在 `src/utils`（排序 / 过滤 / slug / 路径 / OG / 阅读时间 / 音频 store）。
-- 客户端脚本默认写在 Astro 组件 `<script>` 内，统一模式：`astro:page-load` 初始化 + `AbortController` 清理 + 防重复绑定（View Transitions 兼容）。**已知例外**：画廊 Lightbox（`src/pages/galleries/[gallery].astro`）与 `src/components/GalleryEmbed.astro` 挂在 `astro:after-swap` 上，见 `docs/pitfalls.md`。
+- 客户端脚本默认写在 Astro 组件 `<script>` 内，统一模式：`astro:page-load` 初始化 + `AbortController` 清理 + 防重复绑定（View Transitions 兼容）。**已知例外**：`src/pages/galleries/[gallery].astro`、`src/components/GalleryEmbed.astro`、`PostLightbox`、`MomentLightbox`、`Header.astro` 与 `src/scripts/theme.ts` 挂在 `astro:after-swap` 上（前两者是历史决策，其余为需要在新 DOM 上重算状态的场景），见 `docs/pitfalls.md`。
 - 全局配置在 `src/config.ts` 的 `SITE`（含所有功能开关）；社交链接与「编辑本文」URL 来自环境变量 `PUBLIC_*`，禁止硬编码。
 - 搜索链路：`pnpm build` 时 `pagefind --site dist` → 拷贝到 `public/pagefind` → 浏览器端 PagefindUI 消费。
 - 灯箱：`src/components/Lightbox.astro` 是四处（文章正文 / 瞬间 / 画廊详情 / 画廊内嵌）共用的 dialog 外壳与样式，元素 id 统一为 `<id>-{counter,img,stage,caption,zoom-in,zoom-out,reset,rotate,close,prev,next}`，画廊内嵌另用 `data-lb-*` 区分同页多实例；开合、换图、键盘与滚动锁仍在各调用方的脚本里，新增灯箱不要再复制一份 dialog。
@@ -54,10 +54,10 @@ margin 不是孤立仓库：内容被 **margin-app**（微信小程序）消费�
 ```
 src/
   config.ts            # SITE 全局配置与功能开关（改站点行为先看这里）
-  content.config.ts    # blog / galleries 集合的 Zod schema
+  content.config.ts    # blog / galleries / moments 集合的 Zod schema
   constants.ts         # 社交链接、分享链接（URL 来自 env）
   assets/              # 字体（woff2/ttf，由 astro.config.ts 注册）、SVG 图标、logo
-  data/blog/           # 文章 .md / .mdx（扁平存放）
+  data/blog/           # 文章 .md / .mdx（扁平文件或 <slug>/index.md 目录均可）
   data/galleries/      # 每个画廊一个文件夹：index.md + 图片
   layouts/             # Layout / Main / PostDetails / AboutLayout
   pages/               # 路由页面与端点（含 moments/、friends、ai-usage、api/）

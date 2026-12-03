@@ -234,7 +234,7 @@
 
   .astro-code {
     /* 底色不用 shiki 主题自带背景（github 系与站内终端黑/石灰纸白不搭），改用站点对齐的中性底；
-       token 配色仍取 shiki 变量（--shiki-*-fg/span 色值按 github 主题渲染） */
+       token 配色仍取 shiki 变量（--shiki-*-fg/span 色值由 one-light / one-dark-pro 主题渲出） */
     @apply flex border bg-white text-(--shiki-light) outline-border [&_span]:text-(--shiki-light);
   }
 
