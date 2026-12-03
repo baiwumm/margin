@@ -12,6 +12,7 @@
 - **P0 必须修复**：`12 / 12`
 - **P1 建议优化**：`11 / 11`
 - **P2 可选增强**：`5 / 6`（P2-05 已评估、按用户决定不实施，不计完成）
+- **整体状态**：P0 / P1 全部完成，P2 仅剩 P2-05（已评估、不实施），计划已收尾；剩余事项只有上线动作与人工浏览器验证（见文末「遗留事项」）
 
 ### 通用验收基线（每项完成前必跑）
 1. `pnpm run lint` 退出码 `0`
@@ -586,7 +587,7 @@
   - 单独一次 `style:` 提交收口 32 个 Prettier 漂移文件（`prettier --write .`，无逻辑变更），另将构建期重写的 `src/data/ai-usage.json` 加入 `.prettierignore`，避免快照刷新必挂格式门禁。
   - 线上核验 `edgeone.json` 的 `/giscus/*` CORS 覆盖深层路径：`/giscus/fonts/maple-mono-cn/maple-mono-cn.css` 与 `/giscus/giscus-dark.css` 均回传 `200` + `Access-Control-Allow-Origin: *`，规则生效，无需改动。
   - 2026-12-03（用户批准依赖变更后）：`pnpm-workspace.yaml` 新增 `'basic-ftp': '6.2.6'` override（`release-it → proxy-agent → get-uri` 传递引入，漏洞为密码/续传路径含 CR/LF 时异常击穿进程，6.2.3 起修复，固定到当前 6.x 最新），`pnpm install` 后 `basic-ftp@6.2.6` 生效；`pnpm audit --registry=https://registry.npmjs.org` 变为 `No known vulnerabilities found`（原 1 high + 2 moderate）。
-  - 依赖审计现状：`pnpm audit` 仍报 `1 high + 2 moderate`，全部来自 `release-it → proxy-agent → get-uri → basic-ftp`（仅发版 CLI 链路，不进构建产物），修复需在 `pnpm-workspace.yaml` 增加 `overrides: { "basic-ftp": ">=6.2.4" }` 并更新锁文件——按 AGENTS 修改原则 6 属依赖变更，**待用户确认后执行**。
+  - 依赖审计现状（2026-12-03 复核）：`pnpm audit --registry=https://registry.npmjs.org` 输出 `No known vulnerabilities found`；`release-it → proxy-agent → get-uri → basic-ftp` 链路已由上述 override 固定到 `6.2.6`，锁文件与 `package.json` 一致，**无遗留 High/Critical**。
   - 已验证：`pnpm run format:check`、`pnpm run lint` 退出 `0`；格式提交前的 `pnpm run build` 退出 `0`（175 页 / Pagefind 84 页）。
 
 ---
@@ -705,11 +706,12 @@
 
 ---
 
-### - [ ] P2-05｜历史 15 个大 GIF 迁移为 mp4 + poster，并统一媒体目录命名
+### - [ ] P2-05｜历史 15 个大 GIF 迁移为 mp4 + poster，并统一媒体目录命名（已评估，不实施）
 - **对应审计项**：`3.3 媒体体积`、`L4（public/video vs public/videos）`
 - **涉及文件**：`src/data/blog/*/*.gif` 与对应文章、`public/videos/`、`public/video/atyjcue6.mp4`、`src/data/moments/atyjcue6/index.md`、`public/audio/intro-web.mp3`（按需清理）。
 - **关联项目评估**：文章改用 `::video` 后自动通过导出层下发小程序视频块，须验证小程序端播放兼容。
 - **测试与验收标准**：原 GIF 删除、对应页面视频与 poster 播放正常、`dist/` 体积显著下降、`pnpm run build` 通过。
+- **状态**：**已评估、按用户决定不实施（won't do），不计入遗留待办**。仅落地其中无契约风险的子项（媒体目录统一 + 坏图修复），GIF→mp4 迁移留作单独立项的前提条件记录在下方评估依据里。
 - **完成记录**：
   - 2026-12-03（部分完成，按用户决定收窄范围）：只做「无契约风险且有实测收益」的部分，GIF→mp4 迁移（需先给 `::video` 加 `loop/muted/autoplay` 并评估 `margin-app` 视频块契约）暂缓，故本项不打钩。
   - **修缺陷（媒体目录统一 + 坏图）**：① `public/video/atyjcue6.mp4` 并入 `public/videos/`（`git mv`，`public/video/` 目录删除），`src/data/moments/atyjcue6/index.md` 与 `v3k8mz7q.md` / `m7k3q9x2.mdx` 里过时的 `/video/demo.mp4`、`public/video/` 示例同步改为 `/videos/`。② 实测发现 `03-api-preview.gif`（1920×790×336 帧 ≈ 509M 像素）超出 sharp 默认 `limitInputPixels`（268M），Astro 兜底把 GIF 字节换个扩展名落成 `dist/_astro/03-api-preview.*.webp`（文件头是 `GIF8`、按 `image/webp` 下发、`srcset` 五档指向同一个 1.4MB 文件）——属真实坏图。改为 1200 宽动画 WebP 源（`ffmpeg -c:v libwebp_anim -q:v 80`，1395KB → 783KB，逐帧比对确认正文显示宽度下无可辨差异），正文引用改 `./03-api-preview.webp`，原 GIF 删除；构建后产物三档变体（640/800/1200 = 318KB / 437KB / 773KB）文件头均为 `RIFF…WEBP`、335 帧、`loop=0`，宽视口实际下发从「1.4MB 的伪装 GIF」降为 773KB。
@@ -729,3 +731,17 @@
   - 2026-12-03：新增 `scripts/check-links.mjs`（零依赖，直接 import `src/data/friends.ts`，靠 Node 类型擦除），并发 6、10s 超时，先 HEAD 后 GET 兜底（405/501 时），跟随重定向，异常时退出码 1；不接入 `build` / CI。
   - 首次运行（91 个地址：47 个站点 + 头像）：通过 78，13 个异常——5 个站点 404（`kunkunyu.com`、`webjing.cn`、`blog.yiyou.bj.cn`、`lik.cc`、`blog.iooioio.com`、`xgrsir.com`）、1 个站点与头像 403（`blog.xcnya.cn`，疑似反爬）、1 个头像 404（`liyinwaihe.com`）、3 个 DNS/TLS 失败（`www.inkheap.com`、`www.blogplanet.cn`、`blog.somoe.xyz`）。这些是外站状态，属友链数据维护事项，未擅自删改。
   - 验证：`node scripts/check-links.mjs` 输出清晰报表；`pnpm run lint` 与 `prettier --check` 均通过。
+
+---
+
+## 遗留事项（非代码任务）
+
+1. **上线**：`margin` 本地 34 个 commit 尚未推送、`margin-app` 2 个文档 commit 尚未推送；最新 tag 仍是 `v1.7.0`。需要推送后手动触发 `release.yml`（本次内容含新功能，建议 `minor`）发版。
+2. **人工浏览器验证**（现有验证只覆盖逻辑分支，均为静态 / Node VM 核对）：
+   - Light / Dark × 5 强调色下精选与画廊徽章的对比度（P0-10、P1-02）。
+   - 移动端视口、黑胶封面色块比例与分享按钮布局（P1-02、P1-07）。
+   - View Transitions 下灯箱 / 评论 / 搜索的真实点击、滚动恢复与 hash 定位（P0-06、P0-07、P0-08、P1-06）。
+   - 真机双指缩放、旋转手感与键盘焦点陷阱（P0-07、P1-02、P1-07）。
+   - 禁用 Cookie / 本地存储后的页面表现与 `window.theme` 控制台 API（P1-03）。
+   - DevTools Performance / Layers 确认隐藏态无持续重绘（P1-02）。
+3. **P2-05**：GIF→mp4 迁移需要先扩 `::video` 的 `loop/muted/autoplay` 并同步 `margin-app` 视频块契约，若要推进须单独立项评估小程序端播放兼容。
