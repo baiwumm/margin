@@ -5,6 +5,10 @@ import { generateOgImageForTag } from "@/utils/generateOgImages";
 import { SITE } from "@/config";
 
 export async function getStaticPaths(): Promise<GetStaticPathsResult> {
+  if (!SITE.dynamicOgImage) {
+    return [];
+  }
+
   const [blogPosts, galleryPosts] = await Promise.all([
     getCollection("blog"),
     SITE.showGalleries && SITE.showGalleriesInIndex
@@ -21,6 +25,13 @@ export async function getStaticPaths(): Promise<GetStaticPathsResult> {
 }
 
 export const GET: APIRoute = async ({ props }) => {
+  if (!SITE.dynamicOgImage) {
+    return new Response(null, {
+      status: 404,
+      statusText: "Not found",
+    });
+  }
+
   const buffer = await generateOgImageForTag(props.tagName as string);
   return new Response(new Uint8Array(buffer), {
     headers: { "Content-Type": "image/png" },

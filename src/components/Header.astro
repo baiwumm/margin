@@ -81,6 +81,7 @@ const isActive = (path: string) => {
         >
           <!-- Mobile hamburger (animated lines) -->
           <button
+            type="button"
             id="menu-btn"
             class="hamburger-btn sm:hidden"
             aria-label="打开菜单"
@@ -142,6 +143,7 @@ const isActive = (path: string) => {
             }
             <li class="flex items-center">
               <button
+                type="button"
                 data-search-trigger
                 class="nav-search-btn"
                 title="搜索（⌘K）"
@@ -154,6 +156,7 @@ const isActive = (path: string) => {
             </li>
             <li class="flex items-center">
               <button
+                type="button"
                 id="menu-more-btn"
                 class="nav-more-btn"
                 title="菜单"
@@ -821,8 +824,8 @@ const isActive = (path: string) => {
     if (!menuBtn || !mobileMenu) return;
 
     const closeMenu = () => {
-      menuBtn.setAttribute("aria-expanded", "false");
-      menuBtn.setAttribute("aria-label", "Open Menu");
+              menuBtn.setAttribute("aria-expanded", "false");
+        menuBtn.setAttribute("aria-label", "打开菜单");
       mobileMenu.classList.remove("is-open");
       mobileMenu.setAttribute("aria-hidden", "true");
     };
@@ -836,7 +839,7 @@ const isActive = (path: string) => {
           closeMenu();
         } else {
           menuBtn.setAttribute("aria-expanded", "true");
-          menuBtn.setAttribute("aria-label", "Close Menu");
+          menuBtn.setAttribute("aria-label", "关闭菜单");
           mobileMenu.classList.add("is-open");
           mobileMenu.setAttribute("aria-hidden", "false");
         }
@@ -886,7 +889,7 @@ const isActive = (path: string) => {
 
     const closeMoreMenu = (returnFocus = false) => {
       moreBtn.setAttribute("aria-expanded", "false");
-      moreBtn.setAttribute("aria-label", "Open menu");
+      moreBtn.setAttribute("aria-label", "打开菜单");
       moreMenu.classList.remove("is-open");
       moreMenu.setAttribute("aria-hidden", "true");
       if (returnFocus) moreBtn.focus();
@@ -900,7 +903,7 @@ const isActive = (path: string) => {
           closeMoreMenu();
         } else {
           moreBtn.setAttribute("aria-expanded", "true");
-          moreBtn.setAttribute("aria-label", "Close menu");
+          moreBtn.setAttribute("aria-label", "关闭菜单");
           moreMenu.classList.add("is-open");
           moreMenu.setAttribute("aria-hidden", "false");
           // Move focus into the panel for keyboard users

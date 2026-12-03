@@ -203,8 +203,8 @@ const isStream = streamOverride ?? /^https?:\/\//i.test(src);
         ? window.__introAudioStore
         : undefined;
 
-    const playLabel = isStream ? "Play radio" : "Play audio";
-    const pauseLabel = isStream ? "Pause radio" : "Pause audio";
+    const playLabel = isStream ? "播放电台直播" : "播放音频";
+    const pauseLabel = isStream ? "暂停电台直播" : "暂停音频";
 
     const setPlaying = (playing: boolean) => {
       wrap.classList.toggle("is-playing", playing);

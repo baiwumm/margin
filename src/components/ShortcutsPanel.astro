@@ -8,6 +8,7 @@
   role="dialog"
   aria-modal="true"
   aria-label="键盘快捷键"
+  aria-hidden="true"
   data-shortcuts-panel
 >
   <div class="shortcuts-backdrop" data-shortcuts-close></div>
@@ -156,8 +157,31 @@
     if (!panel) return;
 
     const isOpen = () => panel.classList.contains("active");
-    const openPanel = () => panel.classList.add("active");
-    const closePanel = () => panel.classList.remove("active");
+
+    // 关闭后把焦点还给触发元素；aria-hidden 保证隐藏态不被读屏访问
+    let lastFocused: HTMLElement | null = null;
+
+    const openPanel = () => {
+      if (!isOpen()) {
+        lastFocused =
+          document.activeElement instanceof HTMLElement
+            ? document.activeElement
+            : null;
+      }
+      panel.classList.add("active");
+      panel.setAttribute("aria-hidden", "false");
+      panel.querySelector<HTMLElement>(".shortcuts-close")?.focus();
+    };
+
+    const closePanel = () => {
+      if (!isOpen()) return;
+      panel.classList.remove("active");
+      panel.setAttribute("aria-hidden", "true");
+
+      const restoreTo = lastFocused;
+      lastFocused = null;
+      if (restoreTo?.isConnected) restoreTo.focus();
+    };
 
     const isTyping = () => {
       const el = document.activeElement;
@@ -203,6 +227,27 @@
 
     const handleKeydown = (e: KeyboardEvent) => {
       if (isTyping()) return;
+
+      // 面板打开时把 Tab 焦点限制在对话框内
+      if (isOpen() && e.key === "Tab") {
+        const focusables = Array.from(
+          panel.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter(el => el.offsetParent !== null);
+        if (focusables.length > 0) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+        return;
+      }
       if (document.querySelector("dialog.lightbox[open]")) return;
       if (
         document.querySelector("#search-modal")?.classList.contains("active")

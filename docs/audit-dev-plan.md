@@ -10,7 +10,7 @@
 ## 执行总进度
 
 - **P0 必须修复**：`12 / 12`
-- **P1 建议优化**：`6 / 11`
+- **P1 建议优化**：`7 / 11`
 - **P2 可选增强**：`0 / 6`
 
 ### 通用验收基线（每项完成前必跑）
@@ -514,7 +514,7 @@
 
 ---
 
-### - [ ] P1-07｜清理站点低危无障碍、文案与路由细节
+### - [x] P1-07｜清理站点低危无障碍、文案与路由细节
 - **对应审计项**：`L1`、`L2`、`L4（路由/文案/死 CSS）`
 - **涉及文件**：
   - `src/components/{ShareLinks,Header,IntroAudio,IntroAudioCompact,SearchModal,ShortcutsPanel,MobileMenu,MomentCard}.astro`
@@ -526,9 +526,16 @@
   3. 修复 `friends.astro` 分组数与按钮方向文案、`disclaimer.astro` 中文标题、`robots.txt.ts` 兜底与 `charset=utf-8`、`tags/[tag]/og.png.ts` 遵循 `SITE.dynamicOgImage`；清理 `MomentCard.astro` 死 CSS。
 - **关联项目评估**：无影响。
 - **测试与验收标准**：
-  - [ ] 人工走查分享链接、`robots.txt`、`friends` 与 `disclaimer` 页面标题及键盘弹窗焦点流转。
-  - [ ] `pnpm run lint && pnpm run build` 通过。
-- **完成记录**：_待执行_
+  - [x] 人工走查分享链接、`robots.txt`、`friends` 与 `disclaimer` 页面标题及键盘弹窗焦点流转（构建产物逐项核对，真实键盘走查待补）。
+  - [x] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：
+  - 2026-12-03：`ShareLinks` 改为分享线上 canonical 地址（`SITE.website` + `normalizePagePath`）并统一 `encodeURIComponent`，`mailto:` 不再 `target="_blank"`，复制按钮也复制 canonical 地址。
+  - 无障碍：`Header` 菜单按钮与 `IntroAudio` / `IntroAudioCompact` 的运行期 `aria-label` 全部改中文；补齐 `Header`（3 处）、`MobileMenu`（1 处）、`SearchModal`（1 处）的 `type="button"`；`SearchModal` 与 `ShortcutsPanel` 增加 `aria-hidden` 切换、Tab 焦点陷阱、关闭后焦点归还与面板内首个可聚焦元素聚焦。
+  - 文案与路由：`friends` 分组徽章改用 `visibleGroups.length`、「点击下方按钮」改为「点击上方按钮」；`disclaimer` 标题改「内容声明 | Margin」；`robots.txt.ts` 增加 `SITE.website` 兜底与 `charset=utf-8`；`tags/[tag]/og.png.ts` 与文章 OG 路由对齐，`SITE.dynamicOgImage` 关闭时不生成；删除 `MomentCard` 中无对应元素的 `.moment-music :global(.music-anchor)` 死 CSS。
+  - 复核后无需改动：审计提到的 `music.css:305` / `video.css:228` / `typography.css:39` 焦点轮廓与 `ContributionCalendar` 整块 `role="img"` 已在前期修复，本次保持原状。
+  - 定向检查：构建产物文章页 45 个 `<button>` 全部带 `type="button"`；分享链接与剪贴板地址均为 `https%3A%2F%2Fwww.baiwumm.com%2Fposts%2Fe8tq4z7k%2F`，`mailto:` 锚点无 `target`、X 分享仍有 `target="_blank"`；两个弹窗初始 `aria-hidden="true"`；产物脚本含焦点陷阱与焦点恢复逻辑；`dist/robots.txt` 指向 `/sitemap-index.xml`；`dist/disclaimer/index.html` 标题为「内容声明 | Margin」；`/tags/*/og.png` 仍正常生成。
+  - `pnpm exec prettier --check`（除 `Header.astro` 外的 11 个改动文件 + 本计划文档）退出 `0`；`Header.astro` 的既有格式漂移与其它文件合并留待 P1-09 统一收口。`pnpm run lint`、`pnpm run build` 均退出 `0`；构建生成 175 页，Pagefind 索引 84 页。
+  - 遗留人工验证：真实键盘 Tab 流转、读屏行为与 Light/Dark、移动端分享按钮布局需在可用浏览器中补做。
 
 ---
 

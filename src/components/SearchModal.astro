@@ -14,6 +14,7 @@ import "@pagefind/default-ui/css/ui.css";
   role="dialog"
   aria-modal="true"
   aria-label="站内搜索"
+  aria-hidden="true"
 >
   <div class="search-modal-backdrop" data-search-close></div>
   <div class="search-modal-container" data-modal-card>
@@ -63,6 +64,7 @@ import "@pagefind/default-ui/css/ui.css";
         <span class="shortcuts-label">close</span>
       </div>
       <button
+        type="button"
         class="search-modal-close"
         data-search-close
         aria-label="关闭搜索"
@@ -153,8 +155,18 @@ import "@pagefind/default-ui/css/ui.css";
       bindMouseGlow(card, glow, { signal, xVar: "--gx", yVar: "--gy" });
     }
 
+    // 关闭后把焦点还给触发元素，键盘用户不会丢失位置
+    let lastFocused: HTMLElement | null = null;
+
     function openModal() {
+      if (!modal!.classList.contains("active")) {
+        lastFocused =
+          document.activeElement instanceof HTMLElement
+            ? document.activeElement
+            : null;
+      }
       modal!.classList.add("active");
+      modal!.setAttribute("aria-hidden", "false");
       document.body.style.overflow = "hidden";
 
       if (!pagefindLoaded) {
@@ -171,14 +183,41 @@ import "@pagefind/default-ui/css/ui.css";
     }
 
     function closeModal() {
+      if (!modal!.classList.contains("active")) return;
       modal!.classList.remove("active");
+      modal!.setAttribute("aria-hidden", "true");
       document.body.style.overflow = "";
+
+      const restoreTo = lastFocused;
+      lastFocused = null;
+      if (restoreTo?.isConnected) restoreTo.focus();
     }
 
     // Keyboard navigation for search results
     modal!.addEventListener(
       "keydown",
       (e: KeyboardEvent) => {
+        // 焦点陷阱：Tab / Shift+Tab 在弹窗内循环
+        if (e.key === "Tab") {
+          const focusables = Array.from(
+            modal!.querySelectorAll<HTMLElement>(
+              'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            )
+          ).filter(el => el.offsetParent !== null);
+          if (focusables.length > 0) {
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+              e.preventDefault();
+              last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+          return;
+        }
+
         const isInputFocused = document.activeElement?.classList.contains(
           "pagefind-ui__search-input"
         );

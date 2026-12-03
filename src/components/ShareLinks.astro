@@ -4,6 +4,8 @@
  * 平台列表来自 `constants.ts` 的 SHARE_LINKS；复制按钮为组件内独立按钮。
  */
 import { SHARE_LINKS } from "@/constants";
+import { SITE } from "@/config";
+import { normalizePagePath } from "@/utils/canonicalPath";
 import LinkButton from "./LinkButton.astro";
 import IconCopy from "@/assets/icons/IconCopy.svg";
 import IconCheck from "@/assets/icons/IconCheck.svg";
@@ -14,7 +16,10 @@ type Props = {
 
 const { class: className = "" } = Astro.props;
 
-const URL = Astro.url;
+// 分享的始终是线上 canonical 地址（带尾斜杠），而不是 dev / 预览环境的 origin
+const shareUrl = new URL(normalizePagePath(Astro.url.pathname), SITE.website)
+  .href;
+const encodedShareUrl = encodeURIComponent(shareUrl);
 const shareBtnClass =
   "inline-flex size-8 items-center justify-center rounded-lg border border-border/20 bg-muted/5 transition-all duration-200 hover:border-accent/40 hover:bg-accent/10 hover:text-accent hover:shadow-sm hover:shadow-accent/10";
 ---
@@ -32,6 +37,7 @@ const shareBtnClass =
       class:list={["share-btn share-copy-btn", shareBtnClass]}
       title="复制文章链接"
       aria-label="复制文章链接"
+      data-copy-url={shareUrl}
     >
       <IconCopy
         class="share-icon-copy size-4 fill-transparent stroke-current stroke-2"
@@ -42,23 +48,27 @@ const shareBtnClass =
     </button>
 
     {
-      SHARE_LINKS.map(social => (
-        <LinkButton
-          href={`${social.href + URL}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          class:list={["share-btn", shareBtnClass]}
-          title={social.linkTitle}
-        >
-          <social.icon
-            class:list={[
-              social.iconClass ??
-                "size-4 fill-transparent stroke-current stroke-2",
-            ]}
-          />
-          <span class="sr-only">{social.linkTitle}</span>
-        </LinkButton>
-      ))
+      SHARE_LINKS.map(social => {
+        // mailto: 交给系统邮件客户端，不应新开标签页
+        const isMailto = social.href.startsWith("mailto:");
+        return (
+          <LinkButton
+            href={`${social.href}${encodedShareUrl}`}
+            target={isMailto ? undefined : "_blank"}
+            rel={isMailto ? undefined : "noopener noreferrer"}
+            class:list={["share-btn", shareBtnClass]}
+            title={social.linkTitle}
+          >
+            <social.icon
+              class:list={[
+                social.iconClass ??
+                  "size-4 fill-transparent stroke-current stroke-2",
+              ]}
+            />
+            <span class="sr-only">{social.linkTitle}</span>
+          </LinkButton>
+        );
+      })
     }
   </div>
 </div>
@@ -81,12 +91,13 @@ const shareBtnClass =
       if (!copyIcon || !copiedIcon) continue;
 
       let resetTimer: number | undefined;
+      const copyUrl = button.dataset.copyUrl || window.location.href;
 
       button.addEventListener(
         "click",
         async () => {
           try {
-            await navigator.clipboard.writeText(window.location.href);
+            await navigator.clipboard.writeText(copyUrl);
             copyIcon.classList.add("hidden");
             copiedIcon.classList.remove("hidden");
             button.classList.add("copied");

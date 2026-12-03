@@ -31,7 +31,7 @@ const formattedDuration = `${Math.floor(duration / 60)}:${String(duration % 60).
   data-duration={String(duration)}
   data-stream={isStream ? "true" : "false"}
   role="region"
-  aria-label={isStream ? "Live radio player" : "Intro audio player"}
+  aria-label={isStream ? "电台直播播放器" : "开场音频播放器"}
 >
   <!-- Terminal-like prefix indicator -->
   <span class="intro-audio-prefix" aria-hidden="true">$</span>
@@ -120,7 +120,7 @@ const formattedDuration = `${Math.floor(duration / 60)}:${String(duration % 60).
   }
 
   <!-- File label -->
-  <span class="intro-label" aria-label={`File: ${label}`}>{label}</span>
+  <span class="intro-label" aria-label={`音频：${label}`}>{label}</span>
 </div>
 
 <style>
@@ -367,8 +367,8 @@ const formattedDuration = `${Math.floor(duration / 60)}:${String(duration % 60).
         ? window.__introAudioStore
         : undefined;
 
-    const playLabel = isStream ? "Play live radio" : "Play intro audio";
-    const pauseLabel = isStream ? "Pause radio" : "Pause intro audio";
+    const playLabel = isStream ? "播放电台直播" : "播放开场音频";
+    const pauseLabel = isStream ? "暂停电台直播" : "暂停开场音频";
 
     const setPlaying = (playing: boolean) => {
       wrap.classList.toggle("playing", playing);
