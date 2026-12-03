@@ -18,6 +18,9 @@ const blog = defineCollection({
       featured: z.boolean().optional(),
       draft: z.boolean().optional(),
       tags: z.array(z.string()).default(["others"]),
+      // 可选：文章系列名（P2-03）。同名文章按发布时间升序在正文下方渲染系列导航；
+      // 不写则完全不渲染，旧文章无需改动。
+      series: z.string().optional(),
       ogImage: image().or(z.string()).optional(),
       coverImage: image().optional(),
       description: z.string(),

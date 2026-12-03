@@ -16,6 +16,7 @@ import PostLightbox from "@/components/PostLightbox.astro";
 import TableOfContents from "@/components/TableOfContents.astro";
 import Comments from "@/components/Comments.astro";
 import RelatedPosts from "@/components/RelatedPosts.astro";
+import SeriesNav from "@/components/SeriesNav.astro";
 import { getPath } from "@/utils/getPath";
 import { slugifyStr } from "@/utils/slugify";
 import { getReadingTime, getWordCount } from "@/utils/readingTime";
@@ -303,6 +304,8 @@ const nextPost = currentPostIndex > 0 ? allPosts[currentPostIndex - 1] : null;
         <ShareLinks class="mt-6 w-full items-start" />
       </aside>
     </div>
+
+    <SeriesNav current={post} posts={posts} />
 
     <PostLightbox />
 

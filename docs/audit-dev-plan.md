@@ -11,7 +11,7 @@
 
 - **P0 必须修复**：`12 / 12`
 - **P1 建议优化**：`11 / 11`
-- **P2 可选增强**：`3 / 6`
+- **P2 可选增强**：`4 / 6`
 
 ### 通用验收基线（每项完成前必跑）
 1. `pnpm run lint` 退出码 `0`
@@ -676,12 +676,16 @@
 
 ---
 
-### - [ ] P2-03｜新增文章系列 / 合集（Series）导航能力
+### - [x] P2-03｜新增文章系列 / 合集（Series）导航能力
 - **对应审计项**：`6. 建议 3`
 - **涉及文件**：`src/content.config.ts`、`src/layouts/PostDetails.astro`、新增 `src/components/SeriesNav.astro`。
 - **关联项目评估**：若仅站点消费则默认向前兼容；若同步小程序需先更新 `margin-app/docs/api-contract.md` 加性字段。
 - **测试与验收标准**：对 1 组系列文章配置 `series` 后，双主题/移动端展示正常，非系列文章无变化，`pnpm run lint && pnpm run build` 通过。
-- **完成记录**：_待执行_
+- **完成记录**：
+  - 2026-12-03：`content.config.ts` 新增可选 `series: z.string()`（不写完全不渲染，向前兼容）；新增 `SeriesNav.astro`（同名系列按 `pubDatetime` 升序，展示「第 N / 共 M 篇」全量目录与上一/下一篇，当前篇高亮 `aria-current`，样式随主题变量走）；`PostDetails.astro` 在正文与评论之间渲染。
+  - `docs/content.md` 的 blog frontmatter 清单补 `series` 用法。
+  - 定向验证：临时给 `a9gdueyj`（2024-07-14）与 `ccy3eh93`（2024-08-07）加 `series: "Nest.js 实战"` 后构建，两页分别输出「第 1 / 2 篇」「第 2 / 2 篇」，系列内链接指向 `/posts/ccy3eh93`；无 series 的文章（`uecwnwzd`）产物中 `series-nav` 出现 0 次。验证后已把两篇 frontmatter 还原，未引入内容变更。
+  - 验证：`pnpm run build` 通过、`pnpm run lint` 与改动文件 Prettier 检查均退出 `0`。未做双主题/移动端的视觉检查（未驱动截图）。
 
 ---
 
