@@ -15,6 +15,7 @@
 - **搜索索引体积是 CJK 词条分片，不是「内容太多」**：2026-11-17 实测 `dist/pagefind` 31MB，其中 `index/` 28MB、854 个约 33KB 分片，只覆盖 83 个带 `data-pagefind-body` 的页面；`--exclude-selectors pre` 与临时移走 `dist/tags` 重建都不会改变体积（tags 页本来就不入索引）。用户搜索时按需拉取分片、不下载全量，所以不要为了体积去裁正文；真要减只能减少索引内容，属于搜索质量取舍。
 - **构建后会整理图片资源**：`scripts/prune-assets.mjs` 在 `astro build` 之后先按内容去重（同一张图被不同组件以不同参数请求时，Astro 会落出多份字节相同、文件名不同的变体），再删除没有任何引用的图片（`import.meta.glob({ eager: true })` 只为取宽高就会把每张源图原件落盘）。它只碰字节相同或无引用的文件，发现「引用了不存在的图片」会直接报错；不要用单纯的「有没有被正文用到」来手删内容目录里的图。
 - **已转视频的 GIF 源文件要同步删除**：`docs/content.md` 要求屏幕录制类演示优先用 mp4 + 首帧海报并在正文改用 `::video`，原 GIF 若不再被任何正文引用就直接删（git 历史仍在），否则它会被画廊/正文 glob 继续打进构建产物。
+- **超大动图会超出 sharp 像素上限，被原样拷成 `.webp`**：`宽 × 高 × 帧数` 超过 sharp 默认 `limitInputPixels`（268M）时，Astro 图片服务解析失败并退化成「把原件字节换个扩展名落盘」——产物文件头仍是 `GIF8`，服务端却按 `image/webp` 下发，严格按 MIME 解码的浏览器（如 Safari）会显示裂图；字节数也完全没变。2026-12-03 实测 `src/data/blog/txuymxfp/03-api-preview.gif`（1920×790×336 ≈ 509M）即为此例。验收方法：`od -An -tx1 -N4 dist/_astro/<name>.webp`，出现 `47 49 46 38` 就是伪装成 webp 的 GIF。修法是把它压进上限内（案例：转成 1200 宽动画 WebP，1395KB → 783KB，且 `sharp` 能正常出变体），不要靠调高 sharp 上限换构建内存。
 - **生产构建依赖 devDependencies**：`@tailwindcss/typography`、`@pagefind/default-ui` 位于 devDependencies 但生产构建需要，CI 安装不要用 `--prod`。
 - **无自动化测试**：改动靠人工验证；View Transitions 下最常见的回归是事件监听器重复绑定。
 - **Markdown 插件改动需强制重建内容缓存**：Astro 内容层可能复用旧渲染结果；修改 remark/Shiki 等插件后，使用 `pnpm exec astro build --force` 重新生成内容缓存再验证产物，避免构建成功但 `dist` 仍是旧 HTML。

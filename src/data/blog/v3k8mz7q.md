@@ -38,7 +38,7 @@ draft: false
 
 ## mp4 直链播放器
 
-`src` 指向 mp4 文件时（本地放 `public/video/` 下按路径引用，或任何稳定直链），渲染为自定义控制条的站内播放器。提供了 `poster` 时首屏零字节；未提供封面时只预载几 KB 的元数据并显示视频首帧，不会是一片黑。竖屏视频可以用 `ratio` 指定宽高比，比如 `ratio=9/16`：
+`src` 指向 mp4 文件时（本地放 `public/videos/` 下按路径引用，或任何稳定直链），渲染为自定义控制条的站内播放器。提供了 `poster` 时首屏零字节；未提供封面时只预载几 KB 的元数据并显示视频首帧，不会是一片黑。竖屏视频可以用 `ratio` 指定宽高比，比如 `ratio=9/16`：
 
 ::video{src=https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4 title="CC0 示例视频"}
 
@@ -49,7 +49,7 @@ draft: false
 ```mdx
 <Video id="BV1GJ411x7h7" />
 
-<Video src="/video/demo.mp4" poster="/video/demo.jpg" ratio="9/16" />
+<Video src="/videos/demo.mp4" poster="/videos/demo.jpg" ratio="9/16" />
 ```
 
 两种入口共用同一套数据层与视觉，效果完全一致。

@@ -297,7 +297,7 @@ const { data } = await useFetch("/api/websites");
 
 ## 效果预览
 
-![RESTful API 接口效果预览](./03-api-preview.gif)
+![RESTful API 接口效果预览](./03-api-preview.webp)
 
 ## 总结
 

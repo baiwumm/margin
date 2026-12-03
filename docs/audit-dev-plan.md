@@ -709,7 +709,13 @@
 - **涉及文件**：`src/data/blog/*/*.gif` 与对应文章、`public/videos/`、`public/video/atyjcue6.mp4`、`src/data/moments/atyjcue6/index.md`、`public/audio/intro-web.mp3`（按需清理）。
 - **关联项目评估**：文章改用 `::video` 后自动通过导出层下发小程序视频块，须验证小程序端播放兼容。
 - **测试与验收标准**：原 GIF 删除、对应页面视频与 poster 播放正常、`dist/` 体积显著下降、`pnpm run build` 通过。
-- **完成记录**：_待执行_
+- **完成记录**：
+  - 2026-12-03（部分完成，按用户决定收窄范围）：只做「无契约风险且有实测收益」的部分，GIF→mp4 迁移（需先给 `::video` 加 `loop/muted/autoplay` 并评估 `margin-app` 视频块契约）暂缓，故本项不打钩。
+  - **修缺陷（媒体目录统一 + 坏图）**：① `public/video/atyjcue6.mp4` 并入 `public/videos/`（`git mv`，`public/video/` 目录删除），`src/data/moments/atyjcue6/index.md` 与 `v3k8mz7q.md` / `m7k3q9x2.mdx` 里过时的 `/video/demo.mp4`、`public/video/` 示例同步改为 `/videos/`。② 实测发现 `03-api-preview.gif`（1920×790×336 帧 ≈ 509M 像素）超出 sharp 默认 `limitInputPixels`（268M），Astro 兜底把 GIF 字节换个扩展名落成 `dist/_astro/03-api-preview.*.webp`（文件头是 `GIF8`、按 `image/webp` 下发、`srcset` 五档指向同一个 1.4MB 文件）——属真实坏图。改为 1200 宽动画 WebP 源（`ffmpeg -c:v libwebp_anim -q:v 80`，1395KB → 783KB，逐帧比对确认正文显示宽度下无可辨差异），正文引用改 `./03-api-preview.webp`，原 GIF 删除；构建后产物三档变体（640/800/1200 = 318KB / 437KB / 773KB）文件头均为 `RIFF…WEBP`、335 帧、`loop=0`，宽视口实际下发从「1.4MB 的伪装 GIF」降为 773KB。
+  - **暂缓理由（实测数据）**：15 个 GIF 合计 4.9MB，其中 ≥300KB 的仅 6 个（4.2MB）；转 1200 宽 / 24fps / crf27 的 mp4 为原 GIF 的 19%–35%（合计约 1.2MB + 15 张海报），但要让演示保持「自动播放循环」语义必须扩 `::video` 的 `loop/muted/autoplay`，并同步导出层视频块 AST 与 `margin-app` 契约；同时实测「重压 GIF」路线不稳定（同一参数下 3 个变小、3 个反而变大，`16-left-vs-transform-lag` 384KB → 1.4MB），不作为方案。结论：收益集中在 6 个大文件，需单独立项并评估小程序端播放兼容，本项保持未完成。
+  - 新增 `docs/pitfalls.md` 条目「超大动图会超出 sharp 像素上限，被原样拷成 `.webp`」，记录判定方法（`od -An -tx1 -N4` 看 `47 49 46 38`）与修法。
+  - 关联项目：导出层（`dist/api/v1/posts/txuymxfp.json`、`dist/api/v1/moments/index.json`）字段形状未变，仅图片为 `webp`（原本也声明 `format: webp`）、瞬间视频 `src` 由 `/video/` 变为 `/videos/`；`margin-app` 按 URL 取值，无需改代码；`margin-comments` 无关。
+  - 验证：`pnpm run lint` 0、`pnpm run build` 0（84 页索引正常）、产物字节签名与帧数核验通过；未做浏览器点击走查（仅比对帧图与产物）。
 
 ---
 
