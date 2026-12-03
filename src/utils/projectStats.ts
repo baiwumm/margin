@@ -70,21 +70,23 @@ const fetchSnapshot = async (owner: string): Promise<OwnerSnapshot> => {
 
   const snapshot: OwnerSnapshot = { repos: new Map() };
 
-  let response: Response;
   try {
-    response = await fetch(
-      `https://api.github.com/users/${owner}/repos?per_page=100`,
-      { headers }
-    );
-    if (response.ok) {
+    for (let page = 1; ; page++) {
+      const response = await fetch(
+        `https://api.github.com/users/${encodeURIComponent(owner)}/repos?per_page=100&page=${page}`,
+        { headers, signal: AbortSignal.timeout(10_000) }
+      );
+      if (!response.ok) return { repos: new Map() };
       const repos = (await response.json()) as RepoFields[];
+      if (!Array.isArray(repos)) return { repos: new Map() };
       for (const repo of repos) {
         snapshot.repos.set(repo.name, repo);
       }
+      if (repos.length < 100) break;
     }
   } catch {
     // 网络异常时跳过全部项目，构建不中断
-    return snapshot;
+    return { repos: new Map() };
   }
 
   if (snapshot.repos.size === 0) return snapshot;
@@ -95,9 +97,10 @@ const fetchSnapshot = async (owner: string): Promise<OwnerSnapshot> => {
   );
 
   try {
-    const userResponse = await fetch(`https://api.github.com/users/${owner}`, {
-      headers,
-    });
+    const userResponse = await fetch(
+      `https://api.github.com/users/${encodeURIComponent(owner)}`,
+      { headers, signal: AbortSignal.timeout(10_000) }
+    );
     if (userResponse.ok) {
       const user = (await userResponse.json()) as { created_at?: string };
       snapshot.joinedAt = user.created_at;
@@ -112,7 +115,15 @@ const fetchSnapshot = async (owner: string): Promise<OwnerSnapshot> => {
 /** 模块级缓存：一次构建（或 dev 进程存活期）只请求一轮 GitHub 接口。 */
 let snapshotPromise: Promise<OwnerSnapshot> | null = null;
 const getSnapshot = (owner: string): Promise<OwnerSnapshot> => {
-  snapshotPromise ??= fetchSnapshot(owner);
+  if (!snapshotPromise) {
+    snapshotPromise = fetchSnapshot(owner).then(snapshot => {
+      // dev 中失败结果不永久缓存，下一次调用允许重试。
+      if (import.meta.env.DEV && snapshot.repos.size === 0) {
+        snapshotPromise = null;
+      }
+      return snapshot;
+    });
+  }
   return snapshotPromise;
 };
 

@@ -122,30 +122,32 @@ function splitUrlAndNote(raw: string): { url: string; note?: string } {
 
 /**
  * 属性覆盖参数：title="…" / description="…"。
- * 引号兼容直引号与 remark-smartypants 转换后的弯引号。
+ * 引号兼容直引号与 remark-smartypants 转换后的弯引号，并按引用边界解析，
+ * 避免双引号内的撇号或单引号内的双引号被截断。
  */
-const ATTR_QUOTES = `["'“”‘’]`;
-const ATTR_PAIR_RE = new RegExp(
-  `${ATTR_QUOTES}([^"'“”‘’]*)${ATTR_QUOTES}`,
-  "i"
-);
+const ATTR_PAIR_RE =
+  /(title|description)\s*=\s*(?:"([^"]*)"|'([^']*)'|“([^”]*)”|‘([^’]*)’)/gi;
 
-function extractAttr(attrs: string, key: string): string | undefined {
-  const pattern = new RegExp(
-    `(?:^|\\s)${key}\\s*=\\s*${ATTR_PAIR_RE.source}`,
-    "i"
-  );
-  const match = pattern.exec(attrs);
-  const value = match?.[1]?.trim();
-  return value || undefined;
+function parseAttributePairs(attrs: string): Record<string, string> | null {
+  if (!attrs.trim()) return {};
+  const result: Record<string, string> = {};
+  let lastIndex = 0;
+  ATTR_PAIR_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = ATTR_PAIR_RE.exec(attrs))) {
+    if (attrs.slice(lastIndex, match.index).trim()) return null;
+    const key = match[1].toLowerCase();
+    if (Object.hasOwn(result, key)) return null;
+    result[key] = (match[2] ?? match[3] ?? match[4] ?? match[5]).trim();
+    lastIndex = ATTR_PAIR_RE.lastIndex;
+  }
+
+  if (lastIndex !== attrs.length || Object.keys(result).length === 0) {
+    return null;
+  }
+  return result;
 }
-
-/** 属性段只能由零个或 title/description 覆盖对组成，防止吞掉段落里的其他文字 */
-const ATTRS_ONLY_RE = new RegExp(
-  `^(?:title|description)\\s*=\\s*${ATTR_PAIR_RE.source}` +
-    `(?:\\s+(?:title|description)\\s*=\\s*${ATTR_PAIR_RE.source})?$`,
-  "i"
-);
 
 /** 拼接节点及其后代的全部文本（GFM autolink 会把 URL 拆成 link 节点） */
 function collectText(node: MdNode): string {
@@ -170,14 +172,15 @@ export function parseLinkCard(node: MdNode): LinkCardData | null {
   if (!match) return null;
   const attrs = match[2]?.trim() ?? "";
   // 属性段只允许 title/description 覆盖，避免吞掉段落里误混的其他文字
-  if (attrs && !ATTRS_ONLY_RE.test(attrs)) return null;
+  const overrides = parseAttributePairs(attrs);
+  if (!overrides) return null;
   const { url, note } = splitUrlAndNote(match[1]);
   if (!isUsableUrl(url)) return null;
   return {
     url,
     note,
-    overrideTitle: extractAttr(attrs, "title"),
-    overrideDescription: extractAttr(attrs, "description"),
+    overrideTitle: overrides.title || undefined,
+    overrideDescription: overrides.description || undefined,
   };
 }
 
@@ -194,11 +197,21 @@ const HTML_ENTITIES: Record<string, string> = {
 function decodeEntities(input: string): string {
   return input.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (full, entity: string) => {
     const lower = entity.toLowerCase();
-    if (lower.startsWith("#x")) {
-      return String.fromCodePoint(Number.parseInt(lower.slice(2), 16));
-    }
-    if (lower.startsWith("#")) {
-      return String.fromCodePoint(Number.parseInt(lower.slice(1), 10));
+    if (lower.startsWith("#x") || lower.startsWith("#")) {
+      const isHex = lower.startsWith("#x");
+      const codePoint = Number.parseInt(
+        isHex ? lower.slice(2) : lower.slice(1),
+        isHex ? 16 : 10
+      );
+      if (
+        !Number.isFinite(codePoint) ||
+        codePoint < 0 ||
+        codePoint > 0x10ffff ||
+        (codePoint >= 0xd800 && codePoint <= 0xdfff)
+      ) {
+        return full;
+      }
+      return String.fromCodePoint(codePoint);
     }
     return HTML_ENTITIES[lower] ?? full;
   });
@@ -218,18 +231,34 @@ function escapeHtml(input: string): string {
 /** 相对图片地址基于被抓取页面的 URL 解析为绝对地址 */
 function resolveUrl(raw: string, base: string): string | undefined {
   try {
-    return new URL(raw, base).href;
+    const url = new URL(raw, base);
+    return url.protocol === "http:" || url.protocol === "https:"
+      ? url.href
+      : undefined;
   } catch {
     return undefined;
   }
+}
+
+function readHtmlAttribute(tag: string, attribute: string): string | undefined {
+  const pattern = new RegExp(
+    `(?:^|\\s)${attribute}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|“([^”]*)”|‘([^’]*)’|([^\\s>]+))`,
+    "i"
+  );
+  const match = pattern.exec(tag);
+  return match
+    ?.slice(1)
+    .find(value => value !== undefined)
+    ?.trim();
 }
 
 function parseTdk(html: string, pageUrl: string): Tdk | null {
   const metas = new Map<string, string>();
   for (const match of html.matchAll(/<meta\b[^>]*>/gi)) {
     const tag = match[0];
-    const name = /(?:name|property)\s*=\s*["']([^"']+)["']/i.exec(tag)?.[1];
-    const content = /content\s*=\s*["']([^"']*)["']/i.exec(tag)?.[1];
+    const name =
+      readHtmlAttribute(tag, "name") ?? readHtmlAttribute(tag, "property");
+    const content = readHtmlAttribute(tag, "content");
     if (name && content !== undefined) {
       metas.set(name.toLowerCase(), decodeEntities(content.trim()));
     }

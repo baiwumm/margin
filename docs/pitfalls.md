@@ -17,6 +17,7 @@
 - **已转视频的 GIF 源文件要同步删除**：`docs/content.md` 要求屏幕录制类演示优先用 mp4 + 首帧海报并在正文改用 `::video`，原 GIF 若不再被任何正文引用就直接删（git 历史仍在），否则它会被画廊/正文 glob 继续打进构建产物。
 - **生产构建依赖 devDependencies**：`@tailwindcss/typography`、`@pagefind/default-ui` 位于 devDependencies 但生产构建需要，CI 安装不要用 `--prod`。
 - **无自动化测试**：改动靠人工验证；View Transitions 下最常见的回归是事件监听器重复绑定。
+- **Markdown 插件改动需强制重建内容缓存**：Astro 内容层可能复用旧渲染结果；修改 remark/Shiki 等插件后，使用 `pnpm exec astro build --force` 重新生成内容缓存再验证产物，避免构建成功但 `dist` 仍是旧 HTML。
 - **提交历史较短**：版本 tag 自 `v1.1.0` 起，重大改动前建议先提交或备份当前状态。
 - **pnpm 原生依赖构建白名单**：`pnpm-workspace.yaml` 的 `allowBuilds` / `onlyBuiltDependencies` 已放行 esbuild 与 sharp；新增带原生构建脚本的依赖时必须同步该白名单（且按 AGENTS.md「修改原则」先征得用户同意）。
 - **tsconfig 中的 `jsx: "react-jsx"` 是上游遗留**（项目无 React 依赖），不要据此引入 React 组件。

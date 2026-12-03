@@ -43,7 +43,7 @@ const {
   hideEditPost,
 } = post.data;
 
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 
 // 复制正文时追加的版权声明：服务端拼好文案挂到 article[data-copy-notice]，
 // 客户端脚本（bindCopyNotice）读取追加；关掉开关则不渲染该属性
@@ -52,7 +52,11 @@ const copyNotice = SITE.copyNotice
   : undefined;
 const readingTime = post.body ? getReadingTime(post.body) : null;
 const wordCount = post.body ? getWordCount(post.body) : null;
-const tocItems = post.body ? getTocFromMarkdown(post.body) : [];
+const tocItems = headings?.length
+  ? headings.map(({ depth, slug, text }) => ({ id: slug, text, level: depth }))
+  : post.body
+    ? getTocFromMarkdown(post.body)
+    : [];
 
 let ogImageUrl: string | undefined;
 

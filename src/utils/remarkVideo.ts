@@ -49,11 +49,11 @@ function collectText(node: MdNode): string {
 
 function parseAttrs(raw: string): Record<string, string> {
   const attrs: Record<string, string> = {};
-  const re = /(\w+)\s*=\s*(?:"([^"]*)"|'([^']*)'|“([^”]*)”|(\S+))/g;
+  const re = /(\w+)\s*=\s*(?:"([^"]*)"|'([^']*)'|“([^”]*)”|‘([^’]*)’|(\S+))/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(raw))) {
     const key = m[1];
-    const val = m[2] ?? m[3] ?? m[4] ?? m[5] ?? "";
+    const val = m[2] ?? m[3] ?? m[4] ?? m[5] ?? m[6] ?? "";
     attrs[key] = val.trim();
   }
   return attrs;
@@ -102,11 +102,13 @@ export function remarkVideo() {
 
     if (requests.length === 0) return;
 
-    for (const req of requests) {
-      const card = await resolveVideo(req.attrs);
-      req.node.type = "html";
-      req.node.value = buildVideoCardHtml(card);
-      delete req.node.children;
-    }
+    await Promise.all(
+      requests.map(async request => {
+        const card = await resolveVideo(request.attrs);
+        request.node.type = "html";
+        request.node.value = buildVideoCardHtml(card);
+        delete request.node.children;
+      })
+    );
   };
 }

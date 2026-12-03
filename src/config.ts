@@ -3,7 +3,7 @@
  * import.meta.env so values from the project's .env file also work.
  * Astro only injects .env into import.meta.env, not into process.env.
  */
-const getEnv = (key: string): string => {
+export const getEnv = (key: string): string => {
   const procValue = (process.env as Record<string, string | undefined>)[key];
   if (procValue) return procValue;
   try {

@@ -16,23 +16,38 @@ export function getTocFromMarkdown(body: string): TocItem[] {
   const items: TocItem[] = [];
   const slugCounts = new Map<string, number>();
   const lines = body.split(/\r?\n/);
-  let inFence = false;
+  let fence: { char: string; length: number } | null = null;
 
   for (const line of lines) {
-    const fenceMatch = line.match(/^\s*(```|~~~)/);
+    const fenceMatch = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
     if (fenceMatch) {
-      inFence = !inFence;
+      const marker = fenceMatch[1];
+      if (!fence) {
+        fence = { char: marker[0], length: marker.length };
+      } else if (
+        marker[0] === fence.char &&
+        marker.length >= fence.length &&
+        fenceMatch[2].trim() === ""
+      ) {
+        fence = null;
+      }
       continue;
     }
-    if (inFence) continue;
+    if (fence) continue;
 
-    const headingMatch = line.match(/^(#{1,6})\s+(.+?)\s*#*\s*$/);
+    const headingMatch = line.match(/^(#{1,6})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/);
     if (!headingMatch) continue;
 
     const level = headingMatch[1].length;
     const text = headingMatch[2]
-      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1") // markdown links -> label
+      .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1") // images -> alt
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1") // links -> label
+      .replace(/\[([^\]]+)\]\[[^\]]*\]/g, "$1") // reference links -> label
+      .replace(/<((?:https?|mailto):[^>]+)>/gi, "$1") // autolinks -> URL
       .replace(/<[^>]*>/g, "") // html tags
+      .replace(/`+([^`]+)`+/g, "$1") // inline code
+      .replace(/(\*\*|__|~~|\*|_)(.*?)\1/g, "$2") // emphasis markers
+      .replace(/\\([\\`*{}\[\]()#+\-.!_>~|])/g, "$1") // escapes
       .replace(/\{#[\w-]+\}/g, "") // custom anchor suffix
       .trim();
 
@@ -41,9 +56,7 @@ export function getTocFromMarkdown(body: string): TocItem[] {
     const baseId = text
       .toLowerCase()
       .replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, "")
-      .replace(/ /g, "-")
-      .replace(/^-+/, "")
-      .replace(/-+$/, "");
+      .replace(/ /g, "-");
 
     if (!baseId) continue;
 

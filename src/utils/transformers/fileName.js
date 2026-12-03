@@ -22,19 +22,17 @@ export const transformerFileName = ({
         (node.properties.style || "") + `--file-name-offset: 0.75rem;`;
     }
 
-    const raw = this.options.meta?.__raw?.split(" ");
+    const raw = this.options.meta?.__raw;
 
     if (!raw) return;
 
-    const metaMap = new Map();
-
-    for (const item of raw) {
-      const [key, value] = item.split("=");
-      if (!key || !value) continue;
-      metaMap.set(key, value.replace(/["'`]/g, ""));
-    }
-
-    const file = metaMap.get("file");
+    const fileMatch = raw.match(
+      /(?:^|\s)file\s*=\s*(?:"([^"]*)"|'([^']*)'|`([^`]*)`|“([^”]*)”|‘([^’]*)’|(\S+))/
+    );
+    const file = fileMatch
+      ?.slice(1)
+      .find(value => value !== undefined)
+      ?.trim();
 
     if (!file) return;
 

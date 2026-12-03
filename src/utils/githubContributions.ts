@@ -128,6 +128,7 @@ const fetchContributionCalendar = async (
         to: now.toISOString(),
       },
     }),
+    signal: AbortSignal.timeout(10_000),
   });
   if (!response.ok) return null;
 

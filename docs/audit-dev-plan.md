@@ -10,7 +10,7 @@
 ## 执行总进度
 
 - **P0 必须修复**：`12 / 12`
-- **P1 建议优化**：`4 / 11`
+- **P1 建议优化**：`5 / 11`
 - **P2 可选增强**：`0 / 6`
 
 ### 通用验收基线（每项完成前必跑）
@@ -456,14 +456,14 @@
 
 ---
 
-### - [ ] P1-05｜修复 GitHub API 超时/分页与 Markdown/TOC/文件名插件解析边界
+### - [x] P1-05｜修复 GitHub API 超时/分页与 Markdown/TOC/文件名插件解析边界
 - **对应审计项**：`M8（GitHub 超时/分页）`、`M9`
 - **涉及文件**：
   - `src/utils/githubContributions.ts`
   - `src/utils/projectStats.ts`
   - `src/utils/github.ts`
   - `src/utils/remarkLinkCard.ts`
-  - `src/utils/remarkMusic.ts`、`src/components/Music.astro`
+  - `src/utils/remarkMusic.ts`、`src/components/Music.astro`、`src/utils/musicCard.ts`
   - `src/utils/remarkVideo.ts`
   - `src/utils/getToc.ts`
   - `src/utils/transformers/fileName.js`
@@ -475,10 +475,17 @@
   5. `transformers/fileName.js` 改用引号感知正则解析 `file="..."`。
 - **关联项目评估**：`remarkLinkCard`/`remarkMusic`/`remarkVideo` 与导出层共用解析函数，需同步确保导出层调用签名与输出稳定。
 - **测试与验收标准**：
-  - [ ] 检查 `dist/posts/m6qk2v8x/index.html`：QQ 音乐卡片渲染音符图标而非网易云图标。
-  - [ ] 验证带空格引号的 `file="src/my file.ts"` 与嵌套 4 反引号代码块 TOC 渲染正确。
-  - [ ] `pnpm run lint && pnpm run build` 通过。
-- **完成记录**：_待执行_
+  - [x] 检查 `dist/posts/m6qk2v8x/index.html`：QQ 音乐卡片渲染音符图标而非网易云图标。
+  - [x] 验证带空格引号的 `file="src/my file.ts"` 与嵌套 4 反引号代码块 TOC 渲染正确。
+  - [x] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：
+  - 2026-12-03：GitHub 请求统一增加 10 秒超时，仓库列表按页拉满；dev 下失败快照不永久缓存；`getEnv` 收口到 `config.ts` 并由 `github.ts` 重导出。
+  - link-card 属性与 meta 改为引号感知解析，数字实体校验 Unicode 范围，`og:image` 仅允许 http(s)。
+  - 新增 `musicCard.ts` 统一 MDX/Markdown 音乐卡片渲染，QQ 音乐使用音符图标；音乐/视频指令支持弯单引号并并发解析。
+  - TOC 修复嵌套围栏与行内 Markdown 剥离；文章页优先消费 Astro `headings`，原始解析作为回退；fileName 支持带空格/等号的引号文件名。
+  - Node 定向测试通过：GitHub 分页/dev 重试、link-card 边界、音乐视频并发、TOC 与 fileName；产物脚本确认 `m6qk2v8x` QQ 卡片为音符图标。
+  - `pnpm exec astro check` 输出 `0 errors / 0 warnings / 0 hints`；`pnpm run lint`、`pnpm run build` 与 `git diff --check` 均退出 `0`，构建生成 175 页，Pagefind 索引 84 页。
+  - 构建期间发现 Astro 内容层会复用旧 Markdown 渲染结果，已用 `pnpm exec astro build --force` 强制刷新并复核产物；相关注意事项已补入 `docs/pitfalls.md`。
 
 ---
 
