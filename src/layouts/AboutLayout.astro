@@ -152,6 +152,8 @@ const { frontmatter } = Astro.props;
 </Layout>
 
 <script>
+  import { bindMouseGlow } from "@/utils/mouseGlow";
+
   let aboutCleanup: AbortController | null = null;
 
   document.addEventListener("astro:page-load", () => {
@@ -166,46 +168,19 @@ const { frontmatter } = Astro.props;
     ) as HTMLElement;
 
     if (hero && mouseOrb) {
-      hero.addEventListener(
-        "mousemove",
-        e => {
-          requestAnimationFrame(() => {
-            const rect = hero.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            mouseOrb.style.setProperty("--mx", `${x}px`);
-            mouseOrb.style.setProperty("--my", `${y}px`);
-            mouseOrb.style.opacity = "1";
-          });
-        },
-        { signal }
-      );
-
-      hero.addEventListener(
-        "mouseleave",
-        () => {
-          mouseOrb.style.opacity = "0";
-        },
-        { signal }
-      );
+      bindMouseGlow(hero, mouseOrb, { signal });
     }
 
     // Badge hover ripple
-    const badges = document.querySelectorAll("[data-badge]");
+    const badges = document.querySelectorAll<HTMLElement>("[data-badge]");
     badges.forEach(badge => {
-      badge.addEventListener(
-        "mousemove",
-        e => {
-          requestAnimationFrame(() => {
-            const rect = (badge as HTMLElement).getBoundingClientRect();
-            const x = (e as MouseEvent).clientX - rect.left;
-            const y = (e as MouseEvent).clientY - rect.top;
-            (badge as HTMLElement).style.setProperty("--bx", `${x}px`);
-            (badge as HTMLElement).style.setProperty("--by", `${y}px`);
-          });
-        },
-        { signal }
-      );
+      bindMouseGlow(badge, badge, {
+        signal,
+        xVar: "--bx",
+        yVar: "--by",
+        showOpacity: false,
+        hideOnLeave: false,
+      });
     });
   });
 </script>
@@ -599,6 +574,22 @@ const { frontmatter } = Astro.props;
     font-size: 0.85rem;
     line-height: 1.65;
     opacity: 0.65;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .about-hero .aurora-orb,
+    .avatar-ring,
+    .avatar-glow,
+    .avatar-inner {
+      animation: none;
+    }
+    .aurora-mouse,
+    .badge {
+      transition: none;
+    }
+    .badge:hover {
+      transform: none;
+    }
   }
 
   @media (min-width: 640px) {

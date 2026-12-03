@@ -186,6 +186,8 @@ const yearGroups = Object.entries(
 </Layout>
 
 <script>
+  import { bindMouseGlow } from "@/utils/mouseGlow";
+
   let archiveCleanup: AbortController | null = null;
 
   document.addEventListener("astro:page-load", () => {
@@ -200,25 +202,7 @@ const yearGroups = Object.entries(
       "[data-archive-mouse]"
     ) as HTMLElement;
     if (hero && heroMouse) {
-      hero.addEventListener(
-        "mousemove",
-        e => {
-          requestAnimationFrame(() => {
-            const rect = hero.getBoundingClientRect();
-            heroMouse.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-            heroMouse.style.setProperty("--my", `${e.clientY - rect.top}px`);
-            heroMouse.style.opacity = "1";
-          });
-        },
-        { signal }
-      );
-      hero.addEventListener(
-        "mouseleave",
-        () => {
-          heroMouse.style.opacity = "0";
-        },
-        { signal }
-      );
+      bindMouseGlow(hero, heroMouse, { signal });
     }
 
     // Card mouse-follow aurora
@@ -226,35 +210,7 @@ const yearGroups = Object.entries(
       const aurora = card.querySelector("[data-card-aurora]") as HTMLElement;
       const border = card.querySelector("[data-card-border]") as HTMLElement;
       if (!aurora) return;
-
-      card.addEventListener(
-        "mousemove",
-        e => {
-          requestAnimationFrame(() => {
-            const rect = (card as HTMLElement).getBoundingClientRect();
-            const x = (e as MouseEvent).clientX - rect.left;
-            const y = (e as MouseEvent).clientY - rect.top;
-            aurora.style.setProperty("--mx", `${x}px`);
-            aurora.style.setProperty("--my", `${y}px`);
-            aurora.style.opacity = "1";
-            if (border) {
-              border.style.setProperty("--mx", `${x}px`);
-              border.style.setProperty("--my", `${y}px`);
-              border.style.opacity = "1";
-            }
-          });
-        },
-        { signal }
-      );
-
-      card.addEventListener(
-        "mouseleave",
-        () => {
-          aurora.style.opacity = "0";
-          if (border) border.style.opacity = "0";
-        },
-        { signal }
-      );
+      bindMouseGlow(card, border ? [aurora, border] : aurora, { signal });
     });
   });
 </script>
@@ -476,7 +432,6 @@ const yearGroups = Object.entries(
       calc(var(--mx, 0px) - 100px),
       calc(var(--my, 0px) - 100px)
     );
-    will-change: transform;
     z-index: -1;
   }
 
@@ -498,9 +453,13 @@ const yearGroups = Object.entries(
       calc(var(--mx, 0px) - 60px),
       calc(var(--my, 0px) - 60px)
     );
-    will-change: transform;
     z-index: -1;
     mix-blend-mode: screen;
+  }
+
+  .post-card:hover .post-aurora,
+  .post-card:hover .post-border-glow {
+    will-change: transform;
   }
 
   /* Timeline dot */

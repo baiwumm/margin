@@ -79,6 +79,11 @@
   .aurora-orb {
     animation: none;
   }
+  .aurora-mouse,
+  .aurora-mouse-follow {
+    transition: none;
+    will-change: auto;
+  }
 }
 
 /* `.aurora-mouse-follow` 是标签页使用的同名变体 */

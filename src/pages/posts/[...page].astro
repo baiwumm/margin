@@ -126,6 +126,8 @@ const nextURL = page.url.next
 </Layout>
 
 <script>
+  import { bindMouseGlow } from "@/utils/mouseGlow";
+
   let cleanupController: AbortController | null = null;
 
   function initPostsPage() {
@@ -139,25 +141,7 @@ const nextURL = page.url.next
       "[data-posts-mouse]"
     ) as HTMLElement;
     if (hero && heroMouse) {
-      hero.addEventListener(
-        "mousemove",
-        e => {
-          requestAnimationFrame(() => {
-            const rect = hero.getBoundingClientRect();
-            heroMouse.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-            heroMouse.style.setProperty("--my", `${e.clientY - rect.top}px`);
-            heroMouse.style.opacity = "1";
-          });
-        },
-        { signal }
-      );
-      hero.addEventListener(
-        "mouseleave",
-        () => {
-          heroMouse.style.opacity = "0";
-        },
-        { signal }
-      );
+      bindMouseGlow(hero, heroMouse, { signal });
     }
 
     // Vim-style card navigation (j / k)

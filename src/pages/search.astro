@@ -52,6 +52,8 @@ const backUrl = SITE.showBackButton ? `${Astro.url.pathname}` : "/";
 </Layout>
 
 <script>
+  import { bindMouseGlow } from "@/utils/mouseGlow";
+
   let searchCleanup: AbortController | null = null;
 
   document.addEventListener("astro:page-load", () => {
@@ -66,25 +68,7 @@ const backUrl = SITE.showBackButton ? `${Astro.url.pathname}` : "/";
       "[data-search-mouse]"
     ) as HTMLElement;
     if (hero && heroMouse) {
-      hero.addEventListener(
-        "mousemove",
-        e => {
-          requestAnimationFrame(() => {
-            const rect = hero.getBoundingClientRect();
-            heroMouse.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-            heroMouse.style.setProperty("--my", `${e.clientY - rect.top}px`);
-            heroMouse.style.opacity = "1";
-          });
-        },
-        { signal }
-      );
-      hero.addEventListener(
-        "mouseleave",
-        () => {
-          heroMouse.style.opacity = "0";
-        },
-        { signal }
-      );
+      bindMouseGlow(hero, heroMouse, { signal });
     }
 
     // Search card mouse-follow
@@ -92,33 +76,7 @@ const backUrl = SITE.showBackButton ? `${Astro.url.pathname}` : "/";
     const aurora = card?.querySelector("[data-card-aurora]") as HTMLElement;
     const border = card?.querySelector("[data-card-border]") as HTMLElement;
     if (card && aurora) {
-      card.addEventListener(
-        "mousemove",
-        e => {
-          requestAnimationFrame(() => {
-            const rect = card.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            aurora.style.setProperty("--mx", `${x}px`);
-            aurora.style.setProperty("--my", `${y}px`);
-            aurora.style.opacity = "1";
-            if (border) {
-              border.style.setProperty("--mx", `${x}px`);
-              border.style.setProperty("--my", `${y}px`);
-              border.style.opacity = "1";
-            }
-          });
-        },
-        { signal }
-      );
-      card.addEventListener(
-        "mouseleave",
-        () => {
-          aurora.style.opacity = "0";
-          if (border) border.style.opacity = "0";
-        },
-        { signal }
-      );
+      bindMouseGlow(card, border ? [aurora, border] : aurora, { signal });
     }
   });
 </script>

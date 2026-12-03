@@ -51,6 +51,7 @@ const lastLabelColumn = monthLabels.length
     <section
       class="card-glow group/gh relative mb-8 rounded-2xl border border-border/25 bg-muted/10 backdrop-blur-sm transition-[border-color,box-shadow] duration-300 hover:border-accent/40 hover:shadow-accent/10"
       data-gh-section
+      role="img"
       aria-label={`GitHub 贡献日历（${calendar.login}，过去一年共 ${calendar.totalContributions} 次贡献）`}
     >
       {/* 鼠标跟随辉光（--mouse-x / --mouse-y 由 Layout 的 .card-glow 全局绑定） */}
@@ -172,8 +173,7 @@ const lastLabelColumn = monthLabels.length
                         data-gh-cell
                         data-date={day.date}
                         data-count={day.count}
-                        aria-label={`${day.date}：${day.count} 次贡献`}
-                        role="img"
+                        aria-hidden="true"
                       />
                     ) : (
                       /* 补位：必须占位，否则同一列后续格子会被 flex 挤上去，星期对齐错位 */
@@ -258,31 +258,52 @@ const lastLabelColumn = monthLabels.length
     if (!section || !tooltip) return;
 
     const hide = () => tooltip.classList.remove("gh-tooltip-visible");
+    const cellFrom = (target: EventTarget | null) =>
+      target instanceof Element
+        ? target.closest<HTMLElement>("[data-gh-cell]")
+        : null;
 
-    section.querySelectorAll<HTMLElement>("[data-gh-cell]").forEach(cell => {
-      cell.addEventListener(
-        "mouseenter",
-        () => {
-          const date = cell.dataset.date;
-          const count = cell.dataset.count;
-          if (!date || count === undefined) return;
+    const show = (cell: HTMLElement) => {
+      const date = cell.dataset.date;
+      const count = cell.dataset.count;
+      if (!date || count === undefined) return;
 
-          const dateEl = document.createElement("span");
-          dateEl.className = "gh-tooltip-date";
-          dateEl.textContent = formatDate(date);
+      const dateEl = document.createElement("span");
+      dateEl.className = "gh-tooltip-date";
+      dateEl.textContent = formatDate(date);
 
-          const countEl = document.createElement("span");
-          countEl.className = "gh-tooltip-count";
-          countEl.textContent = `${count} 次贡献`;
+      const countEl = document.createElement("span");
+      countEl.className = "gh-tooltip-count";
+      countEl.textContent = `${count} 次贡献`;
 
-          tooltip.replaceChildren(dateEl, countEl);
-          positionTooltip(section, cell, tooltip);
-          tooltip.classList.add("gh-tooltip-visible");
-        },
-        { signal }
-      );
-      cell.addEventListener("mouseleave", hide, { signal });
-    });
+      tooltip.replaceChildren(dateEl, countEl);
+      positionTooltip(section, cell, tooltip);
+      tooltip.classList.add("gh-tooltip-visible");
+    };
+
+    section.addEventListener(
+      "mouseover",
+      event => {
+        const cell = cellFrom(event.target);
+        if (cell && section.contains(cell)) show(cell);
+      },
+      { signal }
+    );
+    section.addEventListener(
+      "mouseout",
+      event => {
+        const cell = cellFrom(event.target);
+        if (!cell) return;
+        if (
+          event.relatedTarget instanceof Node &&
+          cell.contains(event.relatedTarget)
+        ) {
+          return;
+        }
+        hide();
+      },
+      { signal }
+    );
 
     // 滚动时隐藏，避免 tooltip 停留在错误位置
     window.addEventListener("scroll", hide, { signal, passive: true });

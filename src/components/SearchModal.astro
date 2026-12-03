@@ -128,6 +128,8 @@ import "@pagefind/default-ui/css/ui.css";
 </div>
 
 <script>
+  import { bindMouseGlow } from "@/utils/mouseGlow";
+
   let cleanupHelper: AbortController | null = null;
 
   function initSearchModal() {
@@ -148,28 +150,7 @@ import "@pagefind/default-ui/css/ui.css";
 
     // Mouse follow glow on card
     if (card && glow) {
-      card.addEventListener(
-        "mousemove",
-        (e: MouseEvent) => {
-          requestAnimationFrame(() => {
-            const rect = card.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            glow.style.setProperty("--gx", `${x}px`);
-            glow.style.setProperty("--gy", `${y}px`);
-            glow.style.opacity = "1";
-          });
-        },
-        { signal }
-      );
-
-      card.addEventListener(
-        "mouseleave",
-        () => {
-          glow.style.opacity = "0";
-        },
-        { signal }
-      );
+      bindMouseGlow(card, glow, { signal, xVar: "--gx", yVar: "--gy" });
     }
 
     function openModal() {
@@ -416,12 +397,22 @@ import "@pagefind/default-ui/css/ui.css";
     z-index: 0;
   }
 
+  .search-modal-overlay:not(.active) .modal-aurora-orb,
+  .search-modal-overlay:not(.active) .sparkle,
+  .search-modal-overlay:not(.active) .modal-border-glow {
+    animation: none;
+  }
+
   .modal-aurora-orb {
     position: absolute;
     border-radius: 50%;
     filter: blur(70px);
-    will-change: transform;
+    will-change: auto;
     opacity: 0.6;
+  }
+
+  .search-modal-overlay.active .modal-aurora-orb {
+    will-change: transform;
   }
 
   .modal-aurora-orb-1 {
@@ -766,8 +757,21 @@ import "@pagefind/default-ui/css/ui.css";
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .search-modal-overlay,
+    .search-modal-container,
+    .modal-cursor-glow,
     .empty-icon {
+      transition: none;
       animation: none;
+    }
+    .search-modal-overlay.active .search-modal-container {
+      transform: none;
+    }
+    .modal-aurora-orb,
+    .sparkle,
+    .modal-border-glow {
+      animation: none !important;
+      will-change: auto;
     }
   }
 

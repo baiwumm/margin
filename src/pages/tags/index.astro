@@ -106,6 +106,8 @@ const maxCount = Math.max(...tagsWithCount.map(t => t.count));
 </Layout>
 
 <script>
+  import { bindMouseGlow } from "@/utils/mouseGlow";
+
   let tagsCleanup: AbortController | null = null;
 
   document.addEventListener("astro:page-load", () => {
@@ -120,27 +122,7 @@ const maxCount = Math.max(...tagsWithCount.map(t => t.count));
       "[data-aurora-mouse]"
     ) as HTMLElement;
     if (hero && heroMouse) {
-      hero.addEventListener(
-        "mousemove",
-        e => {
-          requestAnimationFrame(() => {
-            const rect = hero.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            heroMouse.style.setProperty("--mx", `${x}px`);
-            heroMouse.style.setProperty("--my", `${y}px`);
-            heroMouse.style.opacity = "1";
-          });
-        },
-        { signal }
-      );
-      hero.addEventListener(
-        "mouseleave",
-        () => {
-          heroMouse.style.opacity = "0";
-        },
-        { signal }
-      );
+      bindMouseGlow(hero, heroMouse, { signal });
     }
 
     // Tag cards mouse-follow aurora
@@ -149,33 +131,7 @@ const maxCount = Math.max(...tagsWithCount.map(t => t.count));
       const aurora = card.querySelector("[data-tag-aurora]") as HTMLElement;
       const border = card.querySelector("[data-tag-border]") as HTMLElement;
       if (!aurora || !border) return;
-
-      card.addEventListener(
-        "mousemove",
-        e => {
-          requestAnimationFrame(() => {
-            const rect = (card as HTMLElement).getBoundingClientRect();
-            const x = (e as MouseEvent).clientX - rect.left;
-            const y = (e as MouseEvent).clientY - rect.top;
-            aurora.style.setProperty("--mx", `${x}px`);
-            aurora.style.setProperty("--my", `${y}px`);
-            aurora.style.opacity = "1";
-            border.style.setProperty("--mx", `${x}px`);
-            border.style.setProperty("--my", `${y}px`);
-            border.style.opacity = "1";
-          });
-        },
-        { signal }
-      );
-
-      card.addEventListener(
-        "mouseleave",
-        () => {
-          aurora.style.opacity = "0";
-          border.style.opacity = "0";
-        },
-        { signal }
-      );
+      bindMouseGlow(card, [aurora, border], { signal });
     });
   });
 </script>
@@ -263,7 +219,6 @@ const maxCount = Math.max(...tagsWithCount.map(t => t.count));
       calc(var(--mx, 0px) - 100px),
       calc(var(--my, 0px) - 100px)
     );
-    will-change: transform;
     z-index: -1;
   }
 
@@ -286,9 +241,13 @@ const maxCount = Math.max(...tagsWithCount.map(t => t.count));
       calc(var(--mx, 0px) - 60px),
       calc(var(--my, 0px) - 60px)
     );
-    will-change: transform;
     z-index: -1;
     mix-blend-mode: screen;
+  }
+
+  .tag-card:hover .tag-aurora,
+  .tag-card:hover .tag-border-glow {
+    will-change: transform;
   }
 
   .tag-content {

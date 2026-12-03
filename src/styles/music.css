@@ -305,7 +305,11 @@
 .music-open:focus-visible {
   color: var(--accent);
   transform: translateX(2px);
-  outline: none;
+}
+
+.music-open:focus-visible {
+  outline: 2px dashed var(--accent);
+  outline-offset: 3px;
 }
 
 .music-open svg {
@@ -319,6 +323,7 @@
     padding: 0.85rem 0.9rem;
   }
   .music-vinyl {
+    flex-basis: 3.5rem;
     width: 3.5rem;
     height: 3.5rem;
   }
@@ -401,6 +406,11 @@
   transform: scale(1.08);
 }
 
+.music-mini-toggle:focus-visible {
+  outline: 2px dashed var(--accent);
+  outline-offset: 2px;
+}
+
 .music-mini-toggle svg {
   width: 0.75rem;
   height: 0.75rem;
@@ -410,13 +420,16 @@
   .music-card.is-playing .music-disc {
     animation: none;
   }
-  .music-progress-bar {
+  .music-inner,
+  .music-disc,
+  .music-progress-bar,
+  .music-toggle,
+  .music-mini-toggle,
+  .music-open {
     transition: none;
   }
   .music-toggle:hover,
-  .music-mini-toggle:hover {
-    transform: none;
-  }
+  .music-mini-toggle:hover,
   .music-open:hover {
     transform: none;
   }

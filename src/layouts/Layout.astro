@@ -479,6 +479,8 @@ const showGrain = SITE.backdropEffects.grain;
 </style>
 
 <script>
+  import { bindMouseGlow } from "@/utils/mouseGlow";
+
   // 光标辉光元素仅在 SITE.backdropEffects.cursorGlow 开启时渲染，
   // 脚本统一打包，运行时按 DOM 判断是否初始化。
   if (document.querySelector(".site-cursor-glow")) {
@@ -500,44 +502,22 @@ const showGrain = SITE.backdropEffects.grain;
 
       const cursorGlow =
         document.querySelector<HTMLElement>(".site-cursor-glow");
-      let ticking = false;
-      let isActive = false;
-
       if (!cursorGlow) return;
-
-      document.addEventListener(
-        "mousemove",
-        (e: MouseEvent) => {
-          if (ticking) return;
-
-          ticking = true;
-          window.requestAnimationFrame(() => {
-            cursorGlow.style.setProperty("--site-cx", `${e.clientX}px`);
-            cursorGlow.style.setProperty("--site-cy", `${e.clientY}px`);
-            if (!isActive) {
-              cursorGlow.classList.add("active");
-              isActive = true;
-            }
-            ticking = false;
-          });
-        },
-        { signal, passive: true }
-      );
-
-      document.addEventListener(
-        "mouseleave",
-        () => {
-          if (!isActive) return;
-          cursorGlow.classList.remove("active");
-          isActive = false;
-        },
-        { signal }
-      );
+      bindMouseGlow(document, cursorGlow, {
+        signal,
+        xVar: "--site-cx",
+        yVar: "--site-cy",
+        relative: false,
+        showOpacity: false,
+        activeClass: "active",
+      });
     });
   }
 </script>
 
 <script>
+  import { bindMouseGlow } from "@/utils/mouseGlow";
+
   let cardGlowCleanup: AbortController | null = null;
 
   document.addEventListener("astro:page-load", () => {
@@ -556,21 +536,13 @@ const showGrain = SITE.backdropEffects.grain;
 
     // Card / GalleryCard 的鼠标跟随辉光
     document.querySelectorAll<HTMLElement>(".card-glow").forEach(card => {
-      let ticking = false;
-      card.addEventListener(
-        "mousemove",
-        (e: MouseEvent) => {
-          if (ticking) return;
-          ticking = true;
-          window.requestAnimationFrame(() => {
-            const rect = card.getBoundingClientRect();
-            card.style.setProperty("--mouse-x", `${e.clientX - rect.left}px`);
-            card.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
-            ticking = false;
-          });
-        },
-        { signal, passive: true }
-      );
+      bindMouseGlow(card, card, {
+        signal,
+        xVar: "--mouse-x",
+        yVar: "--mouse-y",
+        showOpacity: false,
+        hideOnLeave: false,
+      });
     });
   });
 </script>

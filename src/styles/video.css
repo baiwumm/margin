@@ -228,7 +228,11 @@
 .video-open:focus-visible {
   color: var(--accent);
   transform: translateX(2px);
-  outline: none;
+}
+
+.video-open:focus-visible {
+  outline: 2px dashed var(--accent);
+  outline-offset: 3px;
 }
 
 .video-open svg {
@@ -504,7 +508,12 @@
     transition: none;
   }
   .video-toggle:hover,
-  .video-overlay:hover .video-overlay-circle {
+  .video-overlay:hover .video-overlay-circle,
+  .video-open:hover {
     transform: none;
+  }
+  .video-open,
+  .video-error a {
+    transition: none;
   }
 }

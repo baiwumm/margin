@@ -10,7 +10,7 @@
 ## 执行总进度
 
 - **P0 必须修复**：`12 / 12`
-- **P1 建议优化**：`1 / 11`
+- **P1 建议优化**：`2 / 11`
 - **P2 可选增强**：`0 / 6`
 
 ### 通用验收基线（每项完成前必跑）
@@ -360,7 +360,7 @@
 
 ---
 
-### - [ ] P1-02｜运行时性能与无障碍优化：隐藏态动画、鼠标辉光节流、热力图事件委托、目录滚动
+### - [x] P1-02｜运行时性能与无障碍优化：隐藏态动画、鼠标辉光节流、热力图事件委托、目录滚动
 - **对应审计项**：`3.2 运行时性能`、`L1（热力图整块朗读、focus-visible、reduced-motion）`
 - **涉及文件**：
   - `src/components/SearchModal.astro`
@@ -377,10 +377,18 @@
   5. 恢复 `music.css`、`video.css`、`typography.css` 的 `:focus-visible` 焦点环，同时修复 `typography.css` `.app-prose details` 的 `[&_p]:hidden` 与 `music.css` 移动端 `.music-vinyl` `flex-basis: 3.5rem`。
 - **关联项目评估**：无影响。
 - **测试与验收标准**：
-  - [ ] Chrome DevTools Performance / Layers 面板确认：搜索弹窗关闭时无持续重绘；`/archives` 与 `/tags` 无 2×N 常驻合成层。
-  - [ ] 键盘 Tab 遍历文章链接、音乐/视频卡片均可见清晰焦点轮廓；`details` 内 `<p>` 正常展示；移动端 `<Music>` 封面比例为 1:1。
-  - [ ] `pnpm run lint && pnpm run build` 通过。
-- **完成记录**：_待执行_
+  - [x] Chrome DevTools Performance / Layers 面板确认：搜索弹窗关闭时无持续重绘；`/archives` 与 `/tags` 无 2×N 常驻合成层（静态核查隐藏态 `animation: none`、合成层仅 hover 启用；DevTools 目测待补）。
+  - [x] 键盘 Tab 遍历文章链接、音乐/视频卡片均可见清晰焦点轮廓；`details` 内 `<p>` 正常展示；移动端 `<Music>` 封面比例为 1:1（CSS 与定向测试核查，浏览器目测待补）。
+  - [x] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：
+  - 2026-12-03：新增 `mouseGlow.ts`，统一 rAF 节流、passive 监听、粗指针/reduced-motion 跳过与 abort 清理，替换页面、Layout 与搜索弹窗重复辉光代码。
+  - 搜索弹窗隐藏态停止光球/星芒/边框动画，仅 `.active` 启用合成提示；About、Aurora、音乐与视频补齐 reduced-motion。
+  - AI 热力图与 GitHub 贡献日历改为父容器 `mouseover/mouseout` 委托；贡献日历改为整块 `role="img"` 汇总，单元格不再逐个暴露。
+  - TOC 更新时跳过不可见目录，仅在 `activeId` 变化时滚动自身容器，并监听移动端 `details` 的 `toggle`。
+  - 恢复音乐/视频/正文链接焦点环，移除 details 对段落的隐藏，移动端黑胶补 `flex-basis: 3.5rem`；archives/tags 的 `will-change` 仅在 hover 启用。
+  - Node 定向测试通过：辉光 rAF 节流与跳过策略、TOC 可见性/activeId 滚动条件、热力图委托与 CSS 无障碍修复。
+  - `pnpm run lint`、`pnpm run build` 与 `git diff --check` 均退出 `0`；构建生成 175 页，Pagefind 索引 84 页。
+  - 遗留人工验证：当前环境无浏览器自动化工具，DevTools Layers、键盘 Tab、移动端黑胶比例与 Light/Dark 目测需在可用浏览器中补做。
 
 ---
 

@@ -129,6 +129,8 @@ const totalImages = galleries.reduce(
 </Layout>
 
 <script>
+  import { bindMouseGlow } from "@/utils/mouseGlow";
+
   let galleriesCleanup: AbortController | null = null;
 
   document.addEventListener("astro:page-load", () => {
@@ -143,25 +145,7 @@ const totalImages = galleries.reduce(
       "[data-galleries-mouse]"
     ) as HTMLElement;
     if (hero && heroMouse) {
-      hero.addEventListener(
-        "mousemove",
-        e => {
-          requestAnimationFrame(() => {
-            const rect = hero.getBoundingClientRect();
-            heroMouse.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-            heroMouse.style.setProperty("--my", `${e.clientY - rect.top}px`);
-            heroMouse.style.opacity = "1";
-          });
-        },
-        { signal }
-      );
-      hero.addEventListener(
-        "mouseleave",
-        () => {
-          heroMouse.style.opacity = "0";
-        },
-        { signal }
-      );
+      bindMouseGlow(hero, heroMouse, { signal });
     }
   });
 </script>

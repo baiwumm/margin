@@ -37,7 +37,7 @@
 
     a:hover,
     a:focus-visible {
-      @apply text-accent outline-none;
+      @apply text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent focus-visible:outline-dashed;
       background-size: 100% 2px;
       background-image: linear-gradient(to right, var(--accent), var(--accent));
     }
@@ -97,7 +97,7 @@
 
     /* ===== Table of Contents (clean card, no glassmorphism) ===== */
     details {
-      @apply block w-full cursor-pointer rounded-2xl border border-border/25 bg-transparent text-foreground transition-colors duration-300 ease-in-out select-none hover:border-accent/30 [&_p]:hidden [&_ul]:my-0!;
+      @apply block w-full cursor-pointer rounded-2xl border border-border/25 bg-transparent text-foreground transition-colors duration-300 ease-in-out select-none hover:border-accent/30 [&_ul]:my-0!;
     }
 
     details[open] {
@@ -452,6 +452,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .app-prose a,
+  .app-prose details,
+  .app-prose summary,
+  .app-prose summary::before,
+  .app-prose summary::after,
   .link-card-anchor,
   .link-card-arrow {
     transition: none;

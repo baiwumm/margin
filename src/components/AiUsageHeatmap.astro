@@ -222,31 +222,52 @@ const summary = `近一年 AI 用量热力图：${activeDays} 天有记录，累
     if (!section || !tooltip) return;
 
     const hide = () => tooltip.classList.remove("ai-tooltip-visible");
+    const cellFrom = (target: EventTarget | null) =>
+      target instanceof Element
+        ? target.closest<HTMLElement>("[data-ai-cell]")
+        : null;
 
-    section.querySelectorAll<HTMLElement>("[data-ai-cell]").forEach(cell => {
-      cell.addEventListener(
-        "mouseenter",
-        () => {
-          const date = cell.dataset.date;
-          const tokens = cell.dataset.tokens;
-          if (!date || tokens === undefined) return;
+    const show = (cell: HTMLElement) => {
+      const date = cell.dataset.date;
+      const tokens = cell.dataset.tokens;
+      if (!date || tokens === undefined) return;
 
-          const dateEl = document.createElement("span");
-          dateEl.className = "ai-tooltip-date";
-          dateEl.textContent = formatDate(date);
+      const dateEl = document.createElement("span");
+      dateEl.className = "ai-tooltip-date";
+      dateEl.textContent = formatDate(date);
 
-          const countEl = document.createElement("span");
-          countEl.className = "ai-tooltip-count";
-          countEl.textContent = `${Number(tokens).toLocaleString("zh-CN")} tokens`;
+      const countEl = document.createElement("span");
+      countEl.className = "ai-tooltip-count";
+      countEl.textContent = `${Number(tokens).toLocaleString("zh-CN")} tokens`;
 
-          tooltip.replaceChildren(dateEl, countEl);
-          positionTooltip(section, cell, tooltip);
-          tooltip.classList.add("ai-tooltip-visible");
-        },
-        { signal }
-      );
-      cell.addEventListener("mouseleave", hide, { signal });
-    });
+      tooltip.replaceChildren(dateEl, countEl);
+      positionTooltip(section, cell, tooltip);
+      tooltip.classList.add("ai-tooltip-visible");
+    };
+
+    section.addEventListener(
+      "mouseover",
+      event => {
+        const cell = cellFrom(event.target);
+        if (cell && section.contains(cell)) show(cell);
+      },
+      { signal }
+    );
+    section.addEventListener(
+      "mouseout",
+      event => {
+        const cell = cellFrom(event.target);
+        if (!cell) return;
+        if (
+          event.relatedTarget instanceof Node &&
+          cell.contains(event.relatedTarget)
+        ) {
+          return;
+        }
+        hide();
+      },
+      { signal }
+    );
 
     // 滚动时隐藏，避免 tooltip 停留在错误位置
     window.addEventListener("scroll", hide, { signal, passive: true });

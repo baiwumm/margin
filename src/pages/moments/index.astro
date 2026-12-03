@@ -119,6 +119,8 @@ const totalImages = moments.reduce((acc, m) => acc + m.images.length, 0);
 </Layout>
 
 <script>
+  import { bindMouseGlow } from "@/utils/mouseGlow";
+
   let momentsCleanup: AbortController | null = null;
 
   function initMomentMasonry(signal: AbortSignal) {
@@ -221,25 +223,7 @@ const totalImages = moments.reduce((acc, m) => acc + m.images.length, 0);
       "[data-moments-mouse]"
     ) as HTMLElement;
     if (hero && heroMouse) {
-      hero.addEventListener(
-        "mousemove",
-        e => {
-          requestAnimationFrame(() => {
-            const rect = hero.getBoundingClientRect();
-            heroMouse.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-            heroMouse.style.setProperty("--my", `${e.clientY - rect.top}px`);
-            heroMouse.style.opacity = "1";
-          });
-        },
-        { signal }
-      );
-      hero.addEventListener(
-        "mouseleave",
-        () => {
-          heroMouse.style.opacity = "0";
-        },
-        { signal }
-      );
+      bindMouseGlow(hero, heroMouse, { signal });
     }
 
     initMomentMasonry(signal);
