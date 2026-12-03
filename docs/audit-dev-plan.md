@@ -10,7 +10,7 @@
 ## 执行总进度
 
 - **P0 必须修复**：`12 / 12`
-- **P1 建议优化**：`10 / 11`
+- **P1 建议优化**：`11 / 11`
 - **P2 可选增强**：`2 / 6`
 
 ### 通用验收基线（每项完成前必跑）
@@ -562,7 +562,7 @@
 
 ---
 
-### - [ ] P1-09｜统一 CI Node 版本、收口依赖审计告警与 Prettier 格式漂移
+### - [x] P1-09｜统一 CI Node 版本、收口依赖审计告警与 Prettier 格式漂移
 - **对应审计项**：`4. 依赖与 CI`
 - **涉及文件**：
   - `.github/workflows/release.yml`
@@ -578,12 +578,13 @@
 - **关联项目评估**：无影响。
 - **测试与验收标准**：
   - [x] `pnpm run format:check` 退出码 `0`（`ai-usage.json` 为构建期重写的快照，已加入 `.prettierignore`）。
-  - [ ] `pnpm audit --registry=https://registry.npmjs.org` 0 High/Critical 漏洞。（待用户审批依赖变更）
+  - [x] `pnpm audit --registry=https://registry.npmjs.org` 0 High/Critical 漏洞（现为 0 漏洞）。
   - [x] `pnpm run lint && pnpm run build` 通过。
-- **完成记录**（进行中，仅剩依赖审计一项待审批）：
+- **完成记录**：
   - 2026-12-03：`release.yml` 的 `node-version` 由 `22` 升到 `24`，与 `ci.yml` / `image-check.yml` 一致；`ci.yml` 在 Lint 之后新增 `Format` 步骤（`pnpm format:check`）。
   - 单独一次 `style:` 提交收口 32 个 Prettier 漂移文件（`prettier --write .`，无逻辑变更），另将构建期重写的 `src/data/ai-usage.json` 加入 `.prettierignore`，避免快照刷新必挂格式门禁。
   - 线上核验 `edgeone.json` 的 `/giscus/*` CORS 覆盖深层路径：`/giscus/fonts/maple-mono-cn/maple-mono-cn.css` 与 `/giscus/giscus-dark.css` 均回传 `200` + `Access-Control-Allow-Origin: *`，规则生效，无需改动。
+  - 2026-12-03（用户批准依赖变更后）：`pnpm-workspace.yaml` 新增 `'basic-ftp': '6.2.6'` override（`release-it → proxy-agent → get-uri` 传递引入，漏洞为密码/续传路径含 CR/LF 时异常击穿进程，6.2.3 起修复，固定到当前 6.x 最新），`pnpm install` 后 `basic-ftp@6.2.6` 生效；`pnpm audit --registry=https://registry.npmjs.org` 变为 `No known vulnerabilities found`（原 1 high + 2 moderate）。
   - 依赖审计现状：`pnpm audit` 仍报 `1 high + 2 moderate`，全部来自 `release-it → proxy-agent → get-uri → basic-ftp`（仅发版 CLI 链路，不进构建产物），修复需在 `pnpm-workspace.yaml` 增加 `overrides: { "basic-ftp": ">=6.2.4" }` 并更新锁文件——按 AGENTS 修改原则 6 属依赖变更，**待用户确认后执行**。
   - 已验证：`pnpm run format:check`、`pnpm run lint` 退出 `0`；格式提交前的 `pnpm run build` 退出 `0`（175 页 / Pagefind 84 页）。
 

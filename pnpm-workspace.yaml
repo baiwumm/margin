@@ -28,3 +28,7 @@ overrides:
   'cross-spawn': '7.1.0'
   'source-map-js': '1.2.2'
   'fast-xml-parser': '5.12.1'
+  # 安全修复（pnpm audit，2026-12-03）：basic-ftp 密码 / 续传路径含 CR/LF 时
+  # 未捕获异常可击穿 Node 进程（release-it → proxy-agent → get-uri 传递引入，
+  # 仅发版期使用）；6.2.3 起已修复，固定到当前 6.x 最新版本
+  'basic-ftp': '6.2.6'
