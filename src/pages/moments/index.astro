@@ -136,44 +136,77 @@ const totalImages = moments.reduce((acc, m) => acc + m.images.length, 0);
       return 1;
     };
 
-    const relayout = () => {
-      // 进入/退出全屏（如视频卡片）会触发 resize；重排会临时把卡片移出 DOM，
-      // 导致浏览器立即退出全屏，故全屏期间跳过（退出时的 resize 会再触发一次重排）
+    // 只在首次初始化时捕获服务端顺序；之后重排不再读取已分列的 DOM 顺序。
+    const cards = Array.from(
+      masonry.querySelectorAll<HTMLElement>("[data-moment-card]")
+    );
+    if (cards.length === 0) return;
+    cards.forEach((card, index) => {
+      if (card.dataset.momentIndex === undefined) {
+        card.dataset.momentIndex = String(index);
+      }
+    });
+    cards.sort(
+      (a, b) => Number(a.dataset.momentIndex) - Number(b.dataset.momentIndex)
+    );
+
+    const COLUMN_GAP = 24; // 与 .moment-col 的 1.5rem gap 保持一致
+    let lastCols = 0;
+
+    const relayout = (force = false) => {
+      // 进入/退出全屏（如视频卡片）会触发 resize；全屏期间跳过，
+      // 退出时的 resize 会再触发一次重排。
       if (document.fullscreenElement) return;
       const count = getColCount();
-      // 收集所有卡片（无论已在列容器内还是直接子级），保持文档顺序
-      const cards = Array.from(
-        masonry.querySelectorAll<HTMLElement>("[data-moment-card]")
-      );
-      if (cards.length === 0) return;
+      const countChanged = count !== lastCols;
+      if (!force && !countChanged) return;
 
-      // 重建列容器，按最短列贪心分配
-      masonry.innerHTML = "";
-      const cols = Array.from({ length: count }, () => {
+      // 先批量读取高度，再在 JS 中计算最短列，避免循环内交替读写布局。
+      const heights = cards.map(card => card.offsetHeight);
+      const cols = Array.from(
+        masonry.querySelectorAll<HTMLElement>(":scope > [data-moment-col]")
+      );
+      while (cols.length < count) {
         const col = document.createElement("div");
         col.setAttribute("data-moment-col", "");
         col.className = "moment-col";
         masonry.appendChild(col);
-        return col;
-      });
-      for (const card of cards) {
-        let target = cols[0];
-        for (const col of cols) {
-          if (col.offsetHeight < target.offsetHeight) target = col;
-        }
-        target.appendChild(card);
+        cols.push(col);
       }
+
+      const activeCols = cols.slice(0, count);
+      const columnHeights = Array.from({ length: count }, () => 0);
+      const assignments = cards.map((_, index) => {
+        let target = 0;
+        for (let i = 1; i < count; i++) {
+          if (columnHeights[i] < columnHeights[target]) target = i;
+        }
+        columnHeights[target] += heights[index] + COLUMN_GAP;
+        return target;
+      });
+
+      cards.forEach((card, index) => {
+        const target = activeCols[assignments[index]];
+        if (countChanged || card.parentElement !== target) {
+          target.appendChild(card);
+        }
+      });
+      cols.slice(count).forEach(col => col.remove());
+      lastCols = count;
     };
 
     relayout();
     let rafId = 0;
-    const schedule = () => {
+    const schedule = (force = false) => {
       cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(relayout);
+      rafId = requestAnimationFrame(() => relayout(force));
     };
-    window.addEventListener("resize", schedule, { signal });
-    // 图片解码/字体加载完成后高度稳定，再均衡一次
-    window.addEventListener("load", schedule, { signal });
+    window.addEventListener("resize", () => schedule(), { signal });
+    // 图片解码/字体加载完成后高度稳定，再均衡一次；此时才允许同列数重排。
+    window.addEventListener("load", () => schedule(true), { signal });
+    signal.addEventListener("abort", () => cancelAnimationFrame(rafId), {
+      once: true,
+    });
   }
 
   document.addEventListener("astro:page-load", () => {
