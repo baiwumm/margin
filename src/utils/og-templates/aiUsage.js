@@ -7,6 +7,7 @@ import {
   coverTopBar,
   coverKicker,
   coverSatoriOptions,
+  coverYear,
 } from "./frame";
 
 /** 与 /ai-usage 页面同一套量级换算，保证分享卡与页面数字读法一致。 */
@@ -37,7 +38,7 @@ export default async snapshot => {
       props: {
         style: coverRoot(),
         children: [
-          coverTopBar(hostname, new Date().getFullYear()),
+          coverTopBar(hostname, coverYear()),
           {
             type: "div",
             props: {

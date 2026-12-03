@@ -6,6 +6,7 @@ import {
   coverRoot,
   coverTopBar,
   coverKicker,
+  coverMonth,
   coverSatoriOptions,
 } from "./frame";
 
@@ -21,7 +22,7 @@ function clampLines(lines) {
 export default async post => {
   const hostname = new URL(SITE.website).hostname;
   const published = new Date(post.data.pubDatetime);
-  const dateLabel = `${published.getFullYear()}.${String(published.getMonth() + 1).padStart(2, "0")}`;
+  const dateLabel = coverMonth(published);
   const tags = post.data.tags ?? [];
 
   return satori(

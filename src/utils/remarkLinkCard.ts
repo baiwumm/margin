@@ -69,6 +69,8 @@ const UA =
 
 /* ── 模块级缓存（dev 热更新 / 多次构建复用） ───────────────────────── */
 const tdkCache = new Map<string, Tdk | null>();
+const tdkInFlight = new Map<string, Promise<Tdk | null>>();
+const HTML_LIMIT_BYTES = 512 * 1024;
 
 /* ── URL 判定与规范化 ─────────────────────────────────────────────── */
 function isInternalLink(raw: string): boolean {
@@ -248,10 +250,38 @@ function parseTdk(html: string, pageUrl: string): Tdk | null {
   return { title: title || undefined, description, keywords, image };
 }
 
-export async function fetchTdk(url: string): Promise<Tdk | null> {
-  const cached = tdkCache.get(url);
-  if (cached !== undefined) return cached;
+async function readHtmlLimited(res: Response): Promise<string> {
+  if (!res.body) return (await res.text()).slice(0, HTML_LIMIT_BYTES);
+  const reader = res.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (total < HTML_LIMIT_BYTES) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const remaining = HTML_LIMIT_BYTES - total;
+      const chunk =
+        value.byteLength > remaining ? value.subarray(0, remaining) : value;
+      chunks.push(chunk);
+      total += chunk.byteLength;
+      if (total >= HTML_LIMIT_BYTES) {
+        await reader.cancel().catch(() => {});
+        break;
+      }
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const merged = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(merged);
+}
 
+async function fetchTdkUncached(url: string): Promise<Tdk | null> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
@@ -263,21 +293,31 @@ export async function fetchTdk(url: string): Promise<Tdk | null> {
       redirect: "follow",
       signal: controller.signal,
     });
-    if (!res.ok) {
-      tdkCache.set(url, null);
-      return null;
-    }
-    // 只解析前 512KB：title / meta 都位于 <head>，截断可避免大页面拖慢构建
-    const html = (await res.text()).slice(0, 512 * 1024);
-    const tdk = parseTdk(html, url);
-    tdkCache.set(url, tdk);
-    return tdk;
+    if (!res.ok) return null;
+    return parseTdk(await readHtmlLimited(res), url);
   } catch {
-    tdkCache.set(url, null);
     return null;
   } finally {
     clearTimeout(timer);
   }
+}
+
+export async function fetchTdk(url: string): Promise<Tdk | null> {
+  const cached = tdkCache.get(url);
+  if (cached !== undefined) return cached;
+  const pending = tdkInFlight.get(url);
+  if (pending) return pending;
+
+  const job = fetchTdkUncached(url)
+    .then(tdk => {
+      tdkCache.set(url, tdk);
+      return tdk;
+    })
+    .finally(() => {
+      tdkInFlight.delete(url);
+    });
+  tdkInFlight.set(url, job);
+  return job;
 }
 
 /* ── 站内 TDK（本地内容集合 frontmatter，构建期一次性收集） ────────── */
@@ -328,6 +368,13 @@ function parseFrontmatterTdk(raw: string): Tdk | undefined {
  * 与 PostDetails 的 SITE.dynamicOgImage 逻辑保持一致；画廊无专属 OG 图，
  * 不设 image（走无图降级）。
  */
+let localTdkMap: Map<string, Tdk> | null = null;
+
+function getLocalTdkMap(): Map<string, Tdk> {
+  if (!localTdkMap) localTdkMap = buildLocalTdkMap();
+  return localTdkMap;
+}
+
 function buildLocalTdkMap(): Map<string, Tdk> {
   const map = new Map<string, Tdk>();
   const collect = (
@@ -431,7 +478,7 @@ export function remarkLinkCard() {
     const tdkByUrl = new Map<string, Tdk | null>(fetched);
 
     // 站内链用本地 frontmatter 映射，不发请求
-    const localMap = buildLocalTdkMap();
+    const localMap = getLocalTdkMap();
 
     for (const req of requests) {
       const tdk = isInternalLink(req.url)

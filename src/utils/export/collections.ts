@@ -7,6 +7,7 @@ import postFilter from "../postFilter";
 import { getEntryPath, getGallerySlug } from "../contentEntry";
 import { getReadingMinutes, getWordCount } from "../readingTime";
 import { buildTags } from "./tags";
+import { imageKeys, rawGalleryFiles } from "./globs";
 import type { Moment, Tag } from "./types";
 
 export interface PostItem {
@@ -23,17 +24,6 @@ export interface PostItem {
   body: string;
   wordCount: number;
   readingMinutes: number;
-}
-
-const rawBlog = import.meta.glob<string>("/src/data/blog/**/[^_]*.{md,mdx}", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
-
-/** 源文件原文（frontmatter 解析与 toBlocks 输入），key = "src/data/blog/..." */
-export function rawBlogOf(filePath: string): string | undefined {
-  return rawBlog[`/${filePath}`];
 }
 
 /** frontmatter 中 coverImage 的相对路径（未写则 undefined） */
@@ -84,21 +74,8 @@ export interface GalleryItem {
   photoKeys: string[];
 }
 
-const rawGalleries = import.meta.glob<string>("/src/data/galleries/**/index.{md,mdx}", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
-const galleryPhotoModules = import.meta.glob<{ default: unknown }>(
-  "/src/data/galleries/**/*.{jpg,jpeg,png,webp,avif,gif,JPG,JPEG,PNG,WEBP}",
-  { eager: true }
-);
-
 export function galleryPhotoKeys(base: string): string[] {
-  const prefix = `/src/data/${base}/`;
-  return Object.keys(galleryPhotoModules)
-    .filter(path => path.startsWith(prefix) && !path.includes("index"))
-    .sort((a, b) => a.localeCompare(b));
+  return imageKeys(`/src/data/${base}/`);
 }
 
 export async function collectGalleries(): Promise<GalleryItem[]> {
@@ -114,7 +91,7 @@ export async function collectGalleries(): Promise<GalleryItem[]> {
         tags: entry.data.tags,
         pubDatetime: new Date(entry.data.pubDatetime),
         filePath: entry.filePath ?? "",
-        raw: rawGalleries[`/${entry.filePath ?? ""}`] ?? "",
+        raw: rawGalleryFiles[`/${entry.filePath ?? ""}`] ?? "",
         photoKeys: galleryPhotoKeys(`galleries/${slug}`),
       };
     })
@@ -127,16 +104,8 @@ export interface MomentItem {
   imageKeys: string[];
 }
 
-const momentPhotoModules = import.meta.glob<{ default: unknown }>(
-  "/src/data/moments/**/*.{jpg,jpeg,png,webp,avif,gif,JPG,JPEG,PNG,WEBP}",
-  { eager: true }
-);
-
 export function momentImageKeys(slug: string): string[] {
-  const prefix = `/src/data/moments/${slug}/`;
-  return Object.keys(momentPhotoModules)
-    .filter(path => path.startsWith(prefix) && !path.includes("index"))
-    .sort((a, b) => a.localeCompare(b));
+  return imageKeys(`/src/data/moments/${slug}/`);
 }
 
 export async function collectMoments(): Promise<MomentItem[]> {

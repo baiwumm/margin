@@ -10,7 +10,7 @@
 ## 执行总进度
 
 - **P0 必须修复**：`12 / 12`
-- **P1 建议优化**：`0 / 11`
+- **P1 建议优化**：`1 / 11`
 - **P2 可选增强**：`0 / 6`
 
 ### 通用验收基线（每项完成前必跑）
@@ -332,7 +332,7 @@
 
 ## 🟡 P1 — 建议优化（稳定性、性能、无障碍与一致性）
 
-### - [ ] P1-01｜构建期性能提速：OG 字体缓存 + 导出层去重/并发 + `remarkLinkCard` 懒缓存
+### - [x] P1-01｜构建期性能提速：OG 字体缓存 + 导出层去重/并发 + `remarkLinkCard` 懒缓存
 - **对应审计项**：`3.1 构建期性能`、`M9（remarkLinkCard 缓存与流式读取）`、`M12（OG 时区）`
 - **涉及文件**：
   - `src/utils/loadGoogleFont.ts`
@@ -346,10 +346,17 @@
   4. `remarkLinkCard.ts` 缓存本地 TDK 映射，外部拉取改为流式读满 512KB 即 `cancel()` 并加 in-flight 去重。
 - **关联项目评估**：无契约变化（`manifest.json` 产物完全兼容）。
 - **测试与验收标准**：
-  - [ ] 记录优化前后 `pnpm run build` 总耗时对比，确认明显下降。
-  - [ ] 抽检站点/文章/标签/AI 用量 4 类生成 OG 图显示正常无乱码。
-  - [ ] `pnpm run lint && pnpm run build` 通过。
-- **完成记录**：_待执行_
+  - [x] 记录优化前后 `pnpm run build` 总耗时对比，确认明显下降。
+  - [x] 抽检站点/文章/标签/AI 用量 4 类生成 OG 图显示正常无乱码。
+  - [x] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：
+  - 2026-12-03：OG 字体改为模块级 Promise 缓存，只加载 Maple Mono CN 两个 weight，并按 `byteOffset/byteLength` 精确切片 Buffer；四类 OG 日期统一走 `SITE.timezone`。
+  - 新增 `export/globs.ts` 收口导出层原文与图片 eager glob；删除死函数 `rawBlogOf`；图片变体按文件 + 实际宽度缓存，均色按 in-flight Promise 缓存；画廊照片与封面并发组装。
+  - `remarkLinkCard` 本地 TDK 映射懒缓存，外链同 URL in-flight 去重，流式读取满 512KB 后主动 `cancel()`。
+  - 构建耗时：优化前 `108.505s`；改动后首次冷缓存构建 `111.593s`（缓存失效）；同机热缓存复测 `95.363s`，较基线减少 `13.142s`（约 `12.1%`），图片编码阶段由 `1m26s` 降至 `1m11s`。
+  - Node 定向测试通过：字体只读一次、Buffer 切片正确、OG 跨年时区正确、同图不同角色仅生成 3 个实际宽度变体且均色只算一次、link-card 并发只 fetch 一次并超限 cancel、导出重复 glob 已移除。
+  - `dist/og.png`、`dist/posts/m6qk2v8x/index.png`、`dist/tags/typescript/og.png`、`dist/ai-usage/og.png` 均已目视检查，中文与数字显示正常。
+  - P0-05 产物校验通过：97 个 JSON 无裸域、manifest 96 项字节偏差 0；P0-04 Markdown 定向测试通过；`pnpm run lint`、`pnpm run build` 与 `git diff --check` 均退出 `0`。
 
 ---
 

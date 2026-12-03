@@ -23,6 +23,7 @@ import { join } from "node:path";
 import { statSync } from "node:fs";
 import { absolutize } from "./base";
 import type { AssetRef } from "./types";
+import { sourceImages } from "./globs";
 
 type LoadedMeta = {
   src: string;
@@ -30,29 +31,9 @@ type LoadedMeta = {
   height: number;
   format: string;
 };
-type ImageModule = { default: LoadedMeta };
 
 /** 图片在导出层的角色（决定档位集合，D46） */
 export type AssetKind = "blog" | "galleryPhoto" | "galleryCover" | "moment";
-
-// 注意：import.meta.glob 只接受字符串字面量，模式不能提取为常量
-const sourceImages = new Map<string, LoadedMeta>();
-for (const map of [
-  import.meta.glob<ImageModule>(
-    "/src/data/blog/**/*.{jpg,jpeg,png,webp,avif,gif,JPG,JPEG,PNG,WEBP}",
-    { eager: true }
-  ),
-  import.meta.glob<ImageModule>(
-    "/src/data/galleries/**/*.{jpg,jpeg,png,webp,avif,gif,JPG,JPEG,PNG,WEBP}",
-    { eager: true }
-  ),
-  import.meta.glob<ImageModule>(
-    "/src/data/moments/**/*.{jpg,jpeg,png,webp,avif,gif,JPG,JPEG,PNG,WEBP}",
-    { eager: true }
-  ),
-]) {
-  for (const [key, mod] of Object.entries(map)) sourceImages.set(key, mod.default);
-}
 
 /* ── 档位定档（D46，依据 research.md F7 的站点实测 srcset）────────── */
 
@@ -69,21 +50,27 @@ export function hasImage(globKey: string): boolean {
 
 /* ── avgColor（按源图缓存，一图一次）──────────────────────────────── */
 
-const avgColorCache = new Map<string, string>();
+const avgColorCache = new Map<string, Promise<string>>();
 
-async function averageColor(fsPath: string): Promise<string> {
+function averageColor(fsPath: string): Promise<string> {
   const cached = avgColorCache.get(fsPath);
   if (cached) return cached;
-  const data = await sharp(fsPath)
+  const job = sharp(fsPath)
     .flatten({ background: "#ffffff" })
     .resize(1, 1)
     .raw()
-    .toBuffer();
-  const hex = `#${[data[0], data[1], data[2]]
-    .map(v => v.toString(16).padStart(2, "0"))
-    .join("")}`;
-  avgColorCache.set(fsPath, hex);
-  return hex;
+    .toBuffer()
+    .then(data =>
+      `#${[data[0], data[1], data[2]]
+        .map(v => v.toString(16).padStart(2, "0"))
+        .join("")}`
+    )
+    .catch(error => {
+      avgColorCache.delete(fsPath);
+      throw error;
+    });
+  avgColorCache.set(fsPath, job);
+  return job;
 }
 
 /* ── 档位变体（按 图+角色 缓存，三档一次生成）─────────────────────── */
@@ -93,10 +80,22 @@ interface Variant {
   width: number;
 }
 
-async function variant(meta: LoadedMeta, width: number): Promise<Variant> {
-  const result = await getImage({ src: meta as ImageMetadata, width });
-  // getImage 不放大小图：实际宽度 = min(请求宽, 原图宽)
-  return { src: result.src, width: Math.min(width, meta.width) };
+const variantCache = new Map<string, Promise<Variant>>();
+
+function variant(
+  globKey: string,
+  meta: LoadedMeta,
+  width: number
+): Promise<Variant> {
+  const actualWidth = Math.min(width, meta.width);
+  const cacheKey = `${globKey}|${actualWidth}`;
+  const cached = variantCache.get(cacheKey);
+  if (cached) return cached;
+  const job = getImage({ src: meta as ImageMetadata, width: actualWidth }).then(
+    result => ({ src: result.src, width: actualWidth })
+  );
+  variantCache.set(cacheKey, job);
+  return job;
 }
 
 const assetRefCache = new Map<string, Promise<AssetRef>>();
@@ -131,9 +130,9 @@ async function buildAssetRef(globKey: string, kind: AssetKind): Promise<AssetRef
   const fsPath = join(process.cwd(), globKey.replace(/^\//, ""));
   const tiers = TIERS[kind];
   const [thumb, md, src] = await Promise.all([
-    variant(meta, tiers.thumb),
-    variant(meta, tiers.md),
-    variant(meta, tiers.src),
+    variant(globKey, meta, tiers.thumb),
+    variant(globKey, meta, tiers.md),
+    variant(globKey, meta, tiers.src),
   ]);
   const avgColor = await averageColor(fsPath);
   let bytes = 0;

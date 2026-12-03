@@ -27,6 +27,7 @@ import { parseLinkCard } from "../remarkLinkCard";
 import { parseMusicCard } from "../remarkMusic";
 import { parseVideoCard } from "../remarkVideo";
 import { isInternalUrl, warnBuild } from "./base";
+import { rawBlogFiles, rawGalleryFiles } from "./globs";
 import type { Block, CodeToken, Inline, TocItem } from "./types";
 
 /* ── 轻量 mdast 结构（与插件侧同款，不引入 mdast 依赖）──────────── */
@@ -195,17 +196,6 @@ function parsePreBlocks(html: string): PreBlock[] {
 
 /* ── linkcard 站内 TDK（本地 frontmatter，禁联网）─────────────────── */
 
-const rawBlog = import.meta.glob<string>("/src/data/blog/**/[^_]*.{md,mdx}", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
-const rawGalleries = import.meta.glob<string>("/src/data/galleries/**/index.{md,mdx}", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
-
 function extractYaml(fm: string, key: string): string | undefined {
   const match = new RegExp(`^${key}\\s*:\\s*(.*)$`, "m").exec(fm);
   if (!match) return undefined;
@@ -242,8 +232,8 @@ const localTdkMap = (() => {
       });
     }
   };
-  collect(rawBlog, "/posts");
-  collect(rawGalleries, "/galleries");
+  collect(rawBlogFiles, "/posts");
+  collect(rawGalleryFiles, "/galleries");
   return map;
 })();
 

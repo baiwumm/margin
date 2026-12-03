@@ -19,6 +19,7 @@ import {
   type PostItem,
 } from "./collections";
 import { toAssetRef } from "./images";
+import { rawBlogFiles } from "./globs";
 import { codeColors, toBlocks } from "./markdown";
 import { buildTitles, buildTerms, blocksPlainText, pinyinKey } from "./search";
 import { assertPaletteWCAG } from "./tags";
@@ -35,7 +36,6 @@ import {
 import type {
   AssetRef,
   Gallery,
-  GalleryPhoto,
   PostDetail,
   PostMeta,
   SitePayload,
@@ -226,20 +226,20 @@ async function runBuild(): Promise<BuildOutput> {
         `[mp-export] 画廊 ${gallery.slug} 没有图片且未配置 coverImage`
       );
     }
-    const photos: GalleryPhoto[] = [];
-    for (const key of gallery.photoKeys) {
-      const ref = await toAssetRef(key);
-      const filename = key.split("/").pop() ?? "";
-      photos.push({
-        asset: ref,
-        alt: photoName(filename),
-        name: photoName(filename),
-      });
-    }
-    const cover = await toAssetRef(
-      coverKey ?? gallery.photoKeys[0],
-      "galleryCover"
-    );
+    const [photos, cover] = await Promise.all([
+      Promise.all(
+        gallery.photoKeys.map(async key => {
+          const ref = await toAssetRef(key);
+          const filename = key.split("/").pop() ?? "";
+          return {
+            asset: ref,
+            alt: photoName(filename),
+            name: photoName(filename),
+          };
+        })
+      ),
+      toAssetRef(coverKey ?? gallery.photoKeys[0], "galleryCover"),
+    ]);
     galleryDetails.set(gallery.slug, {
       slug: gallery.slug,
       path: gallery.path,
@@ -471,15 +471,6 @@ async function runBuild(): Promise<BuildOutput> {
 }
 
 /* ── 内部工具 ─────────────────────────────────────────────────────── */
-
-const rawBlogFiles = import.meta.glob<string>(
-  "/src/data/blog/**/[^_]*.{md,mdx}",
-  {
-    query: "?raw",
-    import: "default",
-    eager: true,
-  }
-);
 
 function rawBlogSource(filePath: string): string {
   const raw = rawBlogFiles[`/${filePath}`];

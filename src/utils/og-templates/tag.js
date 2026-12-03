@@ -7,6 +7,7 @@ import {
   coverTopBar,
   coverKicker,
   coverSatoriOptions,
+  coverYear,
 } from "./frame";
 
 /**
@@ -22,7 +23,7 @@ export default async tagName => {
       props: {
         style: coverRoot(),
         children: [
-          coverTopBar(hostname, new Date().getFullYear()),
+          coverTopBar(hostname, coverYear()),
           {
             type: "div",
             props: {
