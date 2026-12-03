@@ -2,6 +2,7 @@
  * 小程序导出层类型定义 —— 与 margin-app docs/api-contract.md 一一对应。
  * 该契约文件是唯一对齐源；本文件改动必须同步回写契约（M0 冻结后字段名不再变）。
  */
+import type { CodeColors } from "./markdown";
 
 /* ── 公共 ─────────────────────────────────────────────────────────── */
 
@@ -38,7 +39,8 @@ export interface AssetRef {
   thumbWidth: number;
   width: number;
   height: number;
-  format: string;
+  /** 实际下发文件的格式（Astro 变体统一转 webp，见 export/images.ts） */
+  format: "webp" | "avif" | "png" | "jpg";
   bytes: number;
   avgColor: string;
 }
@@ -167,6 +169,9 @@ export interface ProjectPayload {
   stars: number;
   forks: number;
   topics: string[];
+  /** 账号级加性可选字段（D66）：GitHub 拉取失败时整组缺席，端上回退旧口径 */
+  accountStars?: number;
+  joinedAt?: string;
 }
 
 /* ── 统计与清单 ───────────────────────────────────────────────────── */
@@ -212,6 +217,8 @@ export interface Manifest {
     termsMinChars: 2;
     strategy: "bigram";
   };
+  /** 正文 CodeToken.c 的配色表（与同一次 buildId 的正文配套下发） */
+  codeColors: CodeColors[];
 }
 
 /* ── 检索索引 ─────────────────────────────────────────────────────── */

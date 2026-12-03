@@ -34,27 +34,36 @@ export function bigramTokens(text: string): string[] {
   return tokens;
 }
 
-/** 拼音键：全拼 + 首字母，如 "weixinxiaochengxu wxlcx" */
+/**
+ * 拼音键：全拼 + 首字母，如 "weixinxiaochengxu wxlcx"。
+ * 标点与空白一并剔除（端上用 contains 匹配，标点只会白占体积）；
+ * 纯拉丁标题的首字母串与全拼串相同，此时只存一份。
+ */
+const joinPinyin = (parts: string[]) =>
+  parts
+    .join("")
+    .replace(/[^\p{L}\p{N}]+/gu, "")
+    .toLowerCase();
+
 export function pinyinKey(text: string): string {
-  const full = pinyin(text, {
-    toneType: "none",
-    type: "array",
-    nonZh: "consecutive",
-    v: true,
-  })
-    .join("")
-    .replace(/\s+/g, "")
-    .toLowerCase();
-  const initials = pinyin(text, {
-    pattern: "first",
-    toneType: "none",
-    type: "array",
-    nonZh: "consecutive",
-  })
-    .join("")
-    .replace(/\s+/g, "")
-    .toLowerCase();
-  return `${full} ${initials}`.trim();
+  const full = joinPinyin(
+    pinyin(text, {
+      toneType: "none",
+      type: "array",
+      nonZh: "consecutive",
+      v: true,
+    })
+  );
+  if (!full) return "";
+  const initials = joinPinyin(
+    pinyin(text, {
+      pattern: "first",
+      toneType: "none",
+      type: "array",
+      nonZh: "consecutive",
+    })
+  );
+  return initials && initials !== full ? `${full} ${initials}` : full;
 }
 
 /** 正文块 → 纯文本（检索用；tokens join 复原，D23 口径） */

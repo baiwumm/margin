@@ -98,6 +98,20 @@ function variant(
   return job;
 }
 
+/**
+ * 实际下发文件的格式：Astro 会把变体统一转成 webp（源图可能是 png/jpg/gif），
+ * 契约里的 `format` 指的是端上真正拿到的文件类型，所以从变体 URL 反推，
+ * 而不是照抄源图格式。
+ */
+function servedFormat(url: string): AssetRef["format"] {
+  const ext = url.split("?")[0].split(".").pop()?.toLowerCase() ?? "";
+  if (ext === "jpeg") return "jpg";
+  if (ext === "webp" || ext === "avif" || ext === "png" || ext === "jpg") {
+    return ext;
+  }
+  return "webp";
+}
+
 const assetRefCache = new Map<string, Promise<AssetRef>>();
 
 /**
@@ -150,7 +164,7 @@ async function buildAssetRef(globKey: string, kind: AssetKind): Promise<AssetRef
     thumbWidth: thumb.width,
     width: meta.width,
     height: meta.height,
-    format: meta.format,
+    format: servedFormat(src.src),
     bytes,
     avgColor,
   };

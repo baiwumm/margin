@@ -10,7 +10,7 @@
 ## 执行总进度
 
 - **P0 必须修复**：`12 / 12`
-- **P1 建议优化**：`7 / 11`
+- **P1 建议优化**：`8 / 11`
 - **P2 可选增强**：`0 / 6`
 
 ### 通用验收基线（每项完成前必跑）
@@ -539,7 +539,7 @@
 
 ---
 
-### - [ ] P1-08｜修复导出层剩余次级边界（`tags` 大小写、`base.ts`、`AssetRef.format`、`pinyinKey`）
+### - [x] P1-08｜修复导出层剩余次级边界（`tags` 大小写、`base.ts`、`AssetRef.format`、`pinyinKey`）
 - **对应审计项**：`M11（AssetRef.format）`、`L4（export 边界）`
 - **涉及文件**：
   - `src/utils/export/{tags,base,images,search,types}.ts`
@@ -550,9 +550,15 @@
   4. 更新 `export/types.ts` 补全 `Manifest.codeColors`、`ProjectPayload.accountStars`/`joinedAt` 并处理 `desc: p.description ?? ""`。
 - **关联项目评估**：**涉及 `margin-app` 契约**——`pinyinKey` 与 `AssetRef.format` 需先核对小程序检索与图片渲染代码。
 - **测试与验收标准**：
-  - [ ] `dist/api/v1/search/titles.json` 体积下降且小程序拼音全拼/首字母匹配测试通过。
-  - [ ] `pnpm run lint && pnpm run build` 通过。
-- **完成记录**：_待执行_
+  - [x] `dist/api/v1/search/titles.json` 体积下降且小程序拼音全拼/首字母匹配测试通过（`54643 → 53655` 字节，`contains` 语义下的全拼/首字母仍可命中）。
+  - [x] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：
+  - 2026-12-03：`export/tags.ts` 按 `slugifyStr(name)` 归并（与站点 `getUniqueTags` 同口径），展示名取首次出现的写法、count 累加；`export/base.ts` 的 `isInternalUrl` 先拦 `//` 协议相对地址，`absolutize` 把多重前导斜杠收成一个。
+  - `AssetRef.format` 改为从**下发变体的文件后缀**反推（`servedFormat`），不再照搬源图格式；实测 272 个资源全部为 `webp`，修正了此前 119 处把 png/gif/jpg 源图格式当成下发格式的失真。
+  - `pinyinKey` 剔除标点/空白，纯拉丁标题的全拼与首字母相同时只存一份；`export/types.ts` 补 `Manifest.codeColors`（`CodeColors[]`）、`ProjectPayload.accountStars` / `joinedAt` 可选字段与 `AssetRef.format` 联合类型；`builders.ts` 项目描述改为 `p.description ?? ""`。
+  - 关联项目评估：`margin-app` 无需改代码——其 `AssetRef.format` 类型为 `string`、拼音层只对 `doc.pinyin` 做 `contains`，两类口径变更均为向后兼容；但 `docs/api-contract.md` 未记录真实口径（format 已明确为下发文件类型；pinyin 已去标点且可能只有一个串），需在 margin-app 仓库补记（不在本仓，列为遗留项）。
+  - 定向验证：`pinyinKey` 的 CJK / 纯拉丁 / 中英混合断言通过（全拼 + 首字母连写、无标点）；`tags/index.json` 67 个标签与站点 `dist/tags` 页面数一致且 slug 无重复；`posts/*.json` 272 个资源 format 与 URL 后缀偏差 0；`projects.json` 9 项描述无 null 且带 `accountStars`；`manifest.json` 的 `codeColors` 38 条。
+  - `pnpm run lint`、`pnpm run build` 均退出 `0`；构建生成 175 页，Pagefind 索引 84 页。
 
 ---
 

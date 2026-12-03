@@ -80,20 +80,25 @@ export function buildTags(
   posts: { tags: string[] }[],
   galleries: { tags: string[] }[]
 ): Tag[] {
-  const counts = new Map<string, number>();
+  // 按 slug 归并（与站点 getUniqueTags 同口径）：`Astro` / `astro` 是同一个标签，
+  // 展示名取首次出现的写法，count 累加。
+  const counts = new Map<string, { name: string; count: number }>();
   for (const list of [posts, galleries]) {
     for (const entry of list) {
       for (const name of entry.tags) {
-        counts.set(name, (counts.get(name) ?? 0) + 1);
+        const slug = slugifyStr(name);
+        const current = counts.get(slug);
+        if (current) current.count += 1;
+        else counts.set(slug, { name, count: 1 });
       }
     }
   }
   const sorted = [...counts.entries()].sort(
-    (a, b) => b[1] - a[1] || a[0].localeCompare(b[0])
+    (a, b) => b[1].count - a[1].count || a[0].localeCompare(b[0])
   );
-  return sorted.map(([name, count], i) => ({
+  return sorted.map(([slug, { name, count }], i) => ({
     name,
-    slug: slugifyStr(name),
+    slug,
     count,
     ...shadeAt(i % PALETTE_SIZE),
   }));

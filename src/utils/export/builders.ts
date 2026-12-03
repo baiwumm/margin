@@ -296,7 +296,7 @@ async function runBuild(): Promise<BuildOutput> {
   const projectPayloads = effectiveProjects.map(p => ({
     name: p.name,
     url: p.repoUrl,
-    desc: p.description,
+    desc: p.description ?? "",
     lang: p.language ?? null,
     stars: p.stars ?? 0,
     forks: p.forks ?? 0,

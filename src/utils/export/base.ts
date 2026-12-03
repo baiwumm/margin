@@ -10,8 +10,10 @@ export const SCHEMA_VERSION = 1;
 /** D19：assetBase 固定 www，无尾斜杠；任何请求不得依赖裸域 301 */
 export const ASSET_BASE = "https://www.baiwumm.com";
 
-/** 站内链接判定：/ 开头或 baiwumm.com 系域名（含裸域与 www） */
+/** 站内链接判定：单个 / 开头或 baiwumm.com 系域名（含裸域与 www） */
 export function isInternalUrl(raw: string): boolean {
+  // 协议相对地址（//evil.com）看似站内，实际会跳到外部主域
+  if (raw.startsWith("//")) return false;
   if (raw.startsWith("/")) return true;
   try {
     const host = new URL(raw).hostname;
@@ -21,9 +23,9 @@ export function isInternalUrl(raw: string): boolean {
   }
 }
 
-/** 相对路径 → 绝对 URL（assetBase 无尾斜杠拼接） */
+/** 相对路径 → 绝对 URL（assetBase 无尾斜杠拼接，多重前导斜杠统一收成一个） */
 export function absolutize(path: string): string {
-  return `${ASSET_BASE}${path.startsWith("/") ? path : `/${path}`}`;
+  return `${ASSET_BASE}/${path.replace(/^\/+/, "")}`;
 }
 
 /** 可读标签：git short sha（浅克隆/无 git 环境降级为 unknown） */
