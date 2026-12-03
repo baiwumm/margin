@@ -148,6 +148,9 @@ const breadcrumbStructuredData = breadcrumbTrail?.length
 
 const showCursorGlow = SITE.backdropEffects.cursorGlow;
 const showGrain = SITE.backdropEffects.grain;
+
+const serializeJsonLd = (data: unknown) =>
+  JSON.stringify(data).replace(/</g, "\\u003c");
 ---
 
 <!doctype html>
@@ -177,7 +180,7 @@ const showGrain = SITE.backdropEffects.grain;
       rel="stylesheet"
       href="/giscus/fonts/maple-mono-cn/maple-mono-cn.css"
       media="print"
-      onload="this.media='all'"
+      onload="this.setAttribute('media', 'all')"
     />
     <noscript>
       <link
@@ -240,7 +243,7 @@ const showGrain = SITE.backdropEffects.grain;
         <script
           type="application/ld+json"
           is:inline
-          set:html={JSON.stringify(finalStructuredData)}
+          set:html={serializeJsonLd(finalStructuredData)}
         />
       )
     }
@@ -251,7 +254,7 @@ const showGrain = SITE.backdropEffects.grain;
         <script
           type="application/ld+json"
           is:inline
-          set:html={JSON.stringify(breadcrumbStructuredData)}
+          set:html={serializeJsonLd(breadcrumbStructuredData)}
         />
       )
     }
@@ -283,7 +286,21 @@ const showGrain = SITE.backdropEffects.grain;
     <script is:inline>
       (function () {
         const initialColorScheme = ""; // "light" | "dark"
-        const currentTheme = localStorage.getItem("theme");
+        const readStorage = (kind, key) => {
+          try {
+            return window[kind].getItem(key);
+          } catch {
+            return null;
+          }
+        };
+        const writeStorage = (kind, key, value) => {
+          try {
+            window[kind].setItem(key, value);
+          } catch {
+            // 禁用存储时仍按当前会话正常渲染。
+          }
+        };
+        const currentTheme = readStorage("localStorage", "theme");
 
         function getPreferTheme() {
           if (currentTheme) return currentTheme;
@@ -310,15 +327,15 @@ const showGrain = SITE.backdropEffects.grain;
         // 没手动选过色时，在本标签页会话内随机一个 accent：会话中保持稳定，
         // 新开会话再换。用户手动选过（localStorage）永远优先。
         const ACCENTS = ["blue", "green", "purple", "orange", "rose"];
-        const savedAccent = localStorage.getItem("accent");
-        const sessionAccent = sessionStorage.getItem("accent");
+        const savedAccent = readStorage("localStorage", "accent");
+        const sessionAccent = readStorage("sessionStorage", "accent");
         const accentValue =
           savedAccent ||
           sessionAccent ||
           ACCENTS[Math.floor(Math.random() * ACCENTS.length)];
 
         if (!savedAccent && !sessionAccent) {
-          sessionStorage.setItem("accent", accentValue);
+          writeStorage("sessionStorage", "accent", accentValue);
         }
 
         document.firstElementChild?.setAttribute("data-accent", accentValue);

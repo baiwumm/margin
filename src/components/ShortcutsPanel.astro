@@ -143,6 +143,7 @@
 
 <script>
   import { navigate } from "astro:transitions/client";
+  import { safeLocalStorage } from "@/utils/safeStorage";
 
   let controller: AbortController | null = null;
 
@@ -181,9 +182,14 @@
         optionBtn.click();
         return;
       }
-      // 兜底：直接切 data-theme 并写入偏好
-      document.firstElementChild?.setAttribute("data-theme", target);
-      localStorage.setItem("theme", target);
+      // 兜底：同步公共主题 API，避免内部 themeValue 与 DOM 脱节
+      if (window.theme) {
+        window.theme.setTheme(target);
+        window.theme.setPreference();
+      } else {
+        document.firstElementChild?.setAttribute("data-theme", target);
+        safeLocalStorage.setItem("theme", target);
+      }
     };
 
     // g + [h|p|t|g] 两键跳转

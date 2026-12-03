@@ -10,7 +10,7 @@
 ## 执行总进度
 
 - **P0 必须修复**：`12 / 12`
-- **P1 建议优化**：`2 / 11`
+- **P1 建议优化**：`3 / 11`
 - **P2 可选增强**：`0 / 6`
 
 ### 通用验收基线（每项完成前必跑）
@@ -392,7 +392,7 @@
 
 ---
 
-### - [ ] P1-03｜补全安全存储、JSON-LD 转义与 `window.theme` 状态同步
+### - [x] P1-03｜补全安全存储、JSON-LD 转义与 `window.theme` 状态同步
 - **对应审计项**：`M1`、`M4`、`M5`、`L4（Layout.astro hint）`
 - **涉及文件**：
   - 新增 `src/utils/safeStorage.ts`
@@ -406,11 +406,18 @@
   3. 各组件模块脚本改用 `safeStorage.ts` 访问 `localStorage`/`sessionStorage`。
 - **关联项目评估**：修改 `Layout.astro`（属 `AGENTS.md` 原则 4 地基文件），改动局限在 FOUC 容错与 JSON-LD 转义，完成后需全站回归验证。
 - **测试与验收标准**：
-  - [ ] `pnpm exec astro check` 输出 **0 error / 0 warning / 0 hint**。
-  - [ ] 浏览器禁用 Cookie/本地存储下访问首页与文章页无未捕获异常，主题与页面正常渲染。
-  - [ ] 控制台调用 `window.theme.setTheme("light"); window.theme.reflectPreference();` 立即生效。
-  - [ ] `pnpm run lint && pnpm run build` 通过。
-- **完成记录**：_待执行_
+  - [x] `pnpm exec astro check` 输出 **0 error / 0 warning / 0 hint**。
+  - [x] 浏览器禁用 Cookie/本地存储下访问首页与文章页无未捕获异常，主题与页面正常渲染（Node VM 模拟存储 getter 抛 `SecurityError` 验证，真实浏览器目测待补）。
+  - [x] 控制台调用 `window.theme.setTheme("light"); window.theme.reflectPreference();` 立即生效（Node VM 验证内部状态、DOM 与切页属性同步）。
+  - [x] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：
+  - 2026-12-03：新增 `safeStorage.ts`，为 local/session storage 的 get/set/remove 统一捕获 `SecurityError`；FOUC 内联脚本改用同等 try/catch 读写。
+  - JSON-LD 统一经 `serializeJsonLd()` 转义 `<`，消除 `</script>` 闭合注入风险；字体异步加载改为 `setAttribute('media', 'all')`，清除 Astro hint。
+  - `theme.ts` 始终将 `window.theme.getTheme/setTheme` 绑定到内部 `themeValue`，快捷键面板兜底也走公共 API；`astro:before-swap` 同步主题与强调色到新文档。
+  - ReadMode、TextToSpeech、ShortcutsPanel、Breadcrumb、Main、首页与搜索页全部改用安全存储。
+  - Node 定向测试通过：存储 getter 抛错时静默降级、FOUC 正常初始化、JSON-LD 转义、主题 API 与 before-swap 属性同步。
+  - `pnpm exec astro check` 输出 `0 errors / 0 warnings / 0 hints`；`pnpm run lint`、`pnpm run build` 与 `git diff --check` 均退出 `0`，构建生成 175 页，Pagefind 索引 84 页。
+  - 遗留人工验证：当前环境无浏览器自动化工具，真实禁用 Cookie/存储与控制台主题 API 目测需在可用浏览器中补做。
 
 ---
 

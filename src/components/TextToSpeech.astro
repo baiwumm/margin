@@ -196,6 +196,8 @@ const TTS_SHORTCUT = "l";
 }
 
 <script>
+  import { safeLocalStorage } from "@/utils/safeStorage";
+
   const TTS_SHORTCUT = "l";
   const RATES = [0.75, 1, 1.25, 1.5];
   const DEFAULT_RATE = 1;
@@ -366,7 +368,7 @@ const TTS_SHORTCUT = "l";
     const formatRate = (r: number) => r.toString().replace(/\.0+$/, "") + "×";
 
     const readRate = (): number => {
-      const raw = localStorage.getItem(RATE_KEY);
+      const raw = safeLocalStorage.getItem(RATE_KEY);
       if (raw === null) return DEFAULT_RATE;
       const n = Number(raw);
       return RATES.includes(n) ? n : DEFAULT_RATE;
@@ -610,7 +612,7 @@ const TTS_SHORTCUT = "l";
     const setRate = (next: number) => {
       if (next === rate) return;
       rate = next;
-      localStorage.setItem(RATE_KEY, String(next));
+      safeLocalStorage.setItem(RATE_KEY, String(next));
       updateSpeedLabel();
       if (state === "speaking") {
         // Re-speak the current chunk from its current position with the new rate

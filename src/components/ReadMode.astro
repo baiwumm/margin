@@ -150,6 +150,8 @@ const READ_MODE_SHORTCUT = "r";
 }
 
 <script>
+  import { safeLocalStorage } from "@/utils/safeStorage";
+
   const READ_MODE_SHORTCUT = "r";
   const SCALE_MIN = 80;
   const SCALE_MAX = 140;
@@ -205,10 +207,10 @@ const READ_MODE_SHORTCUT = "r";
       );
 
     const getFont = (): "sans" | "serif" =>
-      localStorage.getItem("read-mode-font") === "serif" ? "serif" : "sans";
+      safeLocalStorage.getItem("read-mode-font") === "serif" ? "serif" : "sans";
 
     const getScale = (): number => {
-      const raw = localStorage.getItem("read-mode-scale");
+      const raw = safeLocalStorage.getItem("read-mode-scale");
       if (raw === null) return 100;
       const value = Number(raw);
       if (!Number.isFinite(value)) return 100;
@@ -258,7 +260,7 @@ const READ_MODE_SHORTCUT = "r";
         btn.addEventListener(
           "click",
           () => {
-            localStorage.setItem(
+            safeLocalStorage.setItem(
               "read-mode-font",
               btn.dataset.readFontOption ?? "sans"
             );
@@ -271,7 +273,7 @@ const READ_MODE_SHORTCUT = "r";
 
     const updateScale = (delta: number) => {
       const next = Math.min(SCALE_MAX, Math.max(SCALE_MIN, getScale() + delta));
-      localStorage.setItem("read-mode-scale", String(next));
+      safeLocalStorage.setItem("read-mode-scale", String(next));
       root.style.setProperty("--read-scale", String(next / 100));
       syncBar();
     };

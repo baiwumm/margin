@@ -1,3 +1,5 @@
+import { safeLocalStorage } from "@/utils/safeStorage";
+
 // Constants
 const THEME = "theme";
 const ACCENT = "accent";
@@ -5,23 +7,9 @@ const LIGHT = "light";
 const DARK = "dark";
 const DEFAULT_ACCENT = "blue";
 
-// localStorage 访问防护：隐私模式/禁用存储时直接抛 SecurityError，
-// 不捕获会中断整个主题脚本（按钮绑定全部失效）
-function getStorageItem(key: string): string | null {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function setStorageItem(key: string, value: string): void {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    /* 存储不可用时仅放弃持久化，不影响本次会话的主题生效 */
-  }
-}
+const getStorageItem = (key: string) => safeLocalStorage.getItem(key);
+const setStorageItem = (key: string, value: string) =>
+  safeLocalStorage.setItem(key, value);
 
 // Initial color scheme
 // Can be "light", "dark", or empty string for system's prefers-color-scheme
@@ -127,21 +115,17 @@ function reflectAccent(): void {
   reflectFavicon();
 }
 
-// Update the global theme API
-if (window.theme) {
-  window.theme.setPreference = setPreference;
-  window.theme.reflectPreference = reflectPreference;
-} else {
-  window.theme = {
-    themeValue,
-    setPreference,
-    reflectPreference,
-    getTheme: () => themeValue,
-    setTheme: (val: string) => {
-      themeValue = val;
-    },
-  };
-}
+// Always bind the public API to the module's internal state.
+window.theme = {
+  themeValue,
+  setPreference,
+  reflectPreference,
+  getTheme: () => themeValue,
+  setTheme: (val: string) => {
+    themeValue = val;
+    window.theme!.themeValue = themeValue;
+  },
+};
 
 // Ensure theme is reflected (in case body wasn't ready when inline script ran)
 reflectPreference();
@@ -198,6 +182,10 @@ document.addEventListener("astro:after-swap", () => {
 // to avoid navigation bar color flickering in Android dark mode
 document.addEventListener("astro:before-swap", event => {
   const astroEvent = event;
+  const newRoot = astroEvent.newDocument.documentElement;
+  newRoot.setAttribute("data-theme", themeValue);
+  newRoot.setAttribute("data-accent", accentValue);
+
   const bgColor = document
     .querySelector("meta[name='theme-color']")
     ?.getAttribute("content");

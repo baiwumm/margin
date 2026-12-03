@@ -270,6 +270,8 @@ const currentPageLabel = breadcrumbs.at(-1)?.label ?? "Home";
 </style>
 
 <script>
+  import { safeSessionStorage } from "@/utils/safeStorage";
+
   const BACK_BUTTON_SELECTOR = "#back-button";
   const FALLBACK_BACK_URL = "/";
 
@@ -299,12 +301,7 @@ const currentPageLabel = breadcrumbs.at(-1)?.label ?? "Home";
 
     if (!backButton) return;
 
-    let rawBackUrl: string | null = null;
-    try {
-      rawBackUrl = sessionStorage.getItem("backUrl");
-    } catch {
-      // 禁用存储时保留安全回退地址
-    }
+    const rawBackUrl = safeSessionStorage.getItem("backUrl");
     backButton.href = toSafeBackPath(rawBackUrl);
   }
 

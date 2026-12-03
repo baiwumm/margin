@@ -230,11 +230,13 @@ const recentPosts = sortedPosts.filter(
 </style>
 
 <script>
+  import { safeSessionStorage } from "@/utils/safeStorage";
+
   document.addEventListener("astro:page-load", () => {
     const indexLayout = (document.querySelector("#main-content") as HTMLElement)
       ?.dataset?.layout;
     if (indexLayout) {
-      sessionStorage.setItem("backUrl", "/");
+      safeSessionStorage.setItem("backUrl", "/");
     }
   });
 </script>
