@@ -69,9 +69,13 @@ import Lightbox from "@/components/Lightbox.astro";
     ) as HTMLElement | null;
     const preloadCache = new Set<string>();
 
-    stage?.addEventListener("animationend", () => {
-      stage.classList.remove("slide-in-left", "slide-in-right");
-    });
+    stage?.addEventListener(
+      "animationend",
+      () => {
+        stage.classList.remove("slide-in-left", "slide-in-right");
+      },
+      { signal }
+    );
 
     // 从 srcset 中取最大尺寸的版本，保证灯箱放大后清晰
     function pickLargestSrc(el: HTMLImageElement): string {
@@ -158,7 +162,7 @@ import Lightbox from "@/components/Lightbox.astro";
         nextBtn.style.visibility =
           current === items.length - 1 ? "hidden" : "visible";
 
-      lb.showModal();
+      if (!lb.open) lb.showModal();
       setScrollLock(true);
     }
 
@@ -166,6 +170,11 @@ import Lightbox from "@/components/Lightbox.astro";
       lb.close();
       setScrollLock(false);
     }
+
+    lb.addEventListener("close", () => setScrollLock(false), { signal });
+    document.addEventListener("astro:before-swap", () => setScrollLock(false), {
+      signal,
+    });
 
     // 正文图片点击打开灯箱；图片位于链接内（如链接卡片缩略图）时
     // 阻止默认跳转，仅放大预览
@@ -209,7 +218,16 @@ import Lightbox from "@/components/Lightbox.astro";
     lb.addEventListener(
       "click",
       e => {
-        if (e.target === lb) close();
+        const target = e.target;
+        if (
+          target === lb ||
+          (target instanceof HTMLElement &&
+            (target.classList.contains("lightbox-main") ||
+              target.classList.contains("lightbox-figure") ||
+              target.classList.contains("lightbox-stage")))
+        ) {
+          close();
+        }
       },
       { signal }
     );

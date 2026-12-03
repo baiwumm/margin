@@ -38,6 +38,7 @@ export function attachLightboxGestures(options: {
   const pointers = new Map<number, { x: number; y: number }>();
   let pinchStartDistance = 0;
   let pinchStartScale = 1;
+  let wasPinching = false;
   let panStart: { x: number; y: number; tx: number; ty: number } | null = null;
   let swipeStart: { x: number; y: number } | null = null;
   const reduceMotion = window.matchMedia(
@@ -67,6 +68,12 @@ export function attachLightboxGestures(options: {
     };
   }
 
+  function clampPan() {
+    const { maxX, maxY } = panRange();
+    tx = Math.max(-maxX, Math.min(maxX, tx));
+    ty = Math.max(-maxY, Math.min(maxY, ty));
+  }
+
   function zoomBy(factor: number) {
     const next = Math.min(4, Math.max(1, scale * factor));
     if (next === 1) {
@@ -75,10 +82,14 @@ export function attachLightboxGestures(options: {
     }
     scale = next;
     applyTransform(true);
+    clampPan();
+    applyTransform(true);
   }
 
   function rotate() {
     rotation = (rotation + 90) % 360;
+    applyTransform(true);
+    clampPan();
     applyTransform(true);
   }
 
@@ -96,6 +107,7 @@ export function attachLightboxGestures(options: {
   img.addEventListener(
     "pointerdown",
     e => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
       img.setPointerCapture(e.pointerId);
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       img.style.transition = "none";
@@ -103,6 +115,7 @@ export function attachLightboxGestures(options: {
         const [a, b] = [...pointers.values()];
         pinchStartDistance = Math.hypot(a.x - b.x, a.y - b.y);
         pinchStartScale = scale;
+        wasPinching = true;
         panStart = null;
         swipeStart = null;
       } else if (pointers.size === 1 && scale > 1) {
@@ -137,6 +150,8 @@ export function attachLightboxGestures(options: {
           }
           scale = next;
           applyTransform(false);
+          clampPan();
+          applyTransform(false);
         }
         pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       } else if (panStart) {
@@ -157,6 +172,7 @@ export function attachLightboxGestures(options: {
     { signal }
   );
   const endPointer = (e: PointerEvent) => {
+    if (!pointers.has(e.pointerId)) return;
     pointers.delete(e.pointerId);
     img.classList.remove("is-panning");
     if (pointers.size < 2) pinchStartDistance = 0;
@@ -167,9 +183,10 @@ export function attachLightboxGestures(options: {
         swipeStart = null;
       } else {
         panStart = null;
-        swipeStart = { x: p.x, y: p.y };
+        if (!wasPinching) swipeStart = { x: p.x, y: p.y };
       }
     } else if (pointers.size === 0) {
+      wasPinching = false;
       panStart = null;
       swipeStart = null;
     }
@@ -177,8 +194,10 @@ export function attachLightboxGestures(options: {
   img.addEventListener(
     "pointerup",
     e => {
+      // 双指捏合松指后，剩余单指不得继承为滑动起点
+      const suppressSwipe = wasPinching || pointers.size > 1;
       // 水平滑动切换：未缩放时单指横向拖动超过阈值且横向明显大于纵向
-      if (swipeStart && scale === 1 && pointers.size === 1) {
+      if (!suppressSwipe && swipeStart && scale === 1 && pointers.size === 1) {
         const dx = e.clientX - swipeStart.x;
         const dy = e.clientY - swipeStart.y;
         if (

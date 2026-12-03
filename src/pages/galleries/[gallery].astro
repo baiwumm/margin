@@ -549,7 +549,7 @@ import Lightbox from "@/components/Lightbox.astro";
         nextBtn.style.visibility =
           current === items.length - 1 ? "hidden" : "visible";
 
-      lb.showModal();
+      if (!lb.open) lb.showModal();
       setScrollLock(true);
     }
 
@@ -557,6 +557,11 @@ import Lightbox from "@/components/Lightbox.astro";
       lb.close();
       setScrollLock(false);
     }
+
+    lb.addEventListener("close", () => setScrollLock(false), { signal });
+    document.addEventListener("astro:before-swap", () => setScrollLock(false), {
+      signal,
+    });
 
     items.forEach((btn, idx) => {
       btn.addEventListener("click", () => open(idx), { signal });
@@ -571,6 +576,23 @@ import Lightbox from "@/components/Lightbox.astro";
     rotateBtn?.addEventListener("click", rotate, { signal });
 
     // 手势（滚轮 / 双指 / 双击 / 滑动）由 attachLightboxGestures 统一绑定
+
+    lb.addEventListener(
+      "click",
+      e => {
+        const target = e.target;
+        if (
+          target === lb ||
+          (target instanceof HTMLElement &&
+            (target.classList.contains("lightbox-main") ||
+              target.classList.contains("lightbox-figure") ||
+              target.classList.contains("lightbox-stage")))
+        ) {
+          close();
+        }
+      },
+      { signal }
+    );
 
     document.addEventListener(
       "keydown",

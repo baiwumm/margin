@@ -15,6 +15,8 @@ import type { ImageMetadata } from "astro";
 import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
 
+let galleryEmbedInstance = 0;
+
 type Props = {
   slug: string;
   limit?: number;
@@ -73,8 +75,8 @@ const folderImages: GalleryImage[] = Object.entries(allImages)
 const visibleImages = limit > 0 ? folderImages.slice(0, limit) : folderImages;
 const remaining = folderImages.length - visibleImages.length;
 
-// Unique ID for the lightbox (allows multiple embeds on the same page)
-const lbId = `ge-lb-${slug}`;
+// Unique ID for the lightbox (allows repeated embeds of the same gallery)
+const lbId = `ge-lb-${slug}-${++galleryEmbedInstance}`;
 
 // CSS grid class according to requested columns
 const gridClass = {
@@ -92,7 +94,11 @@ import Lightbox from "@/components/Lightbox.astro";
       <code>src/data/galleries/{slug}/index.md</code> exists.
     </div>
   ) : (
-    <figure class="gallery-embed not-prose" data-gallery-embed={slug}>
+    <figure
+      class="gallery-embed not-prose"
+      data-gallery-embed={slug}
+      data-lightbox-id={lbId}
+    >
       {/* Embedded gallery header */}
       <div class="ge-header">
         <svg
@@ -181,7 +187,7 @@ import Lightbox from "@/components/Lightbox.astro";
 }
 
 <!-- Lightbox specific to this embed -->
-<Lightbox id={lbId} label={`查看图片：${entry?.data.title ?? slug}`} />
+{entry && <Lightbox id={lbId} label={`查看图片：${entry.data.title}`} />}
 
 <script>
   import { attachLightboxGestures } from "@/utils/lightboxGestures";
@@ -225,8 +231,8 @@ import Lightbox from "@/components/Lightbox.astro";
     document
       .querySelectorAll<HTMLElement>("[data-gallery-embed]")
       .forEach(embed => {
-        const slug = embed.getAttribute("data-gallery-embed")!;
-        const lbId = `ge-lb-${slug}`;
+        const lbId = embed.dataset.lightboxId;
+        if (!lbId) return;
         const lb = document.getElementById(lbId) as HTMLDialogElement | null;
         if (!lb) return;
         const dialog = lb; // typed alias for closures
@@ -278,9 +284,13 @@ import Lightbox from "@/components/Lightbox.astro";
         let openSeq = 0;
         const stage = lb.querySelector(".lightbox-stage") as HTMLElement | null;
 
-        stage?.addEventListener("animationend", () => {
-          stage.classList.remove("slide-in-left", "slide-in-right");
-        });
+        stage?.addEventListener(
+          "animationend",
+          () => {
+            stage.classList.remove("slide-in-left", "slide-in-right");
+          },
+          { signal }
+        );
 
         async function open(idx: number) {
           const seq = ++openSeq;
@@ -327,7 +337,7 @@ import Lightbox from "@/components/Lightbox.astro";
             );
           }
 
-          dialog.showModal();
+          if (!dialog.open) dialog.showModal();
           setScrollLock(true);
         }
 
@@ -335,6 +345,15 @@ import Lightbox from "@/components/Lightbox.astro";
           dialog.close();
           setScrollLock(false);
         }
+
+        dialog.addEventListener("close", () => setScrollLock(false), {
+          signal,
+        });
+        document.addEventListener(
+          "astro:before-swap",
+          () => setScrollLock(false),
+          { signal }
+        );
 
         // Image buttons
         items.forEach((btn, idx) => {
@@ -377,6 +396,23 @@ import Lightbox from "@/components/Lightbox.astro";
         );
 
         // 手势（滚轮 / 双指 / 双击 / 滑动）由 attachLightboxGestures 统一绑定
+
+        dialog.addEventListener(
+          "click",
+          e => {
+            const target = e.target;
+            if (
+              target === dialog ||
+              (target instanceof HTMLElement &&
+                (target.classList.contains("lightbox-main") ||
+                  target.classList.contains("lightbox-figure") ||
+                  target.classList.contains("lightbox-stage")))
+            ) {
+              close();
+            }
+          },
+          { signal }
+        );
 
         // Keyboard — only if THIS lightbox is open
         document.addEventListener(

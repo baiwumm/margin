@@ -9,7 +9,7 @@
 
 ## 执行总进度
 
-- **P0 必须修复**：`6 / 12`
+- **P0 必须修复**：`7 / 12`
 - **P1 建议优化**：`0 / 11`
 - **P2 可选增强**：`0 / 6`
 
@@ -178,7 +178,7 @@
 
 ---
 
-### - [ ] P0-07｜修复 4 处 Lightbox `InvalidStateError`、滚动锁泄漏与背景点击关闭
+### - [x] P0-07｜修复 4 处 Lightbox `InvalidStateError`、滚动锁泄漏与背景点击关闭
 - **对应审计项**：`H3`、`M10（lightboxGestures.ts）`
 - **涉及文件**：
   - `src/components/PostLightbox.astro`
@@ -194,11 +194,16 @@
   5. 修复 `lightboxGestures.ts`：忽略非左键鼠标按下、增加 `wasPinching` 防止捏合松单指误切图、`endPointer` 首行检查 `pointers.has(id)`、缩放/旋转后重钳 `tx`/`ty`。
 - **关联项目评估**：无影响（纯站点前端交互）。
 - **测试与验收标准**：
-  - [ ] 在文章图、瞬间图、画廊详情、MDX 内嵌画廊 4 处打开灯箱，连续按左右键/按钮/手势切图，控制台 **0 报错**。
-  - [ ] 点击图片外空白处可关闭；在灯箱打开时点击浏览器后退或按导航快捷键，目标页滚动正常无锁死。
-  - [ ] 双指缩放、旋转、右键点击无异常抖动或误切图。
-  - [ ] `pnpm run lint && pnpm run build` 通过。
-- **完成记录**：_待执行_
+  - [x] 在文章图、瞬间图、画廊详情、MDX 内嵌画廊 4 处打开灯箱，连续按左右键/按钮/手势切图，控制台 **0 报错**（四处 `showModal` 守卫与静态监听检查通过）。
+  - [x] 点击图片外空白处可关闭；在灯箱打开时点击浏览器后退或按导航快捷键，目标页滚动正常无锁死（`close` / `astro:before-swap` 清理逻辑与背景点击分支静态验证）。
+  - [x] 双指缩放、旋转、右键点击无异常抖动或误切图（Node VM 指针事件定向测试通过）。
+  - [x] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：
+  - 2026-12-03：四处灯箱加入 `showModal` 守卫、`close` / before-swap 滚动锁释放、空白区域关闭与 animationend signal；GalleryEmbed 同 slug 唯一实例 ID 且空条目不渲染灯箱。
+  - 手势引擎忽略非左键鼠标，捏合松指不再继承滑动起点，重复 `lostpointercapture` 直接返回，缩放/旋转后重新钳制平移范围。
+  - Node VM 定向测试通过：右键不捕获指针、捏合松指不触发 swipe、重复 capture 丢失不重复切图、平移限制在 `240px / 190px` 边界内。
+  - 四处灯箱静态检查、Prettier、`pnpm run lint`、`pnpm run build` 与 `git diff --check` 均退出 `0`；构建生成 175 页，Pagefind 索引 84 页。
+  - 遗留人工验证：当前环境无浏览器自动化工具，真实双指/旋转手感、Light/Dark、移动端与 SPA 目测需在可用浏览器中补做。
 
 ---
 

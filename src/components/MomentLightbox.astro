@@ -67,9 +67,13 @@ import Lightbox from "@/components/Lightbox.astro";
     ) as HTMLElement | null;
     const preloadCache = new Set<string>();
 
-    stage?.addEventListener("animationend", () => {
-      stage.classList.remove("slide-in-left", "slide-in-right");
-    });
+    stage?.addEventListener(
+      "animationend",
+      () => {
+        stage.classList.remove("slide-in-left", "slide-in-right");
+      },
+      { signal }
+    );
 
     // 从卡片读取全部图片数据（含未展示的隐藏图）
     function getCardImages(card: HTMLElement | null): MomentImage[] | null {
@@ -154,7 +158,7 @@ import Lightbox from "@/components/Lightbox.astro";
         nextBtn.style.visibility =
           current === currentImages.length - 1 ? "hidden" : "visible";
 
-      lb.showModal();
+      if (!lb.open) lb.showModal();
       setScrollLock(true);
     }
 
@@ -175,6 +179,11 @@ import Lightbox from "@/components/Lightbox.astro";
       lb.close();
       setScrollLock(false);
     }
+
+    lb.addEventListener("close", () => setScrollLock(false), { signal });
+    document.addEventListener("astro:before-swap", () => setScrollLock(false), {
+      signal,
+    });
 
     // 按卡片绑定：图片按钮与「+N」角标格只打开本卡片的灯箱
     document
@@ -224,7 +233,16 @@ import Lightbox from "@/components/Lightbox.astro";
     lb.addEventListener(
       "click",
       e => {
-        if (e.target === lb) close();
+        const target = e.target;
+        if (
+          target === lb ||
+          (target instanceof HTMLElement &&
+            (target.classList.contains("lightbox-main") ||
+              target.classList.contains("lightbox-figure") ||
+              target.classList.contains("lightbox-stage")))
+        ) {
+          close();
+        }
       },
       { signal }
     );
