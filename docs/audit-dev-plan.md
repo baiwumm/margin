@@ -1,0 +1,553 @@
+# Margin 审计修复与优化开发文档
+
+> **配套报告**：[docs/audit-report.md](./audit-report.md)  
+> **基线版本**：`v1.7.0`（2026-12-03）  
+> **执行纪律**：严格按优先级顺序推进——**每次只推进一项 → 本地构建/lint/定向测试全部通过 → 将该项打钩 `[x]` 并填写验证记录 → 再进入下一项**。  
+> **红线提醒**（遵循 [AGENTS.md](../AGENTS.md)）：最小改动、不新增未批依赖、零 `console.log`、凡触碰导出管线/`api/v1`/`comment-titles.json`/共用 Markdown 插件须先评估 `margin-app` 与 `margin-comments` 影响。
+
+---
+
+## 执行总进度
+
+- **P0 必须修复**：`1 / 12`
+- **P1 建议优化**：`0 / 11`
+- **P2 可选增强**：`0 / 6`
+
+### 通用验收基线（每项完成前必跑）
+1. `pnpm run lint` 退出码 `0`
+2. `pnpm run build`（含 `astro check`、`astro build`、`prune-assets`、`pagefind`）退出码 `0`（仅纯文档/CI 任务可按需跑对应校验）
+3. 涉及 UI/样式/交互的任务：人工验证 **Light / Dark 双主题**、**移动端视口**与 **View Transitions 跨页跳转**
+4. 涉及导出管线的任务：核验 `dist/api/v1/` 实际产出与 `manifest.json` 一致性
+
+---
+
+## 🔴 P0 — 必须修复（数据正确性、核心交互缺陷、CI 门禁失效）
+
+### - [x] P0-01｜修复图片压缩门禁脚本与 CI 工作流，并压缩存量 34 张图片
+- **对应审计项**：`H12`
+- **涉及文件**：
+  - `scripts/compress-images.mjs`
+  - `.github/workflows/image-check.yml`
+  - 存量 34 张未压缩图片（通过 `pnpm images` 批处理）
+- **改动方案**：
+  1. `scripts/compress-images.mjs:99`：过滤 `argv` 中 pnpm 12 透传的孤立 `"--"`。
+  2. `scripts/compress-images.mjs:76`：将 `file.split(path.sep)` 改为 `file.split(/[\\/]/)`，修复 Windows Git Bash 下画廊图误按 2400px 缩放的问题。
+  3. `scripts/compress-images.mjs:148-154`：`checkOnly` 模式下只要 `written.length > 0 || blocked.length > 0` 即设置 `process.exitCode = 1` 并输出明确拦截提示。
+  4. `.github/workflows/image-check.yml:31`：给 `git diff` 补充 `--diff-filter=ACMR` 与 `-c core.quotepath=false`，防止删图导致 CI 误报 `ENOENT`。
+  5. 运行 `pnpm images` 压缩仓库中现存 34 张可压缩图，并提醒/执行 `pnpm hooks` 启用本地 pre-commit。
+  6. 补充 PNG 幂等保护：已调色板图片不再重复调色板量化，避免多轮压缩造成画质损失且无法收敛。
+- **关联项目评估**：无影响（仅构建前源码图片与 CI 门禁）。
+- **测试与验收标准**：
+  - [x] `node scripts/compress-images.mjs --check` 返回 `0` 且 `压缩 0`。
+  - [x] `pnpm images -- --check` 不再把 `--` 当文件名报错。
+  - [x] 模拟对一张未压缩 PNG 跑 `--check` 确认返回非零退出码 `1`。
+  - [x] `pnpm run lint` 通过。
+- **完成记录**：
+  - 2026-12-03：修复 pnpm 12 的 `--` 透传、Windows 正斜杠画廊路径识别、`--check` 未压缩图拦截与 CI 删图过滤；补充调色板 PNG 幂等保护。
+  - `pnpm images` 实际压缩 34 张源码图片，合计 `2,550,283 → 2,175,688` 字节，节省 `374,595` 字节；`pnpm hooks` 已启用。
+  - 定向测试：两种 `--check` 入口均退出 `0`（352 张，压缩 0）；临时未压缩 PNG 返回 `1`；正斜杠画廊路径样本保持 `2800px`。
+  - `pnpm exec prettier --check scripts/compress-images.mjs .github/workflows/image-check.yml`、`pnpm run lint`、`pnpm run build` 均退出 `0`；构建生成 175 页，Pagefind 索引 84 页。
+
+---
+
+### - [ ] P0-02｜修复 `readingTime.ts` 链接正则 `$1` 缺陷并统一站点与导出层阅读时长口径
+- **对应审计项**：`H9`、`M11（阅读时长口径）`
+- **涉及文件**：
+  - `src/utils/readingTime.ts`
+  - `src/utils/export/collections.ts`
+- **改动方案**：
+  1. `readingTime.ts:18, 51`：将 `.replace(/\[.*?\]\(.*?\)/g, "$1")` 修正为 `.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")`，抽取公共 `stripMarkdown` 与 `countWords` 避免两份正则漂移。
+  2. 导出 `getReadingMinutes(body: string): number`（`Math.max(1, Math.ceil(cjk / 400 + latin / 200))`），`getReadingTime` 与 `export/collections.ts:29` 共用同一计算口径。
+- **关联项目评估**：`margin-app` 消费 `PostMeta.readingTime`（整数分钟），字段类型与语义不变，修复后小程序与站点 83 篇文章时长 100% 一致，无需 `margin-app` 改代码。
+- **测试与验收标准**：
+  - [ ] 对含多链接文章（如 `f9k2m8xq`、`byjaq5eb`）验证清洗文本不再出现字面 `$1`，且站点与 `dist/api/v1/posts/index.json` 分钟数完全一致。
+  - [ ] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：_待执行_
+
+---
+
+### - [ ] P0-03｜修复 `music.ts` / `video.ts` 路径解析与缓存并发原子写
+- **对应审计项**：`H10`、`M8（过期缓存降级 + B 站域名与协议校验）`、`L4（id 校验 + http 封面）`
+- **涉及文件**：
+  - `src/utils/music.ts`
+  - `src/utils/video.ts`
+  - `src/utils/aiUsage.ts`
+  - `src/utils/video-cache.json`
+- **改动方案**：
+  1. `music.ts:97-100, 144-147` 与 `video.ts:112-115` 全部改用 `join(process.cwd(), ...)` 拼 `public/audio` 与 `src/utils/{music,video}-cache.json`。
+  2. 为 `music.ts`、`video.ts` 增加 in-flight `Map<string, Promise>` 去重；写入缓存前先从磁盘合并最新条目，使用唯一临时文件 + `renameSync` 原子落盘（`aiUsage.ts:108` 同步改为原子写）。
+  3. 缓存超过 30 天刷新失败时回退保留 stale 缓存，避免断网退化为空卡片。
+  4. `video.ts:218` 改为 `host === "bilibili.com" || host.endsWith(".bilibili.com")`；短链解析取消响应体；校验 `card.src`/`card.poster` 协议白名单；B 站封面统一升级 `http://` → `https://`；`music.ts` 校验 `id` 字符集并 `encodeURIComponent`。
+- **关联项目评估**：`music.ts` / `video.ts` 与导出层共用解析函数；本次不改变导出数据结构，仅修正构建路径与容错，对 `margin-app` 无破坏性变更。
+- **测试与验收标准**：
+  - [ ] `pnpm run build` 后确认 `<Music>` / `<Video>` 卡片封面与本地 `/audio/*.mp3` 均正确解析，无 `http://` 混合内容。
+  - [ ] 离线/断网模拟下过期缓存仍能回退渲染完整元数据。
+  - [ ] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：_待执行_
+
+---
+
+### - [ ] P0-04｜修复导出管线 `export/markdown.ts` 游标错位、词高亮丢失、`file=` 丢失与离线违规
+- **对应审计项**：`C1`、`C2`、`H11-1`、`H11-5`、`M11（Shiki 主题、实体双解码、linkCardBlock、MDX 多行 JSX）`
+- **涉及文件**：
+  - `src/utils/export/markdown.ts`
+- **改动方案**：
+  1. 废弃 `state.beforeParagraphs[paragraphCursor]` 平行游标与在 `getRenderer()` 中挂载真实联网插件的做法；改为在 `getRenderer()` 注册轻量级离线 remark 插件，直接调用 `parseLinkCard` / `parseMusicCard` / `parseVideoCard` 将指令段落转成带哨兵标记的节点，彻底杜绝游标错位与构建期重复联网。
+  2. 代码高亮 token 提取正则放宽为 `/<span\b([^>]*)>([\s\S]*?)<\/span>/g` 并提取 `style="..."`，保留 `highlighted-word` 词高亮文本。
+  3. `file=` 正则兼容双引号/单引号/无引号三组捕获（`m?.[1] ?? m?.[2] ?? m?.[3]`）。
+  4. Shiki 主题对齐 `astro.config.ts` 的 `one-light` / `one-dark-pro`。
+  5. `decodeEntities` 改为单遍正则替换，防止 `&amp;lt;` 双重解码。
+  6. `linkCardBlock` 对齐 `remarkLinkCard` 的站内完整 URL 解析与域名回退逻辑，且仅在目标文章存在时生成 `icon`；MDX 多行行内 HTML/JSX 不再静默丢失（至少转为 `unknown` 或结构化块并告警）。
+- **关联项目评估**：**需重点核验 `margin-app`**——输出块类型（`paragraph`/`code`/`linkcard`/`music`/`video`/`unknown`）与 `schemaVersion: 1` 完全不变，仅修复受损数据与 `codeColors` 色表同步；修复后在 `dist/api/v1/posts/` 抽检关键文章确认与 `api-contract.md` 完全一致。
+- **测试与验收标准**：
+  - [ ] 检查 `dist/api/v1/posts/iy5v650a.json`：正文 `不需要就删。` 恢复完整，后续 `::link-card[https://astro.build]` 正确导出为 `linkcard` 块。
+  - [ ] 检查 `dist/api/v1/posts/m7k3q9x2.json`：`const repo = "margin";` 词高亮完整保留，不再变成 `""`；多行 `<Video ... />` 不再静默消失。
+  - [ ] 统计 `dist/api/v1/posts/*.json` 中 `file` 字段：11 处 `file=` 全部正确导出。
+  - [ ] `pnpm run lint && pnpm run build` 通过且构建期导出阶段零外网请求。
+- **完成记录**：_待执行_
+
+---
+
+### - [ ] P0-05｜修复导出管线 `builders.ts` / `stats.ts` / `base.ts` 与 `prune-assets.mjs` 契约失真
+- **对应审计项**：`H11-2`、`H11-3`、`H11-4`、`H11-6`、`H11-7`、`M11（空画廊、`dataHash`、`friends.json` 预算）`
+- **涉及文件**：
+  - `src/utils/export/builders.ts`
+  - `src/utils/export/stats.ts`
+  - `src/utils/export/base.ts`
+  - `src/utils/export/collections.ts`
+  - `scripts/prune-assets.mjs`
+- **改动方案**：
+  1. `builders.ts:352-372`：直接向 `orderedData` 传入 `titles`/`terms` 引用（或回填 `orderedData` 内对象），修复 `search/{titles,terms}.json` 的 `data.buildId === ""`。
+  2. `builders.ts:126` & `collections.ts`：识别 frontmatter 自定义 `ogImage`（走 `getImage` / `absolutize` 或直链），无自定义时才回退 `/posts/${slug}/index.png`，消除 `e8tq4z7k`、`k7m4x9q2`、`k7x2m9fq` 的 404。
+  3. `stats.ts:7-12, 38-42`：`monthKey`/`dateKey` 统一走 `dayjs(d).tz(SITE.timezone)`，连续月份用整数 `(y, m)` 步进替代 `Date.UTC`。
+  4. `builders.ts:164-170` & `base.ts:109-117`：裸域改写与断言改为正则 `/https?:\/\/baiwumm\.com(?=[/"'?#\s\\]|$)/g`，并对 `manifest.json` 执行 `assertUrls`。
+  5. `builders.ts:343-365`：`contentHash` 纳入 `postDetails`、`galleryDetails` 与 `codeColors`。
+  6. `builders.ts:231-235`：防御空画廊（明确报错信息或按契约处理）。
+  7. `scripts/prune-assets.mjs`：若改写了 `dist/api/v1/**/*.json`，同步重算 `dist/api/v1/manifest.json` 对应资源的 `bytes`（保持 `manifest.json` 与磁盘 100% 吻合）。
+  8. `base.ts:74-88`：评估将 `friends.json` 硬预算从 `8KB` 提档至 `16KB`（当前已 94.1%）。
+- **关联项目评估**：`friends.json` 预算放宽需同步记录到 `margin-app/docs/api-contract.md`（纯体积上限调整，不改任何字段结构）；其余均为数据正确性修复，对 `margin-app` 正向透明。
+- **测试与验收标准**：
+  - [ ] `dist/api/v1/search/titles.json` 与 `terms.json` 的 `data.buildId` 与外层 `buildId` 一致且非空。
+  - [ ] `e8tq4z7k`、`k7m4x9q2`、`k7x2m9fq` 的 `ogImage` 指向真实存在的资源文件（无 404）。
+  - [ ] 全量扫描 `dist/api/v1/**/*.json` 无残留裸域 `https://baiwumm.com`。
+  - [ ] 核对 `dist/api/v1/manifest.json` 全部 96 项 `bytes` 与磁盘 `statSync().size` 偏差为 **0**。
+  - [ ] `TZ=UTC` 与本地 `Asia/Shanghai` 两次构建得到的 `stats.json` 内容完全一致。
+- **完成记录**：_待执行_
+
+---
+
+### - [ ] P0-06｜修复 `Breadcrumb.astro` 与 `Comments.astro` View Transitions 生命周期缺陷
+- **对应审计项**：`H1`、`H2`
+- **涉及文件**：
+  - `src/components/Breadcrumb.astro`
+  - `src/components/Comments.astro`
+- **改动方案**：
+  1. `Breadcrumb.astro:275-311`：移除顶层 `if (document.querySelector("#back-button"))` 守卫，无条件注册 `astro:page-load`，并在 `sessionStorage` 访问处加 `try/catch`。
+  2. `Comments.astro:69-177`：改为标准 `<script>` 从 `#giscus-container` 的 `data-*` 读取配置（彻底消除 `is:inline` 重复注册 `astro:page-load`），并将 `iframe.addEventListener("load", syncTheme, { once: true })` 移入 `!iframe.dataset.themeSynced` 守卫内。
+- **关联项目评估**：无影响（仅站点客户端生命周期，不改变 Giscus mapping 参数）。
+- **测试与验收标准**：
+  - [ ] 从 `/posts/2/` 直接首屏打开 → 点击进入文章 → 返回按钮 `href` 正确指向 `/posts/2/`。
+  - [ ] 在文章 / 关于 / 友链页之间反复 SPA 跳转 5 次以上，检查 Giscus 仅初始化一次、无重复请求、切换主题可即时同步评论区主题。
+  - [ ] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：_待执行_
+
+---
+
+### - [ ] P0-07｜修复 4 处 Lightbox `InvalidStateError`、滚动锁泄漏与背景点击关闭
+- **对应审计项**：`H3`、`M10（lightboxGestures.ts）`
+- **涉及文件**：
+  - `src/components/PostLightbox.astro`
+  - `src/components/MomentLightbox.astro`
+  - `src/components/GalleryEmbed.astro`
+  - `src/pages/galleries/[gallery].astro`
+  - `src/utils/lightboxGestures.ts`
+- **改动方案**：
+  1. 4 处 `open(idx)` 全部改为 `if (!lb.open) lb.showModal();`，消除切图时 `InvalidStateError`。
+  2. 4 处统一监听 `lb` 的 `close` 事件和 `document` 的 `astro:before-swap`（均带 `{ signal }`）释放 `overflow: hidden`。
+  3. 4 处统一支持点击空白遮罩区域（`lb` / `.lightbox-main` / `.lightbox-figure` / `.lightbox-stage`）关闭灯箱。
+  4. 为 `PostLightbox`、`MomentLightbox`、`GalleryEmbed` 的 `stage` `animationend` 监听补全 `{ signal }`；`GalleryEmbed` 同 slug 重复嵌入改用唯一实例 ID 并在 `!entry` 时不渲染 `<Lightbox>`。
+  5. 修复 `lightboxGestures.ts`：忽略非左键鼠标按下、增加 `wasPinching` 防止捏合松单指误切图、`endPointer` 首行检查 `pointers.has(id)`、缩放/旋转后重钳 `tx`/`ty`。
+- **关联项目评估**：无影响（纯站点前端交互）。
+- **测试与验收标准**：
+  - [ ] 在文章图、瞬间图、画廊详情、MDX 内嵌画廊 4 处打开灯箱，连续按左右键/按钮/手势切图，控制台 **0 报错**。
+  - [ ] 点击图片外空白处可关闭；在灯箱打开时点击浏览器后退或按导航快捷键，目标页滚动正常无锁死。
+  - [ ] 双指缩放、旋转、右键点击无异常抖动或误切图。
+  - [ ] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：_待执行_
+
+---
+
+### - [ ] P0-08｜修复 `PostDetails.astro` 脚本作用域泄漏与全局滚动重置
+- **对应审计项**：`H4`、`L3（PostDetails 边界）`
+- **涉及文件**：
+  - `src/layouts/PostDetails.astro`
+- **改动方案**：
+  1. `initPostScripts()` 开头检测 `const article = document.getElementById("article")`，不存在时立即 `postScriptCleanup?.abort()` 并移除残留 `.progress-container` 后返回。
+  2. 删除第 589-591 行永久全局 `astro:after-swap` `window.scrollTo(0, 0)`（交由 Astro `ClientRouter` 原生管理滚动恢复与 `#hash` 定位）。
+  3. 进度条 `update()` 补 `height > 0` 防 `NaN%`；代码复制 `"Copied"` 移入 `try` 块；`addHeadingLinks()` 跳过无 `id` 标题；`prevPost`/`nextPost` 补 `currentPostIndex >= 0` 守卫。
+- **关联项目评估**：无影响。
+- **测试与验收标准**：
+  - [ ] 进入文章页后再跳转到 `/`、`/about`、`/friends`，DOM 中不再出现 `.progress-container`，滚动无残留进度条。
+  - [ ] 从文章列表页下滑后点进文章再点浏览器后退，列表页滚动位置正常恢复；点击文章目录 `#heading` 或跨页带 hash 跳转定位准确。
+  - [ ] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：_待执行_
+
+---
+
+### - [ ] P0-09｜修复全局音频单例跨页劫持与 B 站视频互斥静音
+- **对应审计项**：`H6`、`M10（musicPlayer / IntroAudio / videoPlayer）`
+- **涉及文件**：
+  - `src/utils/introAudioStore.ts`
+  - `src/components/IntroAudioCompact.astro`
+  - `src/components/IntroAudio.astro`
+  - `src/utils/musicPlayer.ts`
+  - `src/utils/videoPlayer.ts`
+- **改动方案**：
+  1. `introAudioStore.ts`：`configureStore` 增加显式 `autoResume = false` 选项，不再在被动切源时自动恢复播放。
+  2. `IntroAudioCompact.astro` 与 `IntroAudio.astro`：初始化仅被动读取 `window.__introAudioStore` 渲染 UI 状态，仅在用户点击播放按钮时调用 `getIntroAudioStore(...)` 切回 LOFI 流。
+  3. `musicPlayer.ts`：切歌仅调用一次 `play()`；初始化时若当前卡片正处于全局单例活跃源则同步播放/进度 UI；进度条 seek 与键盘快进补 `rect.width > 0`、`Number.isFinite(duration)` 与 `[0, 1]` 钳制（同步修复 `IntroAudio.astro:423-431`）。
+  4. `videoPlayer.ts:60`：点击展开 B 站嵌入时调用 `window.__introAudioStore?.audio.pause()`；`video.readyState >= 1` 时立刻同步总时长；同步静音按钮 `aria-label` 并为动态 `<iframe>` 设置 `title`。
+- **关联项目评估**：无影响。
+- **测试与验收标准**：
+  - [ ] 在含 `<Music>` 的文章（如 `/posts/m6qk2v8x`）播放歌曲后切换其他页面，歌曲继续正常播放不被切成 LOFI 电台；点击顶栏 LOFI 按钮则平滑切换为电台。
+  - [ ] 播放音频时展开 B 站视频或播放本地 mp4，音频自动暂停无混音。
+  - [ ] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：_待执行_
+
+---
+
+### - [ ] P0-10｜修复暗色模式 `--featured` / `--gallery` 语义色覆盖
+- **对应审计项**：`H7`
+- **涉及文件**：
+  - `src/styles/global.css`
+- **改动方案**：
+  - 将 `global.css:61-88` 中 `html[data-accent="..."]` 的 `--featured` / `--gallery` 改为引用已支持明暗双态的 `--accent-*` 调色板变量（或补充 `html[data-theme="dark"][data-accent="..."]` 暗色亮值），确保 5 种强调色 × 明暗双主题（共 10 种组合）下精选与画廊徽章对比度均达标。
+- **关联项目评估**：无影响。
+- **测试与验收标准**：
+  - [ ] 在首页、`/posts`、`/galleries`、`/friends` 切换 Light/Dark × 5 种强调色（`blue`/`green`/`purple`/`orange`/`rose`），肉眼及对比度核查 `--featured` 与 `--gallery` 清晰可读。
+  - [ ] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：_待执行_
+
+---
+
+### - [ ] P0-11｜修复跨浮层键盘快捷键冲突与大小写敏感问题
+- **对应审计项**：`H8`、`L3（TextToSpeech 定时器）`
+- **涉及文件**：
+  - `src/components/ReadMode.astro`
+  - `src/components/TextToSpeech.astro`
+  - `src/components/ShortcutsPanel.astro`
+  - `src/components/SearchModal.astro`
+  - `src/pages/posts/[...page].astro`
+  - 4 处 Lightbox 键盘处理（如 P0-07 未顺手补全）
+- **改动方案**：
+  1. `ReadMode`、`TextToSpeech`、`ShortcutsPanel` 全局 `keydown` 前置判断 `Boolean(document.querySelector("dialog.lightbox[open]"))`，`ShortcutsPanel` 同时判断 `#search-modal.active`。
+  2. Lightbox 消费按键后调用 `e.stopPropagation()`。
+  3. `SearchModal:227-231` 修复 `Enter` 聚焦 `<a>` 时的双触发，并在 `astro:before-swap` 释放 `document.body.style.overflow`。
+  4. `SearchModal:312` 与 `posts/[...page].astro:280` 改为 `e.key.toLowerCase() === "k"`。
+  5. `TextToSpeech:472-478` 在 `signal` abort 时清理 `resumeTimer` 并守卫 `signal.aborted`。
+- **关联项目评估**：无影响。
+- **测试与验收标准**：
+  - [ ] 文章页打开图片灯箱时按 `r` / `l` / `t` / `?` / `g+h` / `Esc`，仅响应灯箱操作，不误触发阅读模式、朗读、主题切换或跳页。
+  - [ ] 搜索弹窗用方向键选中结果后按 `Enter` 仅导航一次；开启 Caps Lock 时 `Ctrl/Cmd + K` 正常打开搜索。
+  - [ ] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：_待执行_
+
+---
+
+### - [ ] P0-12｜修复 `moments/index.astro` 瀑布流乱序、媒体重置与布局抖动
+- **对应审计项**：`H5`
+- **涉及文件**：
+  - `src/pages/moments/index.astro`
+- **改动方案**：
+  1. 初始化时捕获原始 DOM 顺序卡片数组（或读取 `data-moment-index`），每次重排始终按原始顺序分发，彻底解决精选/时间乱序。
+  2. 记录上次列数 `lastCols`，`resize` 时列数未变直接跳过重排（避免移动端地址栏显隐中断视频与 B 站 iframe）。
+  3. 仅在必要重排时先批量读取各卡片高度，再用 JS 数值数组分配最短列，避免循环内交替 `appendChild` 与 `offsetHeight`。
+- **关联项目评估**：无影响。
+- **测试与验收标准**：
+  - [ ] 打开 `/moments` 并在桌面/平板/移动端宽度反复缩放，精选置顶与时间倒序始终保持一致。
+  - [ ] 播放瞬间视频时轻微改变窗口高度（模拟移动端地址栏显隐），视频不重置中断。
+  - [ ] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：_待执行_
+
+---
+
+## 🟡 P1 — 建议优化（稳定性、性能、无障碍与一致性）
+
+### - [ ] P1-01｜构建期性能提速：OG 字体缓存 + 导出层去重/并发 + `remarkLinkCard` 懒缓存
+- **对应审计项**：`3.1 构建期性能`、`M9（remarkLinkCard 缓存与流式读取）`、`M12（OG 时区）`
+- **涉及文件**：
+  - `src/utils/loadGoogleFont.ts`
+  - `src/utils/og-templates/{post,site,tag,aiUsage}.js`
+  - `src/utils/export/{images,collections,builders}.ts`
+  - `src/utils/remarkLinkCard.ts`
+- **改动方案**：
+  1. `loadGoogleFont.ts` 模块级缓存 `Maple Mono CN` 字体数组，移除未使用的 `Wotfard` 4 次加载，正确切片 `Buffer`。
+  2. 4 个 OG 模板改用 `SITE.timezone` 格式化日期/年份。
+  3. `export/images.ts` 按 `(globKey, Math.min(tierWidth, meta.width))` 缓存 `getImage`；合并 `export/` 重复 eager glob 并移除死函数 `rawBlogOf`；画廊图片 `toAssetRef` 改并发。
+  4. `remarkLinkCard.ts` 缓存本地 TDK 映射，外部拉取改为流式读满 512KB 即 `cancel()` 并加 in-flight 去重。
+- **关联项目评估**：无契约变化（`manifest.json` 产物完全兼容）。
+- **测试与验收标准**：
+  - [ ] 记录优化前后 `pnpm run build` 总耗时对比，确认明显下降。
+  - [ ] 抽检站点/文章/标签/AI 用量 4 类生成 OG 图显示正常无乱码。
+  - [ ] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：_待执行_
+
+---
+
+### - [ ] P1-02｜运行时性能与无障碍优化：隐藏态动画、鼠标辉光节流、热力图事件委托、目录滚动
+- **对应审计项**：`3.2 运行时性能`、`L1（热力图整块朗读、focus-visible、reduced-motion）`
+- **涉及文件**：
+  - `src/components/SearchModal.astro`
+  - `src/layouts/AboutLayout.astro`
+  - `src/styles/hero-aurora.css`
+  - `src/styles/{music,video,typography}.css`
+  - `src/components/{AiUsageHeatmap,ContributionCalendar,TableOfContents}.astro`
+  - 新增 `src/utils/mouseGlow.ts`（供 10 处页面/组件复用）
+- **改动方案**：
+  1. `SearchModal` 动画限定在 `.active` 态播放；为 `SearchModal`、`AboutLayout`、`hero-aurora.css`、`music.css`、`video.css` 补全 `prefers-reduced-motion: reduce`。
+  2. 抽取共享 `mouseGlow.ts`（带 rAF `ticking` 节流、`{ passive: true }`、跳过 coarse 指针与 reduced-motion），替换 10 处重复代码；`/archives/`、`/tags/` 移除常驻 `will-change: transform`。
+  3. `AiUsageHeatmap` 与 `ContributionCalendar` 改为父容器事件委托，并将 `ContributionCalendar` 单元格对齐整块朗读（移除 365 个 `role="img"`）。
+  4. `TableOfContents` 跳过不可见 TOC 并仅在 `activeId` 变化时滚动目录自身容器。
+  5. 恢复 `music.css`、`video.css`、`typography.css` 的 `:focus-visible` 焦点环，同时修复 `typography.css` `.app-prose details` 的 `[&_p]:hidden` 与 `music.css` 移动端 `.music-vinyl` `flex-basis: 3.5rem`。
+- **关联项目评估**：无影响。
+- **测试与验收标准**：
+  - [ ] Chrome DevTools Performance / Layers 面板确认：搜索弹窗关闭时无持续重绘；`/archives` 与 `/tags` 无 2×N 常驻合成层。
+  - [ ] 键盘 Tab 遍历文章链接、音乐/视频卡片均可见清晰焦点轮廓；`details` 内 `<p>` 正常展示；移动端 `<Music>` 封面比例为 1:1。
+  - [ ] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：_待执行_
+
+---
+
+### - [ ] P1-03｜补全安全存储、JSON-LD 转义与 `window.theme` 状态同步
+- **对应审计项**：`M1`、`M4`、`M5`、`L4（Layout.astro hint）`
+- **涉及文件**：
+  - 新增 `src/utils/safeStorage.ts`
+  - `src/layouts/Layout.astro`
+  - `src/scripts/theme.ts`
+  - `src/layouts/Main.astro`、`src/pages/index.astro`、`src/pages/search.astro`
+  - `src/components/{ReadMode,TextToSpeech,ShortcutsPanel,Breadcrumb}.astro`
+- **改动方案**：
+  1. `Layout.astro` 内联 FOUC 脚本补 `try/catch`；JSON-LD 输出统一 `.replace(/</g, "\\u003c")`；清理第 180 行 `astro check` hint。
+  2. `theme.ts` 始终绑定 `window.theme.getTheme`/`setTheme` 到内部 `themeValue`，并在 `astro:before-swap` 同步 `data-theme`/`data-accent` 到 `event.newDocument.documentElement`。
+  3. 各组件模块脚本改用 `safeStorage.ts` 访问 `localStorage`/`sessionStorage`。
+- **关联项目评估**：修改 `Layout.astro`（属 `AGENTS.md` 原则 4 地基文件），改动局限在 FOUC 容错与 JSON-LD 转义，完成后需全站回归验证。
+- **测试与验收标准**：
+  - [ ] `pnpm exec astro check` 输出 **0 error / 0 warning / 0 hint**。
+  - [ ] 浏览器禁用 Cookie/本地存储下访问首页与文章页无未捕获异常，主题与页面正常渲染。
+  - [ ] 控制台调用 `window.theme.setTheme("light"); window.theme.reflectPreference();` 立即生效。
+  - [ ] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：_待执行_
+
+---
+
+### - [ ] P1-04｜统一集合过滤、`SITE.show*` 开关、Sitemap 与 `search.astro` 边界
+- **对应审计项**：`M2`、`M6`、`M7`、`M12（画廊 OG、index 误过滤、ai-usage 边界）`
+- **涉及文件**：
+  - `astro.config.ts`
+  - `src/pages/archives/index.astro`、`src/pages/tags/index.astro`
+  - `src/pages/galleries/index.astro`、`src/pages/galleries/[gallery].astro`
+  - `src/pages/{projects,friends,ai-usage,search}.astro`
+  - `src/components/{Card,GalleryCard,GalleryEmbed}.astro`、`src/layouts/PostDetails.astro`、`src/pages/tags/[tag]/[...page].astro`
+  - `src/utils/aiUsage.ts`
+- **改动方案**：
+  1. `archives`、`tags`、`galleries` 统一使用 `postFilter`；`tags/index.astro` 计数改用过滤后数组且 `Math.max(1, ...)`。
+  2. `projects`/`friends`/`ai-usage` 补 `if (!SITE.show*) return Astro.redirect("/404")`，并在 `astro.config.ts` 的 sitemap `filter` 同步所有开关（触碰地基文件需全站验证）。
+  3. `search.astro` 缓存 `PagefindUI` 实例支持持久化二次 `?q=` 触发、限定选择器作用域、修复 clear 按钮并加 `AbortController`。
+  4. 所有 `view-transition-name` 加固定 ASCII 前缀与唯一 ID。
+  5. `galleries/[gallery].astro` 传 `ogImage={coverImageSrc}` 给 `<Layout>`；清理 3 处 `!path.includes("index")` 误过滤。
+  6. `ai-usage.astro` `modelMax` 改 `Math.max(1, ...)`；`aiUsage.ts` 补 `fetchedAt` 日期格式与 `meta` 字段校验。
+- **关联项目评估**：无 API 契约破坏；`export/collections.ts` 同步清理 `!path.includes("index")`。
+- **测试与验收标准**：
+  - [ ] 访问 `/search/?q=astro` 后再从导航跳转 `/search/?q=docker`，搜索结果即时更新为 `docker`。
+  - [ ] 检查任意画廊详情页 `dist/galleries/*/index.html` 的 `og:image` 已指向画廊封面图。
+  - [ ] 检查以数字开头标题文章的 `view-transition-name` 具备合法 ASCII 前缀。
+  - [ ] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：_待执行_
+
+---
+
+### - [ ] P1-05｜修复 GitHub API 超时/分页与 Markdown/TOC/文件名插件解析边界
+- **对应审计项**：`M8（GitHub 超时/分页）`、`M9`
+- **涉及文件**：
+  - `src/utils/githubContributions.ts`
+  - `src/utils/projectStats.ts`
+  - `src/utils/github.ts`
+  - `src/utils/remarkLinkCard.ts`
+  - `src/utils/remarkMusic.ts`、`src/components/Music.astro`
+  - `src/utils/remarkVideo.ts`
+  - `src/utils/getToc.ts`
+  - `src/utils/transformers/fileName.js`
+- **改动方案**：
+  1. `githubContributions.ts` 与 `projectStats.ts` 全部 `fetch` 加 `AbortSignal.timeout(10_000)`；`/repos` 改为翻页拉满；失败结果不在 dev 中永久缓存；消除 `github.ts` 重复 `getEnv`。
+  2. `remarkLinkCard.ts` 校验数字实体范围、修复双引号内撇号截断、`og:image` 限制 `http(s):`。
+  3. `remarkMusic.ts` 与 `Music.astro` 共享渲染函数，修复文章内 QQ 音乐卡误显示网易云图标；`remarkMusic`/`remarkVideo` 支持弯单引号 `‘...’` 并改并发解析。
+  4. `getToc.ts` 修复嵌套围栏与行内 Markdown 剥离，对齐 `github-slugger`（或直接消费 Astro `headings`）。
+  5. `transformers/fileName.js` 改用引号感知正则解析 `file="..."`。
+- **关联项目评估**：`remarkLinkCard`/`remarkMusic`/`remarkVideo` 与导出层共用解析函数，需同步确保导出层调用签名与输出稳定。
+- **测试与验收标准**：
+  - [ ] 检查 `dist/posts/m6qk2v8x/index.html`：QQ 音乐卡片渲染音符图标而非网易云图标。
+  - [ ] 验证带空格引号的 `file="src/my file.ts"` 与嵌套 4 反引号代码块 TOC 渲染正确。
+  - [ ] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：_待执行_
+
+---
+
+### - [ ] P1-06｜评估并统一尾斜杠规范与 Giscus 评论路径一致性
+- **对应审计项**：`M3`
+- **涉及文件**：
+  - 视评估结果决定：`src/utils/getPath.ts`、`src/utils/contentEntry.ts`、`src/components/Header.astro`、`src/pages/comment-titles.json.ts`、`astro.config.ts`
+- **改动方案**：
+  1. **前置调查**：先核查评论仓库现有 GitHub Discussions 标题格式（是 `posts/slug` 还是 `posts/slug/`），以及 `margin-comments` 通知脚本的键匹配逻辑。
+  2. 以不分裂存量评论为第一前提，统一站内链接、`canonicalURL`、`comment-titles.json` 与 `astro.config.ts` 的 `trailingSlash` 策略（或在 `comment-titles.json` 与前端路径规范化上做双向兼容）。
+- **关联项目评估**：**强关联 `margin-comments`（与 `margin-app` 分享链接）**，动手前必须形成书面评估结论。
+- **测试与验收标准**：
+  - [ ] 从首页、搜索结果、Sitemap、直达 URL 进入同一篇文章，`location.pathname` 与 Giscus 映射的 Discussion 标题 100% 一致，且能命中 `comment-titles.json`。
+  - [ ] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：_待执行_
+
+---
+
+### - [ ] P1-07｜清理站点低危无障碍、文案与路由细节
+- **对应审计项**：`L1`、`L2`、`L4（路由/文案/死 CSS）`
+- **涉及文件**：
+  - `src/components/{ShareLinks,Header,IntroAudio,IntroAudioCompact,SearchModal,ShortcutsPanel,MobileMenu,MomentCard}.astro`
+  - `src/pages/{friends,disclaimer}.astro`
+  - `src/pages/robots.txt.ts`、`src/pages/tags/[tag]/og.png.ts`
+- **改动方案**：
+  1. `ShareLinks.astro` 对分享 URL `encodeURIComponent` 并取 canonical URL，`mailto:` 不加 `target="_blank"`。
+  2. 统一 `Header`/`IntroAudio`/`IntroAudioCompact` 的中文 `aria-label`；补全 `<button type="button">`；为 `SearchModal`/`ShortcutsPanel` 补 `aria-hidden`、焦点陷阱与关闭焦点恢复。
+  3. 修复 `friends.astro` 分组数与按钮方向文案、`disclaimer.astro` 中文标题、`robots.txt.ts` 兜底与 `charset=utf-8`、`tags/[tag]/og.png.ts` 遵循 `SITE.dynamicOgImage`；清理 `MomentCard.astro` 死 CSS。
+- **关联项目评估**：无影响。
+- **测试与验收标准**：
+  - [ ] 人工走查分享链接、`robots.txt`、`friends` 与 `disclaimer` 页面标题及键盘弹窗焦点流转。
+  - [ ] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：_待执行_
+
+---
+
+### - [ ] P1-08｜修复导出层剩余次级边界（`tags` 大小写、`base.ts`、`AssetRef.format`、`pinyinKey`）
+- **对应审计项**：`M11（AssetRef.format）`、`L4（export 边界）`
+- **涉及文件**：
+  - `src/utils/export/{tags,base,images,search,types}.ts`
+- **改动方案**：
+  1. `tags.ts` 按 `slugifyStr(name)` 分组与站点对齐；`base.ts:15` 修复 `isInternalUrl("//...")` 与 `absolutize` 重复拼接。
+  2. 对照 `margin-app/docs/api-contract.md` 确认 `AssetRef.format` 口径（记录真实输出格式 `webp` 还是保留源格式并写入文档）。
+  3. 同步评估 `search.ts` 的 `pinyinKey` 去标点与去重优化（可明显释放 `search/titles.json` 83.3% 预算空间）。
+  4. 更新 `export/types.ts` 补全 `Manifest.codeColors`、`ProjectPayload.accountStars`/`joinedAt` 并处理 `desc: p.description ?? ""`。
+- **关联项目评估**：**涉及 `margin-app` 契约**——`pinyinKey` 与 `AssetRef.format` 需先核对小程序检索与图片渲染代码。
+- **测试与验收标准**：
+  - [ ] `dist/api/v1/search/titles.json` 体积下降且小程序拼音全拼/首字母匹配测试通过。
+  - [ ] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：_待执行_
+
+---
+
+### - [ ] P1-09｜统一 CI Node 版本、收口依赖审计告警与 Prettier 格式漂移
+- **对应审计项**：`4. 依赖与 CI`
+- **涉及文件**：
+  - `.github/workflows/release.yml`
+  - `.github/workflows/ci.yml`
+  - `pnpm-workspace.yaml`
+  - `pnpm-lock.yaml`（如更新 overrides）
+  - 34 个格式漂移文件（按批整理，遵循不混入功能提交）
+- **改动方案**：
+  1. `release.yml:64` 升级 `node-version: 24`，与 `ci.yml` / `image-check.yml` 一致。
+  2. 在 `pnpm-workspace.yaml` 评估收口 `basic-ftp` 漏洞（经用户确认依赖变更后执行）。
+  3. 单独一次 `style:` 提交收口 34 个 Prettier 漂移文件，并在 `ci.yml` 新增 `pnpm run format:check` 门禁。
+  4. 线上验证 `edgeone.json` `/giscus/*` 对深层字体路径的 CORS 头是否生效。
+- **关联项目评估**：无影响。
+- **测试与验收标准**：
+  - [ ] `pnpm run format:check` 退出码 `0`。
+  - [ ] `pnpm audit --registry=https://registry.npmjs.org` 0 High/Critical 漏洞。
+  - [ ] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：_待执行_
+
+---
+
+### - [ ] P1-10｜全量同步项目文档与过期代码注释
+- **对应审计项**：`5. 文档与注释同步缺口`
+- **涉及文件**：
+  - `docs/development.md`
+  - `docs/pitfalls.md`
+  - `docs/ui-guidelines.md`
+  - `src/pages/api/v1/{posts/index,posts/[...slug],projects,search/titles}.json.ts`
+  - `src/components/{ShortcutsPanel,MomentCard}.astro`
+  - `src/styles/typography.css`、`src/utils/{videoPlayer,readingTime,music}.ts`、`src/utils/transformers/fileName.js`
+- **改动方案**：
+  - 按审计报告第五节对照表逐项更新 `moments` 集合、Pagefind 1.6、`astro:after-swap` 清单、5 处图片 glob、`margin.svg` viewBox、移除不存在的 `Tag` 组件、刷新 API 路由头注释与过期代码注释，修正 `ShortcutsPanel` 快捷键作用域说明（或随 P2-04 补齐全局实现）。
+- **关联项目评估**：无代码逻辑变更。
+- **测试与验收标准**：
+  - [ ] 逐条核对审计报告第五节表格全部关闭。
+  - [ ] `pnpm run lint` 通过。
+- **完成记录**：_待执行_
+
+---
+
+### - [ ] P1-11｜引入零依赖 `node:test` 单测与构建产物契约巡检（接入 CI）
+- **对应审计项**：`4. 测试覆盖`、`6. 建议 1`
+- **涉及文件**：
+  - 新增 `tests/`（纯 Node 内置 `node:test` + `node:assert/strict`）
+  - `package.json`（新增 `test`、`test:dist` 脚本）
+  - `.github/workflows/ci.yml`
+- **改动方案**：
+  1. 单元测试覆盖：`readingTime`、`getToc`、`slugify`、`postFilter`、`remarkLinkCard`/`remarkMusic`/`remarkVideo` 纯解析、`export/markdown`、`export/stats`、`export/search`、`compress-images --check` 退出码。
+  2. 构建产物巡检 `test:dist`：断言 `manifest.json` 字节数与磁盘一致、无 404 `ogImage`、无裸域 URL、无空 `data.buildId`、预算使用率报告。
+  3. 接入 `ci.yml` 在 `Lint` 与 `Build` 之后自动运行。
+- **关联项目评估**：零新 npm 依赖，直接为 `margin-app` 契约提供自动化防回归保障。
+- **测试与验收标准**：
+  - [ ] `pnpm test` 与 `pnpm run build && pnpm run test:dist` 全部通过（退出码 `0`）。
+  - [ ] 刻意制造一条回归用例验证测试能准确拦截失败。
+- **完成记录**：_待执行_
+
+---
+
+## 🟢 P2 — 可选增强（长期演进与体验升级）
+
+### - [ ] P2-01｜将 4 处 Lightbox 脚本收口为统一共享控制器 `lightboxController.ts`
+- **对应审计项**：`6. 建议 2`
+- **涉及文件**：新增 `src/utils/lightboxController.ts`，精简 `PostLightbox.astro`、`MomentLightbox.astro`、`GalleryEmbed.astro`、`galleries/[gallery].astro`。
+- **测试与验收标准**：4 处灯箱开合/切图/缩放/旋转/键盘/滚动锁/View Transitions 全量手测通过，代码量明显缩减，`pnpm run lint && pnpm run build` 通过。
+- **完成记录**：_待执行_
+
+---
+
+### - [ ] P2-02｜将 `og-templates/*.js` 与 `transformers/fileName.js` 迁移至 TypeScript
+- **对应审计项**：`L4（无类型 JS）`
+- **涉及文件**：`src/utils/og-templates/*.ts`、`src/utils/transformers/fileName.ts` 及其引用方。
+- **测试与验收标准**：`astro check` 覆盖全部 OG 模板与 Shiki transformer，`export/markdown.ts` 移除 `as ShikiTransformer` 强转，构建产物 OG 图与代码块文件名一致。
+- **完成记录**：_待执行_
+
+---
+
+### - [ ] P2-03｜新增文章系列 / 合集（Series）导航能力
+- **对应审计项**：`6. 建议 3`
+- **涉及文件**：`src/content.config.ts`、`src/layouts/PostDetails.astro`、新增 `src/components/SeriesNav.astro`。
+- **关联项目评估**：若仅站点消费则默认向前兼容；若同步小程序需先更新 `margin-app/docs/api-contract.md` 加性字段。
+- **测试与验收标准**：对 1 组系列文章配置 `series` 后，双主题/移动端展示正常，非系列文章无变化，`pnpm run lint && pnpm run build` 通过。
+- **完成记录**：_待执行_
+
+---
+
+### - [ ] P2-04｜画廊可选单图元数据（`images`）+ 列表页 Vim `j/k` 快捷键全覆盖
+- **对应审计项**：`6. 建议 4`
+- **涉及文件**：`src/content.config.ts`、`src/pages/galleries/[gallery].astro`、新增 `src/utils/listKeyboardNav.ts`（接入首页 / 文章列表 / 标签列表 / 画廊列表）。
+- **关联项目评估**：画廊 `images` 显式 alt 若同步小程序需在 `export/builders.ts` 对齐 `PhotoAsset.alt`。
+- **测试与验收标准**：配置显式 caption/alt 的画廊正确覆盖文件名推导；各列表页 `j`/`k`/`Enter` 正常响应且不与搜索/灯箱冲突。
+- **完成记录**：_待执行_
+
+---
+
+### - [ ] P2-05｜历史 15 个大 GIF 迁移为 mp4 + poster，并统一媒体目录命名
+- **对应审计项**：`3.3 媒体体积`、`L4（public/video vs public/videos）`
+- **涉及文件**：`src/data/blog/*/*.gif` 与对应文章、`public/videos/`、`public/video/atyjcue6.mp4`、`src/data/moments/atyjcue6/index.md`、`public/audio/intro-web.mp3`（按需清理）。
+- **关联项目评估**：文章改用 `::video` 后自动通过导出层下发小程序视频块，须验证小程序端播放兼容。
+- **测试与验收标准**：原 GIF 删除、对应页面视频与 poster 播放正常、`dist/` 体积显著下降、`pnpm run build` 通过。
+- **完成记录**：_待执行_
+
+---
+
+### - [ ] P2-06｜新增独立友链健康巡检脚本
+- **对应审计项**：`6. 建议 5`
+- **涉及文件**：新增 `scripts/check-links.mjs`（按需手动运行，不接入 `pnpm build`）。
+- **测试与验收标准**：运行脚本可并发检测 `src/data/friends.ts` 全部站点 URL 与头像可达性并输出清晰异常清单。
+- **完成记录**：_待执行_

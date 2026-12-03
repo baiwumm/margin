@@ -52,6 +52,7 @@ async function bestEncoding(input, file, meta, maxW) {
   const ext = path.extname(file).toLowerCase()
   if (ext === '.png') {
     const lossless = await encode(input, file, meta, maxW, {})
+    if (meta.isPalette) return lossless
     const palette = await encode(input, file, meta, maxW, {
       palette: true,
       quality: 85,
@@ -73,7 +74,7 @@ async function processOne(file, checkOnly) {
     if ((meta.pages ?? 1) > 1) {
       return { file, status: 'skipped', reason: '动图跳过' }
     }
-    const inGalleries = file.split(path.sep).includes('galleries')
+    const inGalleries = file.split(/[\\/]/).includes('galleries')
     const maxW = inGalleries ? MAX_WIDTH_GALLERY : MAX_WIDTH
     const best = await bestEncoding(input, file, meta, maxW)
     const willWrite = best.length < input.length * (1 - MIN_SAVING)
@@ -96,7 +97,9 @@ async function processOne(file, checkOnly) {
 
 async function main() {
   const checkOnly = process.argv.includes(CHECK_FLAG)
-  const targets = process.argv.slice(2).filter((a) => a !== CHECK_FLAG)
+  const targets = process.argv
+    .slice(2)
+    .filter((a) => a !== CHECK_FLAG && a !== '--')
   const files =
     targets.length > 0 ? targets : await collectImages(SCAN_DIR)
 
@@ -145,7 +148,13 @@ async function main() {
         : ''),
   )
 
-  if (blocked.length > 0 && (checkOnly || targets.length > 0)) {
+  if (checkOnly && (written.length > 0 || blocked.length > 0)) {
+    say(
+      `检测到 ${written.length} 张图片尚未按当前策略压缩，校验未通过；` +
+        `请先运行 pnpm images 后重新提交。`,
+    )
+    process.exitCode = 1
+  } else if (blocked.length > 0 && targets.length > 0) {
     say(
       `存在压缩后仍超限的图片（>${kb(OVERSIZE_BYTES)}），提交被拦截；` +
         `请更换更小的原图，或确认画质后调整压缩参数。`,

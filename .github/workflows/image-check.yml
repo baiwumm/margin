@@ -28,7 +28,7 @@ jobs:
           if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ]; then
             base="HEAD~1"
           fi
-          files=$(git diff --name-only "$base..HEAD" 2>/dev/null | grep -iE '\.(jpe?g|png|webp)$' | grep '^src/data/' || true)
+          files=$(git -c core.quotepath=false diff --name-only --diff-filter=ACMR "$base..HEAD" 2>/dev/null | grep -iE '\.(jpe?g|png|webp)$' | grep '^src/data/' || true)
           if [ -z "$files" ]; then
             echo "本次无变更图片，跳过校验"
             exit 0
