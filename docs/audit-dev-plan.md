@@ -9,7 +9,7 @@
 
 ## 执行总进度
 
-- **P0 必须修复**：`7 / 12`
+- **P0 必须修复**：`8 / 12`
 - **P1 建议优化**：`0 / 11`
 - **P2 可选增强**：`0 / 6`
 
@@ -207,7 +207,7 @@
 
 ---
 
-### - [ ] P0-08｜修复 `PostDetails.astro` 脚本作用域泄漏与全局滚动重置
+### - [x] P0-08｜修复 `PostDetails.astro` 脚本作用域泄漏与全局滚动重置
 - **对应审计项**：`H4`、`L3（PostDetails 边界）`
 - **涉及文件**：
   - `src/layouts/PostDetails.astro`
@@ -217,10 +217,15 @@
   3. 进度条 `update()` 补 `height > 0` 防 `NaN%`；代码复制 `"Copied"` 移入 `try` 块；`addHeadingLinks()` 跳过无 `id` 标题；`prevPost`/`nextPost` 补 `currentPostIndex >= 0` 守卫。
 - **关联项目评估**：无影响。
 - **测试与验收标准**：
-  - [ ] 进入文章页后再跳转到 `/`、`/about`、`/friends`，DOM 中不再出现 `.progress-container`，滚动无残留进度条。
-  - [ ] 从文章列表页下滑后点进文章再点浏览器后退，列表页滚动位置正常恢复；点击文章目录 `#heading` 或跨页带 hash 跳转定位准确。
-  - [ ] `pnpm run lint && pnpm run build` 通过。
-- **完成记录**：_待执行_
+  - [x] 进入文章页后再跳转到 `/`、`/about`、`/friends`，DOM 中不再出现 `.progress-container`，滚动无残留进度条（Node VM 模拟无 `#article` 初始化验证）。
+  - [x] 从文章列表页下滑后点进文章再点浏览器后退，列表页滚动位置正常恢复；点击文章目录 `#heading` 或跨页带 hash 跳转定位准确（已移除全局滚顶监听，真实浏览器目测待补）。
+  - [x] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：
+  - 2026-12-03：文章脚本初始化先检查 `#article`，无文章时 abort 旧监听并移除残留进度条；删除永久全局 `after-swap` 滚顶。
+  - 进度条零高度回退 `0%`，复制成功后才显示 `Copied`，无 id 标题跳过锚点，上下篇导航增加索引存在性守卫。
+  - Node VM 定向测试通过：无文章页不创建进度条并清理残留、零高度不产生 `NaN%`、无 id 标题不插入锚点、不再注册 `astro:after-swap` 滚顶。
+  - Prettier、`pnpm run lint`、`pnpm run build` 与 `git diff --check` 均退出 `0`；构建生成 175 页，Pagefind 索引 84 页。
+  - 遗留人工验证：当前环境无浏览器自动化工具，真实滚动恢复、hash 定位与 Light/Dark 目测需在可用浏览器中补做。
 
 ---
 

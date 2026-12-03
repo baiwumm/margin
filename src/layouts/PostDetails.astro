@@ -101,10 +101,10 @@ const allPosts = posts.map(({ data: { title }, id, filePath }) => ({
 const currentPostIndex = allPosts.findIndex(a => a.id === post.id);
 
 const prevPost =
-  currentPostIndex < allPosts.length - 1
+  currentPostIndex >= 0 && currentPostIndex < allPosts.length - 1
     ? allPosts[currentPostIndex + 1]
     : null;
-const nextPost = currentPostIndex !== 0 ? allPosts[currentPostIndex - 1] : null;
+const nextPost = currentPostIndex > 0 ? allPosts[currentPostIndex - 1] : null;
 ---
 
 <Layout {...layoutProps}>
@@ -440,7 +440,7 @@ const nextPost = currentPostIndex !== 0 ? allPosts[currentPostIndex - 1] : null;
       const height =
         document.documentElement.scrollHeight -
         document.documentElement.clientHeight;
-      myBar.style.width = (winScroll / height) * 100 + "%";
+      myBar.style.width = height > 0 ? (winScroll / height) * 100 + "%" : "0%";
       ticking = false;
     };
     const onScroll = () => {
@@ -461,8 +461,8 @@ const nextPost = currentPostIndex !== 0 ? allPosts[currentPostIndex - 1] : null;
       )
     );
     for (const heading of headings) {
-      // Guard: 避免同一标题重复插入锚点
-      if (heading.querySelector(".heading-link")) continue;
+      // Guard: 无 id 标题无法锚定，且避免同一标题重复插入锚点
+      if (!heading.id || heading.querySelector(".heading-link")) continue;
       heading.classList.add("group");
       const link = document.createElement("a");
       link.className =
@@ -519,16 +519,13 @@ const nextPost = currentPostIndex !== 0 ? allPosts[currentPostIndex - 1] : null;
         const text = code?.innerText ?? "";
         try {
           await navigator.clipboard.writeText(text);
+          copyButton.innerText = "Copied";
+          setTimeout(() => {
+            copyButton.innerText = copyButtonLabel;
+          }, 700);
         } catch {
           // 剪贴板不可用（非安全上下文/权限被拒）时保持原状
         }
-
-        // visual feedback that task is completed
-        copyButton.innerText = "Copied";
-
-        setTimeout(() => {
-          copyButton.innerText = copyButtonLabel;
-        }, 700);
       });
     });
   }
@@ -570,6 +567,14 @@ const nextPost = currentPostIndex !== 0 ? allPosts[currentPostIndex - 1] : null;
   }
 
   function initPostScripts() {
+    const article = document.getElementById("article");
+    if (!article) {
+      postScriptCleanup?.abort();
+      postScriptCleanup = null;
+      document.querySelector(".progress-container")?.remove();
+      return;
+    }
+
     // Cleanup previous listeners (View Transitions navigation)
     if (postScriptCleanup) postScriptCleanup.abort();
     postScriptCleanup = new AbortController();
@@ -584,11 +589,6 @@ const nextPost = currentPostIndex !== 0 ? allPosts[currentPostIndex - 1] : null;
 
   document.addEventListener("astro:page-load", initPostScripts);
   initPostScripts();
-
-  /* Go to page start after page swap */
-  document.addEventListener("astro:after-swap", () =>
-    window.scrollTo({ left: 0, top: 0, behavior: "instant" })
-  );
 </script>
 
 <style>
