@@ -10,10 +10,11 @@
  * - 成功时把快照写回 `src/data/ai-usage.json`（入 git）：实例故障或离线构建时
  *   页面仍展示上一次的数据；两者都没有则返回 null，页面隐藏数据区块。
  */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { getEnv } from "@/utils/github";
+import { writeJsonAtomic } from "./atomicJson";
 
 /** [日期, tokens, 强度等级 0-4]，按周排列（每周 7 天） */
 export type AiUsageCell = [day: string, tokens: number, level: number];
@@ -105,7 +106,7 @@ const writeCache = (snapshot: AiUsageSnapshot): void => {
       syncedAt: new Date().toISOString(),
       snapshot,
     };
-    writeFileSync(CACHE_PATH, `${JSON.stringify(payload, null, 2)}\n`, "utf-8");
+    writeJsonAtomic(CACHE_PATH, payload);
   } catch {
     // 只读文件系统（如某些 CI 缓存目录）下放弃写回，页面照常渲染
   }

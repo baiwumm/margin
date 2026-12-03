@@ -9,7 +9,7 @@
 
 ## 执行总进度
 
-- **P0 必须修复**：`2 / 12`
+- **P0 必须修复**：`3 / 12`
 - **P1 建议优化**：`0 / 11`
 - **P2 可选增强**：`0 / 6`
 
@@ -70,24 +70,31 @@
 
 ---
 
-### - [ ] P0-03｜修复 `music.ts` / `video.ts` 路径解析与缓存并发原子写
+### - [x] P0-03｜修复 `music.ts` / `video.ts` 路径解析与缓存并发原子写
 - **对应审计项**：`H10`、`M8（过期缓存降级 + B 站域名与协议校验）`、`L4（id 校验 + http 封面）`
 - **涉及文件**：
   - `src/utils/music.ts`
   - `src/utils/video.ts`
   - `src/utils/aiUsage.ts`
   - `src/utils/video-cache.json`
+  - `src/utils/atomicJson.ts`（新增共享原子写盘工具）
 - **改动方案**：
   1. `music.ts:97-100, 144-147` 与 `video.ts:112-115` 全部改用 `join(process.cwd(), ...)` 拼 `public/audio` 与 `src/utils/{music,video}-cache.json`。
   2. 为 `music.ts`、`video.ts` 增加 in-flight `Map<string, Promise>` 去重；写入缓存前先从磁盘合并最新条目，使用唯一临时文件 + `renameSync` 原子落盘（`aiUsage.ts:108` 同步改为原子写）。
   3. 缓存超过 30 天刷新失败时回退保留 stale 缓存，避免断网退化为空卡片。
   4. `video.ts:218` 改为 `host === "bilibili.com" || host.endsWith(".bilibili.com")`；短链解析取消响应体；校验 `card.src`/`card.poster` 协议白名单；B 站封面统一升级 `http://` → `https://`；`music.ts` 校验 `id` 字符集并 `encodeURIComponent`。
+  5. 缓存写盘按 dirty key 合并，只覆盖本进程实际修改的条目，避免旧内存覆盖其他进程刚更新的缓存。
 - **关联项目评估**：`music.ts` / `video.ts` 与导出层共用解析函数；本次不改变导出数据结构，仅修正构建路径与容错，对 `margin-app` 无破坏性变更。
 - **测试与验收标准**：
-  - [ ] `pnpm run build` 后确认 `<Music>` / `<Video>` 卡片封面与本地 `/audio/*.mp3` 均正确解析，无 `http://` 混合内容。
-  - [ ] 离线/断网模拟下过期缓存仍能回退渲染完整元数据。
-  - [ ] `pnpm run lint && pnpm run build` 通过。
-- **完成记录**：_待执行_
+  - [x] `pnpm run build` 后确认 `<Music>` / `<Video>` 卡片封面与本地 `/audio/*.mp3` 均正确解析，无 `http://` 混合内容。
+  - [x] 离线/断网模拟下过期缓存仍能回退渲染完整元数据。
+  - [x] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：
+  - 2026-12-03：新增 `writeJsonAtomic`，music/video/aiUsage 统一原子写盘；music/video 请求按 key 去重，缓存按 dirty key 合并磁盘最新数据，过期刷新失败回退 stale。
+  - 校验强化：音乐 ID 仅允许字母/数字/`_`/`-` 并编码 URL；视频严格校验 B 站域名、`src`/`poster` 协议白名单，短链响应体 `cancel()`，B 站封面统一 HTTPS；存量 `video-cache.json` 封面已升级。
+  - 定向测试通过：原子覆盖写无临时文件残留；music/video 并发请求仅抓取一次；离线 stale 回退；非法 ID/域名/协议被拦截；外部并发更新的缓存键不会被旧内存覆盖。
+  - 最终构建产物检查通过：`/audio/212233.mp3`、`/audio/97773.mp3`、B 站封面与 MP4 直链正确，音乐/视频 HTML 无 `http://` 媒体。
+  - `pnpm run lint`、`pnpm run build`、Prettier 检查（`atomicJson` / `music` / `video` / `video-cache`）与 `git diff --check` 均退出 `0`；构建生成 175 页，Pagefind 索引 84 页。
 
 ---
 

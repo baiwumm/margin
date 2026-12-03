@@ -15,9 +15,9 @@
  *   组件共用，保证两入口标记完全一致。
  */
 
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
+import { readFileSync, existsSync } from "node:fs";
+import { join } from "node:path";
+import { writeJsonAtomic } from "./atomicJson";
 import { buildCardHtml, fetchTdk, type Tdk } from "./remarkLinkCard";
 
 /* ── 类型 ─────────────────────────────────────────────────────────── */
@@ -109,10 +109,7 @@ interface VideoCache {
   probes: Record<string, "video" | "html">;
 }
 
-const CACHE_PATH = join(
-  dirname(fileURLToPath(import.meta.url)),
-  "video-cache.json"
-);
+const CACHE_PATH = join(process.cwd(), "src", "utils", "video-cache.json");
 
 function loadCache(): VideoCache {
   try {
@@ -132,17 +129,56 @@ function loadCache(): VideoCache {
   return { shortLinks: {}, videos: {}, probes: {} };
 }
 
-let cacheDirty = false;
 const cache = loadCache();
+const dirtyShortLinks = new Set<string>();
+const dirtyVideos = new Set<string>();
+const dirtyProbes = new Set<string>();
+const shortLinkPending = new Map<string, Promise<string | null>>();
+const videoPending = new Map<
+  string,
+  Promise<BiliVideoRecord | "missing" | null>
+>();
+const probePending = new Map<string, Promise<"video" | "html" | null>>();
 
 function saveCache() {
-  if (!cacheDirty) return;
+  if (
+    dirtyShortLinks.size === 0 &&
+    dirtyVideos.size === 0 &&
+    dirtyProbes.size === 0
+  ) {
+    return;
+  }
   try {
-    writeFileSync(CACHE_PATH, JSON.stringify(cache, null, 2) + "\n", "utf-8");
-    cacheDirty = false;
+    const merged = loadCache();
+    for (const url of dirtyShortLinks) {
+      merged.shortLinks[url] = cache.shortLinks[url];
+    }
+    for (const key of dirtyVideos) merged.videos[key] = cache.videos[key];
+    for (const src of dirtyProbes) merged.probes[src] = cache.probes[src];
+    writeJsonAtomic(CACHE_PATH, merged);
+    Object.assign(cache.shortLinks, merged.shortLinks);
+    Object.assign(cache.videos, merged.videos);
+    Object.assign(cache.probes, merged.probes);
+    dirtyShortLinks.clear();
+    dirtyVideos.clear();
+    dirtyProbes.clear();
   } catch {
     // 写回失败（如只读环境）仅降级，不影响构建产物
   }
+}
+
+function dedupe<T>(
+  pending: Map<string, Promise<T>>,
+  key: string,
+  run: () => Promise<T>
+): Promise<T> {
+  const existing = pending.get(key);
+  if (existing) return existing;
+  const task = Promise.resolve()
+    .then(run)
+    .finally(() => pending.delete(key));
+  pending.set(key, task);
+  return task;
 }
 
 function isFresh(fetchedAt?: number): boolean {
@@ -176,6 +212,24 @@ const RATIO_RE = /^\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/;
 
 function safeRatio(ratio?: string): string | undefined {
   return ratio && RATIO_RE.test(ratio) ? ratio.replace(/\s/g, "") : undefined;
+}
+
+function isSafeMediaUrl(value?: string): value is string {
+  if (!value) return false;
+  const raw = value.trim();
+  if (raw.startsWith("/") && !raw.startsWith("//")) return true;
+  try {
+    const url = new URL(raw);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function safeBilibiliCover(value?: string): string {
+  if (!value) return "";
+  const upgraded = value.trim().replace(/^http:\/\//i, "https://");
+  return isSafeMediaUrl(upgraded) ? upgraded : "";
 }
 
 /* ── B 站 ID 解析 ──────────────────────────────────────────────────── */
@@ -215,7 +269,7 @@ export function parseBilibiliRef(raw: string): BilibiliRef | null {
   if (host === "b23.tv" || host.endsWith(".b23.tv")) {
     return { kind: "shortlink", url: url.href };
   }
-  if (!host.endsWith("bilibili.com")) return null;
+  if (host !== "bilibili.com" && !host.endsWith(".bilibili.com")) return null;
 
   const bvMatch = /\/video\/(BV[0-9A-Za-z]{10})/.exec(url.pathname);
   const avId = /\/video\/av(\d+)/i.exec(url.pathname)?.[1];
@@ -233,27 +287,34 @@ async function resolveShortLink(url: string): Promise<string | null> {
   const cached = cache.shortLinks[url];
   if (cached) return cached;
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-  try {
-    const res = await fetch(url, {
-      headers: { "user-agent": UA, referer: "https://www.bilibili.com/" },
-      redirect: "follow",
-      signal: controller.signal,
-    });
-    const final = res.url;
-    if (res.ok && final && parseBilibiliRef(final)) {
-      cache.shortLinks[url] = final;
-      cacheDirty = true;
-      saveCache();
-      return final;
+  return dedupe(shortLinkPending, url, async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+    try {
+      const res = await fetch(url, {
+        headers: { "user-agent": UA, referer: "https://www.bilibili.com/" },
+        redirect: "follow",
+        signal: controller.signal,
+      });
+      const final = res.url;
+      try {
+        await res.body?.cancel();
+      } catch {
+        // 响应体取消失败不影响已拿到的重定向地址
+      }
+      if (res.ok && final && parseBilibiliRef(final)) {
+        cache.shortLinks[url] = final;
+        dirtyShortLinks.add(url);
+        saveCache();
+        return final;
+      }
+      return null;
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
     }
-    return null;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
+  });
 }
 
 /** 抓取 B 站视频信息（公开接口，免登录）。
@@ -266,52 +327,55 @@ async function fetchBilibiliInfo(ref: {
   const key = ref.bvid ? `bvid:${ref.bvid}` : `aid:${ref.aid}`;
   const cached = cache.videos[key];
   if (cached && isFresh(cached.fetchedAt)) return cached;
+  const stale = cached ?? null;
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-  try {
-    const query = ref.bvid ? `bvid=${ref.bvid}` : `aid=${ref.aid}`;
-    const res = await fetch(
-      `https://api.bilibili.com/x/web-interface/view?${query}`,
-      {
-        headers: { "user-agent": UA, referer: "https://www.bilibili.com/" },
-        redirect: "follow",
-        signal: controller.signal,
+  return dedupe(videoPending, key, async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+    try {
+      const query = ref.bvid ? `bvid=${ref.bvid}` : `aid=${ref.aid}`;
+      const res = await fetch(
+        `https://api.bilibili.com/x/web-interface/view?${query}`,
+        {
+          headers: { "user-agent": UA, referer: "https://www.bilibili.com/" },
+          redirect: "follow",
+          signal: controller.signal,
+        }
+      );
+      if (!res.ok) {
+        // 4xx：视频确实不可访问（已删除/不存在），属确定性结果
+        return res.status >= 400 && res.status < 500 ? "missing" : stale;
       }
-    );
-    if (!res.ok) {
-      // 4xx：视频确实不可访问（已删除/不存在），属确定性结果
-      return res.status >= 400 && res.status < 500 ? "missing" : null;
-    }
-    const json = (await res.json()) as {
-      code?: number;
-      data?: {
-        title?: string;
-        pic?: string;
-        duration?: number;
-        owner?: { name?: string };
+      const json = (await res.json()) as {
+        code?: number;
+        data?: {
+          title?: string;
+          pic?: string;
+          duration?: number;
+          owner?: { name?: string };
+        };
       };
-    };
-    // -400：ID 非法（BV 校验失败）；-404：视频不存在。均为确定性失败，降级为跳转卡片
-    if (json.code === -400 || json.code === -404) return "missing";
-    if (json.code !== 0 || !json.data) return null;
-    const rec: BiliVideoRecord = {
-      title: sanitize(json.data.title ?? ""),
-      cover: sanitize(json.data.pic ?? ""),
-      author: sanitize(json.data.owner?.name ?? ""),
-      duration: json.data.duration ?? 0,
-      fetchedAt: Date.now(),
-    };
-    if (!rec.title && !rec.cover) return null;
-    cache.videos[key] = rec;
-    cacheDirty = true;
-    saveCache();
-    return rec;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
+      // -400：ID 非法（BV 校验失败）；-404：视频不存在。均为确定性失败，降级为跳转卡片
+      if (json.code === -400 || json.code === -404) return "missing";
+      if (json.code !== 0 || !json.data) return stale;
+      const rec: BiliVideoRecord = {
+        title: sanitize(json.data.title ?? ""),
+        cover: safeBilibiliCover(json.data.pic ?? ""),
+        author: sanitize(json.data.owner?.name ?? ""),
+        duration: json.data.duration ?? 0,
+        fetchedAt: Date.now(),
+      };
+      if (!rec.title && !rec.cover) return stale;
+      cache.videos[key] = rec;
+      dirtyVideos.add(key);
+      saveCache();
+      return rec;
+    } catch {
+      return stale;
+    } finally {
+      clearTimeout(timer);
+    }
+  });
 }
 
 /** 探测 http(s) 直链的内容类型：video（含 octet-stream）或 html（网页，需转平台解析） */
@@ -319,32 +383,34 @@ async function probeSrc(src: string): Promise<"video" | "html" | null> {
   const cached = cache.probes[src];
   if (cached) return cached;
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-  try {
-    const res = await fetch(src, {
-      method: "HEAD",
-      headers: { "user-agent": UA },
-      redirect: "follow",
-      signal: controller.signal,
-    });
-    const ct = (res.headers.get("content-type") ?? "").toLowerCase();
-    let result: "video" | "html" | null = null;
-    if (ct.includes("text/html")) result = "html";
-    else if (ct.includes("video/") || ct.includes("octet-stream"))
-      result = "video";
-    if (result) {
-      cache.probes[src] = result;
-      cacheDirty = true;
-      saveCache();
+  return dedupe(probePending, src, async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+    try {
+      const res = await fetch(src, {
+        method: "HEAD",
+        headers: { "user-agent": UA },
+        redirect: "follow",
+        signal: controller.signal,
+      });
+      const ct = (res.headers.get("content-type") ?? "").toLowerCase();
+      let result: "video" | "html" | null = null;
+      if (ct.includes("text/html")) result = "html";
+      else if (ct.includes("video/") || ct.includes("octet-stream"))
+        result = "video";
+      if (result) {
+        cache.probes[src] = result;
+        dirtyProbes.add(src);
+        saveCache();
+      }
+      return result;
+    } catch {
+      // 探测失败（网络/超时/不支持 HEAD）不改变行为，保持直链模式
+      return null;
+    } finally {
+      clearTimeout(timer);
     }
-    return result;
-  } catch {
-    // 探测失败（网络/超时/不支持 HEAD）不改变行为，保持直链模式
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
+  });
 }
 
 /* ── 解析入口 ─────────────────────────────────────────────────────── */
@@ -360,9 +426,8 @@ async function resolveBilibili(
     return resolveFallback(pageUrl, overrides);
   }
   // B 站 API 返回的封面是 http:// 协议，HTTPS 站点上会被当作混合内容拦截，
-  // hdslb CDN 支持 HTTPS，统一升级
-  const cover =
-    overrides.poster || info?.cover.replace(/^http:\/\//i, "https://") || "";
+  // hdslb CDN 支持 HTTPS，统一升级并拒绝非 http(s) 地址
+  const cover = safeBilibiliCover(overrides.poster || info?.cover);
   return {
     mode: "bilibili",
     embedUrl: buildEmbedUrl(ref),
@@ -429,14 +494,15 @@ async function resolveById(
  */
 export async function resolveVideo(input: VideoCardInput): Promise<VideoCard> {
   const { id, src, poster, title, ratio } = input;
-  const overrides = { poster, title, ratio };
+  const safePoster = isSafeMediaUrl(poster) ? poster : undefined;
+  const overrides = { poster: safePoster, title, ratio };
 
-  if (src) {
+  if (src && isSafeMediaUrl(src)) {
     if (/^https?:\/\//i.test(src) && (await probeSrc(src)) === "html") {
       // 贴了网页地址：按平台解析，非 B 站则降级为跳转卡片
       return resolveById(src, overrides);
     }
-    return { mode: "direct", src, poster, title, ratio };
+    return { mode: "direct", src, poster: safePoster, title, ratio };
   }
 
   if (id) return resolveById(id, overrides);
@@ -481,15 +547,17 @@ function buildDirectHtml(
   card: Extract<VideoCard, { mode: "direct" }>,
   className?: string
 ): string {
+  const src = isSafeMediaUrl(card.src) ? card.src : "";
+  if (!src) return "";
+  const poster = isSafeMediaUrl(card.poster) ? card.poster : undefined;
   const ratio = safeRatio(card.ratio);
   const styleAttr = ratio ? ` style="--video-ratio: ${escapeHtml(ratio)}"` : "";
-  const posterAttr = card.poster ? ` poster="${escapeHtml(card.poster)}"` : "";
+  const posterAttr = poster ? ` poster="${escapeHtml(poster)}"` : "";
   // 无封面时用 preload="metadata" + #t=0.1 让浏览器只拉元数据即渲染首帧；
   // 有封面时保持 preload="none"，首屏零字节
-  const hasPoster = Boolean(card.poster);
+  const hasPoster = Boolean(poster);
   const preload = hasPoster ? "none" : "metadata";
-  const videoSrc =
-    hasPoster || card.src.includes("#") ? card.src : `${card.src}#t=0.1`;
+  const videoSrc = hasPoster || src.includes("#") ? src : `${src}#t=0.1`;
   const cardClass = className
     ? ` class="${escapeHtml(className)} video-card video-player not-prose"`
     : ' class="video-card video-player not-prose"';
@@ -502,7 +570,7 @@ function buildDirectHtml(
     `<div class="video-frame">` +
     `<video class="video-el" src="${escapeHtml(videoSrc)}"${posterAttr} preload="${preload}" playsinline></video>` +
     `<button class="video-overlay" type="button" data-video-overlay aria-label="播放视频"><span class="video-overlay-circle"><span class="video-icon-play">${ICON_PLAY}</span></span></button>` +
-    `<div class="video-error" role="status"><span>视频加载失败</span><a href="${escapeHtml(card.src)}" target="_blank" rel="noopener noreferrer">打开原链接</a></div>` +
+    `<div class="video-error" role="status"><span>视频加载失败</span><a href="${escapeHtml(src)}" target="_blank" rel="noopener noreferrer">打开原链接</a></div>` +
     `</div>` +
     headHtml +
     `<div class="video-controls">` +
@@ -525,8 +593,9 @@ function buildBilibiliHtml(
   const cardClass = className
     ? ` class="${escapeHtml(className)} video-card video-player video-embed not-prose"`
     : ' class="video-card video-player video-embed not-prose"';
-  const coverHtml = card.cover
-    ? `<img class="video-cover" src="${escapeHtml(card.cover)}" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async" />`
+  const cover = safeBilibiliCover(card.cover);
+  const coverHtml = cover
+    ? `<img class="video-cover" src="${escapeHtml(cover)}" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async" />`
     : "";
   const headHtml =
     `<div class="video-head">` +

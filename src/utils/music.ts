@@ -14,9 +14,9 @@
  * 缓存文件位置：与本模块同目录的 `music-cache.json`（被 git 跟踪，内容自动维护）。
  */
 
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
+import { readFileSync, existsSync } from "node:fs";
+import { join } from "node:path";
+import { writeJsonAtomic } from "./atomicJson";
 
 /* ── 类型 ─────────────────────────────────────────────────────────── */
 export type MusicPlatform = "netease" | "qq";
@@ -64,19 +64,19 @@ const PLATFORM_META: Record<
 > = {
   netease: {
     label: "网易云音乐",
-    url: id => `https://music.163.com/song?id=${id}`,
+    url: id => `https://music.163.com/song?id=${encodeURIComponent(id)}`,
     fetch: fetchNetease,
   },
   qq: {
     label: "QQ音乐",
-    url: id => `https://y.qq.com/n/ryqq/songDetail/${id}`,
+    url: id => `https://y.qq.com/n/ryqq/songDetail/${encodeURIComponent(id)}`,
     fetch: fetchQQ,
   },
 };
 
 /** 白名单校验：指令属性等外部输入的平台值必须先过此函数，避免 PLATFORM_META[platform] 命中 undefined */
 export function isMusicPlatform(value: string): value is MusicPlatform {
-  return value in PLATFORM_META;
+  return Object.hasOwn(PLATFORM_META, value);
 }
 
 /* ── 抓取配置（与 remarkLinkCard 一致：UA + 超时 + 降级） ──────────── */
@@ -94,10 +94,8 @@ const UA =
 const CACHE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
 /** 本地音频目录（相对项目根）：public/audio */
-const AUDIO_DIR = join(
-  dirname(fileURLToPath(import.meta.url)),
-  "../../public/audio"
-);
+const AUDIO_DIR = join(process.cwd(), "public", "audio");
+const MUSIC_ID_RE = /^[A-Za-z0-9_-]+$/;
 
 /**
  * 去除不可见控制字符（U+0000–U+001F、U+007F），避免接口脏字符显示乱码。
@@ -141,10 +139,7 @@ function sizedCover(platform: MusicPlatform, cover: string): string {
 }
 
 /* ── 缓存文件读写 ─────────────────────────────────────────────────── */
-const CACHE_PATH = join(
-  dirname(fileURLToPath(import.meta.url)),
-  "music-cache.json"
-);
+const CACHE_PATH = join(process.cwd(), "src", "utils", "music-cache.json");
 
 function loadCache(): MusicCache {
   try {
@@ -157,18 +152,18 @@ function loadCache(): MusicCache {
   return {};
 }
 
-let cacheDirty = false;
 const cacheStore: MusicCache = loadCache();
+const dirtyKeys = new Set<string>();
+const pendingFetches = new Map<string, Promise<CacheRecord | null>>();
 
 function saveCache() {
-  if (!cacheDirty) return;
+  if (dirtyKeys.size === 0) return;
   try {
-    writeFileSync(
-      CACHE_PATH,
-      JSON.stringify(cacheStore, null, 2) + "\n",
-      "utf-8"
-    );
-    cacheDirty = false;
+    const merged = loadCache();
+    for (const key of dirtyKeys) merged[key] = cacheStore[key];
+    writeJsonAtomic(CACHE_PATH, merged);
+    Object.assign(cacheStore, merged);
+    dirtyKeys.clear();
   } catch {
     // 写回失败（如只读环境）仅告警降级，不影响构建产物
   }
@@ -192,8 +187,24 @@ function readCached(
 }
 
 function writeCached(platform: MusicPlatform, id: string, rec: CacheRecord) {
-  cacheStore[cacheKey(platform, id)] = rec;
-  cacheDirty = true;
+  const key = cacheKey(platform, id);
+  cacheStore[key] = rec;
+  dirtyKeys.add(key);
+}
+
+function fetchRecord(
+  platform: MusicPlatform,
+  id: string
+): Promise<CacheRecord | null> {
+  const key = cacheKey(platform, id);
+  const pending = pendingFetches.get(key);
+  if (pending) return pending;
+
+  const task = Promise.resolve()
+    .then(() => PLATFORM_META[platform].fetch?.(id) ?? null)
+    .finally(() => pendingFetches.delete(key));
+  pendingFetches.set(key, task);
+  return task;
 }
 
 /* ── 网易云抓取（社区非官方接口） ─────────────────────────────────── */
@@ -315,8 +326,10 @@ export async function resolveTrack(
 ): Promise<MusicTrack> {
   const meta = PLATFORM_META[platform];
   const fallbackUrl = meta.url(id);
+  const validId = MUSIC_ID_RE.test(id);
+  const cached = validId ? readCached(platform, id) : null;
+  const stale = validId ? readCached(platform, id, true) : null;
 
-  const cached = readCached(platform, id);
   if (cached && (cached.cover || cached.name)) {
     const audioUrl =
       explicitAudio || probeLocalAudio(id) || cached.audioUrl || "";
@@ -331,16 +344,17 @@ export async function resolveTrack(
     };
   }
 
-  let rec: CacheRecord | null = null;
-  if (meta.fetch) {
-    rec = await meta.fetch(id);
+  const fetched = validId ? await fetchRecord(platform, id) : null;
+  if (fetched) {
+    writeCached(platform, id, fetched);
+    saveCache();
   }
-  if (rec) {
-    writeCached(platform, id, rec);
-  }
-  saveCache();
-
-  const audioUrl = explicitAudio || probeLocalAudio(id) || rec?.audioUrl || "";
+  const rec = fetched ?? stale;
+  const audioUrl =
+    explicitAudio ||
+    (validId ? probeLocalAudio(id) : "") ||
+    rec?.audioUrl ||
+    "";
   return {
     id,
     platform,
@@ -362,6 +376,7 @@ export function cachedTrack(
   id: string,
   platform: MusicPlatform = "netease"
 ): MusicTrack | null {
+  if (!MUSIC_ID_RE.test(id)) return null;
   // 禁联网口径：过期缓存也照用，避免把歌名/封面降级成 null
   const cached = readCached(platform, id, true);
   if (!cached || (!cached.cover && !cached.name)) return null;
