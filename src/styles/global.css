@@ -19,9 +19,14 @@ html[data-theme="light"] {
   --accent: var(--accent-blue);
   --muted: #e4e4e1;
   --border: #7cadff;
-  /* 语义色：精选（琥珀系）与画廊（紫罗兰系）卡片，浅色主题用更深的值保证对比度 */
-  --featured: #b56007;
-  --gallery: #6d28d9;
+  /* 精选 / 画廊徽章独立调色板：不影响全站 accent，浅色主题压暗以保证 80% 文字对比度 */
+  --semantic-amber: #693804;
+  --semantic-purple: #5528a3;
+  --semantic-rose: #911919;
+  --semantic-blue: #0c3f97;
+  --semantic-teal: #084d3c;
+  --featured: var(--semantic-amber);
+  --gallery: var(--semantic-purple);
 }
 
 html[data-theme="dark"] {
@@ -35,9 +40,14 @@ html[data-theme="dark"] {
   --accent: var(--accent-blue);
   --muted: #1a1d22;
   --border: #2264e3;
-  /* 语义色：精选（金色系）与画廊（紫色系），深色主题用更亮的值 */
-  --featured: #f59e0b;
-  --gallery: #a855f7;
+  /* 精选 / 画廊徽章独立调色板：不影响全站 accent，深色主题提亮以保证 80% 文字对比度 */
+  --semantic-amber: #f59e0b;
+  --semantic-purple: #aa90fa;
+  --semantic-rose: #f87878;
+  --semantic-blue: #38a8f0;
+  --semantic-teal: #2dd4bf;
+  --featured: var(--semantic-amber);
+  --gallery: var(--semantic-purple);
 }
 
 /* 终端浅色形态 = 纸上的终端：石墨纸白 + 极淡方格纹理（编辑器网格线母题）。
@@ -59,32 +69,32 @@ html[data-theme="light"] ::selection {
 /* Accent color variants (light/dark values resolved via the palette vars above)
    精选 / 画廊的语义色随 accent 轮转（参考作者 Devosfera 的色轮：精选取 accent 后两格、画廊取后三格） */
 html[data-accent="blue"] {
-  --featured: #b56007;
-  --gallery: #6d28d9;
+  --featured: var(--semantic-amber);
+  --gallery: var(--semantic-purple);
 }
 
 html[data-accent="green"] {
   --accent: var(--accent-green);
-  --featured: #be185d;
-  --gallery: #1158d1;
+  --featured: var(--semantic-rose);
+  --gallery: var(--semantic-blue);
 }
 
 html[data-accent="purple"] {
   --accent: var(--accent-purple);
-  --featured: #0d7a5f;
-  --gallery: #b56007;
+  --featured: var(--semantic-teal);
+  --gallery: var(--semantic-amber);
 }
 
 html[data-accent="orange"] {
   --accent: var(--accent-orange);
-  --featured: #6d28d9;
-  --gallery: #be185d;
+  --featured: var(--semantic-purple);
+  --gallery: var(--semantic-rose);
 }
 
 html[data-accent="rose"] {
   --accent: var(--accent-rose);
-  --featured: #1158d1;
-  --gallery: #0d7a5f;
+  --featured: var(--semantic-blue);
+  --gallery: var(--semantic-teal);
 }
 
 /* Site mark + wordmark (Header / Footer): the 版心 block and the { · } braces both
