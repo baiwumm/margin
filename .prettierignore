@@ -12,3 +12,5 @@
 !.prettierrc
 !eslint.config.js
 !README.md
+# 构建期会重写的 AI 用量快照（chore(data) 提交），格式由抓取脚本决定，不参与格式门禁
+src/data/ai-usage.json
