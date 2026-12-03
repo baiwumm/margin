@@ -1,15 +1,10 @@
 /**
  * toBlocks：正文 Markdown → Block AST（api-contract §4）。
  *
- * 管线与站点完全同源：@astrojs/markdown-remark 的 unified() + 站点四个 remark
- * 插件 + rehypeExternalLinks + 同一套 Shiki 双主题配置（research.md §7 噪声案 2：
- * 必须复用站点管线形态，独立 renderer 的语言加载行为才有保证）。
+ * 管线复用站点的 @astrojs/markdown-remark unified() renderer 与 Shiki 双主题配置，
+ * 但导出阶段不挂载会联网的站点插件：离线 remark 插件直接把指令段落转成带哨兵的
+ * HTML 节点，结构提取只遍历最终 MDAST，不再依赖平行段落游标。
  *
- * 结构提取走 MDAST 双快照：
- * - captureBefore（置于用户插件前）克隆全部段落节点 → parse*Card 只认段落；
- * - captureAfter（置于用户插件后）克隆最终树 → 指令段落已原地降级为 html 节点，
- *   两棵树段落顺序一致（removeTocMarker 只删标题节点），按位置对齐：
- *   html 节点 ←→ 前树同位置段落 parse*Card 命中即指令块，未命中为真原生 HTML → unknown。
  * - 代码块 tokens 从渲染 HTML 的 <pre><code> 解析（shiki 输出结构规整，见 dist 实测）；
  *   fileName 徽章在 <pre> 层级，天然不混入 tokens；配色表全局累计、由 manifest 下发。
  * - heading id / slug 取自 renderer metadata.headings（Astro 权威集合，按文档序对齐）。
@@ -28,9 +23,9 @@ import { transformerFileName } from "../transformers/fileName";
 import { remarkRemoveTocMarker } from "../remarkRemoveTocMarker";
 import { rehypeExternalLinks } from "../rehypeExternalLinks";
 import { cachedTrack } from "../music";
-import { parseLinkCard, remarkLinkCard } from "../remarkLinkCard";
-import { parseMusicCard, remarkMusic } from "../remarkMusic";
-import { parseVideoCard, remarkVideo } from "../remarkVideo";
+import { parseLinkCard } from "../remarkLinkCard";
+import { parseMusicCard } from "../remarkMusic";
+import { parseVideoCard } from "../remarkVideo";
 import { isInternalUrl, warnBuild } from "./base";
 import type { Block, CodeToken, Inline, TocItem } from "./types";
 
@@ -55,7 +50,7 @@ export interface CodeColors {
 /* ── Shiki 双主题配置：与 astro.config.ts 逐项一致 ────────────────── */
 type ShikiTransformer = NonNullable<ShikiConfig["transformers"]>[number];
 const shikiConfig: ShikiConfig = {
-  themes: { light: "github-light", dark: "github-dark" },
+  themes: { light: "one-light", dark: "one-dark-pro" },
   defaultColor: false,
   wrap: false,
   transformers: [
@@ -77,31 +72,18 @@ interface SiteRenderer {
 
 let rendererPromise: Promise<SiteRenderer> | null = null;
 const state = {
-  beforeParagraphs: [] as MdNode[],
   root: null as MdNode | null,
 };
 
 async function getRenderer(): Promise<SiteRenderer> {
   if (!rendererPromise) {
-    // 捕获插件以 never 入参声明（contravariance 兼容 unified 的 Plugin 签名），
-    // 内部还原为本文件的轻量 MdNode 结构
-    const captureBefore = () => (tree: unknown) => {
-      const walk = (node: MdNode) => {
-        if (node.type === "paragraph") state.beforeParagraphs.push(structuredClone(node));
-        for (const child of node.children ?? []) walk(child);
-      };
-      walk(tree as MdNode);
-    };
     const captureAfter = () => (tree: unknown) => {
       state.root = structuredClone(tree as MdNode);
     };
     rendererPromise = unified({
       remarkPlugins: [
-        captureBefore,
         remarkRemoveTocMarker,
-        remarkLinkCard,
-        remarkMusic,
-        remarkVideo,
+        remarkExportDirectives,
         captureAfter,
       ],
       rehypePlugins: [rehypeExternalLinks],
@@ -114,14 +96,29 @@ async function getRenderer(): Promise<SiteRenderer> {
 
 /* ── HTML 实体解码（shiki token 文本）─────────────────────────────── */
 function decodeEntities(input: string): string {
-  return input
-    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(Number.parseInt(h, 16)))
-    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number.parseInt(d, 10)))
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'");
+  return input.replace(
+    /&(#x[\da-f]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi,
+    (full, entity: string) => {
+      const lower = entity.toLowerCase();
+      if (lower.startsWith("#x")) {
+        const codePoint = Number.parseInt(lower.slice(2), 16);
+        return codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : full;
+      }
+      if (lower.startsWith("#")) {
+        const codePoint = Number.parseInt(lower.slice(1), 10);
+        return codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : full;
+      }
+      const named: Record<string, string> = {
+        amp: "&",
+        lt: "<",
+        gt: ">",
+        quot: '"',
+        apos: "'",
+        nbsp: " ",
+      };
+      return named[lower] ?? full;
+    }
+  );
 }
 
 /* ── shiki token 解析 + 全局配色表 ────────────────────────────────── */
@@ -171,14 +168,15 @@ function parsePreBlocks(html: string): PreBlock[] {
     for (const chunk of inner.split(/<span class="line[^"]*">/).slice(1)) {
       const lineHtml = chunk.replace(/<\/span>\s*$/, "");
       const tokens: CodeToken[] = [];
-      const tokenRe = /<span style="([^"]*)">([\s\S]*?)<\/span>/g;
+      const tokenRe = /<span\b([^>]*)>([\s\S]*?)<\/span>/g;
       let tokenMatch: RegExpExecArray | null;
       let anySpan = false;
       while ((tokenMatch = tokenRe.exec(lineHtml))) {
         anySpan = true;
         const v = decodeEntities(tokenMatch[2]);
         if (v === "") continue;
-        tokens.push({ v, c: colorIndex(tokenMatch[1]) });
+        const style = /style="([^"]*)"/.exec(tokenMatch[1])?.[1] ?? "";
+        tokens.push({ v, c: colorIndex(style) });
       }
       if (!anySpan) {
         const raw = decodeEntities(lineHtml.replace(/<[^>]+>/g, ""));
@@ -250,7 +248,13 @@ const localTdkMap = (() => {
 })();
 
 function normalizeInternalPath(url: string): string {
-  return url.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
+  const clean = url.split(/[?#]/)[0];
+  if (clean.startsWith("/")) return clean.replace(/\/+$/, "") || "/";
+  try {
+    return new URL(clean).pathname.replace(/\/+$/, "") || "/";
+  } catch {
+    return clean.replace(/\/+$/, "") || "/";
+  }
 }
 
 function getDomain(url: string): string {
@@ -273,8 +277,11 @@ function linkCardBlock(before: MdNode): Block | null {
     overrideDescription ??
     (tdk?.draft === "true" ? undefined : tdk?.description) ??
     (note && title !== note ? note : undefined);
+  const normalizedPath = normalizeInternalPath(url);
   const icon =
-    internal && url.startsWith("/posts/") ? `${normalizeInternalPath(url)}/index.png` : undefined;
+    internal && tdk && normalizedPath.startsWith("/posts/")
+      ? `${normalizedPath}/index.png`
+      : undefined;
   return {
     t: "linkcard",
     href: url,
@@ -282,6 +289,87 @@ function linkCardBlock(before: MdNode): Block | null {
     ...(desc ? { desc } : {}),
     ...(icon ? { icon } : {}),
   };
+}
+
+/* ── 导出专用离线指令转换 ──────────────────────────────────────────── */
+
+const EXPORT_SENTINEL_PREFIX = "<!--mp-export:";
+
+function directiveBlockFor(node: MdNode): Block | null {
+  const card = linkCardBlock(node);
+  if (card) return card;
+  const music = parseMusicCard(node);
+  if (music) {
+    // 导出层禁联网：只读本地缓存补全元数据，未命中则由小程序降级展示。
+    const track = cachedTrack(music.id, music.platform);
+    return {
+      t: "music",
+      platform: music.platform,
+      id: music.id,
+      ...(music.audio ? { audio: music.audio } : {}),
+      ...(track?.name ? { name: track.name } : {}),
+      ...(track?.artist ? { artist: track.artist } : {}),
+      ...(track?.cover ? { cover: track.cover } : {}),
+    };
+  }
+  const video = parseVideoCard(node);
+  if (video) {
+    if (
+      video.id &&
+      !video.src &&
+      !/BV[0-9A-Za-z]+/.test(video.id) &&
+      !/b23\.tv/.test(video.id)
+    ) {
+      return { t: "linkcard", href: video.id, title: video.title ?? video.id };
+    }
+    const bv = video.id?.match(/BV[0-9A-Za-z]+/)?.[0];
+    return {
+      t: "video",
+      ...(bv ? { id: bv } : video.id ? { id: video.id } : {}),
+      ...(video.src ? { src: video.src } : {}),
+      ...(video.poster ? { poster: video.poster } : {}),
+      ...(video.title ? { title: video.title } : {}),
+      ...(video.ratio ? { ratio: video.ratio } : {}),
+    };
+  }
+  return null;
+}
+
+function remarkExportDirectives() {
+  return (tree: unknown) => {
+    const walk = (node: MdNode) => {
+      if (!node.children) return;
+      const next: MdNode[] = [];
+      for (const child of node.children) {
+        const block = directiveBlockFor(child);
+        if (block) {
+          next.push({
+            type: "html",
+            value: `${EXPORT_SENTINEL_PREFIX}${encodeURIComponent(JSON.stringify(block))}-->`,
+          });
+        } else {
+          walk(child);
+          next.push(child);
+        }
+      }
+      node.children = next;
+    };
+    walk(tree as MdNode);
+  };
+}
+
+function parseExportSentinel(raw: string): Block | null {
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith(EXPORT_SENTINEL_PREFIX) || !trimmed.endsWith("-->")) {
+    return null;
+  }
+  try {
+    return JSON.parse(
+      decodeURIComponent(trimmed.slice(EXPORT_SENTINEL_PREFIX.length, -3))
+    ) as Block;
+  } catch {
+    return null;
+  }
 }
 
 /* ── Inline 构建 ──────────────────────────────────────────────────── */
@@ -367,7 +455,6 @@ export async function toBlocks(
 ): Promise<ToBlocksResult> {
   const renderer = await getRenderer();
   const md = markdown.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, "");
-  state.beforeParagraphs = [];
   state.root = null;
 
   const result = await renderer.render(md, {
@@ -385,7 +472,6 @@ export async function toBlocks(
   let unknownCount = 0;
   let headingCursor = 0;
   let preCursor = 0;
-  let paragraphCursor = 0;
 
   // 目录相对 blog 根（剥 src/data/blog/ 前缀），如 n8wq4r7t
   const dir = filePath
@@ -419,42 +505,11 @@ export async function toBlocks(
     }
   };
 
-  const directiveBlockFor = (before: MdNode): Block | null => {
-    const card = linkCardBlock(before);
-    if (card) return card;
-    const music = parseMusicCard(before);
-    if (music) {
-      // 站点卡片的歌名/歌手/封面来自构建期 resolveTrack（remarkMusic），端上拿不到
-      // 那层，故由导出层同源下发；用纯离线的 cachedTrack 查 music-cache.json，
-      // 未命中就留空（导出层禁联网，同 fetchTdk 那条口径），端上降级为「曲库 ID」。
-      const track = cachedTrack(music.id, music.platform);
-      return {
-        t: "music",
-        platform: music.platform,
-        id: music.id,
-        ...(music.audio ? { audio: music.audio } : {}),
-        ...(track?.name ? { name: track.name } : {}),
-        ...(track?.artist ? { artist: track.artist } : {}),
-        ...(track?.cover ? { cover: track.cover } : {}),
-      };
-    }
-    const video = parseVideoCard(before);
-    if (video) {
-      // 非 B 站 id（无 src 时）离线降级为跳转卡片；B 站链接尽量提取 BV 号
-      if (video.id && !video.src && !/BV[0-9A-Za-z]+/.test(video.id) && !/b23\.tv/.test(video.id)) {
-        return { t: "linkcard", href: video.id, title: video.title ?? video.id };
-      }
-      const bv = video.id?.match(/BV[0-9A-Za-z]+/)?.[0];
-      return {
-        t: "video",
-        ...(bv ? { id: bv } : video.id ? { id: video.id } : {}),
-        ...(video.src ? { src: video.src } : {}),
-        ...(video.poster ? { poster: video.poster } : {}),
-        ...(video.title ? { title: video.title } : {}),
-        ...(video.ratio ? { ratio: video.ratio } : {}),
-      };
-    }
-    return null;
+  const pushUnknown = (raw: string, reason: string) => {
+    if (!raw.trim()) return;
+    unknownCount++;
+    warnBuild(`${filePath} ${reason}：${raw.slice(0, 60)}…`);
+    blocks.push({ t: "unknown", raw });
   };
 
   const list_children = (list: MdNode): MdNode[][] =>
@@ -463,17 +518,22 @@ export async function toBlocks(
   const visit = async (node: MdNode): Promise<void> => {
     switch (node.type) {
       case "paragraph": {
-        const before = state.beforeParagraphs[paragraphCursor];
-        paragraphCursor++;
-        const directive = before ? directiveBlockFor(before) : null;
-        if (directive) {
-          blocks.push(directive);
+        const images: MdNode[] = [];
+        const htmlNodes: MdNode[] = [];
+        const collectHtml = (current: MdNode) => {
+          if (current.type === "html") {
+            htmlNodes.push(current);
           return;
         }
-        const images: MdNode[] = [];
+          for (const child of current.children ?? []) collectHtml(child);
+        };
+        collectHtml(node);
         const inline = buildInline(node.children ?? [], {}, img => images.push(img));
         if (inline.length > 0) blocks.push({ t: "p", i: inline });
         for (const img of images) await pushImageBlock(img);
+        for (const html of htmlNodes) {
+          pushUnknown(html.value ?? "", "未识别内联 HTML/JSX 节点");
+        }
         return;
       }
       case "heading": {
@@ -490,7 +550,10 @@ export async function toBlocks(
         const pre = pres[preCursor++];
         if (!pre) throw new Error(`[mp-export] ${filePath} 代码块 HTML 与 AST 数量不齐（shiki 管线漂移）`);
         const meta = node.meta ?? "";
-        const file = /(?:^|\s)file=(?:"([^"]*)"|(\S+))/.exec(meta)?.[1];
+        const fileMatch = /(?:^|\s)file=(?:"([^"]*)"|'([^']*)'|(\S+))/.exec(
+          meta
+        );
+        const file = fileMatch?.[1] ?? fileMatch?.[2] ?? fileMatch?.[3];
         const lang = node.lang ?? pre.lang;
         blocks.push({
           t: "code",
@@ -507,7 +570,6 @@ export async function toBlocks(
         const deferred: MdNode[] = [];
         for (const child of node.children ?? []) {
           if (child.type === "paragraph") {
-            paragraphCursor++; // 同步快照游标（captureBefore 递归收集段落）
             i.push(...buildInline(child.children ?? [], {}, () => {}));
           } else {
             deferred.push(child);
@@ -524,8 +586,7 @@ export async function toBlocks(
           const i: Inline[] = [];
           for (const child of item) {
             if (child.type === "paragraph") {
-              paragraphCursor++; // 同步快照游标（captureBefore 递归收集段落）
-            i.push(...buildInline(child.children ?? [], {}, () => {}));
+              i.push(...buildInline(child.children ?? [], {}, () => {}));
             } else {
               deferred.push(child);
             }
@@ -552,22 +613,13 @@ export async function toBlocks(
         blocks.push({ t: "hr" });
         return;
       case "html": {
-        // 指令段落在此已降级为 html —— 与前树同位置的段落做 parse 判定
-        const before = state.beforeParagraphs[paragraphCursor];
-        if (before) {
-          const directive = directiveBlockFor(before);
-          paragraphCursor++;
+        const raw = node.value ?? "";
+        const directive = parseExportSentinel(raw);
           if (directive) {
             blocks.push(directive);
             return;
           }
-        }
-        const raw = node.value ?? "";
-        if (raw.trim()) {
-          unknownCount++;
-          warnBuild(`${filePath} 未识别 HTML/JSX 节点：${raw.slice(0, 60)}…`);
-          blocks.push({ t: "unknown", raw });
-        }
+        pushUnknown(raw, "未识别 HTML/JSX 节点");
         return;
       }
       case "definition":

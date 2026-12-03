@@ -9,7 +9,7 @@
 
 ## 执行总进度
 
-- **P0 必须修复**：`3 / 12`
+- **P0 必须修复**：`4 / 12`
 - **P1 建议优化**：`0 / 11`
 - **P2 可选增强**：`0 / 6`
 
@@ -98,7 +98,7 @@
 
 ---
 
-### - [ ] P0-04｜修复导出管线 `export/markdown.ts` 游标错位、词高亮丢失、`file=` 丢失与离线违规
+### - [x] P0-04｜修复导出管线 `export/markdown.ts` 游标错位、词高亮丢失、`file=` 丢失与离线违规
 - **对应审计项**：`C1`、`C2`、`H11-1`、`H11-5`、`M11（Shiki 主题、实体双解码、linkCardBlock、MDX 多行 JSX）`
 - **涉及文件**：
   - `src/utils/export/markdown.ts`
@@ -111,11 +111,16 @@
   6. `linkCardBlock` 对齐 `remarkLinkCard` 的站内完整 URL 解析与域名回退逻辑，且仅在目标文章存在时生成 `icon`；MDX 多行行内 HTML/JSX 不再静默丢失（至少转为 `unknown` 或结构化块并告警）。
 - **关联项目评估**：**需重点核验 `margin-app`**——输出块类型（`paragraph`/`code`/`linkcard`/`music`/`video`/`unknown`）与 `schemaVersion: 1` 完全不变，仅修复受损数据与 `codeColors` 色表同步；修复后在 `dist/api/v1/posts/` 抽检关键文章确认与 `api-contract.md` 完全一致。
 - **测试与验收标准**：
-  - [ ] 检查 `dist/api/v1/posts/iy5v650a.json`：正文 `不需要就删。` 恢复完整，后续 `::link-card[https://astro.build]` 正确导出为 `linkcard` 块。
-  - [ ] 检查 `dist/api/v1/posts/m7k3q9x2.json`：`const repo = "margin";` 词高亮完整保留，不再变成 `""`；多行 `<Video ... />` 不再静默消失。
-  - [ ] 统计 `dist/api/v1/posts/*.json` 中 `file` 字段：11 处 `file=` 全部正确导出。
-  - [ ] `pnpm run lint && pnpm run build` 通过且构建期导出阶段零外网请求。
-- **完成记录**：_待执行_
+  - [x] 检查 `dist/api/v1/posts/iy5v650a.json`：正文 `不需要就删。` 恢复完整，后续 `::link-card[https://astro.build]` 正确导出为 `linkcard` 块。
+  - [x] 检查 `dist/api/v1/posts/m7k3q9x2.json`：`const repo = "margin";` 词高亮完整保留，不再变成 `""`；多行 `<Video ... />` 不再静默消失。
+  - [x] 统计 `dist/api/v1/posts/*.json` 中 `file` 字段：11 处 `file=` 全部正确导出。
+  - [x] `pnpm run lint && pnpm run build` 通过且构建期导出阶段零外网请求。
+- **完成记录**：
+  - 2026-12-03：移除平行段落游标，新增导出专用离线 remark 插件，将指令段落转为 JSON 哨兵 HTML 节点；Shiki 主题对齐站点，token 解析保留词高亮，`file=` 支持三种引号形式，实体解码改为单遍。
+  - `linkCardBlock` 支持完整站内 URL 的本地 TDK 命中，仅对存在目标输出 `icon`；多行 MDX JSX 显式输出 `unknown` 并告警，不再静默丢失。
+  - 定向测试通过：`iy5v650a` 段落/卡片顺序正确；`m7k3q9x2` 的 `margin` 词高亮保留；完整站内 URL、缺失目标、零外网请求与三种 `file=` 均符合预期。
+  - 构建后扫描 83 篇文章产物：11 处 `file` 字段全部导出；关键文章 JSON 检查通过；`schemaVersion: 1` 与块类型契约未变，`margin-app` 无需同步改代码。
+  - `pnpm run lint`、`pnpm run build` 与 `git diff --check` 均退出 `0`；构建生成 175 页，Pagefind 索引 84 页。
 
 ---
 
