@@ -89,6 +89,8 @@ edgeone.json           # EdgeOne Makers 项目配置（输出目录、边缘规�
 - 预览：`pnpm run preview`
 - 类型同步：`pnpm run sync`（`astro sync`）
 - Lint：`pnpm run lint`
+- 单测：`pnpm test`（`node:test`，无需构建；覆盖纯函数与指令解析）
+- 产物巡检：`pnpm run build && pnpm run test:dist`（校验 manifest / buildId / 裸域 / ogImage / 体积预算）
 - Format 检查 / 格式化：`pnpm run format:check` / `pnpm run format`
 - 直接调用 Astro CLI：`pnpm run astro`
 - 图片压缩：`pnpm images`（全量幂等，有收益才回写；pre-commit 对暂存图片自动执行，`--check` 干跑用于 CI）

@@ -16,7 +16,8 @@ const postFilter = ({ data }: ContentEntry) => {
   const isPublishTimePassed =
     dayjs().tz(SITE.timezone).valueOf() >
     pubDatetime.valueOf() - SITE.scheduledPostMargin;
-  return import.meta.env.DEV || isPublishTimePassed;
+  // 兼容 node:test（无 Vite env 注入）与 Astro 构建：dev 下不做定时过滤
+  return import.meta.env?.DEV === true || isPublishTimePassed;
 };
 
 export default postFilter;

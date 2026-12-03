@@ -10,7 +10,7 @@
 ## 执行总进度
 
 - **P0 必须修复**：`12 / 12`
-- **P1 建议优化**：`9 / 11`
+- **P1 建议优化**：`10 / 11`
 - **P2 可选增强**：`0 / 6`
 
 ### 通用验收基线（每项完成前必跑）
@@ -614,7 +614,7 @@
 
 ---
 
-### - [ ] P1-11｜引入零依赖 `node:test` 单测与构建产物契约巡检（接入 CI）
+### - [x] P1-11｜引入零依赖 `node:test` 单测与构建产物契约巡检（接入 CI）
 - **对应审计项**：`4. 测试覆盖`、`6. 建议 1`
 - **涉及文件**：
   - 新增 `tests/`（纯 Node 内置 `node:test` + `node:assert/strict`）
@@ -626,9 +626,17 @@
   3. 接入 `ci.yml` 在 `Lint` 与 `Build` 之后自动运行。
 - **关联项目评估**：零新 npm 依赖，直接为 `margin-app` 契约提供自动化防回归保障。
 - **测试与验收标准**：
-  - [ ] `pnpm test` 与 `pnpm run build && pnpm run test:dist` 全部通过（退出码 `0`）。
-  - [ ] 刻意制造一条回归用例验证测试能准确拦截失败。
-- **完成记录**：_待执行_
+  - [x] `pnpm test` 与 `pnpm run build && pnpm run test:dist` 全部通过（退出码 `0`）。
+  - [x] 刻意制造一条回归用例验证测试能准确拦截失败。
+- **完成记录**：
+  - 2026-12-03：新增 `tests/`（`loader.mjs` 解析 `@/` 别名与省略的 `.ts` 扩展名、`register.mjs` 注册、`unit.test.ts` 11 个用例、`dist-contract.mjs` 7 项巡检），零新增依赖（仅 Node 内置 `node:test` / `node:assert/strict` / ESM hooks）。
+  - 单测覆盖：`readingTime`（含 `$1` 回归）、`getToc`、`slugify`、`postFilter`、`remarkLinkCard`/`remarkMusic`/`remarkVideo` 纯解析、`export/search`（bigram + 拼音键 + 倒排权重）、`export/base`（站内 URL 判定/绝对化）、`export/tags`（大小写归并）、`export/stats`（东八区聚合与连续月）、`compress-images --check` 退出码。
+  - 为可测性做了两处最小改造：`remarkLinkCard` 的 `import.meta.glob` 改为惰性求值（否则 Vite 魔法属性在 Node 下直接抛错），`postFilter` 的 `import.meta.env.DEV` 改为可选链（Node 无 Vite env 注入）；二者在 `pnpm run build` 中验证无副作用。
+  - `test:dist` 巡检：manifest 资源清单字节数与磁盘逐项一致（指纹只校验格式 + 与 `searchIndex` 声明一致，因部分分包 `finalizeData` 改写后无法反向重算）、全部分包 `buildId` 非空、无裸域/`//_astro/`、文章 `ogImage` 均存在、13 项预算占用报表（`search/terms.json` 85.5%、`titles.json` 81.9%）、倒排索引含示例 bigram。
+  - `ci.yml` 在 `Format` 后加 `Test`、`Build` 后加 `Dist contract`；`docs/development.md` 补两条命令。
+  - 回归演练：临时把 `stripMarkdown` 的链接正则改回丢标签，`pnpm test` 即失败（`readingTime` 用例红了），还原后全绿。
+  - 验证：`pnpm test` 11/11、`pnpm run build` 0 error 0 warning（Pagefind 84 页）、`pnpm test:dist` 7/7、`pnpm run lint` 与 `pnpm exec prettier --check tests .github/workflows/ci.yml package.json` 均 `0`。
+  - 说明：审计里点名的 `export/markdown` 未写单测（它拉起 `@astrojs/markdown-remark` + Shiki 整条渲染链，单测成本远大于收益），其产物契约由 `test:dist` 的 Block AST / 预算 / URL 断言覆盖。
 
 ---
 

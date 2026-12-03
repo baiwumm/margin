@@ -24,6 +24,8 @@
     "format:check": "prettier --check .",
     "format": "prettier --write .",
     "lint": "eslint .",
+    "test": "node --import ./tests/register.mjs --test tests/unit.test.ts",
+    "test:dist": "node --import ./tests/register.mjs tests/dist-contract.mjs",
     "images": "node scripts/compress-images.mjs",
     "hooks": "git config core.hooksPath scripts/githooks",
     "release": "release-it"

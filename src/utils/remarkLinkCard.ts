@@ -350,20 +350,31 @@ export async function fetchTdk(url: string): Promise<Tdk | null> {
 }
 
 /* ── 站内 TDK（本地内容集合 frontmatter，构建期一次性收集） ────────── */
-const rawPosts = import.meta.glob<string>("/src/data/blog/**/[^_]*.{md,mdx}", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
+// 惰性求值：Vite 的 import.meta.glob 只在第一次真正构建 TDK 映射时展开，
+// 纯解析函数（parseLinkCard 等）因此可以在 node:test 里直接 import 本模块。
+let contentSourcesCache: {
+  posts: Record<string, string>;
+  galleries: Record<string, string>;
+} | null = null;
 
-const rawGalleries = import.meta.glob<string>(
-  "/src/data/galleries/**/index.{md,mdx}",
-  {
-    query: "?raw",
-    import: "default",
-    eager: true,
-  }
-);
+function contentSources() {
+  contentSourcesCache ??= {
+    posts: import.meta.glob<string>("/src/data/blog/**/[^_]*.{md,mdx}", {
+      query: "?raw",
+      import: "default",
+      eager: true,
+    }),
+    galleries: import.meta.glob<string>(
+      "/src/data/galleries/**/index.{md,mdx}",
+      {
+        query: "?raw",
+        import: "default",
+        eager: true,
+      }
+    ),
+  };
+  return contentSourcesCache;
+}
 
 function extractYaml(fm: string, key: string): string | undefined {
   const match = new RegExp(`^${key}\\s*:\\s*(.*)$`, "m").exec(fm);
@@ -425,6 +436,7 @@ function buildLocalTdkMap(): Map<string, Tdk> {
       }
     }
   };
+  const { posts: rawPosts, galleries: rawGalleries } = contentSources();
   collect(rawPosts, "/posts", true);
   collect(rawGalleries, "/galleries", false);
   return map;

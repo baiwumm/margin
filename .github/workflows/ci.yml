@@ -39,5 +39,11 @@ jobs:
       - name: Format
         run: pnpm format:check
 
+      - name: Test
+        run: pnpm test
+
       - name: Build
         run: pnpm build
+
+      - name: Dist contract
+        run: pnpm test:dist
