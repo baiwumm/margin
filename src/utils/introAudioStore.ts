@@ -5,6 +5,10 @@ type IntroAudioConfig = {
   durationHint: number;
 };
 
+type IntroAudioOptions = {
+  autoResume?: boolean;
+};
+
 type IntroAudioStore = IntroAudioConfig & {
   audio: HTMLAudioElement;
   hasStarted: boolean;
@@ -76,7 +80,11 @@ const bindStoreListeners = (store: IntroAudioStore) => {
   store.listenersBound = true;
 };
 
-const configureStore = (store: IntroAudioStore, next: IntroAudioConfig) => {
+const configureStore = (
+  store: IntroAudioStore,
+  next: IntroAudioConfig,
+  autoResume = false
+) => {
   const sourceChanged = store.src !== next.src;
 
   store.label = next.label;
@@ -88,7 +96,7 @@ const configureStore = (store: IntroAudioStore, next: IntroAudioConfig) => {
     return;
   }
 
-  const shouldResume = !store.audio.paused;
+  const shouldResume = autoResume && !store.audio.paused;
   store.audio.pause();
   store.audio.src = next.src;
   store.audio.preload = next.isStream ? "none" : "metadata";
@@ -103,11 +111,14 @@ const configureStore = (store: IntroAudioStore, next: IntroAudioConfig) => {
   }
 };
 
-export const getIntroAudioStore = (config: IntroAudioConfig) => {
+export const getIntroAudioStore = (
+  config: IntroAudioConfig,
+  { autoResume = false }: IntroAudioOptions = {}
+) => {
   const existing = window.__introAudioStore;
 
   if (existing) {
-    configureStore(existing, config);
+    configureStore(existing, config, autoResume);
     bindStoreListeners(existing);
     emitIntroAudioState(existing);
     return existing;

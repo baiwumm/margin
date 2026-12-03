@@ -361,7 +361,11 @@ const formattedDuration = `${Math.floor(duration / 60)}:${String(duration % 60).
     const label = wrap.dataset.label ?? "INTRO.MP3";
     const durationHint = Number(wrap.dataset.duration ?? "0");
     const isStream = wrap.dataset.stream === "true";
-    const store = getIntroAudioStore({ src, label, isStream, durationHint });
+    const config = { src, label, isStream, durationHint };
+    const activeStore =
+      window.__introAudioStore?.src === src
+        ? window.__introAudioStore
+        : undefined;
 
     const playLabel = isStream ? "Play live radio" : "Play intro audio";
     const pauseLabel = isStream ? "Pause radio" : "Pause intro audio";
@@ -410,8 +414,9 @@ const formattedDuration = `${Math.floor(duration / 60)}:${String(duration % 60).
     };
 
     btn.addEventListener("click", () => {
+      const store = getIntroAudioStore(config);
       if (store.audio.paused) {
-        store.audio.play().catch(() => {
+        void store.audio.play().catch(() => {
           /* playback blocked by browser */
         });
       } else {
@@ -422,19 +427,23 @@ const formattedDuration = `${Math.floor(duration / 60)}:${String(duration % 60).
     // Click on progress bar to skip
     track?.addEventListener("click", (e: MouseEvent) => {
       if (isStream) return;
+      const store = getIntroAudioStore(config);
       const rect = track.getBoundingClientRect();
-      const ratio = (e.clientX - rect.left) / rect.width;
       const total = store.audio.duration || durationHint;
-      if (total > 0) {
-        store.audio.currentTime = ratio * total;
-      }
+      if (rect.width <= 0 || !Number.isFinite(total) || total <= 0) return;
+      const ratio = Math.min(
+        Math.max((e.clientX - rect.left) / rect.width, 0),
+        1
+      );
+      store.audio.currentTime = ratio * total;
     });
 
     // Keyboard on progress bar to skip
     track?.addEventListener("keydown", (e: KeyboardEvent) => {
       if (isStream) return;
+      const store = getIntroAudioStore(config);
       const total = store.audio.duration || durationHint;
-      if (total <= 0) return;
+      if (!Number.isFinite(total) || total <= 0) return;
 
       if (e.key === "ArrowRight" || e.key === "ArrowUp") {
         e.preventDefault();
@@ -464,7 +473,13 @@ const formattedDuration = `${Math.floor(duration / 60)}:${String(duration % 60).
       { once: true }
     );
 
-    emitIntroAudioState(store);
+    if (activeStore) {
+      emitIntroAudioState(activeStore);
+    } else {
+      setPlaying(false);
+      if (bar) bar.style.width = "0%";
+      if (current) current.textContent = "0:00";
+    }
   }
 
   // Initialize on full load and also on navigation with View Transitions.

@@ -12,6 +12,7 @@
  * 用法：在 Layout 的全局脚本里 import 并调用 initMusicPlayers()（astro:page-load 时）。
  */
 import {
+  emitIntroAudioState,
   getIntroAudioStore,
   INTRO_AUDIO_STATE_EVENT,
   type IntroAudioState,
@@ -132,9 +133,14 @@ function initMusicPlayers(signal?: AbortSignal) {
       "click",
       (e: MouseEvent) => {
         const rect = progressTrack.getBoundingClientRect();
-        const ratio = (e.clientX - rect.left) / rect.width;
         const audio = getStore().audio;
-        if (audio.duration > 0) audio.currentTime = ratio * audio.duration;
+        const total = audio.duration;
+        if (rect.width <= 0 || !Number.isFinite(total) || total <= 0) return;
+        const ratio = Math.min(
+          Math.max((e.clientX - rect.left) / rect.width, 0),
+          1
+        );
+        audio.currentTime = ratio * total;
       },
       { signal }
     );
@@ -145,7 +151,7 @@ function initMusicPlayers(signal?: AbortSignal) {
       (e: KeyboardEvent) => {
         const audio = getStore().audio;
         const total = audio.duration;
-        if (!total || total <= 0) return;
+        if (!Number.isFinite(total) || total <= 0) return;
         if (e.key === "ArrowRight" || e.key === "ArrowUp") {
           e.preventDefault();
           audio.currentTime = Math.min(audio.currentTime + 5, total);
@@ -166,8 +172,13 @@ function initMusicPlayers(signal?: AbortSignal) {
       { signal }
     );
 
-    // 初始统一显示未播放（若页面加载时已有全局播放，事件会立即同步）
-    setPlayingUI(false);
+    // 若本卡正是全局单例的活跃源，初始化时立即同步播放态与进度。
+    const activeStore = window.__introAudioStore;
+    if (activeStore?.src === audioSrc) {
+      emitIntroAudioState(activeStore);
+    } else {
+      setPlayingUI(false);
+    }
   });
 }
 

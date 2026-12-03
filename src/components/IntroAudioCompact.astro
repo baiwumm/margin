@@ -197,8 +197,11 @@ const isStream = streamOverride ?? /^https?:\/\//i.test(src);
     const label = wrap.dataset.label ?? "INTRO";
     const durationHint = Number(wrap.dataset.duration ?? "0");
     const isStream = wrap.dataset.stream === "true";
-
-    const store = getIntroAudioStore({ src, label, isStream, durationHint });
+    const config = { src, label, isStream, durationHint };
+    const activeStore =
+      window.__introAudioStore?.src === src
+        ? window.__introAudioStore
+        : undefined;
 
     const playLabel = isStream ? "Play radio" : "Play audio";
     const pauseLabel = isStream ? "Pause radio" : "Pause audio";
@@ -229,6 +232,7 @@ const isStream = streamOverride ?? /^https?:\/\//i.test(src);
     };
 
     btn.addEventListener("click", () => {
+      const store = getIntroAudioStore(config);
       if (store.audio.paused) {
         void store.audio.play().catch(() => {
           /* playback blocked by browser */
@@ -257,7 +261,12 @@ const isStream = streamOverride ?? /^https?:\/\//i.test(src);
       { once: true }
     );
 
-    emitIntroAudioState(store);
+    if (activeStore) {
+      emitIntroAudioState(activeStore);
+    } else {
+      setPlaying(false);
+      wrap.classList.remove("is-visible");
+    }
   }
 
   initIntroAudioCompact();

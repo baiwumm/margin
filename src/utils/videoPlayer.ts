@@ -58,10 +58,12 @@ function initVideoPlayers(signal?: AbortSignal) {
             .forEach(el => {
               if (!el.paused) el.pause();
             });
+          window.__introAudioStore?.audio.pause();
           // 幂等：重复点击不重建 iframe
           if (slot.querySelector("iframe")) return;
           const iframe = document.createElement("iframe");
           iframe.src = card.dataset.embed;
+          iframe.title = "哔哩哔哩视频播放器";
           iframe.className = "video-embed-iframe";
           iframe.setAttribute("allowfullscreen", "true");
           iframe.setAttribute("scrolling", "no");
@@ -136,13 +138,12 @@ function initVideoPlayers(signal?: AbortSignal) {
     video.addEventListener("ended", () => setPlayingUI(false), { signal });
 
     // preload="none" 下时长在首次加载元数据后才可用
-    video.addEventListener(
-      "loadedmetadata",
-      () => {
-        if (totalEl) totalEl.textContent = fmt(video.duration);
-      },
-      { signal }
-    );
+    const syncDuration = () => {
+      if (totalEl) totalEl.textContent = fmt(video.duration);
+    };
+
+    video.addEventListener("loadedmetadata", syncDuration, { signal });
+    if (video.readyState >= 1) syncDuration();
 
     video.addEventListener(
       "timeupdate",
@@ -210,8 +211,10 @@ function initVideoPlayers(signal?: AbortSignal) {
     );
 
     // 静音切换（volumechange 同步图标状态，覆盖用户通过系统/快捷键改音量的情况）
-    const syncMute = () =>
+    const syncMute = () => {
       muteBtn?.setAttribute("data-muted", video.muted ? "true" : "false");
+      muteBtn?.setAttribute("aria-label", video.muted ? "取消静音" : "静音");
+    };
     muteBtn?.addEventListener(
       "click",
       () => {
