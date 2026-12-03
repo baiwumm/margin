@@ -11,7 +11,7 @@
 
 - **P0 必须修复**：`12 / 12`
 - **P1 建议优化**：`11 / 11`
-- **P2 可选增强**：`5 / 6`
+- **P2 可选增强**：`5 / 6`（P2-05 已评估、按用户决定不实施，不计完成）
 
 ### 通用验收基线（每项完成前必跑）
 1. `pnpm run lint` 退出码 `0`
@@ -557,6 +557,7 @@
   - `AssetRef.format` 改为从**下发变体的文件后缀**反推（`servedFormat`），不再照搬源图格式；实测 272 个资源全部为 `webp`，修正了此前 119 处把 png/gif/jpg 源图格式当成下发格式的失真。
   - `pinyinKey` 剔除标点/空白，纯拉丁标题的全拼与首字母相同时只存一份；`export/types.ts` 补 `Manifest.codeColors`（`CodeColors[]`）、`ProjectPayload.accountStars` / `joinedAt` 可选字段与 `AssetRef.format` 联合类型；`builders.ts` 项目描述改为 `p.description ?? ""`。
   - 关联项目评估：`margin-app` 无需改代码——其 `AssetRef.format` 类型为 `string`、拼音层只对 `doc.pinyin` 做 `contains`，两类口径变更均为向后兼容；但 `docs/api-contract.md` 未记录真实口径（format 已明确为下发文件类型；pinyin 已去标点且可能只有一个串），需在 margin-app 仓库补记（不在本仓，列为遗留项）。
+  - 2026-12-03 已办结（原遗留项）：在 `margin-app` 仓库提交 `7ed8bc5`（`docs: 校正 AssetRef.format/bytes 与 pinyin 的真实口径`）——补记 `format` 取 `src` 档变体后缀、当前恒为 `webp`；同时纠正其原文「bytes = src 档字节数」与实现不符（实为源文件 `stat` 大小，实测 272 个正文资产中 200 个与下发变体相差 >5KB、普遍偏大 1.5–1.8 倍）；补记 `pinyin` 为去标点小写后的「全拼[ 首字母]」单串、可能为空。schema 与 `src/types` 未动，不新增 decisions 记录。
   - 定向验证：`pinyinKey` 的 CJK / 纯拉丁 / 中英混合断言通过（全拼 + 首字母连写、无标点）；`tags/index.json` 67 个标签与站点 `dist/tags` 页面数一致且 slug 无重复；`posts/*.json` 272 个资源 format 与 URL 后缀偏差 0；`projects.json` 9 项描述无 null 且带 `accountStars`；`manifest.json` 的 `codeColors` 38 条。
   - `pnpm run lint`、`pnpm run build` 均退出 `0`；构建生成 175 页，Pagefind 索引 84 页。
 
@@ -712,6 +713,7 @@
 - **完成记录**：
   - 2026-12-03（部分完成，按用户决定收窄范围）：只做「无契约风险且有实测收益」的部分，GIF→mp4 迁移（需先给 `::video` 加 `loop/muted/autoplay` 并评估 `margin-app` 视频块契约）暂缓，故本项不打钩。
   - **修缺陷（媒体目录统一 + 坏图）**：① `public/video/atyjcue6.mp4` 并入 `public/videos/`（`git mv`，`public/video/` 目录删除），`src/data/moments/atyjcue6/index.md` 与 `v3k8mz7q.md` / `m7k3q9x2.mdx` 里过时的 `/video/demo.mp4`、`public/video/` 示例同步改为 `/videos/`。② 实测发现 `03-api-preview.gif`（1920×790×336 帧 ≈ 509M 像素）超出 sharp 默认 `limitInputPixels`（268M），Astro 兜底把 GIF 字节换个扩展名落成 `dist/_astro/03-api-preview.*.webp`（文件头是 `GIF8`、按 `image/webp` 下发、`srcset` 五档指向同一个 1.4MB 文件）——属真实坏图。改为 1200 宽动画 WebP 源（`ffmpeg -c:v libwebp_anim -q:v 80`，1395KB → 783KB，逐帧比对确认正文显示宽度下无可辨差异），正文引用改 `./03-api-preview.webp`，原 GIF 删除；构建后产物三档变体（640/800/1200 = 318KB / 437KB / 773KB）文件头均为 `RIFF…WEBP`、335 帧、`loop=0`，宽视口实际下发从「1.4MB 的伪装 GIF」降为 773KB。
+  - **2026-12-03 用户拍板：P2-05 保持现状（不做 mp4 迁移）**，故本项按「已评估、不实施」收尾、不勾选。以下为当初的评估依据。
   - **暂缓理由（实测数据）**：15 个 GIF 合计 4.9MB，其中 ≥300KB 的仅 6 个（4.2MB）；转 1200 宽 / 24fps / crf27 的 mp4 为原 GIF 的 19%–35%（合计约 1.2MB + 15 张海报），但要让演示保持「自动播放循环」语义必须扩 `::video` 的 `loop/muted/autoplay`，并同步导出层视频块 AST 与 `margin-app` 契约；同时实测「重压 GIF」路线不稳定（同一参数下 3 个变小、3 个反而变大，`16-left-vs-transform-lag` 384KB → 1.4MB），不作为方案。结论：收益集中在 6 个大文件，需单独立项并评估小程序端播放兼容，本项保持未完成。
   - 新增 `docs/pitfalls.md` 条目「超大动图会超出 sharp 像素上限，被原样拷成 `.webp`」，记录判定方法（`od -An -tx1 -N4` 看 `47 49 46 38`）与修法。
   - 关联项目：导出层（`dist/api/v1/posts/txuymxfp.json`、`dist/api/v1/moments/index.json`）字段形状未变，仅图片为 `webp`（原本也声明 `format: webp`）、瞬间视频 `src` 由 `/video/` 变为 `/videos/`；`margin-app` 按 URL 取值，无需改代码；`margin-comments` 无关。
