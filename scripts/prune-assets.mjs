@@ -18,7 +18,14 @@
  * - 若扫描到引用了不存在的图片直接报错退出，避免产物自相矛盾。
  */
 /* eslint-disable no-console -- 构建脚本需要在终端输出整理结果 */
-import { readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 
@@ -57,6 +64,7 @@ for (const group of byHash.values()) {
 }
 
 let dedupedBytes = 0;
+let rewroteApiJson = false;
 if (rename.size > 0) {
   const rewrite = text => {
     let next = text;
@@ -75,7 +83,12 @@ if (rename.size > 0) {
       } else if (TEXT_RE.test(entry.name)) {
         const text = readFileSync(path, "utf8");
         const next = rewrite(text);
-        if (next !== text) writeFileSync(path, next);
+        if (next !== text) {
+          writeFileSync(path, next);
+          if (path.startsWith(join(DIST, "api", "v1")) && path.endsWith(".json")) {
+            rewroteApiJson = true;
+          }
+        }
       }
     }
   };
@@ -126,6 +139,20 @@ let removedBytes = 0;
 for (const name of dead) {
   removedBytes += statSync(join(ASTRO, name)).size;
   unlinkSync(join(ASTRO, name));
+}
+
+if (rewroteApiJson) {
+  const manifestPath = join(DIST, "api", "v1", "manifest.json");
+  if (existsSync(manifestPath)) {
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+    for (const resource of manifest.data.resources) {
+      const resourcePath = join(DIST, resource.path.replace(/^\/+/, ""));
+      if (existsSync(resourcePath)) {
+        resource.bytes = statSync(resourcePath).size;
+      }
+    }
+    writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+  }
 }
 
 console.log(

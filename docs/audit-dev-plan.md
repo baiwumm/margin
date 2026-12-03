@@ -9,7 +9,7 @@
 
 ## 执行总进度
 
-- **P0 必须修复**：`4 / 12`
+- **P0 必须修复**：`5 / 12`
 - **P1 建议优化**：`0 / 11`
 - **P2 可选增强**：`0 / 6`
 
@@ -124,7 +124,7 @@
 
 ---
 
-### - [ ] P0-05｜修复导出管线 `builders.ts` / `stats.ts` / `base.ts` 与 `prune-assets.mjs` 契约失真
+### - [x] P0-05｜修复导出管线 `builders.ts` / `stats.ts` / `base.ts` 与 `prune-assets.mjs` 契约失真
 - **对应审计项**：`H11-2`、`H11-3`、`H11-4`、`H11-6`、`H11-7`、`M11（空画廊、`dataHash`、`friends.json` 预算）`
 - **涉及文件**：
   - `src/utils/export/builders.ts`
@@ -140,15 +140,20 @@
   5. `builders.ts:343-365`：`contentHash` 纳入 `postDetails`、`galleryDetails` 与 `codeColors`。
   6. `builders.ts:231-235`：防御空画廊（明确报错信息或按契约处理）。
   7. `scripts/prune-assets.mjs`：若改写了 `dist/api/v1/**/*.json`，同步重算 `dist/api/v1/manifest.json` 对应资源的 `bytes`（保持 `manifest.json` 与磁盘 100% 吻合）。
-  8. `base.ts:74-88`：评估将 `friends.json` 硬预算从 `8KB` 提档至 `16KB`（当前已 94.1%）。
-- **关联项目评估**：`friends.json` 预算放宽需同步记录到 `margin-app/docs/api-contract.md`（纯体积上限调整，不改任何字段结构）；其余均为数据正确性修复，对 `margin-app` 正向透明。
+  8. `base.ts:74-88`：将 `friends.json` 硬预算从 `8KB` 提档至 `16KB`，同步更新 `margin-app/docs/api-contract.md`。
+- **关联项目评估**：`friends.json` 仅放宽体积上限，字段结构与 `schemaVersion` 不变；已同步 `margin-app/docs/api-contract.md`。其余为数据正确性修复，对 `margin-app` 正向透明。
 - **测试与验收标准**：
-  - [ ] `dist/api/v1/search/titles.json` 与 `terms.json` 的 `data.buildId` 与外层 `buildId` 一致且非空。
-  - [ ] `e8tq4z7k`、`k7m4x9q2`、`k7x2m9fq` 的 `ogImage` 指向真实存在的资源文件（无 404）。
-  - [ ] 全量扫描 `dist/api/v1/**/*.json` 无残留裸域 `https://baiwumm.com`。
-  - [ ] 核对 `dist/api/v1/manifest.json` 全部 96 项 `bytes` 与磁盘 `statSync().size` 偏差为 **0**。
-  - [ ] `TZ=UTC` 与本地 `Asia/Shanghai` 两次构建得到的 `stats.json` 内容完全一致。
-- **完成记录**：_待执行_
+  - [x] `dist/api/v1/search/titles.json` 与 `terms.json` 的 `data.buildId` 与外层 `buildId` 一致且非空。
+  - [x] `e8tq4z7k`、`k7m4x9q2`、`k7x2m9fq` 的 `ogImage` 指向真实存在的资源文件（无 404）。
+  - [x] 全量扫描 `dist/api/v1/**/*.json` 无残留裸域 `https://baiwumm.com`。
+  - [x] 核对 `dist/api/v1/manifest.json` 全部 96 项 `bytes` 与磁盘 `statSync().size` 偏差为 **0**。
+  - [x] `TZ=UTC` 与本地 `Asia/Shanghai` 两次构建得到的 `stats.json` 内容完全一致。
+- **完成记录**：
+  - 2026-12-03：search 索引改为持有 `titles`/`terms` 引用，双层 buildId 同步；自定义 `ogImage` 优先输出；stats 统一 `SITE.timezone` 并按整数年月推进连续写作月。
+  - 裸域改写/断言覆盖无尾斜杠与 `http(s)`，manifest 也纳入 URL 断言；内容哈希纳入文章详情、画廊详情和 `codeColors`；空画廊给出明确构建错误。
+  - prune 改写 API JSON 后重算 manifest 资源字节；`friends.json` 预算提至 16KB，margin-app 契约文档已同步。
+  - 产物巡检通过：97 个 JSON 无裸域；manifest 96 项字节偏差 0；3 篇自定义 OG 均存在；UTC / Asia/Shanghai / 本地 stats data 完全一致。
+  - `pnpm run lint` 与三次 `pnpm run build` 均退出 `0`；最终构建生成 175 页，Pagefind 索引 84 页。
 
 ---
 

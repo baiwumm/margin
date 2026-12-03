@@ -80,7 +80,7 @@ export const BUDGETS: Record<string, number> = {
   "galleries/[slug].json": 200 * 1024,
   "moments/index.json": 60 * 1024,
   "tags/index.json": 12 * 1024,
-  "friends.json": 8 * 1024,
+  "friends.json": 16 * 1024,
   "projects.json": 8 * 1024,
   "stats.json": 16 * 1024,
   "search/titles.json": 64 * 1024,
@@ -106,12 +106,12 @@ export function assertBudget(name: string, json: string): void {
   }
 }
 
-/** URL 断言：不得出现 //_astro/（重复斜杠）与裸域 https://baiwumm.com/ */
+/** URL 断言：不得出现 //_astro/（重复斜杠）与裸域 baiwumm.com */
 export function assertUrls(name: string, json: string): void {
   if (json.includes("//_astro/")) {
     throw new Error(`[mp-export] ${name} 含非法 URL //_astro/（双斜杠）`);
   }
-  if (json.includes("https://baiwumm.com/")) {
+  if (/https?:\/\/baiwumm\.com(?=[/"'?#\s\\]|$)/.test(json)) {
     throw new Error(`[mp-export] ${name} 含裸域 URL（必须使用 www，D19）`);
   }
 }

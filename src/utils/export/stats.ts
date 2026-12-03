@@ -1,15 +1,18 @@
 /**
  * 数据看板（D34）：热力图按文章 pubDatetime 聚合（本月发布几篇），零 git 依赖。
  */
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
+import timezone from "dayjs/plugin/timezone";
+import { SITE } from "@/config";
 import type { PostItem } from "./collections";
 import type { Stats } from "./types";
 
-const monthKey = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-const dateKey = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
-    d.getDate()
-  ).padStart(2, "0")}`;
+dayjs.extend(utc);
+dayjs.extend(timezone);
+
+const monthKey = (d: Date) => dayjs(d).tz(SITE.timezone).format("YYYY-MM");
+const dateKey = (d: Date) => dayjs(d).tz(SITE.timezone).format("YYYY-MM-DD");
 
 export function buildStats(
   posts: PostItem[],
@@ -34,11 +37,14 @@ export function buildStats(
   let streak = 0;
   if (months.size > 0) {
     const latest = [...months].sort().pop()!;
-    const [y0, m0] = latest.split("-").map(Number);
-    const cursor = new Date(Date.UTC(y0, m0 - 1, 1));
-    while (months.has(monthKey(cursor))) {
+    let [year, month] = latest.split("-").map(Number);
+    while (months.has(`${year}-${String(month).padStart(2, "0")}`)) {
       streak++;
-      cursor.setUTCMonth(cursor.getUTCMonth() - 1);
+      month--;
+      if (month === 0) {
+        month = 12;
+        year--;
+      }
     }
   }
 

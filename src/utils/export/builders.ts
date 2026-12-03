@@ -123,7 +123,9 @@ function toPostMeta(post: PostItem): PostMeta {
     modDatetime: post.modDatetime ? iso(post.modDatetime) : null,
     featured: post.featured,
     draft: false,
-    ogImage: SITE.dynamicOgImage ? `/posts/${post.slug}/index.png` : null,
+    ogImage:
+      post.ogImage ??
+      (SITE.dynamicOgImage ? `/posts/${post.slug}/index.png` : null),
     readingTime: post.readingMinutes,
     wordCount: post.wordCount,
   };
@@ -162,9 +164,9 @@ export function buildAll(): Promise<BuildOutput> {
 
 /** 裸域改写（D19）：正文内容里的 https://baiwumm.com/ 统一改写为 www，避免端上依赖 301 */
 function finalizeData<T>(data: T): T {
-  const json = JSON.stringify(data).replaceAll(
-    "https://baiwumm.com/",
-    "https://www.baiwumm.com/"
+  const json = JSON.stringify(data).replace(
+    /https?:\/\/baiwumm\.com(?=[/"'?#\s\\]|$)/g,
+    "https://www.baiwumm.com"
   );
   return JSON.parse(json) as T;
 }
@@ -218,6 +220,12 @@ async function runBuild(): Promise<BuildOutput> {
   /* 画廊详情 */
   const galleryDetails = new Map<string, Gallery>();
   for (const gallery of galleries) {
+    const coverKey = coverKeyOf(gallery);
+    if (gallery.photoKeys.length === 0 && !coverKey) {
+      throw new Error(
+        `[mp-export] 画廊 ${gallery.slug} 没有图片且未配置 coverImage`
+      );
+    }
     const photos: GalleryPhoto[] = [];
     for (const key of gallery.photoKeys) {
       const ref = await toAssetRef(key);
@@ -228,7 +236,6 @@ async function runBuild(): Promise<BuildOutput> {
         name: photoName(filename),
       });
     }
-    const coverKey = coverKeyOf(gallery);
     const cover = await toAssetRef(
       coverKey ?? gallery.photoKeys[0],
       "galleryCover"
@@ -349,19 +356,16 @@ async function runBuild(): Promise<BuildOutput> {
     ["friends.json", "/api/v1/friends.json", friends],
     ["projects.json", "/api/v1/projects.json", projectPayloads],
     ["stats.json", "/api/v1/stats.json", stats],
-    [
-      "search/titles.json",
-      "/api/v1/search/titles.json",
-      { ...titles, buildId: "" },
-    ],
-    [
-      "search/terms.json",
-      "/api/v1/search/terms.json",
-      { ...terms, buildId: "" },
-    ],
+    ["search/titles.json", "/api/v1/search/titles.json", titles],
+    ["search/terms.json", "/api/v1/search/terms.json", terms],
   ];
 
-  const dataHash = contentHash(orderedData.map(([, , data]) => data));
+  const dataHash = contentHash([
+    ...orderedData.map(([, , data]) => data),
+    [...postDetails.entries()],
+    [...galleryDetails.entries()],
+    codeColors(),
+  ]);
   const buildId = makeBuildId(dataHash);
   titles.buildId = buildId;
   terms.buildId = buildId;
@@ -454,6 +458,7 @@ async function runBuild(): Promise<BuildOutput> {
     2
   );
   assertBudget("manifest.json", manifestJson);
+  assertUrls("manifest.json", manifestJson);
   files.set("manifest.json", {
     name: "manifest.json",
     path: "/api/v1/manifest.json",

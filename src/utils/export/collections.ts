@@ -18,6 +18,7 @@ export interface PostItem {
   pubDatetime: Date;
   modDatetime: Date | null;
   featured: boolean;
+  ogImage?: string;
   filePath: string;
   body: string;
   wordCount: number;
@@ -56,6 +57,10 @@ export async function collectPosts(): Promise<PostItem[]> {
       pubDatetime: new Date(entry.data.pubDatetime),
       modDatetime: entry.data.modDatetime ? new Date(entry.data.modDatetime) : null,
       featured: Boolean(entry.data.featured),
+      ogImage:
+        typeof entry.data.ogImage === "string"
+          ? entry.data.ogImage
+          : entry.data.ogImage?.src,
       filePath: entry.filePath ?? "",
       body,
       wordCount: getWordCount(body),
