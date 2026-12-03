@@ -80,11 +80,27 @@ const shouldRender = enabled && !missingConfig;
 }
 
 <script>
+  import { normalizePagePath } from "@/utils/canonicalPath";
+
   let cleanup: AbortController | null = null;
+
+  // Giscus 的 `mapping` 为 "pathname"，Discussion 标题就是 location.pathname。
+  // 站内链接是 `/posts/slug`，而 Sitemap、搜索结果、canonical 都是 `/posts/slug/`，
+  // 两种入口会为同一篇文章生成两份 Discussion、且带尾斜杠无法命中
+  // comment-titles.json（其键名无尾斜杠）。注入评论脚本前先把地址栏统一成
+  // canonical 的带尾斜杠形态；保留 history.state 以免破坏 ClientRouter 的导航栈。
+  function canonicalizeLocation() {
+    const { pathname, search, hash } = location;
+    const canonicalPath = normalizePagePath(pathname);
+    if (canonicalPath === pathname) return;
+    history.replaceState(history.state, "", `${canonicalPath}${search}${hash}`);
+  }
 
   function initComments() {
     const container = document.getElementById("giscus-container");
-    if (!container || container.dataset.giscusReady) return;
+    if (!container) return;
+    canonicalizeLocation();
+    if (container.dataset.giscusReady) return;
 
     cleanup?.abort();
     cleanup = new AbortController();

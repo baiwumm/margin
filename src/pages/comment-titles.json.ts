@@ -11,7 +11,10 @@ export const GET: APIRoute = async () => {
   const blog = await getCollection("blog", postFilter);
   const map: Record<string, string> = {};
   for (const entry of blog) {
-    // getEntryPath 返回 "/posts/xxx"（带前导斜杠），giscus title 是 "posts/xxx"（无斜杠）
+    // getEntryPath 返回 "/posts/xxx"（带前导斜杠），giscus title 是 "posts/xxx"（无斜杠）。
+    // 键名刻意不带尾斜杠：margin-comments 的 send-email.js 会先剥掉 discussion.title
+    // 的尾斜杠再查表；站点侧由 Comments.astro 把 location.pathname 归一为带尾斜杠
+    // 形态，两端口径因此对齐（见 docs/pitfalls.md）。改键名形态须同步评估该仓库。
     const path = getEntryPath(entry).replace(/^\//, "");
     map[path] = entry.data.title;
   }

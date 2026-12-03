@@ -10,7 +10,7 @@
 ## 执行总进度
 
 - **P0 必须修复**：`12 / 12`
-- **P1 建议优化**：`5 / 11`
+- **P1 建议优化**：`6 / 11`
 - **P2 可选增强**：`0 / 6`
 
 ### 通用验收基线（每项完成前必跑）
@@ -489,7 +489,7 @@
 
 ---
 
-### - [ ] P1-06｜评估并统一尾斜杠规范与 Giscus 评论路径一致性
+### - [x] P1-06｜评估并统一尾斜杠规范与 Giscus 评论路径一致性
 - **对应审计项**：`M3`
 - **涉及文件**：
   - 视评估结果决定：`src/utils/getPath.ts`、`src/utils/contentEntry.ts`、`src/components/Header.astro`、`src/pages/comment-titles.json.ts`、`astro.config.ts`
@@ -498,9 +498,19 @@
   2. 以不分裂存量评论为第一前提，统一站内链接、`canonicalURL`、`comment-titles.json` 与 `astro.config.ts` 的 `trailingSlash` 策略（或在 `comment-titles.json` 与前端路径规范化上做双向兼容）。
 - **关联项目评估**：**强关联 `margin-comments`（与 `margin-app` 分享链接）**，动手前必须形成书面评估结论。
 - **测试与验收标准**：
-  - [ ] 从首页、搜索结果、Sitemap、直达 URL 进入同一篇文章，`location.pathname` 与 Giscus 映射的 Discussion 标题 100% 一致，且能命中 `comment-titles.json`。
-  - [ ] `pnpm run lint && pnpm run build` 通过。
-- **完成记录**：_待执行_
+  - [x] 从首页、搜索结果、Sitemap、直达 URL 进入同一篇文章，`location.pathname` 与 Giscus 映射的 Discussion 标题 100% 一致，且能命中 `comment-titles.json`（产物脚本核对 83 页 canonical、构建内联脚本执行顺序与 7 个真实 Discussion 标题）。
+  - [x] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：
+  - 2026-12-03 **前置调查（书面结论）**：
+    - 评论仓库 `baiwumm/margin-comments` 现有 9 个 Discussion 标题并存两种形态——`posts/iy5v650a`、`posts/k9x2m7p4`、`posts/r4aca87s`、`friends`（无尾斜杠），`posts/n8wq4r7t/`、`posts/q2ze8n4k/`、`posts/e8tq4z7k/`、`posts/m6qk2v8x/`、`posts/t9k4m2vq/`（带尾斜杠）；线上 EdgeOne 对 `/posts/xxx` 与 `/posts/xxx/` 都直接返回 `200` 且无 301，因此入口不同即会生成第二份 Discussion。
+    - `margin-comments/scripts/giscus-notify/send-email.js` 会先执行 `postPath.replace(/\/+$/, "")` 再查 `comment-titles.json`，并用 `siteBase + "/" + postPath` 拼文章链接；结论：**`comment-titles.json` 键名必须保持无尾斜杠**，改键名形态会直接打断邮件通知，本次不动。
+    - 站内链接（`getPath()` → `src/utils/getPath.ts`）无尾斜杠，而 `Layout.astro` 的 canonical、`sitemap-0.xml`、Pagefind 均为带尾斜杠，`astro.config.ts` 未设 `trailingSlash`；结论：**以带尾斜杠为规范形态**，与现有 canonical / Sitemap 一致，改动面最小。
+  - 实施：新增 `src/utils/canonicalPath.ts`（`normalizePagePath`，根路径与带扩展名资源保持原样），`Comments.astro` 在注入 giscus 前把地址栏归一为带尾斜杠（`history.replaceState(history.state, …)` 保留 ClientRouter 导航栈），评论脚本因此只在唯一 pathname 上创建 Discussion；`comment-titles.json.ts` 与 `docs/pitfalls.md` 记录「站点侧归一尾斜杠 / 映射键名无尾斜杠」的双向契约。未修改 `astro.config.ts`：EdgeOne 是纯静态托管，不消费 Astro 的 `trailingSlash`，加配置无法影响线上且会改变 dev 行为。
+  - 关联项目评估：`margin-app` 无影响（`comment-titles.json` 不参与小程序契约，导出产物未改动）；`margin-comments` 无需改代码（其尾斜杠剥离逻辑与新的键名契约完全对齐，`POST_URL` 拼接仍指向真实存在的地址）。
+  - 定向测试：`normalizePagePath` 11 组输入（含 `/`、`/posts/2`、多尾斜杠、`/og.png`、`/rss.xml`）全部通过；构建产物内联模块确认 `replaceState` 位于 giscus 注入之前；`dist/comment-titles.json` 83 个键全部无尾斜杠，7 个真实 Discussion 标题（两种形态）按 `margin-comments` 的剥离逻辑全部命中；83 篇文章 canonical 全部带尾斜杠且可回查标题。
+  - `pnpm run lint`、`pnpm run build` 均退出 `0`；构建生成 175 页，Pagefind 索引 84 页。
+  - 遗留人工操作（需博主在 GitHub 上手动改 Discussion 标题，改完评论内容与链接都保留）：把 `posts/iy5v650a`、`posts/k9x2m7p4`、`posts/r4aca87s`、`friends` 四个旧标题补上结尾 `/`。未改名前这 4 个旧讨论不会在页面显示（不删除、不合并），改名后即恢复。
+  - 遗留人工验证：当前环境未做浏览器目测，真实 SPA 跳转后地址栏归一、Light/Dark 与移动端评论区表现需在可用浏览器中补做。
 
 ---
 
