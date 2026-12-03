@@ -197,6 +197,12 @@
 
     const handleKeydown = (e: KeyboardEvent) => {
       if (isTyping()) return;
+      if (document.querySelector("dialog.lightbox[open]")) return;
+      if (
+        document.querySelector("#search-modal")?.classList.contains("active")
+      ) {
+        return;
+      }
 
       // 复合键：g 系列待定时，第二键优先匹配跳转，避免同时触发单键功能
       if (goTimer !== undefined) {

@@ -224,10 +224,9 @@ import "@pagefind/default-ui/css/ui.css";
             );
             input?.focus();
           }
-        } else if (e.key === "Enter") {
-          if (currentIndex >= 0) {
-            activeElement.click();
-          }
+        } else if (e.key === "Enter" && currentIndex >= 0) {
+          // 结果本身就是链接，保留浏览器原生 Enter 激活，避免手动 click 双导航。
+          return;
         }
       },
       { signal }
@@ -309,7 +308,7 @@ import "@pagefind/default-ui/css/ui.css";
     document.addEventListener(
       "keydown",
       (e: KeyboardEvent) => {
-        if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
           e.preventDefault();
           if (modal.classList.contains("active")) {
             closeModal();
@@ -320,6 +319,11 @@ import "@pagefind/default-ui/css/ui.css";
       },
       { signal }
     );
+
+    document.addEventListener("astro:before-swap", closeModal, {
+      signal,
+      once: true,
+    });
 
     document.querySelectorAll("[data-search-trigger]").forEach(el => {
       el.addEventListener(

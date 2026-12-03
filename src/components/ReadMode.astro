@@ -192,12 +192,17 @@ const READ_MODE_SHORTCUT = "r";
       );
     };
 
-    // Don't let `r` / `Esc` fight with the search modal or shortcuts panel
+    // Don't let `r` / `Esc` fight with lightboxes, search, or the shortcuts panel
     const dialogOpen = () =>
-      document.querySelector("#search-modal")?.classList.contains("active") ||
-      document
-        .querySelector("[data-shortcuts-panel]")
-        ?.classList.contains("active");
+      Boolean(document.querySelector("dialog.lightbox[open]")) ||
+      Boolean(
+        document.querySelector("#search-modal")?.classList.contains("active")
+      ) ||
+      Boolean(
+        document
+          .querySelector("[data-shortcuts-panel]")
+          ?.classList.contains("active")
+      );
 
     const getFont = (): "sans" | "serif" =>
       localStorage.getItem("read-mode-font") === "serif" ? "serif" : "sans";

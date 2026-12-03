@@ -351,12 +351,17 @@ const TTS_SHORTCUT = "l";
       );
     };
 
-    // Don't let `l` fight with the search modal or shortcuts panel
+    // Don't let `l` fight with lightboxes, search, or the shortcuts panel
     const dialogOpen = () =>
-      document.querySelector("#search-modal")?.classList.contains("active") ||
-      document
-        .querySelector("[data-shortcuts-panel]")
-        ?.classList.contains("active");
+      Boolean(document.querySelector("dialog.lightbox[open]")) ||
+      Boolean(
+        document.querySelector("#search-modal")?.classList.contains("active")
+      ) ||
+      Boolean(
+        document
+          .querySelector("[data-shortcuts-panel]")
+          ?.classList.contains("active")
+      );
 
     const formatRate = (r: number) => r.toString().replace(/\.0+$/, "") + "×";
 
@@ -470,12 +475,22 @@ const TTS_SHORTCUT = "l";
     /* ================= Speech engine ================= */
 
     const speakAfterCancel = (fn: () => void) => {
+      if (signal.aborted) return;
       if (resumeTimer) window.clearTimeout(resumeTimer);
       resumeTimer = window.setTimeout(() => {
         resumeTimer = null;
-        fn();
+        if (!signal.aborted) fn();
       }, RESUME_DELAY_MS);
     };
+
+    signal.addEventListener(
+      "abort",
+      () => {
+        if (resumeTimer) window.clearTimeout(resumeTimer);
+        resumeTimer = null;
+      },
+      { once: true }
+    );
 
     const finish = () => {
       state = "idle";

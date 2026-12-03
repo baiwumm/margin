@@ -9,7 +9,7 @@
 
 ## 执行总进度
 
-- **P0 必须修复**：`10 / 12`
+- **P0 必须修复**：`11 / 12`
 - **P1 建议优化**：`0 / 11`
 - **P2 可选增强**：`0 / 6`
 
@@ -276,7 +276,7 @@
 
 ---
 
-### - [ ] P0-11｜修复跨浮层键盘快捷键冲突与大小写敏感问题
+### - [x] P0-11｜修复跨浮层键盘快捷键冲突与大小写敏感问题
 - **对应审计项**：`H8`、`L3（TextToSpeech 定时器）`
 - **涉及文件**：
   - `src/components/ReadMode.astro`
@@ -287,16 +287,23 @@
   - 4 处 Lightbox 键盘处理（如 P0-07 未顺手补全）
 - **改动方案**：
   1. `ReadMode`、`TextToSpeech`、`ShortcutsPanel` 全局 `keydown` 前置判断 `Boolean(document.querySelector("dialog.lightbox[open]"))`，`ShortcutsPanel` 同时判断 `#search-modal.active`。
-  2. Lightbox 消费按键后调用 `e.stopPropagation()`。
+  2. Lightbox 消费按键后调用 `e.stopImmediatePropagation()`（同一 `document` 监听器场景下比 `stopPropagation()` 更可靠）。
   3. `SearchModal:227-231` 修复 `Enter` 聚焦 `<a>` 时的双触发，并在 `astro:before-swap` 释放 `document.body.style.overflow`。
   4. `SearchModal:312` 与 `posts/[...page].astro:280` 改为 `e.key.toLowerCase() === "k"`。
   5. `TextToSpeech:472-478` 在 `signal` abort 时清理 `resumeTimer` 并守卫 `signal.aborted`。
 - **关联项目评估**：无影响。
 - **测试与验收标准**：
-  - [ ] 文章页打开图片灯箱时按 `r` / `l` / `t` / `?` / `g+h` / `Esc`，仅响应灯箱操作，不误触发阅读模式、朗读、主题切换或跳页。
-  - [ ] 搜索弹窗用方向键选中结果后按 `Enter` 仅导航一次；开启 Caps Lock 时 `Ctrl/Cmd + K` 正常打开搜索。
-  - [ ] `pnpm run lint && pnpm run build` 通过。
-- **完成记录**：_待执行_
+  - [x] 文章页打开图片灯箱时按 `r` / `l` / `t` / `?` / `g+h` / `Esc`，仅响应灯箱操作，不误触发阅读模式、朗读、主题切换或跳页（Node VM 模拟灯箱打开状态验证）。
+  - [x] 搜索弹窗用方向键选中结果后按 `Enter` 仅导航一次；开启 Caps Lock 时 `Ctrl/Cmd + K` 正常打开搜索（Node VM 验证不再手动 click 结果链接）。
+  - [x] `pnpm run lint && pnpm run build` 通过。
+- **完成记录**：
+  - 2026-12-03：阅读模式、朗读与快捷键面板增加灯箱/搜索避让；快捷键面板在搜索弹窗激活时不再处理单键。
+  - 四处灯箱对已识别按键执行 `preventDefault()` 与 `stopImmediatePropagation()`，避免同文档后续监听器误响应。
+  - 搜索弹窗保留结果链接原生 Enter 激活，移除手动 `click()` 双导航；`Ctrl/Cmd+K` 兼容 Caps Lock；路由切换前关闭弹窗并释放 body 滚动锁。
+  - TTS 恢复定时器在 signal abort 时清除，并在回调执行前再次检查 `signal.aborted`。
+  - Node VM 定向测试通过：灯箱打开时阅读/主题/面板快捷键不响应、搜索 Caps Lock 与滚动锁清理、Enter 不手动双触发、TTS resume 定时器 abort 后清除。
+  - Prettier、`pnpm run lint`、`pnpm run build` 与 `git diff --check` 均退出 `0`；构建生成 175 页，Pagefind 索引 84 页。
+  - 遗留人工验证：当前环境无浏览器自动化工具，真实灯箱键盘焦点、搜索导航次数与移动端浮层目测需在可用浏览器中补做。
 
 ---
 

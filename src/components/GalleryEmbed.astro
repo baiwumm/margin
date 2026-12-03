@@ -419,13 +419,31 @@ import Lightbox from "@/components/Lightbox.astro";
           "keydown",
           e => {
             if (!dialog.open) return;
-            if (e.key === "Escape") close();
-            if (e.key === "ArrowLeft") open(current - 1);
-            if (e.key === "ArrowRight") open(current + 1);
-            if (e.key === "+" || e.key === "=") lbGestures?.zoomBy(1.25);
-            if (e.key === "-" || e.key === "_") lbGestures?.zoomBy(1 / 1.25);
-            if (e.key === "0") lbGestures?.resetTransform();
-            if (e.key.toLowerCase() === "r") lbGestures?.rotate();
+            const key = e.key.toLowerCase();
+            if (
+              ![
+                "escape",
+                "arrowleft",
+                "arrowright",
+                "+",
+                "=",
+                "-",
+                "_",
+                "0",
+                "r",
+              ].includes(key)
+            ) {
+              return;
+            }
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            if (key === "escape") close();
+            if (key === "arrowleft") open(current - 1);
+            if (key === "arrowright") open(current + 1);
+            if (key === "+" || key === "=") lbGestures?.zoomBy(1.25);
+            if (key === "-" || key === "_") lbGestures?.zoomBy(1 / 1.25);
+            if (key === "0") lbGestures?.resetTransform();
+            if (key === "r") lbGestures?.rotate();
           },
           { signal }
         );

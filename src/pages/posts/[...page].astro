@@ -277,7 +277,7 @@ const nextURL = page.url.next
 
       // Intercept Global Cmd+K / Ctrl+K to focus inline search instead of Modal
       const handleCmdK = (e: KeyboardEvent) => {
-        if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
           e.preventDefault();
           e.stopPropagation();
           if (input) {
