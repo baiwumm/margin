@@ -13,7 +13,7 @@ name: Release
 # 设计取舍：
 #   · 版本真源是根 package.json（release-it bump），tag 由它生成，天然不存在
 #     「tag 与 package.json 版本不一致」问题，因此无需 tag 校验步骤；
-#   · tag 自 v1.6.0 起带 v 前缀（.release-it.json 的 git.tagName 显式锁定）；
+#   · tag 名带 v 前缀（.release-it.json 的 git.tagName 显式锁定）；
 #   · 发布说明不再人工编辑：按 Conventional Commits 自动分组（见 .release-it.json），
 #     提交信息中文优先即可得到中文小节；
 #   · 发版提交推上 main 后，EdgeOne Makers 跟随 Git 仓库自动构建部署；

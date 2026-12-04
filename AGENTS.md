@@ -40,14 +40,14 @@ Margin（原 Devosfera）：基于 AstroPaper 深度二次开发的个人博客�
 | [docs/content.md](docs/content.md) | 内容系统、创作规范、文章 Metadata 规则、成文后去 AI 味 | 创建或修改文章 / 画廊、生成 title / description / tags、文章成文后 |
 | [docs/ui-guidelines.md](docs/ui-guidelines.md) | 组件、样式、性能、代码规范 | 改 UI、写组件或客户端脚本前 |
 | [docs/release.md](docs/release.md) | 提交规则、AI trailer、推送纪律、一键发版（`RELEASE_TOKEN` 前置条件 / 四段预检 / 发版后核对 / 本地应急） | 提交代码、执行发版前 |
-| [docs/pitfalls.md](docs/pitfalls.md) | 已知陷阱、隐式约定与历史决策 | **任何修改前扫一遍**，避免重复踩坑 |
+| [docs/pitfalls.md](docs/pitfalls.md) | 已知陷阱与隐式约定 | **任何修改前扫一遍**，避免重复踩坑 |
 | [docs/galleries.md](docs/galleries.md) | 画廊功能完整技术文档 | 深入定制或排查画廊功能时 |
 
 # 核心红线速览
 
 以下规则违反代价最高，始终生效（细节见对应专题文档）：
 
-- 全站只用中文：内容、元信息、日期一律中文；提交信息也是中文优先。**例外（2026-10-20 拍板，特意设计）**：导航等界面术语保留英文（Posts / About / Projects / Friends / Archives / Galleries / Moments / Search），属双语视觉语言，勿将其「中文化」；新增界面文案仍优先中文（→ docs/content.md、docs/release.md）。
+- 全站只用中文：内容、元信息、日期一律中文；提交信息也是中文优先。**例外**：导航等界面术语保留英文（Posts / About / Projects / Friends / Archives / Galleries / Moments / Search），属双语视觉语言，勿将其「中文化」；新增界面文案仍优先中文（→ docs/content.md、docs/release.md）。
 - 不硬编码个人数据：社交链接、编辑 URL 一律走 `PUBLIC_*` 环境变量（→ docs/content.md）。
 - 新增依赖前先按修改原则 6 征得同意；不引入 React / Vue 等框架组件、不引入新 UI / 图标库，全部组件保持 Astro Component（→ docs/development.md、docs/ui-guidelines.md）。
 - 调试用的 `console.log` 交付前删除干净（ESLint `no-console` 为 error）（→ docs/ui-guidelines.md）。

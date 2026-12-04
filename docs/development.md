@@ -25,13 +25,13 @@
 - 页面全部在 `src/pages` 静态生成：文章 `/posts/<slug>/`、画廊 `/galleries/<slug>/`、标签 `/tags/<tag>/`、分页 `/posts/2/`、友链 `/friends`、朋友圈 `/moments`、AI 用量 `/ai-usage` 等；端点另有 `rss.xml`、`robots.txt`、`og.png`、`version.json`、`comment-titles.json` 与 `api/`。
 - 内容与代码分离：文章/画廊在 `src/data`，schema 在 `src/content.config.ts`，路由不感知具体内容文件。
 - 工具函数集中在 `src/utils`（排序 / 过滤 / slug / 路径 / OG / 阅读时间 / 音频 store）。
-- 客户端脚本默认写在 Astro 组件 `<script>` 内，统一模式：`astro:page-load` 初始化 + `AbortController` 清理 + 防重复绑定（View Transitions 兼容）。**已知例外**：`src/pages/galleries/[gallery].astro`、`src/components/GalleryEmbed.astro`、`PostLightbox`、`MomentLightbox`、`Header.astro` 与 `src/scripts/theme.ts` 挂在 `astro:after-swap` 上（前两者是历史决策，其余为需要在新 DOM 上重算状态的场景），见 `docs/pitfalls.md`。
+- 客户端脚本默认写在 Astro 组件 `<script>` 内，统一模式：`astro:page-load` 初始化 + `AbortController` 清理 + 防重复绑定（View Transitions 兼容）。**已知例外**：`src/pages/galleries/[gallery].astro`、`src/components/GalleryEmbed.astro`、`PostLightbox`、`MomentLightbox`、`Header.astro` 与 `src/scripts/theme.ts` 挂在 `astro:after-swap` 上（画廊灯箱沿用该事件，其余需在新 DOM 上重算状态），见 `docs/pitfalls.md`。
 - 全局配置在 `src/config.ts` 的 `SITE`（含所有功能开关）；社交链接与「编辑本文」URL 来自环境变量 `PUBLIC_*`，禁止硬编码。
 - 搜索链路：`pnpm build` 时 `pagefind --site dist` → 拷贝到 `public/pagefind` → 浏览器端 PagefindUI 消费。
 - 灯箱：`src/components/Lightbox.astro` 是四处（文章正文 / 瞬间 / 画廊详情 / 画廊内嵌）共用的 dialog 外壳与样式，元素 id 统一为 `<id>-{counter,img,stage,caption,zoom-in,zoom-out,reset,rotate,close,prev,next}`，画廊内嵌另用 `data-lb-*` 区分同页多实例；开合、换图、键盘与滚动锁仍在各调用方的脚本里，新增灯箱不要再复制一份 dialog。
 - 图片变体档位：`astro.config.ts` 的 `image.breakpoints = [640, 800, 1200, 1600]` 决定正文内联图的 srcset（卡片 / 画廊 / 瞬间各自用 `widths` 指定）。导出层 `src/utils/export/images.ts` 的 `TIERS` 必须 ⊆ 这些档位，否则每张图会多出一批变体；新增档位时两侧同步改。
 - 排序口径：站点列表（`getSortedPosts`）按 `modDatetime ?? pubDatetime` 降序（最近更新优先）；导出层按 `pubDatetime` 降序，这是 api-contract D40 给小程序的列表契约。文章页「上一篇 / 下一篇」沿用站点顺序，因此相邻关系可能与小程序不一致——改任一侧都要按「关联项目」规则先评估。
-- 构建后资源整理：`scripts/prune-assets.mjs` 先把 `dist/_astro` 中字节完全相同的图片变体合并成一份并改写 dist 内的引用，再删除仍然没有任何引用的图片（eager glob 为取宽高而落盘的原图等）。2026-11-17 实测两段合计回收约 114MB，产物 358MB → 194MB；只碰「字节相同」与「无引用」的文件，若发现引用了不存在的图片会直接报错退出。
+- 构建后资源整理：`scripts/prune-assets.mjs` 先把 `dist/_astro` 中字节完全相同的图片变体合并成一份并改写 dist 内的引用，再删除仍然没有任何引用的图片（eager glob 为取宽高而落盘的原图等）。两段合计可回收约 114MB（产物 358MB → 194MB）；只碰「字节相同」与「无引用」的文件，若发现引用了不存在的图片会直接报错退出。
 
 # 关联项目（Ecosystem）
 
@@ -75,7 +75,7 @@ edgeone.json           # EdgeOne Makers 项目配置（输出目录、边缘规�
 - 托管：EdgeOne Makers（Git 仓库集成，push 自动构建部署）；构建产物 `dist/`，纯静态无服务端渲染。
 - `edgeone.json` 放在**项目根目录**（不是 `public/`），JSON 不支持注释，规则动机在此记录：
   - `/giscus/*` → `Access-Control-Allow-Origin: *`：giscus 自定义主题 CSS 需被 giscus.com 跨域加载。**这条必须显式配**——Makers 不读旧的 `public/_headers`，缺这个头评论主题会直接失效。
-  - `/_astro/*` 的长缓存**不用自己写**：Makers 对内容哈希资源默认给 `Cache-Control: public,max-age=31536000,immutable`（2026-11-02 线上核对）。HTML / JSON 则维持 `public,max-age=0,must-revalidate` + ETag，符合 api-contract §7，不要给它们加长缓存。
+  - `/_astro/*` 的长缓存**不用自己写**：Makers 对内容哈希资源默认给 `Cache-Control: public,max-age=31536000,immutable`。HTML / JSON 则维持 `public,max-age=0,must-revalidate` + ETag，符合 api-contract §7，不要给它们加长缓存。
 - 规范域名是 **www**：`SITE.website = https://www.baiwumm.com/`，canonical / sitemap / RSS / 动态 OG 全部由它生成。裸域 `baiwumm.com` 只做 301 入口，不承载内容 URL。
 - 裸域重定向：`redirects` 用 `$host` → `$wwwhost`（301，仅对自定义域名生效）。生效前提是 Makers 域名管理里 `baiwumm.com` 与 `www.baiwumm.com` **都**已添加并配好证书。
 - 导出层的 D19「裸域改写为 www」（`export/builders.ts` 的 `finalizeData` + `base.ts` 的 `assertUrls` 断言）继续保留，作为历史正文里手写裸链的兜底。
