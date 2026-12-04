@@ -12,6 +12,11 @@
 - 提交信息会被 release-it 按 Conventional Commits 自动分组进 CHANGELOG 与 GitHub Release（分组标题见 `.release-it.json`），请认真填写，发版不再人工撰写发布说明。
 - **AI 参与的提交还必须遵守根 [AGENTS.md](../AGENTS.md) 的「提交规范」**：按 `ai-commit-trailer` skill 添加 `Co-authored-by` 与 `Assisted-by` trailer，并用 `normalize.mjs check` 自检；纯人工改动不加。
 
+## 推送纪律
+
+- **`git push` 必须等用户指令**：仓库接 EdgeOne Makers 自动部署，每次推 main 都会消耗一次部署额度；AI 协作时本地可以自由 commit，但不要在无指令的情况下推送，也不要为“验证一下”而排空提交或试发版。
+- 需要验证发版流程时，先说明会产生什么（新 tag / Release / 一次部署），等用户确认再执行。
+
 # 发版流程（全自动）
 
 - 发版操作：在 main 分支上触发 Release workflow，二选一：

@@ -744,4 +744,5 @@
    - 实测验证（2026-12-04，`tmp-token-probe.yml` 临时工作流，验证后已删除）：同一套凭证配置下 `git push origin HEAD:main` **成功**（run `47248141327`，空提交 `84ffd37` 已上 main），证明 PAT 绕过 ruleset 有效；该探针提交用 `probe:` 前缀，不在 `.release-it.json` 的类型清单内，不会进 CHANGELOG。
    - 令牌有效期：**No expiration（永不过期）**，无需轮换。代价是泄露即长期有效，缓解措施：① 仅授权本仓 `baiwumm/margin` 的 `Contents: Read and write` + 必需 `Metadata: Read-only`，未授予 `Workflows` / `Administration`，无法借道改 workflow 反推更高权限；② 令牌只存在于仓库 secret `RELEASE_TOKEN`，不写入任何文件或 remote URL（用 `extraheader` 注入，不拼进 URL）。若怀疑泄露：Settings → Developer settings → Personal access tokens → 撤销后重新生成并更新 secret；撤销后发版会命中 `Check release token` 守卫或以 401 失败并自动回滚，不会留下半成品 tag/Release。
    - 残留：`release.yml` 自身尚未 dispatch 实跑（dispatch 即等于发一次版），首次真发版时需确认 4 个阶段（预检 / push / tag / Release）与线上 buildId。
+   - **下次发版默认动作**：`gh workflow run release.yml -f bump=minor`（有 breaking 才用 `major`），跑完用 `gh run watch <id>` 盯四个阶段并复核线上 `manifest.json` 的 `buildId` 前缀等于发版提交。
 4. **P2-05**：GIF→mp4 迁移需要先扩 `::video` 的 `loop/muted/autoplay` 并同步 `margin-app` 视频块契约，若要推进须单独立项评估小程序端播放兼容。
