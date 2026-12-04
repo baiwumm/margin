@@ -17,8 +17,17 @@ name: Release
 #   · 发布说明不再人工编辑：按 Conventional Commits 自动分组（见 .release-it.json），
 #     提交信息中文优先即可得到中文小节；
 #   · 发版提交推上 main 后，EdgeOne Makers 跟随 Git 仓库自动构建部署；
-#   · 由 GITHUB_TOKEN 推送的提交与 tag 不会连带触发其他 workflow；
+#   · 发版推送使用 RELEASE_TOKEN（见下方说明），而不是 GITHUB_TOKEN；
 #   · 权限仅 contents: write，最小化授权。
+#
+# 为什么不用 GITHUB_TOKEN 推送：ruleset「main protection」要求 Lint & Build + check
+# 两个必需检查，绕过名单只有 Repository admin；GITHUB_TOKEN 的身份是 github-actions
+# 集成而不是 admin，直推 main 会被 GH013 拒绝。而个人仓库的 ruleset 不允许把 GitHub
+# Actions 集成加进 bypass_actors（API 回 422：Actor GitHub Actions integration must
+# be part of the ruleset source or owner organization），所以只能改用属于 admin 的
+# 令牌：在仓库 Secrets 里配置 RELEASE_TOKEN（fine-grained PAT，仅本仓 Contents:
+# Read and write，建议 90 天过期），其身份在绕过名单内，既保留 main 保护又不放行 bot。
+# 未配置 RELEASE_TOKEN 时工作流会在 Release 前以清晰错误中止，不会产生半成品发布。
 #
 # 本地仍可 `pnpm release`（需本地 GITHUB_TOKEN），与 CI 共用 .release-it.json，行为一致。
 
@@ -70,8 +79,31 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Format
+        run: pnpm format:check
+
+      - name: Test
+        run: pnpm test
+
       - name: Build
         run: pnpm build
+
+      - name: Dist contract
+        run: pnpm test:dist
+
+      - name: Restore AI usage snapshot
+        # 构建期会回源重写 src/data/ai-usage.json，而 release-it 默认
+        # requireCleanWorkingDir，工作区一脏就中止；这里还原成仓库已提交的版本。
+        run: git checkout -- src/data/ai-usage.json
+
+      - name: Check release token
+        env:
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          if [ -z "$RELEASE_TOKEN" ]; then
+            echo "::error::缺少 RELEASE_TOKEN。请在仓库 Settings → Secrets and variables → Actions 新增 RELEASE_TOKEN（fine-grained PAT，仅本仓 Contents: Read and write），否则 release-it 推送会被 main ruleset 拒绝（GH013）。"
+            exit 1
+          fi
 
       - name: Configure git author
         run: |
@@ -80,7 +112,7 @@ jobs:
 
       - name: Release
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
           BUMP: ${{ inputs.bump }}
           CUSTOM_VERSION: ${{ inputs.version }}
         run: |
