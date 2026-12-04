@@ -55,3 +55,4 @@ Margin（原 Devosfera）：基于 AstroPaper 深度二次开发的个人博客�
 - 创作内容时 AI 负责生成 title / description / tags、按规范命名文章与图片文件，且新增 / 替换图片必须先压缩（`pnpm images`；pre-commit 自动执行、CI 兜底）（→ docs/content.md）。
 - 搜索索引只在 build 后存在：改动正文结构或 Pagefind 标记后必须跑 `pnpm run build` 验证（→ docs/pitfalls.md）。
 - 涉及样式 / 交互的改动，人工验证 light / dark 双主题与移动端表现（→ docs/ui-guidelines.md）。
+- **`git push` 必须先得到用户明确指令**：仓库接 EdgeOne Makers 自动部署，每次推 main 都消耗一次部署额度。本地 commit 可自由做，但不得自行推送、也不得为「验证一下」排空提交或试发版（→ docs/release.md 推送纪律）。
