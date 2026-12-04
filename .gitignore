@@ -36,3 +36,6 @@ public/pagefind
 .vercel
 .env.*
 !.env.example
+
+# 本地临时验收 / 报表页面（tools 生成，不入库）
+artifacts/

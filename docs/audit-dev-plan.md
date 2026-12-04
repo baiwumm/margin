@@ -12,7 +12,7 @@
 - **P0 必须修复**：`12 / 12`
 - **P1 建议优化**：`11 / 11`
 - **P2 可选增强**：`5 / 6`（P2-05 已评估、按用户决定不实施，不计完成）
-- **整体状态**：P0 / P1 全部完成，P2 仅剩 P2-05（已评估、不实施），计划已收尾；剩余事项只有上线动作与人工浏览器验证（见文末「遗留事项」）
+- **整体状态**：P0 / P1 全部完成，P2 仅剩 P2-05（已评估、不实施），计划已收尾；上线与人工浏览器验收已办结，剩余仅 `release.yml` 与仓库 ruleset 的冲突待处理（见文末「遗留事项」）
 
 ### 通用验收基线（每项完成前必跑）
 1. `pnpm run lint` 退出码 `0`
@@ -736,12 +736,7 @@
 
 ## 遗留事项（非代码任务）
 
-1. **上线**：`margin` 本地 34 个 commit 尚未推送、`margin-app` 2 个文档 commit 尚未推送；最新 tag 仍是 `v1.7.0`。需要推送后手动触发 `release.yml`（本次内容含新功能，建议 `minor`）发版。
-2. **人工浏览器验证**（现有验证只覆盖逻辑分支，均为静态 / Node VM 核对）：
-   - Light / Dark × 5 强调色下精选与画廊徽章的对比度（P0-10、P1-02）。
-   - 移动端视口、黑胶封面色块比例与分享按钮布局（P1-02、P1-07）。
-   - View Transitions 下灯箱 / 评论 / 搜索的真实点击、滚动恢复与 hash 定位（P0-06、P0-07、P0-08、P1-06）。
-   - 真机双指缩放、旋转手感与键盘焦点陷阱（P0-07、P1-02、P1-07）。
-   - 禁用 Cookie / 本地存储后的页面表现与 `window.theme` 控制台 API（P1-03）。
-   - DevTools Performance / Layers 确认隐藏态无持续重绘（P1-02）。
-3. **P2-05**：GIF→mp4 迁移需要先扩 `::video` 的 `loop/muted/autoplay` 并同步 `margin-app` 视频块契约，若要推进须单独立项评估小程序端播放兼容。
+1. **上线（已办结）**：`margin` 34 个 commit 与 `margin-app` 2 个文档 commit 已推送。`release.yml` 首次触发在 Release 步骤被仓库 ruleset 拒绝（`GH013`：`main protection` 要求 `Lint & Build` + `check`，绕过名单只有 Repository admin，而 release-it 用的是 `GITHUB_TOKEN`，即 github-actions bot），`release-it` 已自动回滚，无 tag / 版本残留。改为本地发版（`pnpm exec release-it minor --ci`，发版前先跑 `format:check` / `lint` / `test` / `build` / `test:dist` 全绿）：`29f2454 chore(release): 版本号升至 v1.8.0`、tag `v1.8.0`、GitHub Release 已发布，EdgeOne 已部署（线上 `manifest.json` 的 `buildId` 前缀为 `29f2454`）。
+2. **人工浏览器验收（已办结）**：10 项清单逐条实测通过，无问题——四处灯箱（含「解码中按 Esc 能关掉」回归）、音频单例跨页与遇视频让位、搜索二次查询与 Enter 单次导航、390px 移动端、双主题 × 5 强调色徽章对比度、Moments 瀑布流顺序与视频不中断、禁用存储降级、评论端到端只建一条带尾斜杠 Discussion、DevTools 空闲重绘与焦点环、返回滚动恢复与 `j/k/Enter`。清单页为本地工作产物（`artifacts/qa/margin-v180-acceptance.html`，已 gitignore，不入库）。线上只读巡检同时复核：96 个 API 资源全 200、259 个下发图片全为 `webp`、83 篇导出 JSON 无 `$1` 与裸域、3 个画廊封面与自定义 OG 均 200、评论仓 10 个 Discussion 标题均为带尾斜杠形态。
+3. **`release.yml` 与 ruleset 冲突（待修）**：ruleset 建于 2026-11-19，晚于 workflow 编写，导致「一键发版」目前不可用。两条修法二选一——给 ruleset 的 `bypass_actors` 加上 GitHub Actions 集成（App id `15368`），或把发版改为走 PR 合并；前者改动最小、保留 CI 预检流程。在修复前，发版继续走本地 `pnpm exec release-it <patch|minor|major> --ci`（本地 SSH 身份在绕过名单内）。
+4. **P2-05**：GIF→mp4 迁移需要先扩 `::video` 的 `loop/muted/autoplay` 并同步 `margin-app` 视频块契约，若要推进须单独立项评估小程序端播放兼容。
