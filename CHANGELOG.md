@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.9.0](https://github.com/baiwumm/margin/compare/v1.8.0...v1.9.0) (2026-12-04)
+
+### 🎫 Chores | 其他更新
+
+* **deps:** 升级 npm minor/patch 组依赖 ([791eda9](https://github.com/baiwumm/margin/commit/791eda97bef74bea1e8f7044751b739d61f0e984))
+* **deps:** 升级 prettier-plugin-astro 到 1.1.2 并适配新排版 ([1a7ad1a](https://github.com/baiwumm/margin/commit/1a7ad1a275dce01b864337f7d361f32b052cada8))
+* **deps:** 升级 release-it 到 21.1.3 ([17d2086](https://github.com/baiwumm/margin/commit/17d2086e0a174137ff2d4ff5092e39bbc9ea81a5))
+
+### 📝 Documentation | 文档
+
+* **agents:** 推送纪律升级为核心红线 ([4a0724f](https://github.com/baiwumm/margin/commit/4a0724fcc9367a70fe84f47c6b7159e57bbe0b29))
+* **plan:** 收口上线与人工验收结论，artifacts/ 加入忽略 ([6d7ac9d](https://github.com/baiwumm/margin/commit/6d7ac9debc2fe66db0e24d3c8170b60d55bf3247))
+* **plan:** 记录 RELEASE_TOKEN 永不过期及其撤回路径 ([86245a4](https://github.com/baiwumm/margin/commit/86245a49124f357c5e8a1fa23a9915599eb4898a))
+* **plan:** 记录 RELEASE_TOKEN 绕过 ruleset 的实测结论 ([3ee7384](https://github.com/baiwumm/margin/commit/3ee73842145c6b16c4bd84e311657017648abb00))
+* **release:** 补全发版前置条件与发版后核对，本地应急流程写清楚 ([38c7b19](https://github.com/baiwumm/margin/commit/38c7b19d16cc27dbb78fed801686b74463573286))
+* **release:** 记录推送纪律与下次发版的默认动作 ([5c564dc](https://github.com/baiwumm/margin/commit/5c564dc9e9fe70e38497020f788e81648989762b))
+* **security:** 新增 SECURITY.md 安全策略 ([9b6e1f9](https://github.com/baiwumm/margin/commit/9b6e1f95c5c47b81eb9a2f9917ac74e8cc79c1e1))
+* 清理文档里的日期历史叙述，只保留现状说明 ([203045d](https://github.com/baiwumm/margin/commit/203045de3963c031746ba479f99e532c65b4eedb))
+
+### 🔧 Continuous Integration | CI 配置
+
+* **release:** 一键发版改走 RELEASE_TOKEN 并补齐发版预检 ([f49e234](https://github.com/baiwumm/margin/commit/f49e23431a61113eb1b760c229c2e89cc4739b42))
+* **release:** 删除临时令牌探针工作流 ([1ded0b5](https://github.com/baiwumm/margin/commit/1ded0b5242108feb04692bf5174fc939a5ed7df0))
+* **release:** 推送凭证改用 RELEASE_TOKEN，并加临时探针验证 ([bae20be](https://github.com/baiwumm/margin/commit/bae20bec86fa305f2c9e0821df2ced0c5c5f0481))
+
 ## [1.8.0](https://github.com/baiwumm/margin/compare/v1.7.0...v1.8.0) (2026-12-03)
 
 ### ✨ Features | 新功能
