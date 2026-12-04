@@ -30,16 +30,11 @@ const { noMarginTop = false, class: className, ...attrs } = Astro.props;
   {...attrs}
 >
   <!-- Top gradient border -->
-  <div
-    class="h-px w-full bg-linear-to-r from-transparent via-border/40 to-transparent"
-  >
-  </div>
+  <div class="h-px w-full bg-linear-to-r from-transparent via-border/40 to-transparent"></div>
 
   <div class="app-layout py-8 sm:py-10">
     <!-- Main footer grid -->
-    <div
-      class="flex flex-col items-center gap-6 sm:flex-row sm:items-start sm:justify-between"
-    >
+    <div class="flex flex-col items-center gap-6 sm:flex-row sm:items-start sm:justify-between">
       <!-- Brand column -->
       <div class="flex flex-col items-center gap-3 sm:items-start">
         <a
@@ -47,17 +42,11 @@ const { noMarginTop = false, class: className, ...attrs } = Astro.props;
           aria-label={`Go to home of ${SITE.title}`}
           class="group footer-home-link relative flex items-center gap-2 rounded-md text-lg font-bold tracking-tight"
         >
-          <Mark
-            class="footer-logo h-7 w-7 shrink-0 opacity-80 transition-all duration-300 group-hover:scale-105 group-hover:opacity-100"
-          />
-          <Logo
-            class="footer-logo h-5 w-auto opacity-80 transition-all duration-300 group-hover:scale-105 group-hover:opacity-100"
-          />
+          <Mark class="footer-logo h-7 w-7 shrink-0 opacity-80 transition-all duration-300 group-hover:scale-105 group-hover:opacity-100" />
+          <Logo class="footer-logo h-5 w-auto opacity-80 transition-all duration-300 group-hover:scale-105 group-hover:opacity-100" />
           <span class="sr-only">{SITE.title}</span>
         </a>
-        <p
-          class="max-w-xs text-center font-app text-[11px] leading-relaxed tracking-wide text-foreground/55 sm:text-start"
-        >
+        <p class="max-w-xs text-center font-app text-[11px] leading-relaxed tracking-wide text-foreground/55 sm:text-start">
           {SITE.desc}
         </p>
       </div>
@@ -75,23 +64,21 @@ const { noMarginTop = false, class: className, ...attrs } = Astro.props;
         </p>
         <div class="flex items-center gap-2">
           <ul class="flex items-center gap-2" role="list">
-            {
-              socialLinks.map(social => (
-                <li>
-                  <LinkButton
-                    href={social.href}
-                    target={social.opensNewTab ? "_blank" : undefined}
-                    rel={social.opensNewTab ? "noopener noreferrer" : undefined}
-                    aria-label={social.linkTitle}
-                    class="footer-social-btn group relative flex size-8 items-center justify-center rounded-lg border border-border/20 bg-muted/20 transition-all duration-300 hover:-translate-y-1 hover:border-accent/40 hover:bg-accent/10 focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none"
-                    title={social.linkTitle}
-                  >
-                    <social.icon class="size-4 fill-transparent stroke-foreground/60 stroke-[1.5px] transition-all duration-300 group-hover:stroke-accent" />
-                    <span class="sr-only">{social.linkTitle}</span>
-                  </LinkButton>
-                </li>
-              ))
-            }
+            {socialLinks.map(social => (
+              <li>
+                <LinkButton
+                  href={social.href}
+                  target={social.opensNewTab ? "_blank" : undefined}
+                  rel={social.opensNewTab ? "noopener noreferrer" : undefined}
+                  aria-label={social.linkTitle}
+                  class="footer-social-btn group relative flex size-8 items-center justify-center rounded-lg border border-border/20 bg-muted/20 transition-all duration-300 hover:-translate-y-1 hover:border-accent/40 hover:bg-accent/10 focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:outline-none"
+                  title={social.linkTitle}
+                >
+                  <social.icon class="size-4 fill-transparent stroke-foreground/60 stroke-[1.5px] transition-all duration-300 group-hover:stroke-accent" />
+                  <span class="sr-only">{social.linkTitle}</span>
+                </LinkButton>
+              </li>
+            ))}
           </ul>
           <LinkButton
             href="/disclaimer"
@@ -112,7 +99,9 @@ const { noMarginTop = false, class: className, ...attrs } = Astro.props;
             class="footer-shortcuts-btn"
             aria-label="打开快捷键说明"
           >
-            <span class="footer-shortcuts-q" aria-hidden="true">?</span>
+            <span class="footer-shortcuts-q" aria-hidden="true">
+              ?
+            </span>
             Shortcuts
           </button>
         </div>
@@ -121,77 +110,68 @@ const { noMarginTop = false, class: className, ...attrs } = Astro.props;
 
     <!-- Bottom bar -->
     <div class="mt-8 flex items-center gap-3" aria-hidden="true">
-      <div
-        class="h-px flex-1 bg-linear-to-r from-transparent via-border/25 to-transparent"
-      >
-      </div>
+      <div class="h-px flex-1 bg-linear-to-r from-transparent via-border/25 to-transparent"></div>
     </div>
 
-    <div
-      class="mt-4 flex flex-col items-center justify-between gap-2 sm:flex-row"
-    >
+    <div class="mt-4 flex flex-col items-center justify-between gap-2 sm:flex-row">
       <p class="font-app text-[11px] tracking-wide text-foreground/50">
         &copy; {currentYear}{" "}
-        {
-          githubHref ? (
-            <a
-              href={githubHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="transition-colors duration-200 hover:text-accent"
-            >
-              {SITE.author}
-            </a>
-          ) : (
-            SITE.author
-          )
-        }
+        {githubHref ? (
+          <a
+            href={githubHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="transition-colors duration-200 hover:text-accent"
+          >
+            {SITE.author}
+          </a>
+        ) : (
+          SITE.author
+        )}
         . All rights reserved.
       </p>
-      {
-        (SITE.beian.icp || SITE.beian.police) && (
-          <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-            {SITE.beian.icp && (
-              <a
-                href="https://beian.miit.gov.cn/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 font-app text-[11px] tracking-wide text-foreground/45 transition-colors duration-200 hover:text-accent"
-              >
-                <img
-                  src="/icp.png"
-                  alt=""
-                  width={14}
-                  height={14}
-                  loading="lazy"
-                  class="size-3.5 shrink-0"
-                  aria-hidden="true"
-                />
-                {SITE.beian.icp}
-              </a>
-            )}
-            {SITE.beian.police && policeCode && (
-              <a
-                href={`https://beian.mps.gov.cn/#/query/webSearch?code=${policeCode}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 font-app text-[11px] tracking-wide text-foreground/45 transition-colors duration-200 hover:text-accent"
-              >
-                <img
-                  src="/gongan.png"
-                  alt=""
-                  width={14}
-                  height={14}
-                  loading="lazy"
-                  class="size-3.5 shrink-0"
-                  aria-hidden="true"
-                />
-                {SITE.beian.police}
-              </a>
-            )}
-          </div>
-        )
-      }
+      {(SITE.beian.icp || SITE.beian.police) && (
+        <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+          {SITE.beian.icp && (
+            <a
+              href="https://beian.miit.gov.cn/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 font-app text-[11px] tracking-wide text-foreground/45 transition-colors duration-200 hover:text-accent"
+            >
+              <img
+                src="/icp.png"
+                alt=""
+                width={14}
+                height={14}
+                loading="lazy"
+                class="size-3.5 shrink-0"
+                aria-hidden="true"
+              />
+              {SITE.beian.icp}
+            </a>
+          )}
+          {SITE.beian.police && policeCode && (
+            <a
+              href={`https://beian.mps.gov.cn/#/query/webSearch?code=${policeCode}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 font-app text-[11px] tracking-wide text-foreground/45 transition-colors duration-200 hover:text-accent"
+            >
+              <img
+                src="/gongan.png"
+                alt=""
+                width={14}
+                height={14}
+                loading="lazy"
+                class="size-3.5 shrink-0"
+                aria-hidden="true"
+              />
+              {SITE.beian.police}
+            </a>
+          )}
+        </div>
+      )}
     </div>
   </div>
 </footer>

@@ -87,27 +87,25 @@ const summary = `近一年 AI 用量热力图：${activeDays} 天有记录，累
       {/* 月份标签：与下方网格同构（同宽星期列 + 每周等宽列） */}
       <div class="relative flex" style={`gap: ${GAP}px`}>
         <div class="shrink-0" style={`width: ${DAY_COL}px`}></div>
-        {
-          weeks.map((_, column) => {
-            const label = monthAtColumn.get(column);
-            const flushRight =
-              column === lastLabelColumn && column >= weeks.length - 2;
-            return (
-              <div class="min-w-0 flex-1">
-                {label && (
-                  <span
-                    class:list={[
-                      "block font-firacode text-[10px] leading-none whitespace-nowrap text-foreground/45",
-                      flushRight && "absolute top-0 right-0",
-                    ]}
-                  >
-                    {label}
-                  </span>
-                )}
-              </div>
-            );
-          })
-        }
+        {weeks.map((_, column) => {
+          const label = monthAtColumn.get(column);
+          const flushRight =
+            column === lastLabelColumn && column >= weeks.length - 2;
+          return (
+            <div class="min-w-0 flex-1">
+              {label && (
+                <span
+                  class:list={[
+                    "block font-firacode text-[10px] leading-none whitespace-nowrap text-foreground/45",
+                    flushRight && "absolute top-0 right-0",
+                  ]}
+                >
+                  {label}
+                </span>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       <div class="mt-1 flex" style={`gap: ${GAP}px`}>
@@ -117,38 +115,34 @@ const summary = `近一年 AI 用量热力图：${activeDays} 天有记录，累
           style={`width: ${DAY_COL}px; gap: ${GAP}px`}
           aria-hidden="true"
         >
-          {
-            Array.from({ length: 7 }, (_, row) => (
-              <span class="flex flex-1 items-center font-firacode text-[10px] leading-none text-foreground/45">
-                {row === 0 ? "一" : row === 2 ? "三" : row === 4 ? "五" : ""}
-              </span>
-            ))
-          }
+          {Array.from({ length: 7 }, (_, row) => (
+            <span class="flex flex-1 items-center font-firacode text-[10px] leading-none text-foreground/45">
+              {row === 0 ? "一" : row === 2 ? "三" : row === 4 ? "五" : ""}
+            </span>
+          ))}
         </div>
 
         {/* 用量格子：每列一周（周一 → 周日）、每行一天 */}
-        {
-          weeks.map(week => (
-            <div class="flex min-w-0 flex-1 flex-col" style={`gap: ${GAP}px`}>
-              {week.map(cell =>
-                cell ? (
-                  <span
-                    class:list={[
-                      "ai-cell block aspect-square w-full shrink-0",
-                      `ai-level-${Math.min(4, Math.max(0, cell[2]))}`,
-                    ]}
-                    data-ai-cell
-                    data-date={cell[0]}
-                    data-tokens={cell[1]}
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <span class="block aspect-square w-full shrink-0" />
-                )
-              )}
-            </div>
-          ))
-        }
+        {weeks.map(week => (
+          <div class="flex min-w-0 flex-1 flex-col" style={`gap: ${GAP}px`}>
+            {week.map(cell =>
+              cell ? (
+                <span
+                  class:list={[
+                    "ai-cell block aspect-square w-full shrink-0",
+                    `ai-level-${Math.min(4, Math.max(0, cell[2]))}`,
+                  ]}
+                  data-ai-cell
+                  data-date={cell[0]}
+                  data-tokens={cell[1]}
+                  aria-hidden="true"
+                />
+              ) : (
+                <span class="block aspect-square w-full shrink-0" />
+              )
+            )}
+          </div>
+        ))}
       </div>
     </div>
   </div>
@@ -158,14 +152,12 @@ const summary = `近一年 AI 用量热力图：${activeDays} 天有记录，累
     <span class="text-xs text-foreground/45">{activeDays} 天有记录</span>
     <div class="flex items-center">
       <span class="mr-1 text-[10px] text-foreground/50">少</span>
-      {
-        [0, 1, 2, 3, 4].map(level => (
-          <span
-            class={`ai-cell ai-level-${level} mx-[1.5px] size-[10px]`}
-            aria-hidden="true"
-          />
-        ))
-      }
+      {[0, 1, 2, 3, 4].map(level => (
+        <span
+          class={`ai-cell ai-level-${level} mx-[1.5px] size-[10px]`}
+          aria-hidden="true"
+        />
+      ))}
       <span class="ml-1 text-[10px] text-foreground/50">多</span>
     </div>
   </div>
@@ -176,8 +168,7 @@ const summary = `近一年 AI 用量热力图：${activeDays} 天有记录，累
     data-ai-tooltip
     role="tooltip"
     aria-hidden="true"
-  >
-  </div>
+  ></div>
 </div>
 
 <script>

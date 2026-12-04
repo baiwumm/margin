@@ -25,9 +25,7 @@ const shareBtnClass =
 ---
 
 <div class:list={["share-links flex shrink-0 flex-col gap-2", className]}>
-  <span
-    class="font-app text-[12px] tracking-wider text-foreground/70 uppercase select-none"
-  >
+  <span class="font-app text-[12px] tracking-wider text-foreground/70 uppercase select-none">
     分享
   </span>
   <div class="flex items-center gap-1">
@@ -39,37 +37,31 @@ const shareBtnClass =
       aria-label="复制文章链接"
       data-copy-url={shareUrl}
     >
-      <IconCopy
-        class="share-icon-copy size-4 fill-transparent stroke-current stroke-2"
-      />
-      <IconCheck
-        class="share-icon-copied hidden size-4 fill-transparent stroke-current stroke-2"
-      />
+      <IconCopy class="share-icon-copy size-4 fill-transparent stroke-current stroke-2" />
+      <IconCheck class="share-icon-copied hidden size-4 fill-transparent stroke-current stroke-2" />
     </button>
 
-    {
-      SHARE_LINKS.map(social => {
-        // mailto: 交给系统邮件客户端，不应新开标签页
-        const isMailto = social.href.startsWith("mailto:");
-        return (
-          <LinkButton
-            href={`${social.href}${encodedShareUrl}`}
-            target={isMailto ? undefined : "_blank"}
-            rel={isMailto ? undefined : "noopener noreferrer"}
-            class:list={["share-btn", shareBtnClass]}
-            title={social.linkTitle}
-          >
-            <social.icon
-              class:list={[
-                social.iconClass ??
-                  "size-4 fill-transparent stroke-current stroke-2",
-              ]}
-            />
-            <span class="sr-only">{social.linkTitle}</span>
-          </LinkButton>
-        );
-      })
-    }
+    {SHARE_LINKS.map(social => {
+      // mailto: 交给系统邮件客户端，不应新开标签页
+      const isMailto = social.href.startsWith("mailto:");
+      return (
+        <LinkButton
+          href={`${social.href}${encodedShareUrl}`}
+          target={isMailto ? undefined : "_blank"}
+          rel={isMailto ? undefined : "noopener noreferrer"}
+          class:list={["share-btn", shareBtnClass]}
+          title={social.linkTitle}
+        >
+          <social.icon
+            class:list={[
+              social.iconClass ??
+                "size-4 fill-transparent stroke-current stroke-2",
+            ]}
+          />
+          <span class="sr-only">{social.linkTitle}</span>
+        </LinkButton>
+      );
+    })}
   </div>
 </div>
 

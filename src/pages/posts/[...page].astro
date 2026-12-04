@@ -59,9 +59,7 @@ const nextURL = page.url.next
       <div class="aurora-mouse" data-posts-mouse></div>
       <div class="relative z-10">
         <!-- Terminal prompt badge -->
-        <div
-          class="mb-4 inline-flex items-center gap-2 rounded-full border border-border/40 bg-muted/20 px-3.5 py-1.5 font-firacode text-xs sm:text-sm"
-        >
+        <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-border/40 bg-muted/20 px-3.5 py-1.5 font-firacode text-xs sm:text-sm">
           <span class="text-accent">~</span>
           <span>/posts</span>
           <span class="opacity-40">$</span>
@@ -76,13 +74,11 @@ const nextURL = page.url.next
         </p>
         <div class="mt-4 flex flex-wrap items-center gap-2">
           <span class="hero-badge">{totalPosts} 篇文章</span>
-          {
-            page.lastPage > 1 && (
-              <span class="hero-badge">
-                第 {page.currentPage}/{page.lastPage} 页
-              </span>
-            )
-          }
+          {page.lastPage > 1 && (
+            <span class="hero-badge">
+              第 {page.currentPage}/{page.lastPage} 页
+            </span>
+          )}
         </div>
       </div>
     </div>
@@ -96,25 +92,23 @@ const nextURL = page.url.next
 
     <!-- Posts Grid -->
     <div data-default-posts-container class="w-full">
-      {
-        page.data.length === 0 ? (
-          <EmptyState
-            title="还没有文章"
-            description="稍后再来看看，这里会有新的文章。"
-            icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="9" y1="15" x2="15" y2="15" /></svg>'
-          />
-        ) : (
-          <ul class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 [&>li]:my-0">
-            {page.data.map((data: ContentEntry, index) => (
-              <Card
-                {...data}
-                loading={index < 3 ? "eager" : "lazy"}
-                fetchpriority={index < 3 ? "high" : "auto"}
-              />
-            ))}
-          </ul>
-        )
-      }
+      {page.data.length === 0 ? (
+        <EmptyState
+          title="还没有文章"
+          description="稍后再来看看，这里会有新的文章。"
+          icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="9" y1="15" x2="15" y2="15" /></svg>'
+        />
+      ) : (
+        <ul class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 [&>li]:my-0">
+          {page.data.map((data: ContentEntry, index) => (
+            <Card
+              {...data}
+              loading={index < 3 ? "eager" : "lazy"}
+              fetchpriority={index < 3 ? "high" : "auto"}
+            />
+          ))}
+        </ul>
+      )}
 
       <div data-pagination-wrapper class="[&>nav]:mb-0">
         <Pagination {page} />

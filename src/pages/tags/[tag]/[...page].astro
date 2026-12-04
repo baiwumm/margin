@@ -83,15 +83,13 @@ const isThinTag = page.total < 2;
       data-list-nav
       class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 [&>li]:my-0"
     >
-      {
-        page.data.map((data, index) => (
-          <Card
-            {...data}
-            loading={index < 3 ? "eager" : "lazy"}
-            fetchpriority={index < 3 ? "high" : "auto"}
-          />
-        ))
-      }
+      {page.data.map((data, index) => (
+        <Card
+          {...data}
+          loading={index < 3 ? "eager" : "lazy"}
+          fetchpriority={index < 3 ? "high" : "auto"}
+        />
+      ))}
     </ul>
 
     <Pagination {page} />

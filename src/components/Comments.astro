@@ -9,75 +9,71 @@ const missingConfig =
 const shouldRender = enabled && !missingConfig;
 ---
 
-{
-  shouldRender && (
-    <section id="comments" class="mt-12" aria-label="评论" data-pagefind-ignore>
-      <div class="relative overflow-hidden rounded-2xl border border-border/20 bg-muted/5 p-5 backdrop-blur-md sm:p-8">
-        {/* Aurora glow decorations */}
-        <div class="pointer-events-none absolute inset-0" aria-hidden="true">
-          <div class="absolute -top-24 -right-8 h-44 w-44 rounded-full bg-accent/10 blur-3xl" />
-          <div class="absolute -bottom-24 -left-8 h-44 w-44 rounded-full bg-accent/5 blur-3xl" />
-        </div>
-
-        <div class="relative">
-          <div class="mb-5 flex items-center gap-2">
-            <span class="h-1.5 w-1.5 rounded-full bg-accent/60 shadow-[0_0_8px_var(--color-accent)]" />
-            <h2 class="font-firacode text-[10px] tracking-widest text-accent/70 uppercase">
-              评论
-            </h2>
-            <div class="h-px flex-1 bg-linear-to-r from-accent/20 to-transparent" />
-          </div>
-
-          <div
-            id="giscus-container"
-            class="giscus"
-            data-repo={giscus.repo}
-            data-repo-id={giscus.repoId}
-            data-category={giscus.category}
-            data-category-id={giscus.categoryId}
-            data-mapping={giscus.mapping}
-            data-strict={giscus.strict}
-            data-reactions-enabled={giscus.reactionsEnabled}
-            data-emit-metadata={giscus.emitMetadata}
-            data-input-position={giscus.inputPosition}
-            data-lang={giscus.lang}
-          />
-        </div>
+{shouldRender && (
+  <section id="comments" class="mt-12" aria-label="评论" data-pagefind-ignore>
+    <div class="relative overflow-hidden rounded-2xl border border-border/20 bg-muted/5 p-5 backdrop-blur-md sm:p-8">
+      {/* Aurora glow decorations */}
+      <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div class="absolute -top-24 -right-8 h-44 w-44 rounded-full bg-accent/10 blur-3xl" />
+        <div class="absolute -bottom-24 -left-8 h-44 w-44 rounded-full bg-accent/5 blur-3xl" />
       </div>
-    </section>
-  )
-}
 
-{
-  enabled && missingConfig && (
-    <aside
-      class="mt-12 rounded-2xl border border-border/20 bg-muted/5 p-5 text-sm leading-relaxed text-foreground/60"
-      data-pagefind-ignore
-    >
-      评论功能已开启但配置不完整：请在
-      <code class="mx-1 rounded bg-muted/40 px-1.5 py-0.5 font-firacode text-xs">
-        .env
-      </code>
-      中配置
-      <code class="mx-1 rounded bg-muted/40 px-1.5 py-0.5 font-firacode text-xs">
-        PUBLIC_GISCUS_REPO
-      </code>
-      、
-      <code class="mx-1 rounded bg-muted/40 px-1.5 py-0.5 font-firacode text-xs">
-        PUBLIC_GISCUS_REPO_ID
-      </code>
-      、
-      <code class="mx-1 rounded bg-muted/40 px-1.5 py-0.5 font-firacode text-xs">
-        PUBLIC_GISCUS_CATEGORY
-      </code>
-      与
-      <code class="mx-1 rounded bg-muted/40 px-1.5 py-0.5 font-firacode text-xs">
-        PUBLIC_GISCUS_CATEGORY_ID
-      </code>
-      。
-    </aside>
-  )
-}
+      <div class="relative">
+        <div class="mb-5 flex items-center gap-2">
+          <span class="h-1.5 w-1.5 rounded-full bg-accent/60 shadow-[0_0_8px_var(--color-accent)]" />
+          <h2 class="font-firacode text-[10px] tracking-widest text-accent/70 uppercase">
+            评论
+          </h2>
+          <div class="h-px flex-1 bg-linear-to-r from-accent/20 to-transparent" />
+        </div>
+
+        <div
+          id="giscus-container"
+          class="giscus"
+          data-repo={giscus.repo}
+          data-repo-id={giscus.repoId}
+          data-category={giscus.category}
+          data-category-id={giscus.categoryId}
+          data-mapping={giscus.mapping}
+          data-strict={giscus.strict}
+          data-reactions-enabled={giscus.reactionsEnabled}
+          data-emit-metadata={giscus.emitMetadata}
+          data-input-position={giscus.inputPosition}
+          data-lang={giscus.lang}
+        />
+      </div>
+    </div>
+  </section>
+)}
+
+{enabled && missingConfig && (
+  <aside
+    class="mt-12 rounded-2xl border border-border/20 bg-muted/5 p-5 text-sm leading-relaxed text-foreground/60"
+    data-pagefind-ignore
+  >
+    评论功能已开启但配置不完整：请在
+    <code class="mx-1 rounded bg-muted/40 px-1.5 py-0.5 font-firacode text-xs">
+      .env
+    </code>
+    中配置
+    <code class="mx-1 rounded bg-muted/40 px-1.5 py-0.5 font-firacode text-xs">
+      PUBLIC_GISCUS_REPO
+    </code>
+    、
+    <code class="mx-1 rounded bg-muted/40 px-1.5 py-0.5 font-firacode text-xs">
+      PUBLIC_GISCUS_REPO_ID
+    </code>
+    、
+    <code class="mx-1 rounded bg-muted/40 px-1.5 py-0.5 font-firacode text-xs">
+      PUBLIC_GISCUS_CATEGORY
+    </code>
+    与
+    <code class="mx-1 rounded bg-muted/40 px-1.5 py-0.5 font-firacode text-xs">
+      PUBLIC_GISCUS_CATEGORY_ID
+    </code>
+    。
+  </aside>
+)}
 
 <script>
   import { normalizePagePath } from "@/utils/canonicalPath";

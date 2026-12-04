@@ -60,19 +60,17 @@ const isActive = (path: string) => {
         </a>
 
         <!-- Center Audio Player -->
-        {
-          SITE.introAudio.enabled && (
-            <div class="flex min-w-0 flex-1 justify-center">
-              <IntroAudioCompact
-                src={SITE.introAudio.src}
-                label={SITE.introAudio.label}
-                duration={SITE.introAudio.duration}
-                isStream={SITE.introAudio.isStream}
-                class="nav-intro-audio-compact"
-              />
-            </div>
-          )
-        }
+        {SITE.introAudio.enabled && (
+          <div class="flex min-w-0 flex-1 justify-center">
+            <IntroAudioCompact
+              src={SITE.introAudio.src}
+              label={SITE.introAudio.label}
+              duration={SITE.introAudio.duration}
+              isStream={SITE.introAudio.isStream}
+              class="nav-intro-audio-compact"
+            />
+          </div>
+        )}
 
         <!-- Nav area -->
         <nav
@@ -101,46 +99,44 @@ const isActive = (path: string) => {
               <a
                 href="/posts"
                 class:list={["nav-link", { "nav-active": isActive("/posts") }]}
-                >Posts</a
               >
+                Posts
+              </a>
             </li>
             <li>
               <a
                 href="/about"
                 class:list={["nav-link", { "nav-active": isActive("/about") }]}
-                >About</a
               >
+                About
+              </a>
             </li>
-            {
-              SITE.showProjects && (
-                <li>
-                  <a
-                    href="/projects"
-                    class:list={[
-                      "nav-link",
-                      { "nav-active": isActive("/projects") },
-                    ]}
-                  >
-                    Projects
-                  </a>
-                </li>
-              )
-            }
-            {
-              SITE.showFriends && (
-                <li>
-                  <a
-                    href="/friends"
-                    class:list={[
-                      "nav-link",
-                      { "nav-active": isActive("/friends") },
-                    ]}
-                  >
-                    Friends
-                  </a>
-                </li>
-              )
-            }
+            {SITE.showProjects && (
+              <li>
+                <a
+                  href="/projects"
+                  class:list={[
+                    "nav-link",
+                    { "nav-active": isActive("/projects") },
+                  ]}
+                >
+                  Projects
+                </a>
+              </li>
+            )}
+            {SITE.showFriends && (
+              <li>
+                <a
+                  href="/friends"
+                  class:list={[
+                    "nav-link",
+                    { "nav-active": isActive("/friends") },
+                  ]}
+                >
+                  Friends
+                </a>
+              </li>
+            )}
             <li class="flex items-center">
               <button
                 type="button"
@@ -151,7 +147,9 @@ const isActive = (path: string) => {
                 aria-keyshortcuts="Meta+K"
               >
                 <IconSearch class="size-4.5" />
-                <kbd class="nav-kbd" data-search-kbd>⌘K</kbd>
+                <kbd class="nav-kbd" data-search-kbd>
+                  ⌘K
+                </kbd>
               </button>
             </li>
             <li class="flex items-center">
@@ -185,171 +183,161 @@ const isActive = (path: string) => {
                   <IconTag class="menu-row-icon" />
                   <span>Tags</span>
                 </a>
-                {
-                  SITE.showArchives && (
-                    <a
-                      href="/archives"
-                      class:list={[
-                        "menu-row",
-                        { "menu-active": isActive("/archives") },
-                      ]}
+                {SITE.showArchives && (
+                  <a
+                    href="/archives"
+                    class:list={[
+                      "menu-row",
+                      { "menu-active": isActive("/archives") },
+                    ]}
+                  >
+                    <IconArchive class="menu-row-icon" />
+                    <span>Archives</span>
+                  </a>
+                )}
+                {SITE.showGalleries && (
+                  <a
+                    href="/galleries"
+                    class:list={[
+                      "menu-row",
+                      { "menu-active": isActive("/galleries") },
+                    ]}
+                  >
+                    <IconGallery class="menu-row-icon" />
+                    <span>Galleries</span>
+                  </a>
+                )}
+                {SITE.showMoments && (
+                  <a
+                    href="/moments"
+                    class:list={[
+                      "menu-row",
+                      { "menu-active": isActive("/moments") },
+                    ]}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="menu-row-icon"
+                      aria-hidden="true"
                     >
-                      <IconArchive class="menu-row-icon" />
-                      <span>Archives</span>
-                    </a>
-                  )
-                }
-                {
-                  SITE.showGalleries && (
-                    <a
-                      href="/galleries"
-                      class:list={[
-                        "menu-row",
-                        { "menu-active": isActive("/galleries") },
-                      ]}
+                      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                    </svg>
+                    <span>Moments</span>
+                  </a>
+                )}
+                {SITE.showAiUsage && (
+                  <a
+                    href="/ai-usage"
+                    class:list={[
+                      "menu-row",
+                      { "menu-active": isActive("/ai-usage") },
+                    ]}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="menu-row-icon"
+                      aria-hidden="true"
                     >
-                      <IconGallery class="menu-row-icon" />
-                      <span>Galleries</span>
-                    </a>
-                  )
-                }
-                {
-                  SITE.showMoments && (
-                    <a
-                      href="/moments"
-                      class:list={[
-                        "menu-row",
-                        { "menu-active": isActive("/moments") },
-                      ]}
-                    >
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        class="menu-row-icon"
-                        aria-hidden="true"
-                      >
-                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-                      </svg>
-                      <span>Moments</span>
-                    </a>
-                  )
-                }
-                {
-                  SITE.showAiUsage && (
-                    <a
-                      href="/ai-usage"
-                      class:list={[
-                        "menu-row",
-                        { "menu-active": isActive("/ai-usage") },
-                      ]}
-                    >
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.5"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        class="menu-row-icon"
-                        aria-hidden="true"
-                      >
-                        <path d="M4 20V10" />
-                        <path d="M10 20V4" />
-                        <path d="M16 20v-7" />
-                        <path d="M22 20H2" />
-                      </svg>
-                      <span>AI Usage</span>
-                    </a>
-                  )
-                }
+                      <path d="M4 20V10" />
+                      <path d="M10 20V4" />
+                      <path d="M16 20v-7" />
+                      <path d="M22 20H2" />
+                    </svg>
+                    <span>AI Usage</span>
+                  </a>
+                )}
               </div>
 
               <div class="menu-divider"></div>
 
-              {
-                SITE.lightAndDarkMode && (
-                  <div class="menu-section">
-                    <span class="menu-section-label">Preferences</span>
-                    <div class="menu-row menu-row-between">
-                      <span>Theme</span>
-                      <div class="theme-segment" role="group" aria-label="主题">
-                        <button
-                          type="button"
-                          data-theme-option="light"
-                          aria-pressed="false"
-                          aria-label="浅色模式"
-                          title="浅色"
-                        >
-                          <IconSunHigh class="size-4" />
-                        </button>
-                        <button
-                          type="button"
-                          data-theme-option="dark"
-                          aria-pressed="false"
-                          aria-label="深色模式"
-                          title="深色"
-                        >
-                          <IconMoon class="size-4" />
-                        </button>
-                      </div>
-                    </div>
-                    <div class="menu-row menu-row-between">
-                      <span>Accent Color</span>
-                      <div class="accent-dots" role="group" aria-label="强调色">
-                        <button
-                          type="button"
-                          class="accent-dot"
-                          data-accent-option="blue"
-                          style="background: var(--accent-blue)"
-                          aria-label="蓝色"
-                          aria-pressed="false"
-                          title="蓝色"
-                        />
-                        <button
-                          type="button"
-                          class="accent-dot"
-                          data-accent-option="green"
-                          style="background: var(--accent-green)"
-                          aria-label="绿色"
-                          aria-pressed="false"
-                          title="绿色"
-                        />
-                        <button
-                          type="button"
-                          class="accent-dot"
-                          data-accent-option="purple"
-                          style="background: var(--accent-purple)"
-                          aria-label="紫色"
-                          aria-pressed="false"
-                          title="紫色"
-                        />
-                        <button
-                          type="button"
-                          class="accent-dot"
-                          data-accent-option="orange"
-                          style="background: var(--accent-orange)"
-                          aria-label="橙色"
-                          aria-pressed="false"
-                          title="橙色"
-                        />
-                        <button
-                          type="button"
-                          class="accent-dot"
-                          data-accent-option="rose"
-                          style="background: var(--accent-rose)"
-                          aria-label="玫红"
-                          aria-pressed="false"
-                          title="玫红"
-                        />
-                      </div>
+              {SITE.lightAndDarkMode && (
+                <div class="menu-section">
+                  <span class="menu-section-label">Preferences</span>
+                  <div class="menu-row menu-row-between">
+                    <span>Theme</span>
+                    <div class="theme-segment" role="group" aria-label="主题">
+                      <button
+                        type="button"
+                        data-theme-option="light"
+                        aria-pressed="false"
+                        aria-label="浅色模式"
+                        title="浅色"
+                      >
+                        <IconSunHigh class="size-4" />
+                      </button>
+                      <button
+                        type="button"
+                        data-theme-option="dark"
+                        aria-pressed="false"
+                        aria-label="深色模式"
+                        title="深色"
+                      >
+                        <IconMoon class="size-4" />
+                      </button>
                     </div>
                   </div>
-                )
-              }
+                  <div class="menu-row menu-row-between">
+                    <span>Accent Color</span>
+                    <div class="accent-dots" role="group" aria-label="强调色">
+                      <button
+                        type="button"
+                        class="accent-dot"
+                        data-accent-option="blue"
+                        style="background: var(--accent-blue)"
+                        aria-label="蓝色"
+                        aria-pressed="false"
+                        title="蓝色"
+                      />
+                      <button
+                        type="button"
+                        class="accent-dot"
+                        data-accent-option="green"
+                        style="background: var(--accent-green)"
+                        aria-label="绿色"
+                        aria-pressed="false"
+                        title="绿色"
+                      />
+                      <button
+                        type="button"
+                        class="accent-dot"
+                        data-accent-option="purple"
+                        style="background: var(--accent-purple)"
+                        aria-label="紫色"
+                        aria-pressed="false"
+                        title="紫色"
+                      />
+                      <button
+                        type="button"
+                        class="accent-dot"
+                        data-accent-option="orange"
+                        style="background: var(--accent-orange)"
+                        aria-label="橙色"
+                        aria-pressed="false"
+                        title="橙色"
+                      />
+                      <button
+                        type="button"
+                        class="accent-dot"
+                        data-accent-option="rose"
+                        style="background: var(--accent-rose)"
+                        aria-label="玫红"
+                        aria-pressed="false"
+                        title="玫红"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
 
               <div class="menu-divider"></div>
 
@@ -372,9 +360,7 @@ const isActive = (path: string) => {
                       aria-hidden="true"
                     >
                       <rect x="2" y="6" width="20" height="12" rx="2"></rect>
-                      <path
-                        d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"
-                      ></path>
+                      <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"></path>
                     </svg>
                     <span>Shortcuts</span>
                   </span>
@@ -393,8 +379,7 @@ const isActive = (path: string) => {
   <div
     id="header-border"
     class="header-border-line h-px w-full bg-linear-to-r from-transparent via-border/40 to-transparent opacity-0 transition-opacity duration-300"
-  >
-  </div>
+  ></div>
 </header>
 
 <style>

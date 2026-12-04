@@ -86,36 +86,34 @@ const tileColor = TILE_COLORS[hash % TILE_COLORS.length];
   style={`width: ${size}px; height: ${size}px`}
   aria-hidden="true"
 >
-  {
-    logo ? (
-      <>
+  {logo ? (
+    <>
+      <img
+        class="ai-logo-img ai-logo-light"
+        src={`/brand-logos/${logo.file}`}
+        alt=""
+        width={size}
+        height={size}
+        loading="lazy"
+        decoding="async"
+      />
+      {logo.dark && (
         <img
-          class="ai-logo-img ai-logo-light"
-          src={`/brand-logos/${logo.file}`}
+          class="ai-logo-img ai-logo-dark"
+          src={`/brand-logos/${logo.dark}`}
           alt=""
           width={size}
           height={size}
           loading="lazy"
           decoding="async"
         />
-        {logo.dark && (
-          <img
-            class="ai-logo-img ai-logo-dark"
-            src={`/brand-logos/${logo.dark}`}
-            alt=""
-            width={size}
-            height={size}
-            loading="lazy"
-            decoding="async"
-          />
-        )}
-      </>
-    ) : (
-      <span class="ai-logo-tile" style={`background: ${tileColor}`}>
-        {initials || "?"}
-      </span>
-    )
-  }
+      )}
+    </>
+  ) : (
+    <span class="ai-logo-tile" style={`background: ${tileColor}`}>
+      {initials || "?"}
+    </span>
+  )}
 </span>
 
 <style>

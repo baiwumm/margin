@@ -137,9 +137,7 @@ import Lightbox from "@/components/Lightbox.astro";
     <!-- Gallery header -->
     <header class="relative mb-10 text-center">
       <div class="gallery-hero-bg"></div>
-      <div
-        class="relative z-10 rounded-3xl border border-border/20 bg-muted/5 px-6 py-8 backdrop-blur-md sm:px-10 sm:py-12"
-      >
+      <div class="relative z-10 rounded-3xl border border-border/20 bg-muted/5 px-6 py-8 backdrop-blur-md sm:px-10 sm:py-12">
         <h1
           transition:name={getViewTransitionName("gallery", slug)}
           class="post-title text-3xl leading-tight font-bold tracking-tight sm:text-4xl lg:text-[2.75rem]"
@@ -147,37 +145,29 @@ import Lightbox from "@/components/Lightbox.astro";
           {title}
         </h1>
 
-        {
-          description && (
-            <p class="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-foreground/60">
-              {description}
-            </p>
-          )
-        }
+        {description && (
+          <p class="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-foreground/60">
+            {description}
+          </p>
+        )}
 
         <!-- Tags as badges -->
         <div class="mt-6 flex flex-wrap justify-center gap-2">
-          {
-            tags.map(tag => (
-              <a
-                href={`/tags/${slugifyStr(tag)}/`}
-                class="inline-flex items-center gap-1 rounded-full border border-accent/20 bg-accent/5 px-2.5 py-0.5 text-xs text-accent transition-all duration-200 hover:border-accent/40 hover:bg-accent/10 hover:shadow-sm hover:shadow-accent/10"
-              >
-                <span class="opacity-50">#</span>
-                {tag}
-              </a>
-            ))
-          }
+          {tags.map(tag => (
+            <a
+              href={`/tags/${slugifyStr(tag)}/`}
+              class="inline-flex items-center gap-1 rounded-full border border-accent/20 bg-accent/5 px-2.5 py-0.5 text-xs text-accent transition-all duration-200 hover:border-accent/40 hover:bg-accent/10 hover:shadow-sm hover:shadow-accent/10"
+            >
+              <span class="opacity-50">#</span>
+              {tag}
+            </a>
+          ))}
         </div>
 
         <!-- Metadata row -->
-        <div
-          class="mt-6 flex flex-wrap items-center justify-center gap-3 text-sm"
-        >
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3 text-sm">
           <!-- Author chip -->
-          <div
-            class="inline-flex items-center gap-1.5 rounded-lg border border-border/25 bg-muted/10 px-2.5 py-1 backdrop-blur-sm"
-          >
+          <div class="inline-flex items-center gap-1.5 rounded-lg border border-border/25 bg-muted/10 px-2.5 py-1 backdrop-blur-sm">
             <svg
               class="size-3.5 text-accent/70"
               viewBox="0 0 24 24"
@@ -194,9 +184,7 @@ import Lightbox from "@/components/Lightbox.astro";
           </div>
 
           <!-- Date chip -->
-          <div
-            class="inline-flex items-center gap-1.5 rounded-lg border border-border/25 bg-muted/10 px-2.5 py-1 backdrop-blur-sm"
-          >
+          <div class="inline-flex items-center gap-1.5 rounded-lg border border-border/25 bg-muted/10 px-2.5 py-1 backdrop-blur-sm">
             <svg
               class="size-3.5 text-accent/70"
               viewBox="0 0 24 24"
@@ -219,72 +207,64 @@ import Lightbox from "@/components/Lightbox.astro";
           </div>
 
           <!-- Gallery images count chip -->
-          <div
-            class="inline-flex items-center gap-1.5 rounded-lg border border-border/25 bg-muted/10 px-2.5 py-1 backdrop-blur-sm"
-          >
+          <div class="inline-flex items-center gap-1.5 rounded-lg border border-border/25 bg-muted/10 px-2.5 py-1 backdrop-blur-sm">
             <IconGallery class="size-3.5 text-accent/70" />
-            <span class="opacity-70">
-              {images.length} 张图片
-            </span>
+            <span class="opacity-70">{images.length} 张图片</span>
           </div>
         </div>
       </div>
     </header>
 
     <!-- Large cover (if defined in frontmatter and not in the folder) -->
-    {
-      coverImage && !hasCoverInFolder && (
-        <div class="mb-8 overflow-hidden rounded-2xl">
-          <Image
-            src={coverImage}
-            alt={title}
-            class="max-h-[60vh] w-full object-cover"
-            loading="eager"
-            widths={[800, 1200, 1600]}
-            sizes="(max-width: 1200px) 100vw, 1200px"
-          />
-        </div>
-      )
-    }
+    {coverImage && !hasCoverInFolder && (
+      <div class="mb-8 overflow-hidden rounded-2xl">
+        <Image
+          src={coverImage}
+          alt={title}
+          class="max-h-[60vh] w-full object-cover"
+          loading="eager"
+          widths={[800, 1200, 1600]}
+          sizes="(max-width: 1200px) 100vw, 1200px"
+        />
+      </div>
+    )}
 
     <!-- Image grid -->
-    {
-      images.length > 0 ? (
-        <ul
-          class="gallery-grid mt-6"
-          id="gallery-grid"
-          role="list"
-          aria-label={`图片：${title}`}
-        >
-          {images.map((img, idx) => (
-            <li>
-              <button
-                class="gallery-item group"
-                data-index={idx}
-                aria-label={`查看图片：${img.alt}`}
-                type="button"
-              >
-                <Image
-                  src={img.src}
-                  alt={img.alt}
-                  class="gallery-img"
-                  loading={idx < 6 ? "eager" : "lazy"}
-                  widths={[400, 800, 1600]}
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                />
-                <div class="gallery-item-overlay">
-                  <span class="gallery-item-alt">{img.alt}</span>
-                </div>
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p class="mt-12 text-center text-foreground/50 italic">
-          该画廊暂无图片。
-        </p>
-      )
-    }
+    {images.length > 0 ? (
+      <ul
+        class="gallery-grid mt-6"
+        id="gallery-grid"
+        role="list"
+        aria-label={`图片：${title}`}
+      >
+        {images.map((img, idx) => (
+          <li>
+            <button
+              class="gallery-item group"
+              data-index={idx}
+              aria-label={`查看图片：${img.alt}`}
+              type="button"
+            >
+              <Image
+                src={img.src}
+                alt={img.alt}
+                class="gallery-img"
+                loading={idx < 6 ? "eager" : "lazy"}
+                widths={[400, 800, 1600]}
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              />
+              <div class="gallery-item-overlay">
+                <span class="gallery-item-alt">{img.alt}</span>
+              </div>
+            </button>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="mt-12 text-center text-foreground/50 italic">
+        该画廊暂无图片。
+      </p>
+    )}
 
     <Comments />
 
@@ -293,98 +273,80 @@ import Lightbox from "@/components/Lightbox.astro";
       class="post-end-divider relative mt-12 mb-8 flex items-center justify-center gap-4"
       aria-hidden="true"
     >
-      <div
-        class="relative h-px flex-1 bg-linear-to-r from-transparent via-border/30 to-accent/20"
-      >
-        <div
-          class="absolute inset-0 bg-linear-to-r from-transparent via-accent/40 to-accent/40 blur-[2px]"
-        >
-        </div>
+      <div class="relative h-px flex-1 bg-linear-to-r from-transparent via-border/30 to-accent/20">
+        <div class="absolute inset-0 bg-linear-to-r from-transparent via-accent/40 to-accent/40 blur-[2px]"></div>
       </div>
 
-      <div
-        class="relative z-10 flex items-center gap-2 font-firacode text-[10px] tracking-widest text-accent/40 uppercase select-none"
-      >
-        <span
-          class="h-1.5 w-1.5 rounded-full bg-accent/50 shadow-[0_0_8px_var(--color-accent)]"
-        ></span>
+      <div class="relative z-10 flex items-center gap-2 font-firacode text-[10px] tracking-widest text-accent/40 uppercase select-none">
+        <span class="h-1.5 w-1.5 rounded-full bg-accent/50 shadow-[0_0_8px_var(--color-accent)]"></span>
         end
       </div>
 
-      <div
-        class="relative h-px flex-1 bg-linear-to-l from-transparent via-border/30 to-accent/20"
-      >
-        <div
-          class="absolute inset-0 bg-linear-to-l from-transparent via-accent/40 to-accent/40 blur-[2px]"
-        >
-        </div>
+      <div class="relative h-px flex-1 bg-linear-to-l from-transparent via-border/30 to-accent/20">
+        <div class="absolute inset-0 bg-linear-to-l from-transparent via-accent/40 to-accent/40 blur-[2px]"></div>
       </div>
     </div>
 
     <!-- Previous/Next Gallery Navigation -->
     <div data-pagefind-ignore class="post-pagination grid grid-cols-2 gap-3">
-      {
-        prevGallery ? (
-          <a
-            href={prevPath}
-            class="post-nav-link group relative flex flex-col gap-1 rounded-2xl border border-border/20 px-5 py-4 transition-all duration-300 hover:border-accent/30 hover:shadow-lg hover:shadow-accent/5"
-          >
-            <div class="post-nav-bg" />
-            <div class="flex items-center gap-1.5">
-              <svg
-                class="size-3.5 text-accent/50 transition-transform duration-300 group-hover:-translate-x-1 rtl:rotate-180"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <line x1="19" y1="12" x2="5" y2="12" />
-                <polyline points="12 19 5 12 12 5" />
-              </svg>
-              <span class="font-firacode text-[10px] tracking-wider text-foreground/60 uppercase">
-                Previous
-              </span>
-            </div>
-            <span class="line-clamp-2 text-sm leading-snug font-medium text-foreground/70 transition-colors duration-200 group-hover:text-accent">
-              {prevGallery.data.title}
+      {prevGallery ? (
+        <a
+          href={prevPath}
+          class="post-nav-link group relative flex flex-col gap-1 rounded-2xl border border-border/20 px-5 py-4 transition-all duration-300 hover:border-accent/30 hover:shadow-lg hover:shadow-accent/5"
+        >
+          <div class="post-nav-bg" />
+          <div class="flex items-center gap-1.5">
+            <svg
+              class="size-3.5 text-accent/50 transition-transform duration-300 group-hover:-translate-x-1 rtl:rotate-180"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+            <span class="font-firacode text-[10px] tracking-wider text-foreground/60 uppercase">
+              Previous
             </span>
-          </a>
-        ) : (
-          <div />
-        )
-      }
-      {
-        nextGallery && (
-          <a
-            href={nextPath}
-            class="post-nav-link group relative col-start-2 flex flex-col items-end gap-1 rounded-2xl border border-border/20 px-5 py-4 text-end transition-all duration-300 hover:border-accent/30 hover:shadow-lg hover:shadow-accent/5"
-          >
-            <div class="post-nav-bg" />
-            <div class="flex items-center gap-1.5">
-              <span class="font-firacode text-[10px] tracking-wider text-foreground/60 uppercase">
-                Next
-              </span>
-              <svg
-                class="size-3.5 text-accent/50 transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <line x1="5" y1="12" x2="19" y2="12" />
-                <polyline points="12 5 19 12 12 19" />
-              </svg>
-            </div>
-            <span class="line-clamp-2 text-sm leading-snug font-medium text-foreground/70 transition-colors duration-200 group-hover:text-accent">
-              {nextGallery.data.title}
+          </div>
+          <span class="line-clamp-2 text-sm leading-snug font-medium text-foreground/70 transition-colors duration-200 group-hover:text-accent">
+            {prevGallery.data.title}
+          </span>
+        </a>
+      ) : (
+        <div />
+      )}
+      {nextGallery && (
+        <a
+          href={nextPath}
+          class="post-nav-link group relative col-start-2 flex flex-col items-end gap-1 rounded-2xl border border-border/20 px-5 py-4 text-end transition-all duration-300 hover:border-accent/30 hover:shadow-lg hover:shadow-accent/5"
+        >
+          <div class="post-nav-bg" />
+          <div class="flex items-center gap-1.5">
+            <span class="font-firacode text-[10px] tracking-wider text-foreground/60 uppercase">
+              Next
             </span>
-          </a>
-        )
-      }
+            <svg
+              class="size-3.5 text-accent/50 transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </div>
+          <span class="line-clamp-2 text-sm leading-snug font-medium text-foreground/70 transition-colors duration-200 group-hover:text-accent">
+            {nextGallery.data.title}
+          </span>
+        </a>
+      )}
     </div>
   </main>
   <Footer />

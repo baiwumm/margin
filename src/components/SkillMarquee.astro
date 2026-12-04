@@ -47,28 +47,26 @@ const skills: Skill[] = [
 
 <div class="skill-marquee">
   <div class="skill-marquee__track">
-    {
-      [0, 1].map(dup => (
-        <ul class="skill-marquee__group" aria-hidden={dup === 1}>
-          {skills.map(skill => {
-            const Icon = skill.icon;
-            return (
-              <li>
-                <a
-                  href={skill.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={skill.name}
-                >
-                  <Icon class="skill-marquee__icon" aria-hidden="true" />
-                  <span>{skill.name}</span>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      ))
-    }
+    {[0, 1].map(dup => (
+      <ul class="skill-marquee__group" aria-hidden={dup === 1}>
+        {skills.map(skill => {
+          const Icon = skill.icon;
+          return (
+            <li>
+              <a
+                href={skill.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={skill.name}
+              >
+                <Icon class="skill-marquee__icon" aria-hidden="true" />
+                <span>{skill.name}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    ))}
   </div>
 </div>
 

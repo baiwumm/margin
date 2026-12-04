@@ -74,9 +74,7 @@ const totalImages = moments.reduce((acc, m) => acc + m.images.length, 0);
       <div class="aurora-mouse" data-moments-mouse></div>
       <div class="relative z-10">
         <!-- Terminal prompt badge -->
-        <div
-          class="mb-4 inline-flex items-center gap-2 rounded-full border border-border/40 bg-muted/20 px-3.5 py-1.5 font-firacode text-xs sm:text-sm"
-        >
+        <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-border/40 bg-muted/20 px-3.5 py-1.5 font-firacode text-xs sm:text-sm">
           <span class="text-accent">~</span>
           <span>/moments</span>
           <span class="opacity-40">$</span>
@@ -91,27 +89,23 @@ const totalImages = moments.reduce((acc, m) => acc + m.images.length, 0);
         </p>
         <div class="mt-4 flex flex-wrap items-center gap-2">
           <span class="hero-badge">{moments.length} 条动态</span>
-          {
-            totalImages > 0 && (
-              <span class="hero-badge">{totalImages} 张图片</span>
-            )
-          }
+          {totalImages > 0 && (
+            <span class="hero-badge">{totalImages} 张图片</span>
+          )}
         </div>
       </div>
     </div>
 
     <!-- Masonry feed -->
-    {
-      moments.length === 0 ? (
-        <EmptyState title="暂无动态" description="敬请期待。" />
-      ) : (
-        <div class="moments-masonry" data-moments-masonry>
-          {moments.map(({ moment, images }) => (
-            <MomentCard moment={moment} images={images} />
-          ))}
-        </div>
-      )
-    }
+    {moments.length === 0 ? (
+      <EmptyState title="暂无动态" description="敬请期待。" />
+    ) : (
+      <div class="moments-masonry" data-moments-masonry>
+        {moments.map(({ moment, images }) => (
+          <MomentCard moment={moment} images={images} />
+        ))}
+      </div>
+    )}
   </main>
 
   <MomentLightbox />

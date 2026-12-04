@@ -5,127 +5,82 @@ const readModeEnabled = SITE.readMode;
 const READ_MODE_SHORTCUT = "r";
 ---
 
-{
-  readModeEnabled && (
-    <>
-      {/* Entry button, rendered inside the post metadata row (matches the
+{readModeEnabled && (
+  <>
+    {/* Entry button, rendered inside the post metadata row (matches the
           reference screenshot). Stays visible while reading so the user can
           flip back and forth. */}
-      <button
-        id="read-mode-toggle"
-        type="button"
-        class="read-mode-toggle group"
-        data-read-mode-toggle
-        data-pagefind-ignore
-        aria-pressed="false"
-        aria-label="开启沉浸式阅读"
-        aria-keyshortcuts={READ_MODE_SHORTCUT}
-        title={`阅读模式（快捷键 ${READ_MODE_SHORTCUT}）`}
-      >
-        <svg
-          class="size-3.5 text-accent/70 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-        </svg>
-        <span>Read Mode</span>
-      </button>
-
-      {/* Bottom floating toolbar (Sans / Serif, zoom, Exit) */}
-      <div
-        id="read-mode-bar"
-        class="read-mode-bar"
-        data-read-mode-bar
-        data-pagefind-ignore
+    <button
+      id="read-mode-toggle"
+      type="button"
+      class="read-mode-toggle group"
+      data-read-mode-toggle
+      data-pagefind-ignore
+      aria-pressed="false"
+      aria-label="开启沉浸式阅读"
+      aria-keyshortcuts={READ_MODE_SHORTCUT}
+      title={`阅读模式（快捷键 ${READ_MODE_SHORTCUT}）`}
+    >
+      <svg
+        class="size-3.5 text-accent/70 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
         aria-hidden="true"
       >
-        {/* Breathing glow halo around the toolbar while reading */}
-        <span
-          class="animate-reading-halo pointer-events-none absolute -inset-1.5 -z-10 rounded-full bg-accent/20 blur-md"
-          aria-hidden="true"
-        />
-        <div class="read-mode-bar-inner">
-          <div class="read-mode-segment" role="group" aria-label="阅读字体">
-            <button
-              type="button"
-              class="read-mode-font-btn"
-              data-read-font-option="sans"
-              aria-pressed="true"
-              title="无衬线字体（默认 Maple Mono）"
-            >
-              Sans
-            </button>
-            <button
-              type="button"
-              class="read-mode-font-btn"
-              data-read-font-option="serif"
-              aria-pressed="false"
-              title="衬线字体"
-            >
-              Serif
-            </button>
-          </div>
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+      </svg>
+      <span>Read Mode</span>
+    </button>
 
-          <span class="read-mode-divider" aria-hidden="true" />
-
-          <div class="read-mode-zoom" role="group" aria-label="字号缩放">
-            <button
-              type="button"
-              class="read-mode-zoom-btn"
-              data-read-zoom-out
-              aria-label="缩小字号"
-              title="缩小字号"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                aria-hidden="true"
-              >
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-            </button>
-            <span class="read-mode-zoom-label" data-read-zoom-label>
-              100%
-            </span>
-            <button
-              type="button"
-              class="read-mode-zoom-btn"
-              data-read-zoom-in
-              aria-label="放大字号"
-              title="放大字号"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                aria-hidden="true"
-              >
-                <line x1="12" y1="5" x2="12" y2="19" />
-                <line x1="5" y1="12" x2="19" y2="12" />
-              </svg>
-            </button>
-          </div>
-
-          <span class="read-mode-divider" aria-hidden="true" />
-
+    {/* Bottom floating toolbar (Sans / Serif, zoom, Exit) */}
+    <div
+      id="read-mode-bar"
+      class="read-mode-bar"
+      data-read-mode-bar
+      data-pagefind-ignore
+      aria-hidden="true"
+    >
+      {/* Breathing glow halo around the toolbar while reading */}
+      <span
+        class="animate-reading-halo pointer-events-none absolute -inset-1.5 -z-10 rounded-full bg-accent/20 blur-md"
+        aria-hidden="true"
+      />
+      <div class="read-mode-bar-inner">
+        <div class="read-mode-segment" role="group" aria-label="阅读字体">
           <button
             type="button"
-            class="read-mode-exit"
-            data-read-mode-exit
-            aria-label="退出阅读模式（快捷键 R）"
-            title="退出阅读模式（快捷键 R）"
+            class="read-mode-font-btn"
+            data-read-font-option="sans"
+            aria-pressed="true"
+            title="无衬线字体（默认 Maple Mono）"
+          >
+            Sans
+          </button>
+          <button
+            type="button"
+            class="read-mode-font-btn"
+            data-read-font-option="serif"
+            aria-pressed="false"
+            title="衬线字体"
+          >
+            Serif
+          </button>
+        </div>
+
+        <span class="read-mode-divider" aria-hidden="true" />
+
+        <div class="read-mode-zoom" role="group" aria-label="字号缩放">
+          <button
+            type="button"
+            class="read-mode-zoom-btn"
+            data-read-zoom-out
+            aria-label="缩小字号"
+            title="缩小字号"
           >
             <svg
               viewBox="0 0 24 24"
@@ -133,21 +88,64 @@ const READ_MODE_SHORTCUT = "r";
               stroke="currentColor"
               stroke-width="2"
               stroke-linecap="round"
-              stroke-linejoin="round"
               aria-hidden="true"
             >
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-              <polyline points="16 17 21 12 16 7" />
-              <line x1="21" y1="12" x2="9" y2="12" />
+              <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
-            <span>Exit</span>
-            <kbd class="read-mode-exit-kbd">R</kbd>
+          </button>
+          <span class="read-mode-zoom-label" data-read-zoom-label>
+            100%
+          </span>
+          <button
+            type="button"
+            class="read-mode-zoom-btn"
+            data-read-zoom-in
+            aria-label="放大字号"
+            title="放大字号"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
           </button>
         </div>
+
+        <span class="read-mode-divider" aria-hidden="true" />
+
+        <button
+          type="button"
+          class="read-mode-exit"
+          data-read-mode-exit
+          aria-label="退出阅读模式（快捷键 R）"
+          title="退出阅读模式（快捷键 R）"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          <span>Exit</span>
+          <kbd class="read-mode-exit-kbd">R</kbd>
+        </button>
       </div>
-    </>
-  )
-}
+    </div>
+  </>
+)}
 
 <script>
   import { safeLocalStorage } from "@/utils/safeStorage";

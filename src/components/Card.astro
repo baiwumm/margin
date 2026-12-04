@@ -135,46 +135,43 @@ if (SITE.showCoverImages) {
   <div
     class="card-glow-effect pointer-events-none absolute inset-0 z-0 rounded-2xl opacity-0 transition-opacity duration-300 group-focus-within/card:opacity-100 group-hover/card:opacity-100 motion-reduce:transition-none"
     aria-hidden="true"
-  >
-  </div>
+  ></div>
 
   <!-- Cover image — wrapped in <a> for clickability; aria-hidden so screen readers skip the duplicate link -->
-  {
-    coverSrc && (
-      <a
-        href={href}
-        tabindex="-1"
-        aria-hidden="true"
-        class="card-cover-wrapper block"
-        data-cover
-      >
-        {typeof coverSrc === "object" ? (
-          <Image
-            src={coverSrc}
-            alt={title}
-            class="card-cover-img"
-            loading={loading}
-            fetchpriority={fetchpriority}
-            widths={[400, 800]}
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          />
-        ) : (
-          <img
-            src={coverSrc}
-            alt={title}
-            class="card-cover-img"
-            loading={loading}
-            fetchpriority={fetchpriority}
-            decoding="async"
-            width="1200"
-            height="630"
-            onerror="this.closest('[data-cover]').style.display='none'"
-          />
-        )}
-        <div class="card-cover-overlay" aria-hidden="true" />
-      </a>
-    )
-  }
+  {coverSrc && (
+    <a
+      href={href}
+      tabindex="-1"
+      aria-hidden="true"
+      class="card-cover-wrapper block"
+      data-cover
+    >
+      {typeof coverSrc === "object" ? (
+        <Image
+          src={coverSrc}
+          alt={title}
+          class="card-cover-img"
+          loading={loading}
+          fetchpriority={fetchpriority}
+          widths={[400, 800]}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        />
+      ) : (
+        <img
+          src={coverSrc}
+          alt={title}
+          class="card-cover-img"
+          loading={loading}
+          fetchpriority={fetchpriority}
+          decoding="async"
+          width="1200"
+          height="630"
+          onerror="this.closest('[data-cover]').style.display='none'"
+        />
+      )}
+      <div class="card-cover-overlay" aria-hidden="true" />
+    </a>
+  )}
 
   <div class="relative z-5 p-4 sm:p-5">
     <a
@@ -195,43 +192,39 @@ if (SITE.showCoverImages) {
         id={headingId}
         class="flex items-center gap-2 overflow-hidden text-ellipsis whitespace-nowrap"
       >
-        {
-          isGallery && (
-            <span
-              aria-hidden="true"
-              class="inline-flex shrink-0 items-center justify-center rounded-md bg-gallery/10 p-1 text-gallery/80 ring-1 ring-gallery/20"
-            >
-              <IconGallery class="size-4" />
-            </span>
-          )
-        }
+        {isGallery && (
+          <span
+            aria-hidden="true"
+            class="inline-flex shrink-0 items-center justify-center rounded-md bg-gallery/10 p-1 text-gallery/80 ring-1 ring-gallery/20"
+          >
+            <IconGallery class="size-4" />
+          </span>
+        )}
         {isGallery && <span class="sr-only shrink-0">Gallery:</span>}
-        <span class="overflow-hidden text-ellipsis whitespace-nowrap"
-          >{title}</span
-        >
+        <span class="overflow-hidden text-ellipsis whitespace-nowrap">
+          {title}
+        </span>
       </Heading>
       <!-- Expand clickable area to whole card on top of everything, minus the tag links -->
-      <span class="absolute -inset-4 z-10 sm:-inset-5" aria-hidden="true"
+      <span
+        class="absolute -inset-4 z-10 sm:-inset-5"
+        aria-hidden="true"
       ></span>
     </a>
 
     <!-- Meta row: date + reading time -->
-    <div
-      class="pointer-events-none relative z-20 mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1"
-    >
+    <div class="pointer-events-none relative z-20 mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
       <Datetime
         pubDatetime={pubDatetime}
         modDatetime={modDatetime}
         timezone={timezone}
       />
-      {
-        readingTime && (
-          <span class="flex items-center gap-1 text-sm whitespace-nowrap text-foreground/60">
-            <IconClock class="size-4 shrink-0" aria-hidden="true" />
-            {readingTime}
-          </span>
-        )
-      }
+      {readingTime && (
+        <span class="flex items-center gap-1 text-sm whitespace-nowrap text-foreground/60">
+          <IconClock class="size-4 shrink-0" aria-hidden="true" />
+          {readingTime}
+        </span>
+      )}
     </div>
 
     <p
@@ -242,34 +235,32 @@ if (SITE.showCoverImages) {
     </p>
 
     <!-- Tags -->
-    {
-      SITE.showTagsInCards && tags.length > 0 && (
-        <ul class="pointer-events-auto relative z-20 mt-3 flex flex-wrap gap-1.5">
-          {tags.slice(0, 4).map((tag: string) => (
-            <li>
-              <a
-                href={`/tags/${slugifyStr(tag)}/`}
-                class:list={[
-                  "inline-flex items-center gap-0.5 rounded-full px-2.5 py-0.5",
-                  "text-xs font-medium",
-                  "border transition-colors duration-200",
-                  isGallery
-                    ? "border-gallery/25 bg-gallery/8 text-gallery/80 hover:border-gallery/50 hover:bg-gallery/15 hover:text-gallery"
-                    : featured
-                      ? "border-featured/25 bg-featured/8 text-featured/80 hover:border-featured/50 hover:bg-featured/15 hover:text-featured"
-                      : "border-border/30 bg-muted/15 text-foreground/60 hover:border-accent/40 hover:bg-accent/10 hover:text-accent",
-                ]}
-              >
-                <span aria-hidden="true" class="opacity-60">
-                  #
-                </span>
-                {tag}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )
-    }
+    {SITE.showTagsInCards && tags.length > 0 && (
+      <ul class="pointer-events-auto relative z-20 mt-3 flex flex-wrap gap-1.5">
+        {tags.slice(0, 4).map((tag: string) => (
+          <li>
+            <a
+              href={`/tags/${slugifyStr(tag)}/`}
+              class:list={[
+                "inline-flex items-center gap-0.5 rounded-full px-2.5 py-0.5",
+                "text-xs font-medium",
+                "border transition-colors duration-200",
+                isGallery
+                  ? "border-gallery/25 bg-gallery/8 text-gallery/80 hover:border-gallery/50 hover:bg-gallery/15 hover:text-gallery"
+                  : featured
+                    ? "border-featured/25 bg-featured/8 text-featured/80 hover:border-featured/50 hover:bg-featured/15 hover:text-featured"
+                    : "border-border/30 bg-muted/15 text-foreground/60 hover:border-accent/40 hover:bg-accent/10 hover:text-accent",
+              ]}
+            >
+              <span aria-hidden="true" class="opacity-60">
+                #
+              </span>
+              {tag}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
   </div>
 </li>
 

@@ -17,26 +17,16 @@ const remainingYears = Math.floor(remainingDays / 365.2425);
 const remainingMonths = Math.floor((remainingDays % 365.2425) / 30.437);
 ---
 
-<div
-  class="relative overflow-hidden rounded-2xl border border-accent/15 bg-muted/5 p-5 sm:p-6"
->
+<div class="relative overflow-hidden rounded-2xl border border-accent/15 bg-muted/5 p-5 sm:p-6">
   <div class="pointer-events-none absolute inset-0" aria-hidden="true">
-    <div
-      class="absolute -top-20 -right-10 h-40 w-40 rounded-full bg-accent/10 blur-3xl"
-    >
-    </div>
-    <div
-      class="absolute -bottom-20 -left-10 h-40 w-40 rounded-full bg-accent/5 blur-3xl"
-    >
-    </div>
+    <div class="absolute -top-20 -right-10 h-40 w-40 rounded-full bg-accent/10 blur-3xl"></div>
+    <div class="absolute -bottom-20 -left-10 h-40 w-40 rounded-full bg-accent/5 blur-3xl"></div>
   </div>
 
   <div class="relative">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <span
-          class="h-1.5 w-1.5 rounded-full bg-accent/60 shadow-[0_0_8px_var(--color-accent)]"
-        ></span>
+        <span class="h-1.5 w-1.5 rounded-full bg-accent/60 shadow-[0_0_8px_var(--color-accent)]"></span>
         <span class="text-[10px] tracking-widest text-accent/70 uppercase">
           十年之约
         </span>
@@ -59,8 +49,7 @@ const remainingMonths = Math.floor((remainingDays % 365.2425) / 30.437);
       <div
         class="h-full rounded-full bg-linear-to-r from-accent/50 via-accent to-accent shadow-[0_0_12px_var(--color-accent)]"
         style={`width: ${percent}%`}
-      >
-      </div>
+      ></div>
     </div>
 
     <div class="mt-2 flex flex-wrap justify-between gap-1 text-xs">

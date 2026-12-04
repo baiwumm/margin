@@ -46,9 +46,7 @@ const isStream = streamOverride ?? /^https?:\/\//i.test(src);
       fill="currentColor"
       aria-hidden="true"
     >
-      <path
-        d="M3 2.5a.5.5 0 0 1 .765-.424l10 5.5a.5.5 0 0 1 0 .848l-10 5.5A.5.5 0 0 1 3 13.5v-11z"
-      ></path>
+      <path d="M3 2.5a.5.5 0 0 1 .765-.424l10 5.5a.5.5 0 0 1 0 .848l-10 5.5A.5.5 0 0 1 3 13.5v-11z"></path>
     </svg>
     <svg
       id="intro-audio-compact-pause"
@@ -57,16 +55,14 @@ const isStream = streamOverride ?? /^https?:\/\//i.test(src);
       fill="currentColor"
       aria-hidden="true"
     >
-      <path
-        d="M5.5 3.5A1.5 1.5 0 0 1 7 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5zm5 0A1.5 1.5 0 0 1 12 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5z"
-      ></path>
+      <path d="M5.5 3.5A1.5 1.5 0 0 1 7 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5zm5 0A1.5 1.5 0 0 1 12 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5z"></path>
     </svg>
   </button>
 
   <span class="intro-audio-compact-label">{label}</span>
-  <span id="intro-audio-compact-meta" class="intro-audio-compact-meta"
-    >{isStream ? "LIVE" : "0:00"}</span
-  >
+  <span id="intro-audio-compact-meta" class="intro-audio-compact-meta">
+    {isStream ? "LIVE" : "0:00"}
+  </span>
 </div>
 
 <style>

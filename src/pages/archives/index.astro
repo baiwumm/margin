@@ -81,9 +81,7 @@ const yearGroups = Object.entries(
       <div class="aurora-mouse" data-archive-mouse></div>
       <div class="relative z-10">
         <!-- Terminal prompt badge -->
-        <div
-          class="mb-4 inline-flex items-center gap-2 rounded-full border border-border/40 bg-muted/20 px-3.5 py-1.5 font-firacode text-xs sm:text-sm"
-        >
+        <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-border/40 bg-muted/20 px-3.5 py-1.5 font-firacode text-xs sm:text-sm">
           <span class="text-accent">~</span>
           <span>/archives</span>
           <span class="opacity-40">$</span>
@@ -105,91 +103,89 @@ const yearGroups = Object.entries(
 
     <!-- Timeline -->
     <div class="timeline">
-      {
-        yearGroups.map(([year, yearPosts]) => {
-          const monthGroups = Object.entries(
-            getPostsByGroupCondition(
-              yearPosts,
-              post => zonedDate(post).month() + 1
-            )
-          ).sort(([a], [b]) => Number(b) - Number(a));
+      {yearGroups.map(([year, yearPosts]) => {
+        const monthGroups = Object.entries(
+          getPostsByGroupCondition(
+            yearPosts,
+            post => zonedDate(post).month() + 1
+          )
+        ).sort(([a], [b]) => Number(b) - Number(a));
 
-          return (
-            <div class="year-section">
-              {/* Year marker */}
-              <div class="year-marker" data-archive-card>
-                <div class="year-aurora" data-card-aurora />
-                <span class="year-label">{year}</span>
-                <span class="year-count">{yearPosts.length}</span>
-              </div>
-
-              {monthGroups.map(([month, monthPosts]) => (
-                <div class="month-section">
-                  <div class="month-header">
-                    <span class="month-name">{months[Number(month) - 1]}</span>
-                    <span class="month-count">{monthPosts.length}</span>
-                    <div class="month-line" />
-                  </div>
-
-                  <div class="posts-list">
-                    {monthPosts
-                      .sort(
-                        (a, b) =>
-                          new Date(b.data.pubDatetime).getTime() -
-                          new Date(a.data.pubDatetime).getTime()
-                      )
-                      .map(post => {
-                        const day = zonedDate(post).date();
-                        return (
-                          <a
-                            href={getEntryPath(post)}
-                            class="post-card group"
-                            data-archive-card
-                          >
-                            <div class="post-aurora" data-card-aurora />
-                            <div class="post-border-glow" data-card-border />
-                            <div class="post-dot" />
-                            <div class="post-inner">
-                              <div class="post-day">
-                                {String(day).padStart(2, "0")}
-                              </div>
-                              <div class="post-info">
-                                <span
-                                  class="post-title flex items-center gap-2"
-                                  style={{
-                                    viewTransitionName: getViewTransitionName(
-                                      post.collection === "galleries"
-                                        ? "gallery"
-                                        : "post",
-                                      post.collection === "galleries"
-                                        ? getGallerySlug(post.id)
-                                        : post.id
-                                    ),
-                                  }}
-                                >
-                                  {post.collection === "galleries" && (
-                                    <span
-                                      title="画廊"
-                                      class="inline-flex items-center justify-center rounded-md p-0.5 text-accent/80 opacity-70"
-                                    >
-                                      <IconGallery class="size-3.5" />
-                                    </span>
-                                  )}
-                                  {post.data.title}
-                                </span>
-                                <p class="post-desc">{post.data.description}</p>
-                              </div>
-                            </div>
-                          </a>
-                        );
-                      })}
-                  </div>
-                </div>
-              ))}
+        return (
+          <div class="year-section">
+            {/* Year marker */}
+            <div class="year-marker" data-archive-card>
+              <div class="year-aurora" data-card-aurora />
+              <span class="year-label">{year}</span>
+              <span class="year-count">{yearPosts.length}</span>
             </div>
-          );
-        })
-      }
+
+            {monthGroups.map(([month, monthPosts]) => (
+              <div class="month-section">
+                <div class="month-header">
+                  <span class="month-name">{months[Number(month) - 1]}</span>
+                  <span class="month-count">{monthPosts.length}</span>
+                  <div class="month-line" />
+                </div>
+
+                <div class="posts-list">
+                  {monthPosts
+                    .sort(
+                      (a, b) =>
+                        new Date(b.data.pubDatetime).getTime() -
+                        new Date(a.data.pubDatetime).getTime()
+                    )
+                    .map(post => {
+                      const day = zonedDate(post).date();
+                      return (
+                        <a
+                          href={getEntryPath(post)}
+                          class="post-card group"
+                          data-archive-card
+                        >
+                          <div class="post-aurora" data-card-aurora />
+                          <div class="post-border-glow" data-card-border />
+                          <div class="post-dot" />
+                          <div class="post-inner">
+                            <div class="post-day">
+                              {String(day).padStart(2, "0")}
+                            </div>
+                            <div class="post-info">
+                              <span
+                                class="post-title flex items-center gap-2"
+                                style={{
+                                  viewTransitionName: getViewTransitionName(
+                                    post.collection === "galleries"
+                                      ? "gallery"
+                                      : "post",
+                                    post.collection === "galleries"
+                                      ? getGallerySlug(post.id)
+                                      : post.id
+                                  ),
+                                }}
+                              >
+                                {post.collection === "galleries" && (
+                                  <span
+                                    title="画廊"
+                                    class="inline-flex items-center justify-center rounded-md p-0.5 text-accent/80 opacity-70"
+                                  >
+                                    <IconGallery class="size-3.5" />
+                                  </span>
+                                )}
+                                {post.data.title}
+                              </span>
+                              <p class="post-desc">{post.data.description}</p>
+                            </div>
+                          </div>
+                        </a>
+                      );
+                    })}
+                </div>
+              </div>
+            ))}
+          </div>
+        );
+      })}
     </div>
   </main>
   <Footer />

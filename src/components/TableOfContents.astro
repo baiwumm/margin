@@ -16,13 +16,11 @@ const { items, class: className = "" } = Astro.props;
 >
   <p class="toc-title">本页目录</p>
   <ul class="toc-list">
-    {
-      items.map(item => (
-        <li class:list={[`toc-level-${item.level}`]}>
-          <a href={`#${item.id}`}>{item.text}</a>
-        </li>
-      ))
-    }
+    {items.map(item => (
+      <li class:list={[`toc-level-${item.level}`]}>
+        <a href={`#${item.id}`}>{item.text}</a>
+      </li>
+    ))}
   </ul>
 </nav>
 

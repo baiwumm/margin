@@ -67,16 +67,14 @@ const sections: { title: string; paras: string[] }[] = [
       <p class="disclaimer-intro">
         本站是个人技术学习笔记的记录空间，内容由站长本人撰写、整理或摘录，不构成任何专业建议。
       </p>
-      {
-        sections.map(section => (
-          <section class="disclaimer-section">
-            <h2 class="disclaimer-section-title">{section.title}</h2>
-            {section.paras.map(para => (
-              <p class="disclaimer-para">{para}</p>
-            ))}
-          </section>
-        ))
-      }
+      {sections.map(section => (
+        <section class="disclaimer-section">
+          <h2 class="disclaimer-section-title">{section.title}</h2>
+          {section.paras.map(para => (
+            <p class="disclaimer-para">{para}</p>
+          ))}
+        </section>
+      ))}
     </article>
   </main>
 

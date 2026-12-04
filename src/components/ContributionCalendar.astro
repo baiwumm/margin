@@ -46,169 +46,158 @@ const lastLabelColumn = monthLabels.length
   : -1;
 ---
 
-{
-  calendar && (
-    <section
-      class="card-glow group/gh relative mb-8 rounded-2xl border border-border/25 bg-muted/10 backdrop-blur-sm transition-[border-color,box-shadow] duration-300 hover:border-accent/40 hover:shadow-accent/10"
-      data-gh-section
-      role="img"
-      aria-label={`GitHub 贡献日历（${calendar.login}，过去一年共 ${calendar.totalContributions} 次贡献）`}
-    >
-      {/* 鼠标跟随辉光（--mouse-x / --mouse-y 由 Layout 的 .card-glow 全局绑定） */}
-      <div
-        class="card-glow-effect pointer-events-none absolute inset-0 z-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover/gh:opacity-100 motion-reduce:transition-none"
-        aria-hidden="true"
-      />
+{calendar && (
+  <section
+    class="card-glow group/gh relative mb-8 rounded-2xl border border-border/25 bg-muted/10 backdrop-blur-sm transition-[border-color,box-shadow] duration-300 hover:border-accent/40 hover:shadow-accent/10"
+    data-gh-section
+    role="img"
+    aria-label={`GitHub 贡献日历（${calendar.login}，过去一年共 ${calendar.totalContributions} 次贡献）`}
+  >
+    {/* 鼠标跟随辉光（--mouse-x / --mouse-y 由 Layout 的 .card-glow 全局绑定） */}
+    <div
+      class="card-glow-effect pointer-events-none absolute inset-0 z-0 rounded-2xl opacity-0 transition-opacity duration-300 group-hover/gh:opacity-100 motion-reduce:transition-none"
+      aria-hidden="true"
+    />
 
-      <div class="relative z-5 p-4 sm:p-6">
-        {/* 头部：标题 + 总数徽章 + 主页链接 */}
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <span
-              class="flex size-8 items-center justify-center rounded-lg border border-accent/20 bg-accent/10 text-accent"
-              aria-hidden="true"
-            >
-              <IconGitHub class="size-4" />
-            </span>
-            <div>
-              <h2 class="font-firacode text-sm font-semibold text-foreground">
-                GitHub 贡献
-              </h2>
-              <p class="text-xs text-foreground/50">
-                {calendar.login} · 过去一年
-              </p>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <span class="hero-badge">{calendar.totalContributions} 次贡献</span>
-            <a
-              href={`https://github.com/${calendar.login}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-1 rounded-full border border-border/30 px-3 py-1 text-xs text-foreground/60 transition-colors hover:border-accent/40 hover:text-accent"
-            >
-              主页
-              <svg
-                class="size-3"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M7 17 17 7" />
-                <path d="M7 7h10v10" />
-              </svg>
-            </a>
+    <div class="relative z-5 p-4 sm:p-6">
+      {/* 头部：标题 + 总数徽章 + 主页链接 */}
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span
+            class="flex size-8 items-center justify-center rounded-lg border border-accent/20 bg-accent/10 text-accent"
+            aria-hidden="true"
+          >
+            <IconGitHub class="size-4" />
+          </span>
+          <div>
+            <h2 class="font-firacode text-sm font-semibold text-foreground">
+              GitHub 贡献
+            </h2>
+            <p class="text-xs text-foreground/50">
+              {calendar.login} · 过去一年
+            </p>
           </div>
         </div>
 
-        {/* 日历主体：与容器同宽，窄屏横向滚动。
-             pr/pb 内边距吸收格子 hover 放大（scale 1.3）产生的溢出，避免滚动条闪现 */}
-        <div class="mt-4 overflow-x-auto pb-1">
-          <div class="w-full pr-1.5 pb-1" style={`min-width: ${MIN_W}px`}>
-            {/* 月份标签：与下方网格同构（同宽星期列 + 53 个等宽列），标签溢出到后续空列 */}
-            <div class="relative flex" style={`gap: ${GAP}px`}>
-              <div class="shrink-0" style={`width: ${DAY_COL}px`} />
-              {calendar.weeks.map((_, column) => {
-                const label = monthAtColumn.get(column);
-                // 末尾标签右侧只剩 1～2 列，nowrap 文字必然越过网格右边界（溢出行 Chrome 不认
-                // text-align: right），故绝对定位贴右边界收口，让文字向左溢出到前面的空列
-                const flushRight =
-                  column === lastLabelColumn &&
-                  column >= calendar.weeks.length - 2;
-                return (
-                  <div class="min-w-0 flex-1">
-                    {label && (
-                      <span
-                        class:list={[
-                          "block font-firacode text-[10px] leading-none whitespace-nowrap text-foreground/45",
-                          flushRight && "absolute top-0 right-0",
-                        ]}
-                      >
-                        {label}
-                      </span>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-
-            <div class="mt-1 flex" style={`gap: ${GAP}px`}>
-              {/* 星期标签：一 / 三 / 五（随网格高度自适应对齐） */}
-              <div
-                class="flex shrink-0 flex-col"
-                style={`width: ${DAY_COL}px; gap: ${GAP}px`}
-                aria-hidden="true"
-              >
-                {Array.from({ length: 7 }, (_, row) => (
-                  <span class="flex flex-1 items-center font-firacode text-[10px] leading-none text-foreground/45">
-                    {row === 0
-                      ? "一"
-                      : row === 2
-                        ? "三"
-                        : row === 4
-                          ? "五"
-                          : ""}
-                  </span>
-                ))}
-              </div>
-
-              {/* 贡献格子：每列一周、每行一天，等宽撑满；本周未来日期不渲染 */}
-              {calendar.weeks.map(week => (
-                <div
-                  class="flex min-w-0 flex-1 flex-col"
-                  style={`gap: ${GAP}px`}
-                >
-                  {week.map(day =>
-                    day ? (
-                      <span
-                        class:list={[
-                          "gh-cell block aspect-square w-full shrink-0",
-                          `gh-level-${day.level}`,
-                        ]}
-                        data-gh-cell
-                        data-date={day.date}
-                        data-count={day.count}
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      /* 补位：必须占位，否则同一列后续格子会被 flex 挤上去，星期对齐错位 */
-                      <span class="block aspect-square w-full shrink-0" />
-                    )
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* 图例 */}
-        <div class="mt-2.5 flex items-center justify-end">
-          <span class="mr-1 text-[10px] text-foreground/50">少</span>
-          {[0, 1, 2, 3, 4].map(level => (
-            <span
-              class={`gh-cell gh-level-${level} mx-[1.5px] size-[10px]`}
+        <div class="flex items-center gap-2">
+          <span class="hero-badge">{calendar.totalContributions} 次贡献</span>
+          <a
+            href={`https://github.com/${calendar.login}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 rounded-full border border-border/30 px-3 py-1 text-xs text-foreground/60 transition-colors hover:border-accent/40 hover:text-accent"
+          >
+            主页
+            <svg
+              class="size-3"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
               aria-hidden="true"
-            />
-          ))}
-          <span class="ml-1 text-[10px] text-foreground/50">多</span>
+            >
+              <path d="M7 17 17 7" />
+              <path d="M7 7h10v10" />
+            </svg>
+          </a>
         </div>
       </div>
 
-      {/* 自定义 tooltip（相对 section 定位，玻璃拟态；font-app = 项目主字体 Maple Mono CN） */}
-      <div
-        class="gh-tooltip font-app"
-        data-gh-tooltip
-        role="tooltip"
-        aria-hidden="true"
-      />
-    </section>
-  )
-}
+      {/* 日历主体：与容器同宽，窄屏横向滚动。
+             pr/pb 内边距吸收格子 hover 放大（scale 1.3）产生的溢出，避免滚动条闪现 */}
+      <div class="mt-4 overflow-x-auto pb-1">
+        <div class="w-full pr-1.5 pb-1" style={`min-width: ${MIN_W}px`}>
+          {/* 月份标签：与下方网格同构（同宽星期列 + 53 个等宽列），标签溢出到后续空列 */}
+          <div class="relative flex" style={`gap: ${GAP}px`}>
+            <div class="shrink-0" style={`width: ${DAY_COL}px`} />
+            {calendar.weeks.map((_, column) => {
+              const label = monthAtColumn.get(column);
+              // 末尾标签右侧只剩 1～2 列，nowrap 文字必然越过网格右边界（溢出行 Chrome 不认
+              // text-align: right），故绝对定位贴右边界收口，让文字向左溢出到前面的空列
+              const flushRight =
+                column === lastLabelColumn &&
+                column >= calendar.weeks.length - 2;
+              return (
+                <div class="min-w-0 flex-1">
+                  {label && (
+                    <span
+                      class:list={[
+                        "block font-firacode text-[10px] leading-none whitespace-nowrap text-foreground/45",
+                        flushRight && "absolute top-0 right-0",
+                      ]}
+                    >
+                      {label}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div class="mt-1 flex" style={`gap: ${GAP}px`}>
+            {/* 星期标签：一 / 三 / 五（随网格高度自适应对齐） */}
+            <div
+              class="flex shrink-0 flex-col"
+              style={`width: ${DAY_COL}px; gap: ${GAP}px`}
+              aria-hidden="true"
+            >
+              {Array.from({ length: 7 }, (_, row) => (
+                <span class="flex flex-1 items-center font-firacode text-[10px] leading-none text-foreground/45">
+                  {row === 0 ? "一" : row === 2 ? "三" : row === 4 ? "五" : ""}
+                </span>
+              ))}
+            </div>
+
+            {/* 贡献格子：每列一周、每行一天，等宽撑满；本周未来日期不渲染 */}
+            {calendar.weeks.map(week => (
+              <div class="flex min-w-0 flex-1 flex-col" style={`gap: ${GAP}px`}>
+                {week.map(day =>
+                  day ? (
+                    <span
+                      class:list={[
+                        "gh-cell block aspect-square w-full shrink-0",
+                        `gh-level-${day.level}`,
+                      ]}
+                      data-gh-cell
+                      data-date={day.date}
+                      data-count={day.count}
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    /* 补位：必须占位，否则同一列后续格子会被 flex 挤上去，星期对齐错位 */
+                    <span class="block aspect-square w-full shrink-0" />
+                  )
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* 图例 */}
+      <div class="mt-2.5 flex items-center justify-end">
+        <span class="mr-1 text-[10px] text-foreground/50">少</span>
+        {[0, 1, 2, 3, 4].map(level => (
+          <span
+            class={`gh-cell gh-level-${level} mx-[1.5px] size-[10px]`}
+            aria-hidden="true"
+          />
+        ))}
+        <span class="ml-1 text-[10px] text-foreground/50">多</span>
+      </div>
+    </div>
+
+    {/* 自定义 tooltip（相对 section 定位，玻璃拟态；font-app = 项目主字体 Maple Mono CN） */}
+    <div
+      class="gh-tooltip font-app"
+      data-gh-tooltip
+      role="tooltip"
+      aria-hidden="true"
+    />
+  </section>
+)}
 
 <script>
   let tooltipCleanup: AbortController | null = null;

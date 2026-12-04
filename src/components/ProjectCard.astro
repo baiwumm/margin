@@ -69,95 +69,84 @@ const hiddenTags = tags.slice(visibleTags.length);
   <div
     class="card-glow-effect pointer-events-none absolute inset-0 z-0 rounded-2xl opacity-0 transition-opacity duration-300 group-focus-within/card:opacity-100 group-hover/card:opacity-100 motion-reduce:transition-none"
     aria-hidden="true"
-  >
-  </div>
+  ></div>
 
   <div class="relative z-5 flex h-full flex-col p-4 sm:p-5">
     <!-- Meta row: language + stars/forks + featured badge -->
     <div class="pointer-events-none flex items-center gap-2">
-      {
-        language && (
+      {language && (
+        <span
+          class="flex items-center gap-1.5 font-firacode text-xs text-foreground/70"
+          title={language}
+        >
           <span
-            class="flex items-center gap-1.5 font-firacode text-xs text-foreground/70"
-            title={language}
-          >
-            <span
-              class="size-2.5 rounded-full"
-              style={{
-                backgroundColor: languageColor ?? "var(--color-accent)",
-              }}
-              aria-hidden="true"
-            />
-            {language}
-          </span>
-        )
-      }
+            class="size-2.5 rounded-full"
+            style={{
+              backgroundColor: languageColor ?? "var(--color-accent)",
+            }}
+            aria-hidden="true"
+          />
+          {language}
+        </span>
+      )}
 
       <span class="flex-1"></span>
 
-      {
-        featured && (
-          <span class="shrink-0 rounded-full border border-featured/30 bg-featured/10 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-featured">
-            置顶
-          </span>
-        )
-      }
+      {featured && (
+        <span class="shrink-0 rounded-full border border-featured/30 bg-featured/10 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-featured">
+          置顶
+        </span>
+      )}
 
-      {
-        typeof stars === "number" && (
-          <span
-            class="flex items-center gap-1 text-xs text-foreground/60"
-            title={`${stars} Stars`}
+      {typeof stars === "number" && (
+        <span
+          class="flex items-center gap-1 text-xs text-foreground/60"
+          title={`${stars} Stars`}
+        >
+          <svg
+            class="size-3.5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
           >
-            <svg
-              class="size-3.5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-            </svg>
-            {stars}
-          </span>
-        )
-      }
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+          </svg>
+          {stars}
+        </span>
+      )}
 
-      {
-        typeof forks === "number" && (
-          <span
-            class="flex items-center gap-1 text-xs text-foreground/60"
-            title={`${forks} Forks`}
+      {typeof forks === "number" && (
+        <span
+          class="flex items-center gap-1 text-xs text-foreground/60"
+          title={`${forks} Forks`}
+        >
+          <svg
+            class="size-3.5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
           >
-            <svg
-              class="size-3.5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="6" cy="5" r="3" />
-              <circle cx="6" cy="19" r="3" />
-              <circle cx="18" cy="5" r="3" />
-              <path d="M6 8v8" />
-              <path d="M18 8a6 6 0 0 1-6 6h-6" />
-            </svg>
-            {forks}
-          </span>
-        )
-      }
+            <circle cx="6" cy="5" r="3" />
+            <circle cx="6" cy="19" r="3" />
+            <circle cx="18" cy="5" r="3" />
+            <path d="M6 8v8" />
+            <path d="M18 8a6 6 0 0 1-6 6h-6" />
+          </svg>
+          {forks}
+        </span>
+      )}
     </div>
 
     <!-- Project name / repo link -->
-    <h3
-      class="mt-3 flex items-center gap-2 text-base font-semibold text-foreground"
-    >
+    <h3 class="mt-3 flex items-center gap-2 text-base font-semibold text-foreground">
       <a
         href={repoUrl}
         target="_blank"
@@ -175,106 +164,98 @@ const hiddenTags = tags.slice(visibleTags.length);
         <span class="min-w-0 truncate font-firacode">{name}</span>
       </a>
 
-      {
-        npmUrl && (
-          <a
-            href={npmUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="shrink-0 rounded-sm text-foreground/55 transition-colors duration-200 hover:text-accent focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
-            aria-label={`${name}（npm 包）`}
-            title="npm 包"
-          >
-            <IconNpm class="size-4" />
-          </a>
-        )
-      }
+      {npmUrl && (
+        <a
+          href={npmUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="shrink-0 rounded-sm text-foreground/55 transition-colors duration-200 hover:text-accent focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+          aria-label={`${name}（npm 包）`}
+          title="npm 包"
+        >
+          <IconNpm class="size-4" />
+        </a>
+      )}
     </h3>
 
     <!-- Description（仓库端 description，可能为空；固定两行高度，让同级卡片的标签行对齐） -->
-    <p
-      class="pointer-events-auto relative z-20 mt-2 line-clamp-2 min-h-[2lh] text-sm leading-relaxed text-foreground/75 select-text"
-    >
+    <p class="pointer-events-auto relative z-20 mt-2 line-clamp-2 min-h-[2lh] text-sm leading-relaxed text-foreground/75 select-text">
       {description}
     </p>
 
     <!-- Tech tags：紧随描述，不随卡片高度浮动 -->
-    {
-      tags.length > 0 && (
-        <ul class="pointer-events-auto relative z-20 mt-3 flex w-full flex-wrap gap-1.5">
-          {visibleTags.map(tag => (
-            <li class="inline-flex items-center rounded-full border border-border/30 bg-background/40 px-2.5 py-0.5 text-xs font-medium text-foreground/70">
-              {tag}
-            </li>
-          ))}
-          {hiddenTags.length > 0 && (
-            <li
-              class="inline-flex items-center rounded-full border border-border/30 bg-background/40 px-2.5 py-0.5 text-xs font-medium text-foreground/50"
-              title={hiddenTags.join("、")}
-              aria-label={`另有 ${hiddenTags.length} 个标签：${hiddenTags.join("、")}`}
-            >
-              +{hiddenTags.length}
-            </li>
-          )}
-        </ul>
-      )
-    }
+    {tags.length > 0 && (
+      <ul class="pointer-events-auto relative z-20 mt-3 flex w-full flex-wrap gap-1.5">
+        {visibleTags.map(tag => (
+          <li class="inline-flex items-center rounded-full border border-border/30 bg-background/40 px-2.5 py-0.5 text-xs font-medium text-foreground/70">
+            {tag}
+          </li>
+        ))}
+        {hiddenTags.length > 0 && (
+          <li
+            class="inline-flex items-center rounded-full border border-border/30 bg-background/40 px-2.5 py-0.5 text-xs font-medium text-foreground/50"
+            title={hiddenTags.join("、")}
+            aria-label={`另有 ${hiddenTags.length} 个标签：${hiddenTags.join("、")}`}
+          >
+            +{hiddenTags.length}
+          </li>
+        )}
+      </ul>
+    )}
 
     <!-- 底部入口：站内看板 + 在线体验，右对齐 -->
-    {
-      (homepageUrl || actionUrl) && (
-        <div class="relative z-20 mt-auto flex flex-wrap justify-end gap-2 pt-4">
-          {actionUrl && (
-            <a
-              href={actionUrl}
-              target={actionExternal ? "_blank" : undefined}
-              rel={actionExternal ? "noopener noreferrer" : undefined}
-              class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border/30 bg-background/40 px-3 py-1.5 text-xs font-medium text-foreground/70 backdrop-blur-sm transition-[border-color,background-color,transform] duration-300 hover:-translate-y-px hover:border-accent/40 hover:bg-accent/10 hover:text-accent focus-visible:ring-2 focus-visible:ring-accent/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+    {(homepageUrl || actionUrl) && (
+      <div class="relative z-20 mt-auto flex flex-wrap justify-end gap-2 pt-4">
+        {actionUrl && (
+          <a
+            href={actionUrl}
+            target={actionExternal ? "_blank" : undefined}
+            rel={actionExternal ? "noopener noreferrer" : undefined}
+            class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border/30 bg-background/40 px-3 py-1.5 text-xs font-medium text-foreground/70 backdrop-blur-sm transition-[border-color,background-color,transform] duration-300 hover:-translate-y-px hover:border-accent/40 hover:bg-accent/10 hover:text-accent focus-visible:ring-2 focus-visible:ring-accent/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+          >
+            <svg
+              class="size-3.5 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
             >
-              <svg
-                class="size-3.5 shrink-0"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M4 20V10" />
-                <path d="M10 20V4" />
-                <path d="M16 20v-7" />
-                <path d="M22 20H2" />
-              </svg>
-              {actionLabel ?? "看板"}
-            </a>
-          )}
-          {homepageUrl && (
-            <a
-              href={homepageUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-3 py-1.5 text-xs font-medium text-accent backdrop-blur-sm transition-[border-color,background-color,box-shadow,transform] duration-300 hover:-translate-y-px hover:border-accent/50 hover:bg-accent/20 hover:shadow-accent/15 focus-visible:ring-2 focus-visible:ring-accent/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+              <path d="M4 20V10" />
+              <path d="M10 20V4" />
+              <path d="M16 20v-7" />
+              <path d="M22 20H2" />
+            </svg>
+            {actionLabel ?? "看板"}
+          </a>
+        )}
+        {homepageUrl && (
+          <a
+            href={homepageUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-3 py-1.5 text-xs font-medium text-accent backdrop-blur-sm transition-[border-color,background-color,box-shadow,transform] duration-300 hover:-translate-y-px hover:border-accent/50 hover:bg-accent/20 hover:shadow-accent/15 focus-visible:ring-2 focus-visible:ring-accent/45 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+          >
+            <svg
+              class="size-3.5 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
             >
-              <svg
-                class="size-3.5 shrink-0"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M15 3h6v6" />
-                <path d="M10 14 21 3" />
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-              </svg>
-              在线体验
-            </a>
-          )}
-        </div>
-      )
-    }
+              <path d="M15 3h6v6" />
+              <path d="M10 14 21 3" />
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            </svg>
+            在线体验
+          </a>
+        )}
+      </div>
+    )}
   </div>
 </li>

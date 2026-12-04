@@ -63,28 +63,26 @@ const { frontmatter } = Astro.props;
             </svg>
             🤖 AI Developer
           </span>
-          {
-            SITE.showAiUsage && (
-              <a class="badge" data-badge href="/ai-usage">
-                <svg
-                  class="size-4"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M4 20V10" />
-                  <path d="M10 20V4" />
-                  <path d="M16 20v-7" />
-                  <path d="M22 20H2" />
-                </svg>
-                AI Usage
-              </a>
-            )
-          }
+          {SITE.showAiUsage && (
+            <a class="badge" data-badge href="/ai-usage">
+              <svg
+                class="size-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 20V10" />
+                <path d="M10 20V4" />
+                <path d="M16 20v-7" />
+                <path d="M22 20H2" />
+              </svg>
+              AI Usage
+            </a>
+          )}
           <span class="badge" data-badge>
             <svg
               class="size-4"
@@ -132,18 +130,9 @@ const { frontmatter } = Astro.props;
       class="about-comments-divider relative mb-4 flex items-center gap-4"
       aria-hidden="true"
     >
-      <div
-        class="h-px flex-1 bg-linear-to-r from-transparent via-border/30 to-accent/20"
-      >
-      </div>
-      <div
-        class="h-1.5 w-1.5 rounded-full bg-accent/50 shadow-[0_0_8px_var(--color-accent)]"
-      >
-      </div>
-      <div
-        class="h-px flex-1 bg-linear-to-l from-transparent via-border/30 to-accent/20"
-      >
-      </div>
+      <div class="h-px flex-1 bg-linear-to-r from-transparent via-border/30 to-accent/20"></div>
+      <div class="h-1.5 w-1.5 rounded-full bg-accent/50 shadow-[0_0_8px_var(--color-accent)]"></div>
+      <div class="h-px flex-1 bg-linear-to-l from-transparent via-border/30 to-accent/20"></div>
     </div>
 
     <Comments />

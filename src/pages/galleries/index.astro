@@ -74,9 +74,7 @@ const totalImages = galleries.reduce(
       <div class="aurora-mouse" data-galleries-mouse></div>
       <div class="relative z-10">
         <!-- Terminal prompt badge -->
-        <div
-          class="mb-4 inline-flex items-center gap-2 rounded-full border border-border/40 bg-muted/20 px-3.5 py-1.5 font-firacode text-xs sm:text-sm"
-        >
+        <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-border/40 bg-muted/20 px-3.5 py-1.5 font-firacode text-xs sm:text-sm">
           <span class="text-accent">~</span>
           <span>/galleries</span>
           <span class="opacity-40">$</span>
@@ -91,38 +89,34 @@ const totalImages = galleries.reduce(
         </p>
         <div class="mt-4 flex flex-wrap items-center gap-2">
           <span class="hero-badge">{galleries.length} 个画廊</span>
-          {
-            totalImages > 0 && (
-              <span class="hero-badge">{totalImages} 张图片</span>
-            )
-          }
+          {totalImages > 0 && (
+            <span class="hero-badge">{totalImages} 张图片</span>
+          )}
         </div>
       </div>
     </div>
 
     <!-- Gallery grid -->
-    {
-      galleries.length === 0 ? (
-        <EmptyState title="暂无画廊" description="敬请期待。" />
-      ) : (
-        <ul
-          data-list-nav
-          class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
-          role="list"
-        >
-          {galleries.map(({ gallery, slug, fallbackImage, imageCount }) => (
-            <li>
-              <GalleryCard
-                gallery={gallery}
-                slug={slug}
-                fallbackImage={fallbackImage}
-                imageCount={imageCount}
-              />
-            </li>
-          ))}
-        </ul>
-      )
-    }
+    {galleries.length === 0 ? (
+      <EmptyState title="暂无画廊" description="敬请期待。" />
+    ) : (
+      <ul
+        data-list-nav
+        class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+        role="list"
+      >
+        {galleries.map(({ gallery, slug, fallbackImage, imageCount }) => (
+          <li>
+            <GalleryCard
+              gallery={gallery}
+              slug={slug}
+              fallbackImage={fallbackImage}
+              imageCount={imageCount}
+            />
+          </li>
+        ))}
+      </ul>
+    )}
   </main>
   <Footer />
 </Layout>

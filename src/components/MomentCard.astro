@@ -59,14 +59,12 @@ const imageList = JSON.stringify(
 <article class="moment-card" data-moment-card data-moment-images={imageList}>
   <!-- Header: publish date only (relative time, computed client-side) -->
   <header class="moment-header">
-    {
-      featured && (
-        <span class="moment-featured">
-          <span aria-hidden="true">✦</span>
-          精选
-        </span>
-      )
-    }
+    {featured && (
+      <span class="moment-featured">
+        <span aria-hidden="true">✦</span>
+        精选
+      </span>
+    )}
     <time
       class="moment-datetime"
       datetime={pubDatetime.toISOString()}
@@ -81,93 +79,85 @@ const imageList = JSON.stringify(
   {text && <p class="moment-text">{text}</p>}
 
   <!-- Images -->
-  {
-    imageCount > 0 && (
-      <div
-        class:list={[
-          "moment-images",
-          imageCount === 1 ? "single" : "grid",
-          imageCount === 2 && "grid-cols-2",
-          imageCount >= 3 && "grid-cols-3",
-        ]}
-      >
-        {visibleImages.map((img, idx) => (
-          <button
-            type="button"
-            class="moment-img-btn"
-            data-moment-img
-            aria-label={`查看图片：${moment.data.text.slice(0, 30) || "瞬间图片"} ${idx + 1}/${imageCount}`}
-          >
-            <Image
-              src={img}
-              alt={moment.data.text.slice(0, 30) || "瞬间图片"}
-              class="moment-img"
-              loading="lazy"
-              widths={[400, 800]}
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            />
-          </button>
-        ))}
-        {extraCount > 0 && (
-          <button
-            type="button"
-            class="moment-img-btn moment-more-btn"
-            data-moment-more
-            aria-label={`查看全部 ${imageCount} 张图片`}
-          >
-            <span class="moment-img-extra" aria-hidden="true">
-              +{extraCount}
-            </span>
-          </button>
-        )}
-      </div>
-    )
-  }
+  {imageCount > 0 && (
+    <div
+      class:list={[
+        "moment-images",
+        imageCount === 1 ? "single" : "grid",
+        imageCount === 2 && "grid-cols-2",
+        imageCount >= 3 && "grid-cols-3",
+      ]}
+    >
+      {visibleImages.map((img, idx) => (
+        <button
+          type="button"
+          class="moment-img-btn"
+          data-moment-img
+          aria-label={`查看图片：${moment.data.text.slice(0, 30) || "瞬间图片"} ${idx + 1}/${imageCount}`}
+        >
+          <Image
+            src={img}
+            alt={moment.data.text.slice(0, 30) || "瞬间图片"}
+            class="moment-img"
+            loading="lazy"
+            widths={[400, 800]}
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          />
+        </button>
+      ))}
+      {extraCount > 0 && (
+        <button
+          type="button"
+          class="moment-img-btn moment-more-btn"
+          data-moment-more
+          aria-label={`查看全部 ${imageCount} 张图片`}
+        >
+          <span class="moment-img-extra" aria-hidden="true">
+            +{extraCount}
+          </span>
+        </button>
+      )}
+    </div>
+  )}
 
   <!-- 视频（frontmatter video 字段，可选；id=B 站 / src=直链，src 优先） -->
-  {
-    video && (
-      <div class="moment-video">
-        <Video
-          id={video.id}
-          src={video.src}
-          poster={video.poster}
-          title={video.title}
-          ratio={video.ratio}
-        />
-      </div>
-    )
-  }
+  {video && (
+    <div class="moment-video">
+      <Video
+        id={video.id}
+        src={video.src}
+        poster={video.poster}
+        title={video.title}
+        ratio={video.ratio}
+      />
+    </div>
+  )}
 
   <!-- 配乐（frontmatter music 字段，可选） -->
-  {
-    music && (
-      <div class="moment-music">
-        <Music
-          id={music.id}
-          platform={music.platform}
-          audio={music.audio}
-          compact
-        />
-      </div>
-    )
-  }
+  {music && (
+    <div class="moment-music">
+      <Music
+        id={music.id}
+        platform={music.platform}
+        audio={music.audio}
+        compact
+      />
+    </div>
+  )}
 
   <!-- Tags -->
-  {
-    tags.length > 0 && (
-      <ul class="moment-tags" aria-label="标签">
-        {tags.map(tag => (
-          <li>
-            <span class="moment-tag">
-              <span aria-hidden="true">#</span>
-              {tag}
-            </span>
-          </li>
-        ))}
-      </ul>
-    )
-  }
+  {tags.length > 0 && (
+    <ul class="moment-tags" aria-label="标签">
+      {tags.map(tag => (
+        <li>
+          <span class="moment-tag">
+            <span aria-hidden="true">#</span>
+            {tag}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )}
 </article>
 
 <style>

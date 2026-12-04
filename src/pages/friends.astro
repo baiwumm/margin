@@ -66,9 +66,7 @@ const applicationText = [
 
       <div class="relative z-10">
         <!-- Terminal prompt badge -->
-        <div
-          class="mb-4 inline-flex items-center gap-2 rounded-full border border-border/40 bg-muted/20 px-3.5 py-1.5 font-firacode text-xs sm:text-sm"
-        >
+        <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-border/40 bg-muted/20 px-3.5 py-1.5 font-firacode text-xs sm:text-sm">
           <span class="text-accent">~</span>
           <span>/friends</span>
           <span class="opacity-40">$</span>
@@ -90,18 +88,16 @@ const applicationText = [
 
     <!-- 纯头像分组渲染 -->
     <div class="w-full">
-      {
-        visibleGroups.length === 0 ? (
-          <EmptyState
-            title="还没有可展示的友链"
-            description="欢迎在下方评论区留言申请友链，或查看本站信息后先在博客里加上我。"
-          />
-        ) : (
-          visibleGroups.map(({ group, friends }) => (
-            <FriendGroup group={group} friends={friends} />
-          ))
-        )
-      }
+      {visibleGroups.length === 0 ? (
+        <EmptyState
+          title="还没有可展示的友链"
+          description="欢迎在下方评论区留言申请友链，或查看本站信息后先在博客里加上我。"
+        />
+      ) : (
+        visibleGroups.map(({ group, friends }) => (
+          <FriendGroup group={group} friends={friends} />
+        ))
+      )}
     </div>
 
     <!-- 友链须知 + 本站信息 -->
@@ -111,12 +107,8 @@ const applicationText = [
     >
       <div class="info-panel">
         <div class="info-panel-heading">
-          <span
-            class="h-1.5 w-1.5 rounded-full bg-accent/70 shadow-[0_0_8px_var(--color-accent)]"
-          ></span>
-          <h2
-            class="font-firacode text-[10px] tracking-widest text-accent/80 uppercase"
-          >
+          <span class="h-1.5 w-1.5 rounded-full bg-accent/70 shadow-[0_0_8px_var(--color-accent)]"></span>
+          <h2 class="font-firacode text-[10px] tracking-widest text-accent/80 uppercase">
             友链须知
           </h2>
         </div>
@@ -125,47 +117,46 @@ const applicationText = [
             <span class="info-num">1</span>
             <span class="info-item-body">
               <span class="info-item-title">站点定位</span>
-              <span class="info-item-text"
-                >优先个人博客、技术笔记、生活记录、开源项目主页；不收纯广告、采集、营销或跳转聚合站。</span
-              >
+              <span class="info-item-text">
+                优先个人博客、技术笔记、生活记录、开源项目主页；不收纯广告、采集、营销或跳转聚合站。
+              </span>
             </span>
           </li>
           <li class="info-item">
             <span class="info-num">2</span>
             <span class="info-item-body">
               <span class="info-item-title">内容质量</span>
-              <span class="info-item-text"
-                >内容稳定真实、原创或认真整理；避免整站搬运、AI
-                批量灌水与严重同质化。</span
-              >
+              <span class="info-item-text">
+                内容稳定真实、原创或认真整理；避免整站搬运、AI
+                批量灌水与严重同质化。
+              </span>
             </span>
           </li>
           <li class="info-item">
             <span class="info-num">3</span>
             <span class="info-item-body">
               <span class="info-item-title">合规底线</span>
-              <span class="info-item-text"
-                >不含违法违规、色情、赌博、诈骗、侵权盗版等内容，违者直接移除友链。</span
-              >
+              <span class="info-item-text">
+                不含违法违规、色情、赌博、诈骗、侵权盗版等内容，违者直接移除友链。
+              </span>
             </span>
           </li>
           <li class="info-item">
             <span class="info-num">4</span>
             <span class="info-item-body">
               <span class="info-item-title">访问与安全</span>
-              <span class="info-item-text"
-                >站点稳定可达、建议启用
-                HTTPS；长期无法访问或证书异常会暂时下架。</span
-              >
+              <span class="info-item-text">
+                站点稳定可达、建议启用 HTTPS；长期无法访问或证书异常会暂时下架。
+              </span>
             </span>
           </li>
           <li class="info-item">
             <span class="info-num">5</span>
             <span class="info-item-body">
               <span class="info-item-title">互惠与维护</span>
-              <span class="info-item-text"
-                >申请前先添加本站；若移除本站链接将同步取消，误判可联系恢复。</span
-              >
+              <span class="info-item-text">
+                申请前先添加本站；若移除本站链接将同步取消，误判可联系恢复。
+              </span>
             </span>
           </li>
         </ul>
@@ -173,12 +164,8 @@ const applicationText = [
 
       <div class="info-panel">
         <div class="info-panel-heading">
-          <span
-            class="h-1.5 w-1.5 rounded-full bg-accent/70 shadow-[0_0_8px_var(--color-accent)]"
-          ></span>
-          <h2
-            class="font-firacode text-[10px] tracking-widest text-accent/80 uppercase"
-          >
+          <span class="h-1.5 w-1.5 rounded-full bg-accent/70 shadow-[0_0_8px_var(--color-accent)]"></span>
+          <h2 class="font-firacode text-[10px] tracking-widest text-accent/80 uppercase">
             本站信息
           </h2>
         </div>
@@ -194,9 +181,7 @@ const applicationText = [
             loading="lazy"
           />
           <div class="min-w-0">
-            <p
-              class="truncate font-firacode text-lg font-semibold text-foreground"
-            >
+            <p class="truncate font-firacode text-lg font-semibold text-foreground">
               {SITE.title}
             </p>
             <p class="truncate text-xs text-foreground/50">{SITE.author}</p>
@@ -206,76 +191,70 @@ const applicationText = [
         <div class="info-divider" role="separator" aria-hidden="true"></div>
 
         <ul class="info-list">
-          {
-            siteInfoRows.map(row => (
-              <li class="info-row">
-                <span class="info-row-label">{row.label}</span>
-                <span class="info-value min-w-0 flex-1 truncate text-foreground/70">
-                  {row.value}
-                </span>
-                <button
-                  type="button"
-                  class="copy-btn"
-                  data-copy-text={row.value}
-                  aria-label={`复制${row.label}`}
-                  title={`复制${row.label}`}
-                  tabindex="0"
+          {siteInfoRows.map(row => (
+            <li class="info-row">
+              <span class="info-row-label">{row.label}</span>
+              <span class="info-value min-w-0 flex-1 truncate text-foreground/70">
+                {row.value}
+              </span>
+              <button
+                type="button"
+                class="copy-btn"
+                data-copy-text={row.value}
+                aria-label={`复制${row.label}`}
+                title={`复制${row.label}`}
+                tabindex="0"
+              >
+                <IconCopy class="copy-icon size-3.5" />
+                <svg
+                  class="copy-check size-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
                 >
-                  <IconCopy class="copy-icon size-3.5" />
-                  <svg
-                    class="copy-check size-3.5"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                </button>
-              </li>
-            ))
-          }
-          {
-            emailValue && (
-              <li class="info-row">
-                <span class="info-row-label">邮箱</span>
-                <span class="info-value inline-flex min-w-0 flex-1 items-center gap-1.5 truncate text-foreground/70">
-                  <IconMail class="size-3.5 shrink-0" />
-                  <span class="truncate">{emailValue}</span>
-                </span>
-                <button
-                  type="button"
-                  class="copy-btn"
-                  data-copy-text={emailValue}
-                  aria-label={`复制邮箱 ${emailValue}`}
-                  title={`复制邮箱 ${emailValue}`}
-                  tabindex="0"
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              </button>
+            </li>
+          ))}
+          {emailValue && (
+            <li class="info-row">
+              <span class="info-row-label">邮箱</span>
+              <span class="info-value inline-flex min-w-0 flex-1 items-center gap-1.5 truncate text-foreground/70">
+                <IconMail class="size-3.5 shrink-0" />
+                <span class="truncate">{emailValue}</span>
+              </span>
+              <button
+                type="button"
+                class="copy-btn"
+                data-copy-text={emailValue}
+                aria-label={`复制邮箱 ${emailValue}`}
+                title={`复制邮箱 ${emailValue}`}
+                tabindex="0"
+              >
+                <IconCopy class="copy-icon size-3.5" />
+                <svg
+                  class="copy-check size-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
                 >
-                  <IconCopy class="copy-icon size-3.5" />
-                  <svg
-                    class="copy-check size-3.5"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                </button>
-              </li>
-            )
-          }
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              </button>
+            </li>
+          )}
           <li class="info-row">
             <span class="info-row-label">RSS</span>
-            <span
-              class="info-value inline-flex min-w-0 flex-1 items-center gap-1.5 truncate text-foreground/70"
-            >
+            <span class="info-value inline-flex min-w-0 flex-1 items-center gap-1.5 truncate text-foreground/70">
               <IconRss class="size-3.5 shrink-0" />
               <span class="truncate">{rssUrl}</span>
             </span>

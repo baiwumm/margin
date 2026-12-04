@@ -32,42 +32,40 @@ const related = posts
   .slice(0, count);
 ---
 
-{
-  related.length > 0 && (
-    <section data-pagefind-ignore class="mt-10" aria-label="相关阅读">
-      <h2 class="mb-4 font-firacode text-[10px] tracking-widest text-foreground/60 uppercase">
-        相关阅读
-      </h2>
-      <ul class="grid gap-3 sm:grid-cols-3">
-        {related.map(({ post }) => {
-          const { title, pubDatetime, modDatetime, timezone, tags } = post.data;
-          return (
-            <li>
-              <a
-                href={getPath(post.id, post.filePath)}
-                class="post-nav-link group relative flex h-full flex-col gap-2 rounded-2xl border border-border/20 px-5 py-4 transition-all duration-300 hover:border-accent/30 hover:shadow-lg hover:shadow-accent/5"
-              >
-                <div class="post-nav-bg" aria-hidden="true" />
-                <span class="line-clamp-2 text-sm leading-snug font-medium text-foreground/70 transition-colors duration-200 group-hover:text-accent">
-                  {title}
-                </span>
-                <span class="mt-auto flex items-center gap-3 text-xs text-foreground/50">
-                  <Datetime
-                    size="xs"
-                    pubDatetime={pubDatetime}
-                    modDatetime={modDatetime}
-                    timezone={timezone}
-                  />
-                  {tags.length > 0 && <span class="truncate">#{tags[0]}</span>}
-                </span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  )
-}
+{related.length > 0 && (
+  <section data-pagefind-ignore class="mt-10" aria-label="相关阅读">
+    <h2 class="mb-4 font-firacode text-[10px] tracking-widest text-foreground/60 uppercase">
+      相关阅读
+    </h2>
+    <ul class="grid gap-3 sm:grid-cols-3">
+      {related.map(({ post }) => {
+        const { title, pubDatetime, modDatetime, timezone, tags } = post.data;
+        return (
+          <li>
+            <a
+              href={getPath(post.id, post.filePath)}
+              class="post-nav-link group relative flex h-full flex-col gap-2 rounded-2xl border border-border/20 px-5 py-4 transition-all duration-300 hover:border-accent/30 hover:shadow-lg hover:shadow-accent/5"
+            >
+              <div class="post-nav-bg" aria-hidden="true" />
+              <span class="line-clamp-2 text-sm leading-snug font-medium text-foreground/70 transition-colors duration-200 group-hover:text-accent">
+                {title}
+              </span>
+              <span class="mt-auto flex items-center gap-3 text-xs text-foreground/50">
+                <Datetime
+                  size="xs"
+                  pubDatetime={pubDatetime}
+                  modDatetime={modDatetime}
+                  timezone={timezone}
+                />
+                {tags.length > 0 && <span class="truncate">#{tags[0]}</span>}
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+)}
 
 <style>
   /* 与 PostDetails.astro 的上下篇卡片（.post-nav-link / .post-nav-bg）保持同一

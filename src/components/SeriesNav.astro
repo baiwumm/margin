@@ -37,65 +37,59 @@ const href = (post: CollectionEntry<"blog">) =>
   `${BASE}${getPath(post.id, post.filePath).replace(/^\//, "")}`;
 ---
 
-{
-  series && members.length > 1 && index >= 0 && (
-    <nav class="series-nav mt-10" aria-label={`${series} 系列文章`}>
-      <div class="series-head">
-        <span class="series-title font-firacode">series: {series}</span>
-        <span class="series-count">
-          第 {index + 1} / {members.length} 篇
-        </span>
-      </div>
+{series && members.length > 1 && index >= 0 && (
+  <nav class="series-nav mt-10" aria-label={`${series} 系列文章`}>
+    <div class="series-head">
+      <span class="series-title font-firacode">series: {series}</span>
+      <span class="series-count">
+        第 {index + 1} / {members.length} 篇
+      </span>
+    </div>
 
-      <ol class="series-list">
-        {members.map((post, i) => (
-          <li>
-            {post.id === current.id ? (
-              <span class="series-link is-current" aria-current="page">
-                <span class="series-index font-firacode">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                {post.data.title}
+    <ol class="series-list">
+      {members.map((post, i) => (
+        <li>
+          {post.id === current.id ? (
+            <span class="series-link is-current" aria-current="page">
+              <span class="series-index font-firacode">
+                {String(i + 1).padStart(2, "0")}
               </span>
-            ) : (
-              <a class="series-link" href={href(post)}>
-                <span class="series-index font-firacode">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                {post.data.title}
-              </a>
-            )}
-          </li>
-        ))}
-      </ol>
+              {post.data.title}
+            </span>
+          ) : (
+            <a class="series-link" href={href(post)}>
+              <span class="series-index font-firacode">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              {post.data.title}
+            </a>
+          )}
+        </li>
+      ))}
+    </ol>
 
-      {(prev || next) && (
-        <div class="series-adjacent">
-          {prev ? (
-            <a class="series-adjacent-link" href={href(prev)} rel="prev">
-              <span class="series-adjacent-label">← 上一篇</span>
-              <span class="series-adjacent-title">{prev.data.title}</span>
-            </a>
-          ) : (
-            <span />
-          )}
-          {next ? (
-            <a
-              class="series-adjacent-link is-next"
-              href={href(next)}
-              rel="next"
-            >
-              <span class="series-adjacent-label">下一篇 →</span>
-              <span class="series-adjacent-title">{next.data.title}</span>
-            </a>
-          ) : (
-            <span />
-          )}
-        </div>
-      )}
-    </nav>
-  )
-}
+    {(prev || next) && (
+      <div class="series-adjacent">
+        {prev ? (
+          <a class="series-adjacent-link" href={href(prev)} rel="prev">
+            <span class="series-adjacent-label">← 上一篇</span>
+            <span class="series-adjacent-title">{prev.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+        {next ? (
+          <a class="series-adjacent-link is-next" href={href(next)} rel="next">
+            <span class="series-adjacent-label">下一篇 →</span>
+            <span class="series-adjacent-title">{next.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+      </div>
+    )}
+  </nav>
+)}
 
 <style>
   .series-nav {

@@ -126,212 +126,204 @@ const areaPoints = `0,${CHART_H} ${linePoints} ${CHART_W},${CHART_H}`;
   <Breadcrumb />
 
   <main id="main-content" class="app-layout pb-8">
-    {
-      snapshot ? (
-        <>
-          <div class="ai-hero">
-            <div class="relative z-10">
-              <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-border/40 bg-muted/20 px-3.5 py-1.5 font-firacode text-xs sm:text-sm">
-                <span class="text-accent">~</span>
-                <span>/ai-usage</span>
-                <span class="opacity-40">$</span>
-                <span class="opacity-60">tail -f usage.log</span>
-              </div>
-
-              <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">
-                <span class="glow-text">AI Usage</span>
-              </h1>
-              <p class="mt-3 max-w-lg text-foreground/70 italic">
-                我这一年和 AI 一起写了多少代码。
-              </p>
-              <div class="mt-4 flex flex-wrap items-center gap-2">
-                <span class="hero-badge">
-                  {snapshot.meta.modelCount} 个模型
-                </span>
-                <span class="hero-badge">
-                  {snapshot.meta.sourceCount} 个 Agent
-                </span>
-                <span class="hero-badge">
-                  更新于 {formatDay(snapshot.fetchedAt)}
-                </span>
-              </div>
+    {snapshot ? (
+      <>
+        <div class="ai-hero">
+          <div class="relative z-10">
+            <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-border/40 bg-muted/20 px-3.5 py-1.5 font-firacode text-xs sm:text-sm">
+              <span class="text-accent">~</span>
+              <span>/ai-usage</span>
+              <span class="opacity-40">$</span>
+              <span class="opacity-60">tail -f usage.log</span>
             </div>
-          </div>
 
-          {/* KPI（数值由脚本做一次 0 → 目标值的滚动动画） */}
-          <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            {kpis.map(kpi => (
-              <div class="rounded-2xl border border-border/25 bg-muted/10 p-4 backdrop-blur-sm">
-                <span class="font-firacode text-[10px] tracking-wider text-foreground/45 uppercase">
-                  {kpi.label}
-                </span>
-                <strong
-                  class="mt-1 block text-2xl font-semibold tabular-nums"
-                  data-kpi
-                  data-to={kpi.to}
-                  data-decimals={kpi.decimals}
-                  data-prefix={kpi.prefix}
-                  data-suffix={kpi.suffix}
-                >
-                  {kpi.display}
-                </strong>
-                <span class="mt-1 block text-xs text-foreground/45">
-                  {kpi.note}
-                </span>
-              </div>
-            ))}
-          </div>
-
-          {/* 热力图 */}
-          <section class="mt-4 rounded-2xl border border-border/25 bg-muted/10 p-4 backdrop-blur-sm sm:p-5">
-            <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-              <h2 class="font-firacode text-sm font-semibold">近一年用量</h2>
-              <span class="text-xs text-foreground/45 tabular-nums">
-                {snapshot.heatmap.from} → {snapshot.heatmap.to}
+            <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">
+              <span class="glow-text">AI Usage</span>
+            </h1>
+            <p class="mt-3 max-w-lg text-foreground/70 italic">
+              我这一年和 AI 一起写了多少代码。
+            </p>
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+              <span class="hero-badge">{snapshot.meta.modelCount} 个模型</span>
+              <span class="hero-badge">
+                {snapshot.meta.sourceCount} 个 Agent
+              </span>
+              <span class="hero-badge">
+                更新于 {formatDay(snapshot.fetchedAt)}
               </span>
             </div>
-            <AiUsageHeatmap
-              cells={snapshot.heatmap.cells}
-              activeDays={snapshot.heatmap.activeDays}
-            />
+          </div>
+        </div>
+
+        {/* KPI（数值由脚本做一次 0 → 目标值的滚动动画） */}
+        <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {kpis.map(kpi => (
+            <div class="rounded-2xl border border-border/25 bg-muted/10 p-4 backdrop-blur-sm">
+              <span class="font-firacode text-[10px] tracking-wider text-foreground/45 uppercase">
+                {kpi.label}
+              </span>
+              <strong
+                class="mt-1 block text-2xl font-semibold tabular-nums"
+                data-kpi
+                data-to={kpi.to}
+                data-decimals={kpi.decimals}
+                data-prefix={kpi.prefix}
+                data-suffix={kpi.suffix}
+              >
+                {kpi.display}
+              </strong>
+              <span class="mt-1 block text-xs text-foreground/45">
+                {kpi.note}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        {/* 热力图 */}
+        <section class="mt-4 rounded-2xl border border-border/25 bg-muted/10 p-4 backdrop-blur-sm sm:p-5">
+          <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="font-firacode text-sm font-semibold">近一年用量</h2>
+            <span class="text-xs text-foreground/45 tabular-nums">
+              {snapshot.heatmap.from} → {snapshot.heatmap.to}
+            </span>
+          </div>
+          <AiUsageHeatmap
+            cells={snapshot.heatmap.cells}
+            activeDays={snapshot.heatmap.activeDays}
+          />
+        </section>
+
+        {/* 常用 Agent / 模型 */}
+        <div class="mt-4 grid gap-4 md:grid-cols-2">
+          <section class="rounded-2xl border border-border/25 bg-muted/10 p-4 backdrop-blur-sm sm:p-5">
+            <h2 class="font-firacode text-sm font-semibold">常用 Agent</h2>
+            <ul class="mt-4 space-y-3.5">
+              {agents.map(agent => (
+                <li>
+                  <div class="flex items-baseline justify-between gap-3 text-sm">
+                    <span class="flex min-w-0 items-center gap-2">
+                      <AiBrandLogo label={agent.label} />
+                      <span class="min-w-0 truncate font-medium">
+                        {agent.label}
+                      </span>
+                    </span>
+                    <span class="shrink-0 text-xs text-foreground/50 tabular-nums">
+                      {formatTokens(agent.tokens)} ·{" "}
+                      {(agent.share * 100).toFixed(1)}%
+                    </span>
+                  </div>
+                  <div class="ai-bar mt-1.5" aria-hidden="true">
+                    <span
+                      style={`width: ${Math.max(2, agent.share * 100).toFixed(1)}%`}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
           </section>
 
-          {/* 常用 Agent / 模型 */}
-          <div class="mt-4 grid gap-4 md:grid-cols-2">
-            <section class="rounded-2xl border border-border/25 bg-muted/10 p-4 backdrop-blur-sm sm:p-5">
-              <h2 class="font-firacode text-sm font-semibold">常用 Agent</h2>
-              <ul class="mt-4 space-y-3.5">
-                {agents.map(agent => (
-                  <li>
-                    <div class="flex items-baseline justify-between gap-3 text-sm">
-                      <span class="flex min-w-0 items-center gap-2">
-                        <AiBrandLogo label={agent.label} />
-                        <span class="min-w-0 truncate font-medium">
-                          {agent.label}
-                        </span>
+          <section class="rounded-2xl border border-border/25 bg-muted/10 p-4 backdrop-blur-sm sm:p-5">
+            <h2 class="font-firacode text-sm font-semibold">常用模型</h2>
+            <ul class="mt-4 space-y-3.5">
+              {models.map(model => (
+                <li>
+                  <div class="flex items-baseline justify-between gap-3 text-sm">
+                    <span class="flex min-w-0 items-center gap-2">
+                      <AiBrandLogo label={model.label} />
+                      <span class="min-w-0 truncate font-medium">
+                        {model.label}
                       </span>
-                      <span class="shrink-0 text-xs text-foreground/50 tabular-nums">
-                        {formatTokens(agent.tokens)} ·{" "}
-                        {(agent.share * 100).toFixed(1)}%
-                      </span>
-                    </div>
-                    <div class="ai-bar mt-1.5" aria-hidden="true">
-                      <span
-                        style={`width: ${Math.max(2, agent.share * 100).toFixed(1)}%`}
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </section>
+                    </span>
+                    <span class="shrink-0 text-xs text-foreground/50 tabular-nums">
+                      {formatTokens(model.tokens)}
+                    </span>
+                  </div>
+                  <div class="ai-bar mt-1.5" aria-hidden="true">
+                    <span
+                      style={`width: ${Math.max(2, (model.tokens / modelMax) * 100).toFixed(1)}%`}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
 
-            <section class="rounded-2xl border border-border/25 bg-muted/10 p-4 backdrop-blur-sm sm:p-5">
-              <h2 class="font-firacode text-sm font-semibold">常用模型</h2>
-              <ul class="mt-4 space-y-3.5">
-                {models.map(model => (
-                  <li>
-                    <div class="flex items-baseline justify-between gap-3 text-sm">
-                      <span class="flex min-w-0 items-center gap-2">
-                        <AiBrandLogo label={model.label} />
-                        <span class="min-w-0 truncate font-medium">
-                          {model.label}
-                        </span>
-                      </span>
-                      <span class="shrink-0 text-xs text-foreground/50 tabular-nums">
-                        {formatTokens(model.tokens)}
-                      </span>
-                    </div>
-                    <div class="ai-bar mt-1.5" aria-hidden="true">
-                      <span
-                        style={`width: ${Math.max(2, (model.tokens / modelMax) * 100).toFixed(1)}%`}
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          </div>
-
-          {/* 最近 30 天（悬停显示当天日期与用量） */}
-          {series.length > 1 && (
-            <section class="mt-4 rounded-2xl border border-border/25 bg-muted/10 p-4 backdrop-blur-sm sm:p-5">
-              <div class="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 class="font-firacode text-sm font-semibold">最近 30 天</h2>
-                <span class="text-xs text-foreground/45 tabular-nums">
-                  峰值 {formatTokens(seriesMax)}
-                </span>
-              </div>
+        {/* 最近 30 天（悬停显示当天日期与用量） */}
+        {series.length > 1 && (
+          <section class="mt-4 rounded-2xl border border-border/25 bg-muted/10 p-4 backdrop-blur-sm sm:p-5">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 class="font-firacode text-sm font-semibold">最近 30 天</h2>
+              <span class="text-xs text-foreground/45 tabular-nums">
+                峰值 {formatTokens(seriesMax)}
+              </span>
+            </div>
+            <div
+              class="relative mt-9 h-20"
+              data-ai-trend-chart
+              data-points={JSON.stringify(trendPoints)}
+            >
+              <svg
+                class="h-full w-full text-accent"
+                viewBox={`0 0 ${CHART_W} ${CHART_H}`}
+                preserveAspectRatio="none"
+                role="img"
+                aria-label="最近 30 天每日 token 用量趋势"
+              >
+                <polygon
+                  points={areaPoints}
+                  fill="currentColor"
+                  opacity="0.12"
+                />
+                <polyline
+                  points={linePoints}
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                  vector-effect="non-scaling-stroke"
+                />
+              </svg>
+              <span
+                class="ai-trend-guide"
+                data-ai-trend-guide
+                aria-hidden="true"
+              />
+              <span class="ai-trend-dot" data-ai-trend-dot aria-hidden="true" />
               <div
-                class="relative mt-9 h-20"
-                data-ai-trend-chart
-                data-points={JSON.stringify(trendPoints)}
-              >
-                <svg
-                  class="h-full w-full text-accent"
-                  viewBox={`0 0 ${CHART_W} ${CHART_H}`}
-                  preserveAspectRatio="none"
-                  role="img"
-                  aria-label="最近 30 天每日 token 用量趋势"
-                >
-                  <polygon
-                    points={areaPoints}
-                    fill="currentColor"
-                    opacity="0.12"
-                  />
-                  <polyline
-                    points={linePoints}
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linejoin="round"
-                    stroke-linecap="round"
-                    vector-effect="non-scaling-stroke"
-                  />
-                </svg>
-                <span
-                  class="ai-trend-guide"
-                  data-ai-trend-guide
-                  aria-hidden="true"
-                />
-                <span
-                  class="ai-trend-dot"
-                  data-ai-trend-dot
-                  aria-hidden="true"
-                />
-                <div
-                  class="ai-trend-tip"
-                  data-ai-trend-tip
-                  role="tooltip"
-                  aria-hidden="true"
-                />
-              </div>
-            </section>
-          )}
+                class="ai-trend-tip"
+                data-ai-trend-tip
+                role="tooltip"
+                aria-hidden="true"
+              />
+            </div>
+          </section>
+        )}
 
-          <p class="mt-6 text-center text-xs text-foreground/45">
-            数据来自{" "}
-            {origin ? (
-              <a
-                href={origin}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-accent hover:underline"
-              >
-                token-usage
-              </a>
-            ) : (
-              "token-usage"
-            )}
-            （自托管统计）· 仅公开聚合数字 · 排行按全时段 token 总量各取前 5
-          </p>
-        </>
-      ) : (
-        <EmptyState
-          title="暂无 AI 用量数据"
-          description="配置 TOKEN_USAGE_ORIGIN / TOKEN_USAGE_PAGE_TOKEN 后重新构建即可展示。"
-        />
-      )
-    }
+        <p class="mt-6 text-center text-xs text-foreground/45">
+          数据来自{" "}
+          {origin ? (
+            <a
+              href={origin}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-accent hover:underline"
+            >
+              token-usage
+            </a>
+          ) : (
+            "token-usage"
+          )}
+          （自托管统计）· 仅公开聚合数字 · 排行按全时段 token 总量各取前 5
+        </p>
+      </>
+    ) : (
+      <EmptyState
+        title="暂无 AI 用量数据"
+        description="配置 TOKEN_USAGE_ORIGIN / TOKEN_USAGE_PAGE_TOKEN 后重新构建即可展示。"
+      />
+    )}
   </main>
 
   <Footer />

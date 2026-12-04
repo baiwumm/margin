@@ -115,13 +115,11 @@ const nextPost = currentPostIndex > 0 ? allPosts[currentPostIndex - 1] : null;
 
 <Layout {...layoutProps}>
   <Header />
-  {
-    SITE.showBackButton && (
-      <div class="post-breadcrumb">
-        <Breadcrumb withBackButton />
-      </div>
-    )
-  }
+  {SITE.showBackButton && (
+    <div class="post-breadcrumb">
+      <Breadcrumb withBackButton />
+    </div>
+  )}
   <main
     id="main-content"
     class:list={["relative app-layout pb-8", { "mt-8": !SITE.showBackButton }]}
@@ -130,9 +128,7 @@ const nextPost = currentPostIndex > 0 ? allPosts[currentPostIndex - 1] : null;
     <!-- Post header section -->
     <header class="post-header relative mb-10 text-center">
       <div class="post-hero-bg"></div>
-      <div
-        class="post-header-card relative z-10 rounded-3xl border border-border/20 bg-muted/5 px-6 py-8 backdrop-blur-md sm:px-10 sm:py-12"
-      >
+      <div class="post-header-card relative z-10 rounded-3xl border border-border/20 bg-muted/5 px-6 py-8 backdrop-blur-md sm:px-10 sm:py-12">
         <!-- Title -->
         <h1
           transition:name={getViewTransitionName("post", post.id)}
@@ -143,27 +139,21 @@ const nextPost = currentPostIndex > 0 ? allPosts[currentPostIndex - 1] : null;
 
         <!-- Tags as badges -->
         <div class="mt-4 flex flex-wrap justify-center gap-2">
-          {
-            tags.map((tag: string) => (
-              <a
-                href={`/tags/${slugifyStr(tag)}/`}
-                class="post-tag-badge inline-flex items-center gap-1 rounded-full border border-accent/20 bg-accent/5 px-2.5 py-0.5 text-xs text-accent transition-all duration-200 hover:border-accent/40 hover:bg-accent/10 hover:shadow-sm hover:shadow-accent/10"
-              >
-                <span class="opacity-50">#</span>
-                {tag}
-              </a>
-            ))
-          }
+          {tags.map((tag: string) => (
+            <a
+              href={`/tags/${slugifyStr(tag)}/`}
+              class="post-tag-badge inline-flex items-center gap-1 rounded-full border border-accent/20 bg-accent/5 px-2.5 py-0.5 text-xs text-accent transition-all duration-200 hover:border-accent/40 hover:bg-accent/10 hover:shadow-sm hover:shadow-accent/10"
+            >
+              <span class="opacity-50">#</span>
+              {tag}
+            </a>
+          ))}
         </div>
 
         <!-- Metadata row -->
-        <div
-          class="mt-6 flex flex-wrap items-center justify-center gap-3 text-sm"
-        >
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3 text-sm">
           <!-- Author chip -->
-          <div
-            class="inline-flex items-center gap-1.5 rounded-lg border border-border/25 bg-muted/10 px-2.5 py-1 backdrop-blur-sm"
-          >
+          <div class="inline-flex items-center gap-1.5 rounded-lg border border-border/25 bg-muted/10 px-2.5 py-1 backdrop-blur-sm">
             <svg
               class="size-3.5 text-accent/70"
               viewBox="0 0 24 24"
@@ -180,9 +170,7 @@ const nextPost = currentPostIndex > 0 ? allPosts[currentPostIndex - 1] : null;
           </div>
 
           <!-- Date chip -->
-          <div
-            class="inline-flex items-center gap-1.5 rounded-lg border border-border/25 bg-muted/10 px-2.5 py-1 backdrop-blur-sm"
-          >
+          <div class="inline-flex items-center gap-1.5 rounded-lg border border-border/25 bg-muted/10 px-2.5 py-1 backdrop-blur-sm">
             <svg
               class="size-3.5 text-accent/70"
               viewBox="0 0 24 24"
@@ -207,48 +195,44 @@ const nextPost = currentPostIndex > 0 ? allPosts[currentPostIndex - 1] : null;
           </div>
 
           <!-- Reading time chip -->
-          {
-            readingTime && (
-              <div class="inline-flex items-center gap-1.5 rounded-lg border border-border/25 bg-muted/10 px-2.5 py-1 backdrop-blur-sm">
-                <svg
-                  class="size-3.5 text-accent/70"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
-                  <path d="M12 7v5l3 3" />
-                </svg>
-                <span class="text-sm opacity-70">{readingTime}</span>
-              </div>
-            )
-          }
+          {readingTime && (
+            <div class="inline-flex items-center gap-1.5 rounded-lg border border-border/25 bg-muted/10 px-2.5 py-1 backdrop-blur-sm">
+              <svg
+                class="size-3.5 text-accent/70"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" />
+                <path d="M12 7v5l3 3" />
+              </svg>
+              <span class="text-sm opacity-70">{readingTime}</span>
+            </div>
+          )}
 
-          {
-            wordCount !== null && (
-              <div class="inline-flex items-center gap-1.5 rounded-lg border border-border/25 bg-muted/10 px-2.5 py-1 backdrop-blur-sm">
-                <svg
-                  class="size-3.5 text-accent/70"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M4 7V4h16v3" />
-                  <path d="M9 20h6" />
-                  <path d="M12 4v16" />
-                </svg>
-                <span class="text-sm opacity-70">{wordCount} 字</span>
-              </div>
-            )
-          }
+          {wordCount !== null && (
+            <div class="inline-flex items-center gap-1.5 rounded-lg border border-border/25 bg-muted/10 px-2.5 py-1 backdrop-blur-sm">
+              <svg
+                class="size-3.5 text-accent/70"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M4 7V4h16v3" />
+                <path d="M9 20h6" />
+                <path d="M12 4v16" />
+              </svg>
+              <span class="text-sm opacity-70">{wordCount} 字</span>
+            </div>
+          )}
 
           <!-- Edit post -->
           <EditPost
@@ -266,24 +250,20 @@ const nextPost = currentPostIndex > 0 ? allPosts[currentPostIndex - 1] : null;
       </div>
     </header>
 
-    {
-      tocItems.length > 0 ? (
-        <details class="toc-mobile mt-8 lg:hidden" data-pagefind-ignore>
-          <summary>本页目录</summary>
-          <TableOfContents items={tocItems} />
-          <div class="toc-share-divider" aria-hidden="true" />
-          <ShareLinks class="mt-6 w-full items-start" />
-        </details>
-      ) : (
-        <div class="toc-mobile mt-8 lg:hidden" data-pagefind-ignore>
-          <ShareLinks class="w-full items-start" />
-        </div>
-      )
-    }
+    {tocItems.length > 0 ? (
+      <details class="toc-mobile mt-8 lg:hidden" data-pagefind-ignore>
+        <summary>本页目录</summary>
+        <TableOfContents items={tocItems} />
+        <div class="toc-share-divider" aria-hidden="true" />
+        <ShareLinks class="mt-6 w-full items-start" />
+      </details>
+    ) : (
+      <div class="toc-mobile mt-8 lg:hidden" data-pagefind-ignore>
+        <ShareLinks class="w-full items-start" />
+      </div>
+    )}
 
-    <div
-      class="post-content-grid mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,15rem)] lg:items-start"
-    >
+    <div class="post-content-grid mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,15rem)] lg:items-start">
       <article
         id="article"
         data-copy-notice={copyNotice}
@@ -293,14 +273,12 @@ const nextPost = currentPostIndex > 0 ? allPosts[currentPostIndex - 1] : null;
       </article>
 
       <aside class="post-toc-aside hidden lg:sticky lg:top-24 lg:block">
-        {
-          tocItems.length > 0 && (
-            <>
-              <TableOfContents items={tocItems} class="toc-card" />
-              <div class="toc-share-divider" aria-hidden="true" />
-            </>
-          )
-        }
+        {tocItems.length > 0 && (
+          <>
+            <TableOfContents items={tocItems} class="toc-card" />
+            <div class="toc-share-divider" aria-hidden="true" />
+          </>
+        )}
         <ShareLinks class="mt-6 w-full items-start" />
       </aside>
     </div>
@@ -316,98 +294,80 @@ const nextPost = currentPostIndex > 0 ? allPosts[currentPostIndex - 1] : null;
       class="post-end-divider relative mt-12 mb-8 flex items-center justify-center gap-4"
       aria-hidden="true"
     >
-      <div
-        class="relative h-px flex-1 bg-linear-to-r from-transparent via-border/30 to-accent/20"
-      >
-        <div
-          class="absolute inset-0 bg-linear-to-r from-transparent via-accent/40 to-accent/40 blur-[2px]"
-        >
-        </div>
+      <div class="relative h-px flex-1 bg-linear-to-r from-transparent via-border/30 to-accent/20">
+        <div class="absolute inset-0 bg-linear-to-r from-transparent via-accent/40 to-accent/40 blur-[2px]"></div>
       </div>
 
-      <div
-        class="relative z-10 flex items-center gap-2 font-firacode text-[10px] tracking-widest text-accent/40 uppercase select-none"
-      >
-        <span
-          class="h-1.5 w-1.5 rounded-full bg-accent/50 shadow-[0_0_8px_var(--color-accent)]"
-        ></span>
+      <div class="relative z-10 flex items-center gap-2 font-firacode text-[10px] tracking-widest text-accent/40 uppercase select-none">
+        <span class="h-1.5 w-1.5 rounded-full bg-accent/50 shadow-[0_0_8px_var(--color-accent)]"></span>
         end
       </div>
 
-      <div
-        class="relative h-px flex-1 bg-linear-to-l from-transparent via-border/30 to-accent/20"
-      >
-        <div
-          class="absolute inset-0 bg-linear-to-l from-transparent via-accent/40 to-accent/40 blur-[2px]"
-        >
-        </div>
+      <div class="relative h-px flex-1 bg-linear-to-l from-transparent via-border/30 to-accent/20">
+        <div class="absolute inset-0 bg-linear-to-l from-transparent via-accent/40 to-accent/40 blur-[2px]"></div>
       </div>
     </div>
 
     <!-- Previous/Next Post Navigation -->
     <div data-pagefind-ignore class="post-pagination grid grid-cols-2 gap-3">
-      {
-        prevPost ? (
-          <a
-            href={getPath(prevPost.id, prevPost.filePath)}
-            class="post-nav-link group relative flex flex-col gap-1 rounded-2xl border border-border/20 px-5 py-4 transition-all duration-300 hover:border-accent/30 hover:shadow-lg hover:shadow-accent/5"
-          >
-            <div class="post-nav-bg" />
-            <div class="flex items-center gap-1.5">
-              <svg
-                class="size-3.5 text-accent/50 transition-transform duration-300 group-hover:-translate-x-1 rtl:rotate-180"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <line x1="19" y1="12" x2="5" y2="12" />
-                <polyline points="12 19 5 12 12 5" />
-              </svg>
-              <span class="font-firacode text-[10px] tracking-wider text-foreground/60 uppercase">
-                Previous
-              </span>
-            </div>
-            <span class="line-clamp-2 text-sm leading-snug font-medium text-foreground/70 transition-colors duration-200 group-hover:text-accent">
-              {prevPost.title}
+      {prevPost ? (
+        <a
+          href={getPath(prevPost.id, prevPost.filePath)}
+          class="post-nav-link group relative flex flex-col gap-1 rounded-2xl border border-border/20 px-5 py-4 transition-all duration-300 hover:border-accent/30 hover:shadow-lg hover:shadow-accent/5"
+        >
+          <div class="post-nav-bg" />
+          <div class="flex items-center gap-1.5">
+            <svg
+              class="size-3.5 text-accent/50 transition-transform duration-300 group-hover:-translate-x-1 rtl:rotate-180"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+            <span class="font-firacode text-[10px] tracking-wider text-foreground/60 uppercase">
+              Previous
             </span>
-          </a>
-        ) : (
-          <div />
-        )
-      }
-      {
-        nextPost && (
-          <a
-            href={getPath(nextPost.id, nextPost.filePath)}
-            class="post-nav-link group relative col-start-2 flex flex-col items-end gap-1 rounded-2xl border border-border/20 px-5 py-4 text-end transition-all duration-300 hover:border-accent/30 hover:shadow-lg hover:shadow-accent/5"
-          >
-            <div class="post-nav-bg" />
-            <div class="flex items-center gap-1.5">
-              <span class="font-firacode text-[10px] tracking-wider text-foreground/60 uppercase">
-                Next
-              </span>
-              <svg
-                class="size-3.5 text-accent/50 transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <line x1="5" y1="12" x2="19" y2="12" />
-                <polyline points="12 5 19 12 12 19" />
-              </svg>
-            </div>
-            <span class="line-clamp-2 text-sm leading-snug font-medium text-foreground/70 transition-colors duration-200 group-hover:text-accent">
-              {nextPost.title}
+          </div>
+          <span class="line-clamp-2 text-sm leading-snug font-medium text-foreground/70 transition-colors duration-200 group-hover:text-accent">
+            {prevPost.title}
+          </span>
+        </a>
+      ) : (
+        <div />
+      )}
+      {nextPost && (
+        <a
+          href={getPath(nextPost.id, nextPost.filePath)}
+          class="post-nav-link group relative col-start-2 flex flex-col items-end gap-1 rounded-2xl border border-border/20 px-5 py-4 text-end transition-all duration-300 hover:border-accent/30 hover:shadow-lg hover:shadow-accent/5"
+        >
+          <div class="post-nav-bg" />
+          <div class="flex items-center gap-1.5">
+            <span class="font-firacode text-[10px] tracking-wider text-foreground/60 uppercase">
+              Next
             </span>
-          </a>
-        )
-      }
+            <svg
+              class="size-3.5 text-accent/50 transition-transform duration-300 group-hover:translate-x-1 rtl:rotate-180"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </div>
+          <span class="line-clamp-2 text-sm leading-snug font-medium text-foreground/70 transition-colors duration-200 group-hover:text-accent">
+            {nextPost.title}
+          </span>
+        </a>
+      )}
     </div>
 
     {SITE.showRelatedPosts && <RelatedPosts current={post} posts={posts} />}
