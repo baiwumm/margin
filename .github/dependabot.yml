@@ -17,12 +17,18 @@ updates:
       semver-patch-days: 3
     commit-message:
       prefix: "chore(deps)"
+    # minor / patch 合成一个 PR，main 的 ruleset 只需过一次检查；major 单独成 PR，
+    # 避免「一个 major 卡住整组」时连 minor 修复也一起延误。
     groups:
       npm-minor-patch:
         applies-to: version-updates
         update-types:
           - minor
           - patch
+      npm-major:
+        applies-to: version-updates
+        update-types:
+          - major
 
   # 工作流里 pin 的 actions 版本（checkout / setup-node / pnpm 等）。
   - package-ecosystem: github-actions
@@ -46,3 +52,7 @@ updates:
         update-types:
           - minor
           - patch
+      actions-major:
+        applies-to: version-updates
+        update-types:
+          - major
