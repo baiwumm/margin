@@ -1,0 +1,40 @@
+name: Token Probe (temporary)
+
+# 临时验证工作流：确认 RELEASE_TOKEN 能绕过 main ruleset 推送。
+# 验证完成后本文件会立即删除；它推送的空提交用 `probe:` 前缀，conventional-changelog
+# 不会把它收进 CHANGELOG（.release-it.json 只列了明确类型）。
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: Verify RELEASE_TOKEN can push to main
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Configure push credentials
+        env:
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          if [ -z "$RELEASE_TOKEN" ]; then
+            echo "::error::缺少 RELEASE_TOKEN"
+            exit 1
+          fi
+          BASIC=$(printf 'x-access-token:%s' "$RELEASE_TOKEN" | base64 -w0)
+          git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic $BASIC"
+
+      - name: Push empty commit to main
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git commit --allow-empty -m "probe: 验证 RELEASE_TOKEN 可绕过 main ruleset（临时探针，可忽略）"
+          git push origin HEAD:main

@@ -65,6 +65,8 @@ jobs:
         with:
           # release-it 需要完整 tag 历史来计算上一版本与 CHANGELOG 区间
           fetch-depth: 0
+          # 不持久化默认 GITHUB_TOKEN 凭证，下面换成 RELEASE_TOKEN（否则 git push 仍走 bot 身份）
+          persist-credentials: false
 
       - uses: pnpm/action-setup@v6 # 版本取自 package.json 的 packageManager 字段
 
@@ -104,6 +106,16 @@ jobs:
             echo "::error::缺少 RELEASE_TOKEN。请在仓库 Settings → Secrets and variables → Actions 新增 RELEASE_TOKEN（fine-grained PAT，仅本仓 Contents: Read and write），否则 release-it 推送会被 main ruleset 拒绝（GH013）。"
             exit 1
           fi
+
+      - name: Configure push credentials
+        # actions/checkout 持久化的凭证是 GITHUB_TOKEN（bot 身份，不在 ruleset 绕过名单），
+        # 必须换成 RELEASE_TOKEN 才能把 release 提交推上 main。用 extraheader 而不写进 remote URL，
+        # 避免令牌出现在任何 git 输出里。
+        env:
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          BASIC=$(printf 'x-access-token:%s' "$RELEASE_TOKEN" | base64 -w0)
+          git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic $BASIC"
 
       - name: Configure git author
         run: |
