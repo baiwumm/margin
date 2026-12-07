@@ -16,6 +16,9 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "secrets:check": "infisical run --env prod -- node scripts/check-env.mjs",
+    "dev:secrets": "infisical run --env prod -- pnpm dev",
+    "build:secrets": "infisical run --env prod -- pnpm build",
     "build": "astro check && astro build && node scripts/prune-assets.mjs && pagefind --site dist && node -e \"fs.cpSync('dist/pagefind','public/pagefind',{recursive:true})\"",
     "assets:prune": "node scripts/prune-assets.mjs",
     "preview": "astro preview",

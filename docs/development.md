@@ -84,8 +84,9 @@ edgeone.json           # EdgeOne Makers 项目配置（输出目录、边缘规�
 # Development Commands
 
 - 安装依赖：`pnpm install`
-- 开发：`pnpm run dev`（localhost:4321；搜索索引需先 build 一次）
-- 构建：`pnpm run build`（= `astro check` + `astro build` + `node scripts/prune-assets.mjs` + `pagefind --site dist` + 拷贝索引到 `public/pagefind`）
+- 环境变量：真源是 Infisical 项目 `margin`（环境 `prod`），本机不保留 `.env`；新机器三步与 project id 见根 `AGENTS.md` 的「密钥」节
+- 开发：`pnpm run dev` 或 `pnpm run dev:secrets`（注入密钥；localhost:4321，搜索索引需先 build 一次）
+- 构建：`pnpm run build`（= `astro check` + `astro build` + `node scripts/prune-assets.mjs` + `pagefind --site dist` + 拷贝索引到 `public/pagefind`）；本机用 `pnpm run build:secrets`（注入密钥后跑同一条），自检 `pnpm secrets:check`
 - 预览：`pnpm run preview`
 - 类型同步：`pnpm run sync`（`astro sync`）
 - Lint：`pnpm run lint`

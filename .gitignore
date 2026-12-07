@@ -39,3 +39,7 @@ public/pagefind
 
 # 本地临时验收 / 报表页面（tools 生成，不入库）
 artifacts/
+
+# Infisical CLI link (holds this machine's project-id; public repo must not ship it)
+.infisical.yaml
+.infisical.json

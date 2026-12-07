@@ -20,7 +20,7 @@ Margin（原 Devosfera）：基于 AstroPaper 深度二次开发的个人博客�
 2. **检查与复用**：读目标文件及其调用方并寻找现有实现，按修改原则 1–3 执行。
 3. **制定最小修改方案**：列出改动点、影响面与验证方式后再动手。
 4. **修改**：只改必要文件，遵循本文件与 `docs/` 相关文档的全部约定。
-5. **检查（本步骤完成判据）**：`pnpm run build`（含 `astro check`）退出码为 0；`pnpm run lint` 需要时也必须退出码 0，两项通过才算完成。
+5. **检查（本步骤完成判据）**：`pnpm run build`（含 `astro check`）退出码为 0；需要密钥的构建用 `pnpm run build:secrets`（本机不保留 `.env`，见「密钥」节）；`pnpm run lint` 需要时也必须退出码 0，两项通过才算完成。
 6. **总结**：说明改了什么、依赖项、验证结果与遗留事项。
 
 # 提交规范
@@ -29,6 +29,21 @@ Margin（原 Devosfera）：基于 AstroPaper 深度二次开发的个人博客�
 - **AI 参与的提交必须带 trailer**：正文后空一行，追加连续的 trailer 块。`Co-authored-by` 只写产品名与 registry 邮箱（GitHub 只解析这一行），模型名只进 `Assisted-by` 的 `host:model`；纯人工改动不加 trailer。
 - trailer 的身份、写法与校验流程一律以 `ai-commit-trailer` skill 为唯一规范：按实际运行本次会话的 Agent 匹配 `references/agents.json`，不得照抄其它产品。
 - 提交前把信息存成文件（建议 `.git/COMMIT_TRAILER_MSG`），运行该 skill 的 `node "$SKILL_DIR/scripts/normalize.mjs" check --message <文件>`（`SKILL_DIR` 为该 skill 目录），exit 0 才算通过；`fix --message <文件> --write` 可自动归位。不要改写已推送的历史。
+
+# 密钥
+
+环境变量真源是 Infisical 项目 `margin`（环境 `prod`），本机不保留 `.env`。
+
+每台新机器（`.infisical.yaml` 已 gitignore，绑定不随仓库同步）：
+
+```bash
+npm i -g @infisical/cli
+infisical login                                        # 交互式，必须本人执行
+infisical init --project-id e4fc7f27-9bcc-4e48-b0a2-bcc236c40ab3
+pnpm secrets:check                                     # 自检：必需键全部 set
+```
+
+构建要读 `GITHUB_TOKEN` / `TOKEN_USAGE_*`，所以一律 `pnpm dev:secrets` / `pnpm build:secrets`；其余命令前置 `infisical run --env prod --`（`--env` 默认是 `dev`，漏写会静默取错环境）。`pnpm lint` / `test` 不读 env，照旧直接跑。密钥不得进仓库、聊天、日志。
 
 # 文档索引（docs/）
 
