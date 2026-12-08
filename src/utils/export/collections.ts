@@ -17,6 +17,8 @@ export interface PostItem {
   title: string;
   description: string;
   tags: string[];
+  /** 文章系列名（可选，P2-03）；未写则不导出该字段 */
+  series?: string;
   pubDatetime: Date;
   modDatetime: Date | null;
   featured: boolean;
@@ -45,6 +47,7 @@ export async function collectPosts(): Promise<PostItem[]> {
       title: entry.data.title,
       description: entry.data.description,
       tags: entry.data.tags,
+      ...(entry.data.series ? { series: entry.data.series } : {}),
       pubDatetime: new Date(entry.data.pubDatetime),
       modDatetime: entry.data.modDatetime
         ? new Date(entry.data.modDatetime)

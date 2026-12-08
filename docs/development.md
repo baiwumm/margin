@@ -31,6 +31,7 @@
 - 灯箱：`src/components/Lightbox.astro` 是四处（文章正文 / 瞬间 / 画廊详情 / 画廊内嵌）共用的 dialog 外壳与样式，元素 id 统一为 `<id>-{counter,img,stage,caption,zoom-in,zoom-out,reset,rotate,close,prev,next}`，画廊内嵌另用 `data-lb-*` 区分同页多实例；开合、换图、键盘与滚动锁仍在各调用方的脚本里，新增灯箱不要再复制一份 dialog。
 - 图片变体档位：`astro.config.ts` 的 `image.breakpoints = [640, 800, 1200, 1600]` 决定正文内联图的 srcset（卡片 / 画廊 / 瞬间各自用 `widths` 指定）。导出层 `src/utils/export/images.ts` 的 `TIERS` 必须 ⊆ 这些档位，否则每张图会多出一批变体；新增档位时两侧同步改。
 - 排序口径：站点列表（`getSortedPosts`）按 `modDatetime ?? pubDatetime` 降序（最近更新优先）；导出层按 `pubDatetime` 降序，这是 api-contract D40 给小程序的列表契约。文章页「上一篇 / 下一篇」沿用站点顺序，因此相邻关系可能与小程序不一致——改任一侧都要按「关联项目」规则先评估。
+- 加性可选字段（导出层 → margin-app）：`PostMeta.series`（文章系列名），**未写 `series` 的文章不带该键**，老客户端忽略未知键、不涉 `schemaVersion` 变更；画廊单图元数据 `photos[].alt / name` 已在「P2-04」那一轮下发（`asset`/`alt`/`name` 三键）。新增此类字段一律走「有值才写」的加性口径，并在 margin-app 的 `docs/api-contract.md` 同步登记。
 - 构建后资源整理：`scripts/prune-assets.mjs` 先把 `dist/_astro` 中字节完全相同的图片变体合并成一份并改写 dist 内的引用，再删除仍然没有任何引用的图片（eager glob 为取宽高而落盘的原图等）。两段合计可回收约 114MB（产物 358MB → 194MB）；只碰「字节相同」与「无引用」的文件，若发现引用了不存在的图片会直接报错退出。
 
 # 关联项目（Ecosystem）

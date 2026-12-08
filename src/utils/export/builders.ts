@@ -119,6 +119,7 @@ function toPostMeta(post: PostItem): PostMeta {
     title: post.title,
     description: post.description,
     tags: post.tags,
+    ...(post.series ? { series: post.series } : {}),
     pubDatetime: iso(post.pubDatetime),
     modDatetime: post.modDatetime ? iso(post.modDatetime) : null,
     featured: post.featured,

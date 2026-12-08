@@ -8,7 +8,7 @@
 - **创建文章**：在 `src/data/blog/` 新建 `<slug>.md` 或 `.mdx`，按 schema 写 frontmatter 即可；无需修改路由/配置，标签、RSS、sitemap、搜索、分页自动纳入。文件以下划线 `_` 开头会被 glob 忽略（不参与集合）。
 - **文章图片与文件结构**：文章有本地图片时必须采用「`<slug>/index.md` + 图片」的单文件夹结构（与画廊一致），禁止「`<slug>.md` + `<slug>/` 图片文件夹」并存；无图片的文章可以保持平铺 `<slug>.md`。
 - **URL / Slug**：文章 slug 即文件名（文件夹结构时即文件夹名，`/posts/<slug>/`，支持子目录并按目录段逐级 slugify）；标签 slug 由 `slugifyStr` 生成（拉丁字符 → slugify 小写连字符，含非拉丁字符 → lodash.kebabcase 保留原字符）；画廊 slug 即文件夹名（`/galleries/<slug>/`）。
-- **Frontmatter（blog）**：`title`、`pubDatetime`（必填，ISO 日期）、`description`（必填）、`tags`（默认 `["others"]`）、`draft`、`featured`、`modDatetime`、`author`、`ogImage`（本地资源或远程 URL）、`coverImage`、`canonicalURL`、`hideEditPost`、`timezone`（覆盖 `SITE.timezone`）、`series`（可选，文章系列名：同名文章按发布时间升序在正文下方渲染系列导航，不写则不渲染，旧文无需改动）。
+- **Frontmatter（blog）**：`title`、`pubDatetime`（必填，ISO 日期）、`description`（必填）、`tags`（默认 `["others"]`）、`draft`、`featured`、`modDatetime`、`author`、`ogImage`（本地资源或远程 URL）、`coverImage`、`canonicalURL`、`hideEditPost`、`timezone`（覆盖 `SITE.timezone`）、`series`（可选，文章系列名：同名文章按发布时间升序在正文下方渲染系列导航，不写则不渲染，旧文无需改动；该字段同时**加性导出**给 margin-app 的 `PostMeta.series`，未写则 JSON 里不带此键）。
 - **Content Collection**：`blog` 与 `galleries` 的字段以 `src/content.config.ts` 为准；新增字段必须同步 schema。
 - **Markdown / MDX**：两者都支持；MDX 可直接写 JSX。文章目录（TOC）由标题自动生成并渲染在正文右侧吸顶栏（`src/components/TableOfContents.astro`），无需在正文添加标记；旧文章中的 `## Table of contents` 标记会被自动移除。
 - **代码块扩展语法**（已有约定）：`// [!code highlight]`、`// [!code ++]` / `// [!code --]`、`// [!code word]`；在代码围栏语言标识后追加 `file=文件名`（如 `ts file=example.ts`）可在代码块标题栏显示文件名徽章（Mac 窗口风格，过长自动截断）。

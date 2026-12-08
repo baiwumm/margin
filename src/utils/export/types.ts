@@ -21,6 +21,8 @@ export interface PostMeta {
   title: string;
   description: string;
   tags: string[];
+  /** 文章系列名（加性可选；P2-03 / api-contract §3.1）——未写系列的文章不带此键 */
+  series?: string;
   pubDatetime: string;
   modDatetime: string | null;
   featured: boolean;
