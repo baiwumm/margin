@@ -1,0 +1,29 @@
+name: 功能建议
+description: 提议站点新能力或导出层新字段
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提之前请先看 [`docs/development.md`](../blob/main/docs/development.md) 的「关联项目」一节：
+        导出层改动会同时影响 margin-app（微信小程序），加性可选字段可直接做，破坏性变更需走 `/api/v2`。
+  - type: textarea
+    id: problem
+    attributes:
+      label: 你遇到的问题
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望的做法
+  - type: dropdown
+    id: scope
+    attributes:
+      label: 是否涉及导出层 / 小程序
+      options:
+        - 只改站点（页面 / 样式 / 交互）
+        - 导出层加性字段（需同步 margin-app 契约文档）
+        - 不确定
+    validations:
+      required: true
