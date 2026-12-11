@@ -36,17 +36,19 @@
 
 # 关联项目（Ecosystem）
 
-margin 不是孤立仓库：内容被 **margin-app**（微信小程序）消费，评论通知依赖 **margin-comments**。两者均为同一作者的独立仓库：[github.com/baiwumm/margin-comments](https://github.com/baiwumm/margin-comments)（公开）；margin-app 为**私有仓库**（GitHub 上无法匿名访问，需本地克隆权限），契约文件为其仓内的 `docs/api-contract.md`（本仓代码注释中的 api-contract §N 均指向它）。
+margin 不是孤立仓库：内容被 **margin-app**（微信小程序）消费。margin-app 为独立**私有仓库**（GitHub 上无法匿名访问，需本地克隆权限），契约文件为其仓内的 `docs/api-contract.md`（本仓代码注释中的 api-contract §N 均指向它）。
+
+评论链路已并入本仓库（原独立评论仓 margin-comments 已于 2026-12-11 迁移并废弃）：评论数据存放在本仓库 Discussions 的 **Announcements** 分类（giscus `mapping: pathname`，Discussion 标题即页面 canonical 路径），嵌入域名白名单在根目录 `giscus.json`，评论邮件通知在 `.github/workflows/giscus-comment-notification.yml` + `scripts/giscus-notify/`。
 
 | 触点 | margin 侧 | 对方 |
 | --- | --- | --- |
 | 导出管线（构建期） | `src/utils/export/`（9 个模块；类型定义 `export/types.ts` 与 api-contract 一一对应） | margin-app 拉取导出产物展示全量内容 |
 | 站点配置端点 | `src/pages/api/v1/site.json.ts`（api-contract §2，构建期落盘静态 JSON） | margin-app |
-| 评论标题映射 | `src/pages/comment-titles.json.ts` → 部署后 `https://www.baiwumm.com/comment-titles.json`（仅博客、与列表/详情同口径过滤草稿与定时文） | margin-comments 的 giscus 评论通知脚本查真实标题（discussion.title 只有 path） |
+| 评论标题映射 | `src/pages/comment-titles.json.ts` → 部署后 `https://www.baiwumm.com/comment-titles.json`（仅博客、与列表/详情同口径过滤草稿与定时文） | 本仓 `scripts/giscus-notify/send-email.js`（邮件通知 Action）查真实标题（discussion.title 只有 path） |
 | Markdown 插件 | `remarkVideo.ts` / `remarkMusic.ts` / `remarkLinkCard.ts` / `music.ts` | 插件本体与小程序导出层共用同一解析实现 |
 | 免责声明文案 | `src/pages/disclaimer.astro` | 与小程序端 pagesB/disclaimer 同文案逐句对齐（端上自指词除外） |
 
-**同步规则**：凡改动上述触点的数据形态（schema、字段、排序口径、图片格式清单、URL 形态），必须先评估 margin-app / margin-comments 是否需要同步改动，评估结论写进交付说明；对齐锚点是 api-contract 的分节号（§2 / §6 等）与 `export/builders.ts` 顶部注释。
+**同步规则**：凡改动上述触点的数据形态（schema、字段、排序口径、图片格式清单、URL 形态），必须先评估 margin-app 是否需要同步改动，评估结论写进交付说明；对齐锚点是 api-contract 的分节号（§2 / §6 等）与 `export/builders.ts` 顶部注释。评论链路相关的改动则须同步检查 `giscus.json` / `Comments.astro` / `comment-titles.json.ts` / `send-email.js` 四处的口径一致性（见 docs/pitfalls.md）。
 
 # Directory Structure
 

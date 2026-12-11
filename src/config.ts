@@ -55,8 +55,8 @@ export const SITE = {
     url: getEnv("PUBLIC_EDIT_POST_URL"), // set in .env
   },
   // Giscus comments (GitHub Discussions driven, zero backend, zero maintenance).
-  // The repo must be public; you can use a dedicated public repo just for
-  // comments so the blog source stays private.
+  // Discussions live in this very repo's Announcements category (migrated from
+  // the dedicated margin-comments repo in 2026-12); repo values are public info.
   // repo / repoId / category / categoryId come from .env (generate at https://giscus.app).
   comments: {
     enabled: true, // set to true after PUBLIC_GISCUS_* are configured

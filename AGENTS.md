@@ -12,7 +12,7 @@ Margin（原 Devosfera）：基于 AstroPaper 深度二次开发的个人博客�
 4. **地基与总架构**：`astro.config.ts`、`content.config.ts`、`Layout.astro`、`src/config.ts` 与整体架构不随意修改；确需改动时必须先说明理由并验证全站。
 5. **向前兼容**：不删除现有功能与配置开关；新行为默认关闭，或默认值保持不变。
 6. **依赖**：确有必要再新增 / 升级，且必须先在交付说明中列明、由用户决定。已批例外：`pinyin-pro`（devDependency，仅 `src/utils/export/` 导出管线构建期使用）。
-7. **关联项目**：margin 与 `margin-app`（微信小程序）及 `margin-comments`（giscus 评论通知脚本）关联；改动若触碰被对方消费的数据形态或接口（`src/utils/export/` 导出产物、`src/pages/api/v1/site.json.ts`、`src/pages/comment-titles.json.ts`、与导出层共用的 Markdown 插件等），必须先评估 margin-app / margin-comments 是否需要同步改动，并把评估结论写进交付说明。两侧契约以 margin-app 仓库的 `docs/api-contract.md` 为准（触点清单见 docs/development.md「关联项目」）。
+7. **关联项目**：margin 与 `margin-app`（微信小程序）关联；改动若触碰被对方消费的数据形态或接口（`src/utils/export/` 导出产物、`src/pages/api/v1/site.json.ts`、与导出层共用的 Markdown 插件等），必须先评估 margin-app 是否需要同步改动，并把评估结论写进交付说明。两侧契约以 margin-app 仓库的 `docs/api-contract.md` 为准（触点清单见 docs/development.md「关联项目」）。评论链路（Discussions + `giscus.json` + 通知 Action）已并入本仓库（2026-12-11 自 margin-comments 迁移），不涉及跨仓契约，但须保持 `Comments.astro` / `comment-titles.json.ts` / `send-email.js` / `giscus.json` 四处口径一致。
 
 # AI Workflow
 

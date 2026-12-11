@@ -121,7 +121,8 @@ Margin 的微信小程序阅读端（[margin-app](https://github.com/baiwumm/mar
 ## 🧩 相关项目
 
 - [margin-app](https://github.com/baiwumm/margin-app) —— 微信小程序阅读端（Taro + React），内容与本站同源，见上方扫码体验
-- [margin-comments](https://github.com/baiwumm/margin-comments) —— Giscus 评论配置与通知（嵌入域名白名单、评论邮件通知 Action）
+
+评论系统基于 [giscus](https://giscus.app)，评论数据存放在本仓库 Discussions 的 Announcements 分类（嵌入域名白名单见根目录 `giscus.json`，评论邮件通知见 `.github/workflows/giscus-comment-notification.yml`）。
 
 ## 📄 License
 
