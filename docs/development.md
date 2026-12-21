@@ -36,7 +36,7 @@
 
 # 关联项目（Ecosystem）
 
-小程序阅读端 **margin-app**（微信小程序，Taro + React）随本仓维护于 `apps/weapp/`（2026-12-21 自独立仓库并入，git subtree 全历史保留，旧仓 baiwumm/margin-app 已归档）。它通过线上静态 JSON 消费本站内容，两端构建互不依赖；契约文件为 `apps/weapp/docs/api-contract.md`（本仓代码注释中的 api-contract §N 均指向它）。依赖隔离：apps/weapp 有自己的 `pnpm-workspace.yaml` / lockfile（`trustPolicy: off`，决策 D76），根 workspace 不收编；版本统一走根 release-it（v2.2.0 起两端同版本，D100）。
+小程序阅读端 **margin-app**（微信小程序，Taro + React）随本仓维护于 `apps/weapp/`（2026-12-21 自独立仓库并入，git subtree 全历史保留，旧仓 baiwumm/margin-app 将在首个统一发版后归档）。它通过线上静态 JSON 消费本站内容，两端构建互不依赖；契约文件为 `apps/weapp/docs/api-contract.md`（本仓代码注释中的 api-contract §N 均指向它）。依赖隔离：apps/weapp 有自己的 `pnpm-workspace.yaml` / lockfile（`trustPolicy: off`，决策 D76），根 workspace 不收编；版本统一走根 release-it（v2.2.0 起两端同版本，D100）。
 
 评论链路已并入本仓库（原独立评论仓 margin-comments 已于 2026-12-11 迁移并废弃）：评论数据存放在本仓库 Discussions 的 **Announcements** 分类（giscus `mapping: pathname`，Discussion 标题即页面 canonical 路径），嵌入域名白名单在根目录 `giscus.json`，评论邮件通知在 `.github/workflows/giscus-comment-notification.yml` + `scripts/giscus-notify/`。
 
