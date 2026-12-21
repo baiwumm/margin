@@ -1,5 +1,5 @@
 {
-  "name": "margin-app",
+  "name": "margin-weapp",
   "packageManager": "pnpm@12.6.0",
   "version": "2.2.1",
   "private": true,
