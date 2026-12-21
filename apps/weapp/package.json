@@ -14,7 +14,7 @@
     "dev:weapp": "npm run build:weapp -- --watch",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src/ config/ test/",
+    "lint": "ESLINT_USE_FLAT_CONFIG=false eslint src/ config/ test/",
     "release": "release-it",
     "taro": "taro",
     "test:dist": "node scripts/check-dist.mjs"

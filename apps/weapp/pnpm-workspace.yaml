@@ -4,6 +4,11 @@
 # 本项目按 pnpm 默认值 off（记录进 docs 决策 D76）；不影响其它项目。
 trustPolicy: off
 
+# 脚本统一走 pnpm 内置 shell 模拟器：lint 需要 `ESLINT_USE_FLAT_CONFIG=false`
+# 前缀（合并后父目录的 eslint.config.js 会让 ESLint 8 误入 flat 模式），
+# 模拟器让该写法在 Windows / Linux 一致生效（2026-12-21 仓库合并，D100）。
+shellEmulator: true
+
 # weapp-tailwindcss 相关包发布较新，豁免 minimumReleaseAge 延迟
 minimumReleaseAgeExclude:
   - '@weapp-tailwindcss/engine@0.1.3'
