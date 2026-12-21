@@ -27,7 +27,7 @@
 
 ### 1.1 项目规模与技术基线
 - **技术栈**：Astro 7（纯静态 SSG）· TypeScript 6（`strict`）· Tailwind CSS 4（CSS-first）· MDX · Shiki · Pagefind 1.6 · Satori + `@resvg/resvg-js` · dayjs · pnpm 12。
-- **架构特征**：无 React/Vue 运行时依赖，全部组件保持 Astro Component；同时通过 `src/utils/export/` 在构建期输出 97 个 `/api/v1/*.json` 静态端点供微信小程序 `margin-app` 消费，并通过 `comment-titles.json` 配合 `margin-comments` 完成 Giscus 评论通知。
+- **架构特征**：无 React/Vue 运行时依赖，全部组件保持 Astro Component；同时通过 `src/utils/export/` 在构建期输出 97 个 `/api/v1/*.json` 静态端点供微信小程序 `apps/weapp` 消费，并通过 `comment-titles.json` 配合 `margin-comments` 完成 Giscus 评论通知。
 - **内容与产物规模（实测）**：
   - 内容集合：**83 篇文章**（`src/data/blog`）、**3 个画廊**（`src/data/galleries`）、**9 条瞬间**（`src/data/moments`）、**46 条友链**（`src/data/friends.ts`）、**9 个项目配置**（`src/data/projects.ts`）。
   - 静态产物 `dist/` 总计 **204MB**（其中 `dist/_astro` 92MB、`dist/pagefind` 37MB、`dist/posts` 24MB、`dist/audio` 23MB、`dist/tags` 9.4MB、`dist/giscus` 9.1MB、`dist/videos` + `dist/video` 6.9MB、`dist/api` 2.1MB）。
@@ -323,9 +323,9 @@
 
 | 建议项 | 核心价值 | 实现范围 | 潜在影响与关联评估 |
 | --- | --- | --- | --- |
-| **1. 零依赖 `node:test` 单测 + 产物契约巡检** | 拦截解析器、导出数据、预算与图片门禁回归，告别「盲改」 | 新增 `tests/` 与 `pnpm test`，接入 `ci.yml`；零新增 npm 依赖 | 不进入线上产物；直接保护 `margin-app` 契约质量 |
+| **1. 零依赖 `node:test` 单测 + 产物契约巡检** | 拦截解析器、导出数据、预算与图片门禁回归，告别「盲改」 | 新增 `tests/` 与 `pnpm test`，接入 `ci.yml`；零新增 npm 依赖 | 不进入线上产物；直接保护 `apps/weapp` 契约质量 |
 | **2. 客户端微基础设施收口** | 消除 4 份 Lightbox (~800 行) 与 10 份鼠标辉光重复代码，根治 SPA 回归 | 新增 `lightboxController.ts`、`mouseGlow.ts`、`safeStorage.ts` | 纯站点前端重构，零 API/结构变更 |
-| **3. 文章系列 / 合集（Series）导航** | 串联 NestJS、浏览器原理、AI 编程等专题长文，补足纯标签体系的阅读顺序缺口 | `blog` schema 增可选 `series: { name, order }`，`PostDetails` 渲染系列卡片 | 默认缺省向前兼容；如需下发小程序需在 `margin-app/docs/api-contract.md` 走加性字段评估 |
+| **3. 文章系列 / 合集（Series）导航** | 串联 NestJS、浏览器原理、AI 编程等专题长文，补足纯标签体系的阅读顺序缺口 | `blog` schema 增可选 `series: { name, order }`，`PostDetails` 渲染系列卡片 | 默认缺省向前兼容；如需下发小程序需在 `apps/weapp/docs/api-contract.md` 走加性字段评估 |
 | **4. 画廊显式图片元数据 + 列表快捷键全覆盖** | 支持为画廊单图配置中文说明/alt/拍摄参数；兑现快捷键面板承诺的列表 `j/k` 导航 | `galleries` schema 增可选 `images` 覆盖数组；抽离 `j/k` 列表导航复用到首页/标签/画廊页 | 画廊 `images` 若同步小程序需对齐 `PhotoAsset.alt`；快捷键为纯站点增强 |
 | **5. 独立友链健康巡检脚本** | 定期发现 46 条友链中的死链与失效头像，维护页面品质 | 新增 `scripts/check-links.mjs`（仅手动或独立 workflow 运行，不进 `pnpm build`） | 零构建/线上影响 |
 

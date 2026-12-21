@@ -1,6 +1,6 @@
 {
   "miniprogramRoot": "dist/",
-  "projectname": "margin-app",
+  "projectname": "margin-weapp",
   "appid": "wxab2feaffc36b3190",
   "setting": {
     "urlCheck": true,

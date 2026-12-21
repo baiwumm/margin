@@ -1,6 +1,6 @@
 # Agent Instructions
 
-margin-app = Margin 博客（baiwumm.com）的微信小程序阅读端：Taro 4.2.1（webpack5）+ React 18.3.1 + TS strict + Tailwind v4 / weapp-tailwindcss 5 + pnpm；内容走站点构建期导出的静态 JSON（13 端点，契约冻结），端上零后端、全只读。2026-12-21 起 margin-app 仓库并入 margin 主仓，本目录 = `apps/weapp/`（嵌套 workspace 独立依赖与 lockfile，见 docs/decisions.md D100）。
+本目录 = Margin 博客（baiwumm.com）的微信小程序阅读端：Taro 4.2.1（webpack5）+ React 18.3.1 + TS strict + Tailwind v4 / weapp-tailwindcss 5 + pnpm；内容走站点构建期导出的静态 JSON（13 端点，契约冻结），端上零后端、全只读。2026-12-21 起随 margin 主仓维护（原独立仓库已删除，历史见 git），本目录 = `apps/weapp/`（嵌套 workspace 独立依赖与 lockfile，见 docs/decisions.md D100）。
 
 ## Commands
 | 任务 | 命令 |

@@ -1,6 +1,6 @@
 # Project Overview
 
-Margin（原 Devosfera）：基于 AstroPaper 深度二次开发的个人博客（纯静态站点，作者：白雾茫茫丶，域名：https://baiwumm.com）。项目定位是「个人技术博客 + 图片画廊」，当前主要目标是在保持静态生成、页面性能与既有视觉体系（终端/赛博朋克风格、玻璃拟态、Aurora 光效）的前提下，持续扩展和维护博客内容、画廊、全局搜索、SEO 与 OG 图等既有能力，不做架构性重写。微信小程序阅读端（`apps/weapp/`）随本仓维护（2026-12-21 自独立仓库 margin-app 并入）。
+Margin（原 Devosfera）：基于 AstroPaper 深度二次开发的个人博客（纯静态站点，作者：白雾茫茫丶，域名：https://baiwumm.com）。项目定位是「个人技术博客 + 图片画廊」，当前主要目标是在保持静态生成、页面性能与既有视觉体系（终端/赛博朋克风格、玻璃拟态、Aurora 光效）的前提下，持续扩展和维护博客内容、画廊、全局搜索、SEO 与 OG 图等既有能力，不做架构性重写。微信小程序阅读端（`apps/weapp/`）随本仓维护（2026-12-21 并入）。
 
 关键事实：提交历史较短（版本 tag 自 `v1.1.0` 起，可回退）、站点侧无自动化测试（小程序侧 `apps/weapp` 有 vitest）；CI 有四个——手动触发的发版 workflow（`.github/workflows/release.yml`：站点 + 小程序双预检，release-it 自动完成版本号（v2.2.0 起两端统一）、CHANGELOG、tag 与 GitHub Release 发布，不负责部署）、push/PR 触发的 lint + build 校验 workflow（`.github/workflows/ci.yml`）、图片压缩校验 workflow（`.github/workflows/image-check.yml`，兜底 pre-commit 钩子）与小程序校验 workflow（`.github/workflows/weapp-ci.yml`，仅 apps/weapp/** 变更触发）；改动质量依赖 `astro check` + 构建与人工验证。本项目处于「先理解、后修改」的长期 AI 协作模式。
 
@@ -12,7 +12,7 @@ Margin（原 Devosfera）：基于 AstroPaper 深度二次开发的个人博客�
 4. **地基与总架构**：`astro.config.ts`、`content.config.ts`、`Layout.astro`、`src/config.ts` 与整体架构不随意修改；确需改动时必须先说明理由并验证全站。
 5. **向前兼容**：不删除现有功能与配置开关；新行为默认关闭，或默认值保持不变。
 6. **依赖**：确有必要再新增 / 升级，且必须先在交付说明中列明、由用户决定。已批例外：`pinyin-pro`（devDependency，仅 `src/utils/export/` 导出管线构建期使用）。
-7. **关联子项目**：`apps/weapp/`（margin-app，微信小程序阅读端）随本仓维护（2026-12-21 以 git subtree 全历史并入，原独立仓库待首个统一发版后归档）；改动若触碰被其消费的数据形态或接口（`src/utils/export/` 导出产物、`src/pages/api/v1/site.json.ts`、与导出层共用的 Markdown 插件等），必须先评估小程序端是否需要同步改动，并把评估结论写进交付说明。契约以 `apps/weapp/docs/api-contract.md` 为准（触点清单见 docs/development.md「关联项目」）。评论链路（Discussions + `giscus.json` + 通知 Action）已并入本仓库（2026-12-11 自 margin-comments 迁移），不涉及跨仓契约，但须保持 `Comments.astro` / `comment-titles.json.ts` / `send-email.js` / `giscus.json` 四处口径一致。
+7. **关联子项目**：`apps/weapp/`（微信小程序阅读端）随本仓维护（2026-12-21 以 git subtree 全历史并入，原独立仓库已删除）；改动若触碰被其消费的数据形态或接口（`src/utils/export/` 导出产物、`src/pages/api/v1/site.json.ts`、与导出层共用的 Markdown 插件等），必须先评估小程序端是否需要同步改动，并把评估结论写进交付说明。契约以 `apps/weapp/docs/api-contract.md` 为准（触点清单见 docs/development.md「关联项目」）。评论链路（Discussions + `giscus.json` + 通知 Action）已并入本仓库（2026-12-11 自 margin-comments 迁移），不涉及跨仓契约，但须保持 `Comments.astro` / `comment-titles.json.ts` / `send-email.js` / `giscus.json` 四处口径一致。
 
 # AI Workflow
 

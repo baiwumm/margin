@@ -9,7 +9,7 @@ import prodConfig from "./prod";
 // https://taro-docs.jd.com/docs/
 export default defineConfig(async merge => {
   const baseConfig: UserConfigExport = {
-    projectName: "margin-app",
+    projectName: "margin-weapp",
     date: "2026-9-29",
     designWidth: 750,
     deviceRatio: {
