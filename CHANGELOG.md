@@ -1,5 +1,35 @@
 # Changelog
 
+## [2.2.0](https://github.com/baiwumm/margin/compare/v2.1.3...v2.2.0) (2026-12-21)
+
+### ✨ Features | 新功能
+
+* **comments:** 评论链路并入本仓库 Discussions（自 margin-comments 迁移） ([c96b084](https://github.com/baiwumm/margin/commit/c96b0848d2687affec56b2148301ec2dc591103d))
+* **export:** PostMeta 加性导出 series 字段（P2-03 / api-contract S9） ([3abb2a3](https://github.com/baiwumm/margin/commit/3abb2a31482954eb246e607777c147f9c5a01f41))
+
+### 🎫 Chores | 其他更新
+
+* **weapp:** 并入 margin-app 仓库（git subtree 全历史导入） ([2f539b5](https://github.com/baiwumm/margin/commit/2f539b516d87d86e0fd8e81a0c73b96910d5d3da))
+* **weapp:** 合并后工程隔离与决策记档（D100） ([8cd6e26](https://github.com/baiwumm/margin/commit/8cd6e2672c4513f34792d5ba4650ff5b5c717e97))
+* **weapp:** gen-assets 默认路径适配子目录布局 ([cf4d175](https://github.com/baiwumm/margin/commit/cf4d175d7194a0c62013582c3c826efd3744cf6c))
+* 用 Infisical 管理环境变量 ([01d0c64](https://github.com/baiwumm/margin/commit/01d0c64d2ecb5d206fa5e3ac689639d88443a3d4))
+
+### 📝 Documentation | 文档
+
+* 补齐社区健康文件（CONTRIBUTING / 行为准则 / issue 与 PR 模板） ([30a15a0](https://github.com/baiwumm/margin/commit/30a15a024f27734bd0fa58f6da1abbd104f66f84))
+* 文档与社区文件同步至合并后布局 ([9811fd6](https://github.com/baiwumm/margin/commit/9811fd6b20fe55092e77dde5c823e87484d03328))
+* 修正旧仓归档的前瞻性表述 ([0098628](https://github.com/baiwumm/margin/commit/0098628731f8da40b17ec45e597f9b595fd514d7))
+
+### 👷‍ Build System | 构建
+
+* **release:** 统一两端版本轴（v2.2.0 起单 tag 单 CHANGELOG） ([c1a50d6](https://github.com/baiwumm/margin/commit/c1a50d61f9e57a46f38a96ad6b5bf0d5b7cea2d8))
+* **release:** sync 脚本豁免 no-console 并格式化 weapp-ci.yml ([79d3c8b](https://github.com/baiwumm/margin/commit/79d3c8b1a3e7405d766736adda6c365d488b9218))
+
+### 🔧 Continuous Integration | CI 配置
+
+* **weapp:** 小程序 CI 并入根仓库并接入 dependabot ([9f6c7d3](https://github.com/baiwumm/margin/commit/9f6c7d34fc53bf1c99220066803bb59638fa0ff4))
+* **deps:** dependabot 新增 npm / actions 的 major 分组 ([4689257](https://github.com/baiwumm/margin/commit/46892576ad8f1557f7ea7425527fbc9e900a374d))
+
 ## [1.9.0](https://github.com/baiwumm/margin/compare/v1.8.0...v1.9.0) (2026-12-04)
 
 ### 🎫 Chores | 其他更新
