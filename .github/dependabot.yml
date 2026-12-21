@@ -56,3 +56,43 @@ updates:
         applies-to: version-updates
         update-types:
           - major
+
+  # 小程序（apps/weapp）：独立嵌套 workspace + 独立 lockfile，单独一个 npm 条目。
+  # ignore 口径沿用 margin-app 仓 dependabot 原配置（2026-12-21 仓库并入，D100）；
+  # 调度与根条目对齐，提交 scope 用 chore(weapp) 以区分两端。
+  - package-ecosystem: npm
+    directory: /apps/weapp
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "chore(weapp)"
+    groups:
+      weapp-minor-patch:
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # Taro 全系列精确钉版（package.json 逐包写死 4.2.1）：任何 Taro 升级都会
+      # 改变构建产物与运行时，属「另立升级单元」（审计 P1-8 口径，需四闸门 +
+      # 真机冒烟单独评审），不让 Dependabot 自动提 PR。
+      - dependency-name: "@tarojs/*"
+      - dependency-name: babel-preset-taro
+      - dependency-name: eslint-config-taro
+      # TypeScript 7 是原生移植版大版本，CI 已验证失败，另行评估。
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # @types/node 应与实际运行时（Node 24）对齐，跨大版本单独评估。
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # 测试链升级大版本会牵动 vite / tinypool 连锁，按单元推进。
+      - dependency-name: vitest
+        update-types: ["version-update:semver-major"]
+      - dependency-name: vite
+        update-types: ["version-update:semver-major"]
