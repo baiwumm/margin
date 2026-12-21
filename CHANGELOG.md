@@ -1,5 +1,25 @@
 # Changelog
 
+## [2.2.1](https://github.com/baiwumm/margin/compare/v2.2.0...v2.2.1) (2026-12-21)
+
+### 🐛 Bug Fixes | Bug 修复
+
+* **deps:** 钉 cross-spawn 7.1.1 / css-what 8.1.0 / minimatch 11.0.10 清根侧告警 ([02c588f](https://github.com/baiwumm/margin/commit/02c588f1dc2694a241b41c03f5b5708e6a15c357))
+* **notify:** nodemailer ^6.9.0 升 ^10.1.4 清 21 条告警 ([e8f6e58](https://github.com/baiwumm/margin/commit/e8f6e58cadbaab133985249358dbe194888e7df5))
+* **weapp:** 钉 vite 6.4.6 / css-what 8.1.0 / semver 修复版清 weapp 告警 ([9833ef5](https://github.com/baiwumm/margin/commit/9833ef5f2ef243f0ade83bd7352811d7cdaa718c))
+
+### 🎫 Chores | 其他更新
+
+* **deps:** bump the npm-minor-patch group across 1 directory with 13 updates (#27) ([5fe46ec](https://github.com/baiwumm/margin/commit/5fe46ec0d002cec6b545cacf74635b901407672f))
+
+### 📝 Documentation | 文档
+
+* 文档审计——修漂移并精简历史叙述 ([f7e8b96](https://github.com/baiwumm/margin/commit/f7e8b96981444f93fc07bceacc67d1a143d5401a))
+
+### 👷‍ Build System | 构建
+
+* **release:** release-it 补 issuePrefixes 配置（假 issue 链接防护随并仓迁回） ([d733274](https://github.com/baiwumm/margin/commit/d7332743f57e2ee4cbcb404fb5ff36cb9bf0c856)), references [GH-123](https://github.com/baiwumm/margin/issues/123)
+
 ## [2.2.0](https://github.com/baiwumm/margin/compare/v2.1.3...v2.2.0) (2026-12-21)
 
 ### ✨ Features | 新功能
