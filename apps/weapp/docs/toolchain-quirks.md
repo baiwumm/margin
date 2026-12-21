@@ -27,7 +27,7 @@
 | IDE 警告：WAAutoService preload not used / `scroll-view` padding / `WindowInfoChanged` listeners 泄漏 | **IDE 注入或 Taro 产物噪音，不修**：src/dist 全零命中，或属产物模板无条件携带的组件属性。验收时别当 bug 查 | D71 追加/D49/D28 |
 | CHANGELOG / Release 里冒出假的 issue 链接（`#b56007` → `/issues/b56007`） | conventional-changelog 把提交**正文**里的十六进制色值当成 `#<issue>` 引用。已用 `.release-it.json` 的 `preset.issuePrefixes: ["GH-"]` 关掉 `#` 链接化（真 issue 引用改用 `GH-123` 写法）；若日后真要用 `#123` 自动关联，需同步把这批色值写成不带 `#` 或改配置 | 本轮 |
 | 部署后 curl 仍拿到旧 buildId | 边缘缓存：**核验部署必须带 cache-buster**（`?cb=<时间戳>`），否则会误判「没部署成功」 | D32 |
-| 站点 HTML 与 JSON 不同步（导出层改了、HTML 没变） | Astro content cache：`.md` 一字未改时 Pages 构建缓存复用旧编译产物；动一下 `.md` 或清缓存重部署。端上走 API 不受影响 | D33 |
+| 站点 HTML 与 JSON 不同步（导出层改了、HTML 没变） | Astro content cache：`.md` 一字未改时构建缓存复用旧编译产物；动一下 `.md` 或清缓存重部署。端上走 API 不受影响 | D33 |
 | 取「日常冷启动」读数 | **划掉开发版小程序会连带清存储**；正确取法 = 杀微信进程再重进。`reLaunch` 不重启 app service ⇒ boot 路径必须真冷启验 | D50/D58 |
 | ugrep 对含 `/` 的 pattern 行为异常 | HTML / 产物验证改用 node 脚本或 grep | D74 |
 

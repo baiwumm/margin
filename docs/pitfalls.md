@@ -17,7 +17,7 @@
 - **已转视频的 GIF 源文件要同步删除**：`docs/content.md` 要求屏幕录制类演示优先用 mp4 + 首帧海报并在正文改用 `::video`，原 GIF 若不再被任何正文引用就直接删（git 历史仍在），否则它会被画廊/正文 glob 继续打进构建产物。
 - **超大动图会超出 sharp 像素上限，被原样拷成 `.webp`**：`宽 × 高 × 帧数` 超过 sharp 默认 `limitInputPixels`（268M）时，Astro 图片服务解析失败并退化成「把原件字节换个扩展名落盘」——产物文件头仍是 `GIF8`，服务端却按 `image/webp` 下发，严格按 MIME 解码的浏览器（如 Safari）会显示裂图；字节数也完全没变。触发示例：1920×790×336 ≈ 509M 像素。验收方法：`od -An -tx1 -N4 dist/_astro/<name>.webp`，出现 `47 49 46 38` 就是伪装成 webp 的 GIF。修法是把源图压进上限内（转成 1200 宽动画 WebP，1395KB → 783KB，且 `sharp` 能正常出变体），不要靠调高 sharp 上限换构建内存。
 - **生产构建依赖 devDependencies**：`@tailwindcss/typography`、`@pagefind/default-ui` 位于 devDependencies 但生产构建需要，CI 安装不要用 `--prod`。
-- **无自动化测试**：改动靠人工验证；View Transitions 下最常见的回归是事件监听器重复绑定。
+- **测试现状**：站点侧 `tests/`（node --test，11 例，含 dist 契约巡检）；小程序侧 `apps/weapp/` vitest（229 例，CI 的 Weapp Gates 强制）。站点 UI 改动仍以人工验证为主；View Transitions 下最常见的回归是事件监听器重复绑定。
 - **Markdown 插件改动需强制重建内容缓存**：Astro 内容层可能复用旧渲染结果；修改 remark/Shiki 等插件后，使用 `pnpm exec astro build --force` 重新生成内容缓存再验证产物，避免构建成功但 `dist` 仍是旧 HTML。
 - **提交历史较短**：版本 tag 自 `v1.1.0` 起，重大改动前建议先提交或备份当前状态。
 - **pnpm 原生依赖构建白名单**：`pnpm-workspace.yaml` 的 `allowBuilds` / `onlyBuiltDependencies` 已放行 esbuild 与 sharp；新增带原生构建脚本的依赖时必须同步该白名单（且按 AGENTS.md「修改原则」先征得用户同意）。

@@ -119,7 +119,7 @@ const allImages = import.meta.glob<{ default: ImageMetadata }>(
 );
 ```
 
-> The extension list above is illustrative; the **authoritative** copy lives in `docs/pitfalls.md` (the list is duplicated in 4 rendering files plus 2 export-pipeline globs).
+> The extension list above is illustrative; the **authoritative** copy lives in `docs/pitfalls.md` (the list is duplicated in 5 rendering files — `src/pages/galleries/index.astro`, `src/pages/galleries/[gallery].astro`, `src/components/Card.astro`, `src/components/GalleryEmbed.astro`, `src/pages/moments/index.astro` — plus 3 export-pipeline globs in `src/utils/export/globs.ts`).
 
 ### Why `eager: true`
 
@@ -412,7 +412,7 @@ Grid and lightbox styles are **scoped** inside `<style>` in `[gallery].astro`. G
 
 3. **No pagination on detail page**: if a gallery has many images (>100), all of them are rendered in the HTML. For very large galleries, pagination or infinite scroll would need to be implemented.
 
-4. **Alt text derived from filename**: it is automatic but not perfect. For images with non-descriptive names (e.g. `IMG_4532.jpg`), the resulting alt is generic. This can be improved in the future with an `images` field in the frontmatter.
+4. **Alt text derived from filename**: it is automatic but not perfect. For images with non-descriptive names (e.g. `IMG_4532.jpg`), the resulting alt is generic — the `images` frontmatter field (see §A, implemented) overrides alt per image, and files should be renamed semantically first (`docs/content.md`).
 
 5. **Tag visibility is tied to mixed-feed flags**: gallery tags appear in `/tags` only when both `showGalleries` and `showGalleriesInIndex` are enabled. There is no independent toggle for "include galleries in tags but not in home/posts".
 
@@ -422,20 +422,9 @@ Grid and lightbox styles are **scoped** inside `<style>` in `[gallery].astro`. G
 
 > Everything in this section is a **proposal — not implemented** unless it carries a ✅ marker. Verify against the current code before relying on any entry.
 
-### A. `images` field in frontmatter for explicit alt text
+### A. `images` field in frontmatter for explicit alt text ✅ **Implemented**
 
-If full control over alt text or order is needed, add to the schema:
-
-```ts
-// in content.config.ts
-images: z.array(z.object({
-  filename: z.string(),
-  alt: z.string(),
-  caption: z.string().optional(),
-})).optional(),
-```
-
-In `[gallery].astro`, merge the frontmatter array with the folder images by `filename`.
+`images: [{ file, alt }]` exists in the galleries schema (`src/content.config.ts`) and is applied in `[gallery].astro` via `galleryAltOverrides`: entries override the filename-derived alt, unlisted images keep the automatic alt. The same data is exported to the mini-program via the api-contract (`photos[].alt` / `photos[].name`, P2-04).
 
 ### B. Pagination on detail page
 
