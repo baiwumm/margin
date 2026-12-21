@@ -21,7 +21,8 @@
           { "type": "revert", "section": "⏪ Reverts | 回退" },
           { "type": "build", "section": "👷‍ Build System | 构建" },
           { "type": "ci", "section": "🔧 Continuous Integration | CI 配置" }
-        ]
+        ],
+        "issuePrefixes": ["GH-"]
       },
       "infile": "CHANGELOG.md",
       "ignoreRecommendedBump": true,
