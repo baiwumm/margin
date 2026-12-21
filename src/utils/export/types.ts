@@ -1,5 +1,5 @@
 /**
- * 小程序导出层类型定义 —— 与 margin-app docs/api-contract.md 一一对应。
+ * 小程序导出层类型定义 —— 与 apps/weapp/docs/api-contract.md 一一对应。
  * 该契约文件是唯一对齐源；本文件改动必须同步回写契约（M0 冻结后字段名不再变）。
  */
 import type { CodeColors } from "./markdown";

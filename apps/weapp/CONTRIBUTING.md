@@ -2,6 +2,7 @@
 
 Margin 小程序（margin-app）是 [Margin 博客](https://www.baiwumm.com/) 的微信小程序阅读端：
 Taro 4 + React 18 + TypeScript strict。数据全部来自站点构建期导出的静态 JSON，**端上零后端、全只读**。
+源码随 margin 主仓维护于 `apps/weapp/`（2026-12-21 自独立仓库并入），以下命令均在该目录内执行。
 
 ## 先读这几份
 
@@ -32,7 +33,7 @@ pnpm test:dist      # 产物自洽巡检（包体 / 页面闭环 / 禁用模式�
 
 ## 提交与 PR 约定
 
-- **一个功能单元 = 一个 commit**，标题沿用 `type: 中文描述（D 编号）`。
+- **一个功能单元 = 一个 commit**，标题沿用 `type(weapp): 中文描述（D 编号）`（并入 margin 主仓后带 scope，便于 CHANGELOG 区分两端）。
 - 改变现行口径、推翻既有决策、回滚前一轮实现时，**先在 `docs/decisions.md` 表尾追加一条 D 记录再动代码**；该文件只追加、不回改既有行。
 - 人为操作（推送、发版、站点部署）由维护者执行，PR 里不必包含这些步骤。
 - 涉及 `src/services/`（已验收数据层）的改动必须带缓存三态回归测试：无缓存 / 命中 / buildId 变更驱逐。
@@ -46,5 +47,5 @@ pnpm test:dist      # 产物自洽巡检（包体 / 页面闭环 / 禁用模式�
 
 ## 报告问题
 
-- 安全问题请**不要**开公开 issue，按 [`SECURITY.md`](SECURITY.md) 私密报告。
-- 功能缺陷 / 建议用 issue 模板提交，附上微信版本、基础库版本、机型与复现步骤。
+- 安全问题请**不要**开公开 issue，按 [`SECURITY.md`](../../SECURITY.md) 私密报告。
+- 功能缺陷 / 建议用 margin 主仓的 issue 模板（「小程序缺陷」「小程序功能建议」）提交，附上微信版本、基础库版本、机型与复现步骤。

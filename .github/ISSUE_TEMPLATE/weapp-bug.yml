@@ -1,5 +1,5 @@
-name: Bug 报告
-description: 报告小程序端的可复现缺陷（崩溃、空白、错位、数据不对）
+name: 小程序缺陷
+description: 报告微信小程序阅读端（apps/weapp）的可复现缺陷（崩溃、空白、错位、数据不对）
 labels: [bug]
 body:
   - type: markdown

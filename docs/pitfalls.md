@@ -21,7 +21,7 @@
 - **Markdown 插件改动需强制重建内容缓存**：Astro 内容层可能复用旧渲染结果；修改 remark/Shiki 等插件后，使用 `pnpm exec astro build --force` 重新生成内容缓存再验证产物，避免构建成功但 `dist` 仍是旧 HTML。
 - **提交历史较短**：版本 tag 自 `v1.1.0` 起，重大改动前建议先提交或备份当前状态。
 - **pnpm 原生依赖构建白名单**：`pnpm-workspace.yaml` 的 `allowBuilds` / `onlyBuiltDependencies` 已放行 esbuild 与 sharp；新增带原生构建脚本的依赖时必须同步该白名单（且按 AGENTS.md「修改原则」先征得用户同意）。
-- **tsconfig 中的 `jsx: "react-jsx"` 是上游遗留**（项目无 React 依赖），不要据此引入 React 组件。
+- **tsconfig 中的 `jsx: "react-jsx"` 是上游遗留**（站点 `src/` 无 React 依赖），不要据此引入 React 组件；例外是 `apps/weapp/` 小程序子项目（Taro + React 工程，2026-12-21 并入，根 tsconfig 已 `exclude`）。
 - 不要删除 `public/` 下被页面引用的资源（favicon、`audio/` 等）。`default-og.webp` 已删除，`SITE.ogImage` 指向 `/og.png`，勿再恢复。
 - **AI 用量页的快照与对齐口径**：`/ai-usage` 的数据在构建期从 token-usage 的 `GET /api/badge/data` 拉取，写回 `src/data/ai-usage.json`（入 git；配了变量就每次构建回源，`TOKEN_USAGE_SYNC=off` 跳过联网）。两个易踩点：① 缓存路径要用 `process.cwd()` 拼 `src/data/ai-usage.json`——用 `import.meta.url` 在构建产物里会指向 Vite 的中间 chunk，写不进仓库；② 快照的起始日是「今天 − 364 天」而不是周一，热力图切周前必须按首日星期补空位（见 `src/components/AiUsageHeatmap.astro`），否则整列会错 1–6 行、与星期标签对不上。
 - **评论页 URL 统一带尾斜杠，Giscus 标题依赖 `location.pathname`**：站内链接由 `getPath()` 生成、无尾斜杠，而 canonical / Sitemap / Pagefind 都是带尾斜杠，EdgeOne 也不做路径 301（两种形态都返回 200）。`Comments.astro` 在注入 giscus 前用 `normalizePagePath()` 把地址栏归一为带尾斜杠形态，保证一篇文章只有一个 Discussion 标题；`dist/comment-titles.json` 的键名则**刻意保持无尾斜杠**（`scripts/giscus-notify/send-email.js` 会先剥掉 `discussion.title` 的尾斜杠再查表）。评论链路四处口径——`Comments.astro`（标题带尾斜杠）、`comment-titles.json` 键名（无尾斜杠）、`send-email.js`（剥尾斜杠）、根目录 `giscus.json`（域名白名单，缺失则任意域名都能嵌入评论区）——改任何一处都必须评估其余三处。

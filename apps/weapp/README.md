@@ -1,10 +1,10 @@
 # 📱 margin-app
 
-[Margin 博客](https://www.baiwumm.com/)（白雾茫茫丶的个人技术站点）的微信小程序阅读端。Taro 4 + React + TypeScript，内容源为 margin 站点构建期导出的静态 JSON（`/api/v1/**`，13 端点），端上零后端、全只读。
+[Margin 博客](https://www.baiwumm.com/)（白雾茫茫丶的个人技术站点）的微信小程序阅读端。Taro 4 + React + TypeScript，内容源为 margin 站点构建期导出的静态 JSON（`/api/v1/**`，13 端点），端上零后端、全只读。源码随 margin 主仓维护于 `apps/weapp/`（2026-12-21 自独立仓库 margin-app 并入）。
 
-> 版本口径：小程序 2.x 与站点 v1.x 两轴独立演进；接口兼容以站点 API v1 契约为准（`schemaVersion: 1`，冻结，只允许加性可选字段）。
+> 版本口径：v2.2.0 起与站点统一版本号（D100）；接口兼容以站点 API v1 契约为准（`schemaVersion: 1`，冻结，只允许加性可选字段）。
 
-[![CI](https://github.com/baiwumm/margin-app/actions/workflows/ci.yml/badge.svg)](https://github.com/baiwumm/margin-app/actions/workflows/ci.yml)
+[![Weapp CI](https://github.com/baiwumm/margin/actions/workflows/weapp-ci.yml/badge.svg)](https://github.com/baiwumm/margin/actions/workflows/weapp-ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-1f9d63)
 ![Taro](https://img.shields.io/badge/Taro-4.2-193b8a)
 ![React](https://img.shields.io/badge/React-18-087ea4)
@@ -32,6 +32,8 @@
 Taro 4.2.1（webpack5）· React 18.3.1 · TypeScript strict · Tailwind v4 + weapp-tailwindcss 5 · pnpm · Vitest
 
 ## 🚀 快速开始
+
+以下命令均在 `apps/weapp/` 目录内执行（嵌套 workspace，依赖与 lockfile 独立于站点根）：
 
 ```bash
 pnpm install
@@ -71,9 +73,10 @@ pnpm build:weapp    # 生产构建
 
 ## 🔗 相关项目
 
-- [margin](https://github.com/baiwumm/margin) —— 站点本体（Astro SSG + EdgeOne Makers），内容、设计与 API 契约的唯一事实源
-- [margin-comments](https://github.com/baiwumm/margin-comments) —— Giscus 评论配置与通知（嵌入域名白名单、评论邮件通知 Action）
+- margin —— 站点本体（本仓库根，Astro SSG + EdgeOne Makers），内容、设计与 API 契约的唯一事实源
+
+评论系统基于 [giscus](https://giscus.app)，评论数据存放在 margin 主仓 Discussions（嵌入域名白名单见仓库根 `giscus.json`，评论邮件通知见 `.github/workflows/giscus-comment-notification.yml`）。
 
 ## 📄 许可证
 
-[MIT](LICENSE) © baiwumm
+[MIT](../../LICENSE) © baiwumm
