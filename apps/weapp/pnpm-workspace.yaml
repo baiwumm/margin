@@ -41,7 +41,7 @@ overrides:
   'joi@<17.13.9': '17.13.9'
   'launch-editor@<2.14.2': '2.14.2'
   'node-forge@<1.4.1': '1.4.4'
-  'basic-ftp@<6.2.4': '6.2.4'
+  'basic-ftp@<6.0.0': '6.2.4'
   'decode-uri-component@<0.5.1': '0.5.1'
   'glob@<14.0.6': '14.0.6'
   'serialize-javascript@<7.0.3': '7.1.3'
@@ -58,6 +58,12 @@ overrides:
   'esbuild@<0.25.0': '0.25.0'
   'webpack@<5.104.1': '5.104.1'
   'postcss-selector-parser@<6.1.5': '6.1.5'
-  'vite@>=5 <6.4.5': '6.4.5'
+  'vite@>=5 <6.4.6': '6.4.6'
   'swiper@<12.1.2': '12.1.2'
   'html-minifier@<5.5.3': '5.5.3'
+  # 安全修复（pnpm audit，2026-12-21，仓库并入后首轮清零）：
+  # css-what ReDoS（medium ×3，GHSA < 8.1.0，cheerio/css-select 链）；
+  # semver 两条历史公告（< 5.7.3 与 6.0.0–6.3.2，ReDoS；7.8.x 不受影响不动）
+  'css-what@<8.1.0': '8.1.0'
+  'semver@<5.7.3': '5.7.3'
+  'semver@>=6.0.0 <6.3.2': '6.3.2'

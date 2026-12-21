@@ -25,10 +25,18 @@ overrides:
   # 安全修复（pnpm audit，2026-12-01）：
   # cross-spawn 命令注入（critical，eslint 链）、source-map-js 事件循环 DoS
   # （high，astro → svgo / css-tree）、fast-xml-parser 解析 DoS（low，@astrojs/rss）
-  'cross-spawn': '7.1.0'
+  # 2026-12-21 起改区间钉：新 advisory（high，GHSA < 7.1.1）要求升 7.1.1，
+  # 区间钉允许后续 7.1.2+ 自然通过
+  'cross-spawn@<7.1.1': '7.1.1'
   'source-map-js': '1.2.2'
   'fast-xml-parser': '5.12.1'
   # 安全修复（pnpm audit，2026-12-03）：basic-ftp 密码 / 续传路径含 CR/LF 时
   # 未捕获异常可击穿 Node 进程（release-it → proxy-agent → get-uri 传递引入，
   # 仅发版期使用）；6.2.3 起已修复，固定到当前 6.x 最新版本
   'basic-ftp': '6.2.6'
+  # 安全修复（pnpm audit，2026-12-21）：
+  # css-what 选择器解析 ReDoS（medium ×3，GHSA < 8.1.0，cheerio/css-select 链）、
+  # minimatch ReDoS（low，GHSA 11.0.6–11.0.9，glob 链；11.0.10 与 dependabot
+  # PR #18 同源，此处区间钉后 PR 作废）；区间钉允许修复线之后的版本自然通过
+  'css-what@<8.1.0': '8.1.0'
+  'minimatch@<11.0.10': '11.0.10'
