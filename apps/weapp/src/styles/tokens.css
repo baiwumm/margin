@@ -1,0 +1,492 @@
+﻿/**
+ * 设计令牌层 —— 唯一事实源 = margin 博客原设计（D1）。
+ * 主令牌 = margin global.css 原值；color-mix()/oklab 全部按 design.md §2
+ * 预计算为固定 rgba（WXSS 兼容，D20③）；alpha 档位对齐 margin 使用习惯：
+ * 描边卡 25% / 胶囊 40% / 分隔线 20%，交互激活 accent 30–40%，tint 底 4–10%。
+ * accent 五套（D5）= 类名组切换：root 挂 .accent-<key>（默认 blue 不挂），
+ * 暗色强制 = .theme-dark；featured/gallery 语义色随 accent 轮转（margin 轮转表）。
+ * 字体策略（D4/M1-b）：系统栈兜底，Maple Mono CN 子集加载另接（M1-b 步骤 10 跳过）。
+ * 硬约束：rgba 逗号写法、无 color-mix、无 @supports（D20）。
+ */
+
+page,
+.theme-light {
+  --c-bg: #f5f5f3;
+  --c-fg: #303036;
+  --c-fg-mid: rgba(48, 48, 54, 0.6);
+  --c-fg-75: rgba(48, 48, 54, 0.75);
+  --c-fg-55: rgba(48, 48, 54, 0.55);
+  --c-fg-50: rgba(48, 48, 54, 0.5);
+  --c-fg-45: rgba(48, 48, 54, 0.45);
+  --c-fg-16: rgba(48, 48, 54, 0.16); /* 热力图空格（margin gh-level-0 = fg 16% + bg） */
+  --c-fg-6: rgba(48, 48, 54, 0.06);
+  --c-fg-5: rgba(48, 48, 54, 0.05);
+  --c-fg-4: rgba(48, 48, 54, 0.04);
+  --c-muted: #e4e4e1;
+  --c-muted-10: rgba(228, 228, 225, 0.1);
+  --c-muted-12: rgba(228, 228, 225, 0.12);
+  --c-muted-15: rgba(228, 228, 225, 0.15);
+  --c-muted-20: rgba(228, 228, 225, 0.2);
+  --c-muted-25: rgba(228, 228, 225, 0.25);
+  --c-border: #7cadff;
+  --c-border-20: rgba(124, 173, 255, 0.2);
+  --c-border-25: rgba(124, 173, 255, 0.25);
+  --c-border-30: rgba(124, 173, 255, 0.3);
+  --c-border-35: rgba(124, 173, 255, 0.35);
+  --c-border-40: rgba(124, 173, 255, 0.4);
+  --c-surface: #efefed;
+  --c-surface-2: #f1f1ef;
+  --c-accent: #1158d1;
+  --c-accent-mix: #214484; /* glow 渐变中点（accent 50% fg，sRGB 预算） */
+  --c-accent-4: rgba(17, 88, 209, 0.04);
+  --c-accent-8: rgba(17, 88, 209, 0.08);
+  --c-accent-10: rgba(17, 88, 209, 0.1);
+  --c-accent-12: rgba(17, 88, 209, 0.12);
+  --c-accent-15: rgba(17, 88, 209, 0.15);
+  --c-accent-20: rgba(17, 88, 209, 0.2);
+  --c-accent-30: rgba(17, 88, 209, 0.3);
+  --c-accent-40: rgba(17, 88, 209, 0.4);
+  --c-accent-60: rgba(17, 88, 209, 0.6);
+  --c-accent-70: rgba(17, 88, 209, 0.7);
+  --c-featured: #693804;
+  --c-featured-5: rgba(105, 56, 4, 0.05);
+  --c-featured-8: rgba(105, 56, 4, 0.08);
+  --c-featured-10: rgba(105, 56, 4, 0.1);
+  --c-featured-15: rgba(105, 56, 4, 0.15);
+  --c-featured-25: rgba(105, 56, 4, 0.25);
+  --c-featured-30: rgba(105, 56, 4, 0.3);
+  --c-featured-50: rgba(105, 56, 4, 0.5);
+  --c-gallery: #5528a3;
+  --c-gallery-5: rgba(85, 40, 163, 0.05);
+  --c-gallery-8: rgba(85, 40, 163, 0.08);
+  --c-gallery-10: rgba(85, 40, 163, 0.1);
+  --c-gallery-15: rgba(85, 40, 163, 0.15);
+  --c-gallery-20: rgba(85, 40, 163, 0.2);
+  --c-gallery-25: rgba(85, 40, 163, 0.25);
+  --c-gallery-40: rgba(85, 40, 163, 0.4);
+}
+
+/* 跟随系统暗色（app.config darkmode:true）；.theme-dark = 偏好强制（M2 接线） */
+@media (prefers-color-scheme: dark) {
+  page {
+  --c-bg: #0b0b0b;
+  --c-fg: #f6f7f8;
+  --c-fg-mid: rgba(246, 247, 248, 0.6);
+  --c-fg-75: rgba(246, 247, 248, 0.75);
+  --c-fg-55: rgba(246, 247, 248, 0.55);
+  --c-fg-50: rgba(246, 247, 248, 0.5);
+  --c-fg-45: rgba(246, 247, 248, 0.45);
+  --c-fg-16: rgba(246, 247, 248, 0.16); /* 热力图空格（margin gh-level-0） */
+  --c-fg-6: rgba(246, 247, 248, 0.06);
+  --c-fg-5: rgba(246, 247, 248, 0.05);
+  --c-fg-4: rgba(246, 247, 248, 0.04);
+  --c-muted: #1a1d22;
+  --c-muted-10: rgba(26, 29, 34, 0.1);
+  --c-muted-12: rgba(26, 29, 34, 0.12);
+  --c-muted-15: rgba(26, 29, 34, 0.15);
+  --c-muted-20: rgba(26, 29, 34, 0.2);
+  --c-muted-25: rgba(26, 29, 34, 0.25);
+  --c-border: #2264e3;
+  --c-border-20: rgba(34, 100, 227, 0.2);
+  --c-border-25: rgba(34, 100, 227, 0.25);
+  --c-border-30: rgba(34, 100, 227, 0.3);
+  --c-border-35: rgba(34, 100, 227, 0.35);
+  --c-border-40: rgba(34, 100, 227, 0.4);
+  --c-surface: #121212;
+  --c-surface-2: #101010;
+  --c-accent: #008fec;
+  --c-accent-mix: #7bc3f2; /* glow 渐变中点（accent 50% fg，sRGB 预算） */
+  --c-accent-4: rgba(0, 143, 236, 0.04);
+  --c-accent-8: rgba(0, 143, 236, 0.08);
+  --c-accent-10: rgba(0, 143, 236, 0.1);
+  --c-accent-12: rgba(0, 143, 236, 0.12);
+  --c-accent-15: rgba(0, 143, 236, 0.15);
+  --c-accent-20: rgba(0, 143, 236, 0.2);
+  --c-accent-30: rgba(0, 143, 236, 0.3);
+  --c-accent-40: rgba(0, 143, 236, 0.4);
+  --c-accent-60: rgba(0, 143, 236, 0.6);
+  --c-accent-70: rgba(0, 143, 236, 0.7);
+  --c-featured: #f59e0b;
+  --c-featured-5: rgba(245, 158, 11, 0.05);
+  --c-featured-8: rgba(245, 158, 11, 0.08);
+  --c-featured-10: rgba(245, 158, 11, 0.1);
+  --c-featured-15: rgba(245, 158, 11, 0.15);
+  --c-featured-25: rgba(245, 158, 11, 0.25);
+  --c-featured-30: rgba(245, 158, 11, 0.3);
+  --c-featured-50: rgba(245, 158, 11, 0.5);
+  --c-gallery: #aa90fa;
+  --c-gallery-5: rgba(170, 144, 250, 0.05);
+  --c-gallery-8: rgba(170, 144, 250, 0.08);
+  --c-gallery-10: rgba(170, 144, 250, 0.1);
+  --c-gallery-15: rgba(170, 144, 250, 0.15);
+  --c-gallery-20: rgba(170, 144, 250, 0.2);
+  --c-gallery-25: rgba(170, 144, 250, 0.25);
+  --c-gallery-40: rgba(170, 144, 250, 0.4);
+  }
+}
+
+.theme-dark {
+  --c-bg: #0b0b0b;
+  --c-fg: #f6f7f8;
+  --c-fg-mid: rgba(246, 247, 248, 0.6);
+  --c-fg-75: rgba(246, 247, 248, 0.75);
+  --c-fg-55: rgba(246, 247, 248, 0.55);
+  --c-fg-50: rgba(246, 247, 248, 0.5);
+  --c-fg-45: rgba(246, 247, 248, 0.45);
+  --c-fg-16: rgba(246, 247, 248, 0.16); /* 热力图空格（margin gh-level-0） */
+  --c-fg-6: rgba(246, 247, 248, 0.06);
+  --c-fg-5: rgba(246, 247, 248, 0.05);
+  --c-fg-4: rgba(246, 247, 248, 0.04);
+  --c-muted: #1a1d22;
+  --c-muted-10: rgba(26, 29, 34, 0.1);
+  --c-muted-12: rgba(26, 29, 34, 0.12);
+  --c-muted-15: rgba(26, 29, 34, 0.15);
+  --c-muted-20: rgba(26, 29, 34, 0.2);
+  --c-muted-25: rgba(26, 29, 34, 0.25);
+  --c-border: #2264e3;
+  --c-border-20: rgba(34, 100, 227, 0.2);
+  --c-border-25: rgba(34, 100, 227, 0.25);
+  --c-border-30: rgba(34, 100, 227, 0.3);
+  --c-border-35: rgba(34, 100, 227, 0.35);
+  --c-border-40: rgba(34, 100, 227, 0.4);
+  --c-surface: #121212;
+  --c-surface-2: #101010;
+  --c-accent: #008fec;
+  --c-accent-mix: #7bc3f2; /* glow 渐变中点（accent 50% fg，sRGB 预算） */
+  --c-accent-4: rgba(0, 143, 236, 0.04);
+  --c-accent-8: rgba(0, 143, 236, 0.08);
+  --c-accent-10: rgba(0, 143, 236, 0.1);
+  --c-accent-12: rgba(0, 143, 236, 0.12);
+  --c-accent-15: rgba(0, 143, 236, 0.15);
+  --c-accent-20: rgba(0, 143, 236, 0.2);
+  --c-accent-30: rgba(0, 143, 236, 0.3);
+  --c-accent-40: rgba(0, 143, 236, 0.4);
+  --c-accent-60: rgba(0, 143, 236, 0.6);
+  --c-accent-70: rgba(0, 143, 236, 0.7);
+  --c-featured: #f59e0b;
+  --c-featured-5: rgba(245, 158, 11, 0.05);
+  --c-featured-8: rgba(245, 158, 11, 0.08);
+  --c-featured-10: rgba(245, 158, 11, 0.1);
+  --c-featured-15: rgba(245, 158, 11, 0.15);
+  --c-featured-25: rgba(245, 158, 11, 0.25);
+  --c-featured-30: rgba(245, 158, 11, 0.3);
+  --c-featured-50: rgba(245, 158, 11, 0.5);
+  --c-gallery: #aa90fa;
+  --c-gallery-5: rgba(170, 144, 250, 0.05);
+  --c-gallery-8: rgba(170, 144, 250, 0.08);
+  --c-gallery-10: rgba(170, 144, 250, 0.1);
+  --c-gallery-15: rgba(170, 144, 250, 0.15);
+  --c-gallery-20: rgba(170, 144, 250, 0.2);
+  --c-gallery-25: rgba(170, 144, 250, 0.25);
+  --c-gallery-40: rgba(170, 144, 250, 0.4);
+}
+
+/* accent green（light）#1f9d63 / #34d399 */
+.accent-green {
+  --c-accent: #1f9d63;
+  --c-accent-mix: #28674d; /* glow 渐变中点（accent 50% fg，sRGB 预算） */
+  --c-accent-4: rgba(31, 157, 99, 0.04);
+  --c-accent-8: rgba(31, 157, 99, 0.08);
+  --c-accent-10: rgba(31, 157, 99, 0.1);
+  --c-accent-12: rgba(31, 157, 99, 0.12);
+  --c-accent-15: rgba(31, 157, 99, 0.15);
+  --c-accent-20: rgba(31, 157, 99, 0.2);
+  --c-accent-30: rgba(31, 157, 99, 0.3);
+  --c-accent-40: rgba(31, 157, 99, 0.4);
+  --c-accent-60: rgba(31, 157, 99, 0.6);
+  --c-accent-70: rgba(31, 157, 99, 0.7);
+  --c-featured: #911919;
+  --c-featured-5: rgba(145, 25, 25, 0.05);
+  --c-featured-8: rgba(145, 25, 25, 0.08);
+  --c-featured-10: rgba(145, 25, 25, 0.1);
+  --c-featured-15: rgba(145, 25, 25, 0.15);
+  --c-featured-25: rgba(145, 25, 25, 0.25);
+  --c-featured-30: rgba(145, 25, 25, 0.3);
+  --c-featured-50: rgba(145, 25, 25, 0.5);
+  --c-gallery: #0c3f97;
+  --c-gallery-5: rgba(12, 63, 151, 0.05);
+  --c-gallery-8: rgba(12, 63, 151, 0.08);
+  --c-gallery-10: rgba(12, 63, 151, 0.1);
+  --c-gallery-15: rgba(12, 63, 151, 0.15);
+  --c-gallery-20: rgba(12, 63, 151, 0.2);
+  --c-gallery-25: rgba(12, 63, 151, 0.25);
+  --c-gallery-40: rgba(12, 63, 151, 0.4);
+}
+
+/* accent purple（light）#7c3aed / #a78bfa */
+.accent-purple {
+  --c-accent: #7c3aed;
+  --c-accent-mix: #563592; /* glow 渐变中点（accent 50% fg，sRGB 预算） */
+  --c-accent-4: rgba(124, 58, 237, 0.04);
+  --c-accent-8: rgba(124, 58, 237, 0.08);
+  --c-accent-10: rgba(124, 58, 237, 0.1);
+  --c-accent-12: rgba(124, 58, 237, 0.12);
+  --c-accent-15: rgba(124, 58, 237, 0.15);
+  --c-accent-20: rgba(124, 58, 237, 0.2);
+  --c-accent-30: rgba(124, 58, 237, 0.3);
+  --c-accent-40: rgba(124, 58, 237, 0.4);
+  --c-accent-60: rgba(124, 58, 237, 0.6);
+  --c-accent-70: rgba(124, 58, 237, 0.7);
+  --c-featured: #084d3c;
+  --c-featured-5: rgba(8, 77, 60, 0.05);
+  --c-featured-8: rgba(8, 77, 60, 0.08);
+  --c-featured-10: rgba(8, 77, 60, 0.1);
+  --c-featured-15: rgba(8, 77, 60, 0.15);
+  --c-featured-25: rgba(8, 77, 60, 0.25);
+  --c-featured-30: rgba(8, 77, 60, 0.3);
+  --c-featured-50: rgba(8, 77, 60, 0.5);
+  --c-gallery: #693804;
+  --c-gallery-5: rgba(105, 56, 4, 0.05);
+  --c-gallery-8: rgba(105, 56, 4, 0.08);
+  --c-gallery-10: rgba(105, 56, 4, 0.1);
+  --c-gallery-15: rgba(105, 56, 4, 0.15);
+  --c-gallery-20: rgba(105, 56, 4, 0.2);
+  --c-gallery-25: rgba(105, 56, 4, 0.25);
+  --c-gallery-40: rgba(105, 56, 4, 0.4);
+}
+
+/* accent orange（light）#ea580c / #fb923c */
+.accent-orange {
+  --c-accent: #ea580c;
+  --c-accent-mix: #8d4421; /* glow 渐变中点（accent 50% fg，sRGB 预算） */
+  --c-accent-4: rgba(234, 88, 12, 0.04);
+  --c-accent-8: rgba(234, 88, 12, 0.08);
+  --c-accent-10: rgba(234, 88, 12, 0.1);
+  --c-accent-12: rgba(234, 88, 12, 0.12);
+  --c-accent-15: rgba(234, 88, 12, 0.15);
+  --c-accent-20: rgba(234, 88, 12, 0.2);
+  --c-accent-30: rgba(234, 88, 12, 0.3);
+  --c-accent-40: rgba(234, 88, 12, 0.4);
+  --c-accent-60: rgba(234, 88, 12, 0.6);
+  --c-accent-70: rgba(234, 88, 12, 0.7);
+  --c-featured: #5528a3;
+  --c-featured-5: rgba(85, 40, 163, 0.05);
+  --c-featured-8: rgba(85, 40, 163, 0.08);
+  --c-featured-10: rgba(85, 40, 163, 0.1);
+  --c-featured-15: rgba(85, 40, 163, 0.15);
+  --c-featured-25: rgba(85, 40, 163, 0.25);
+  --c-featured-30: rgba(85, 40, 163, 0.3);
+  --c-featured-50: rgba(85, 40, 163, 0.5);
+  --c-gallery: #911919;
+  --c-gallery-5: rgba(145, 25, 25, 0.05);
+  --c-gallery-8: rgba(145, 25, 25, 0.08);
+  --c-gallery-10: rgba(145, 25, 25, 0.1);
+  --c-gallery-15: rgba(145, 25, 25, 0.15);
+  --c-gallery-20: rgba(145, 25, 25, 0.2);
+  --c-gallery-25: rgba(145, 25, 25, 0.25);
+  --c-gallery-40: rgba(145, 25, 25, 0.4);
+}
+
+/* accent rose（light）#dc2626 / #f87171 */
+.accent-rose {
+  --c-accent: #dc2626;
+  --c-accent-mix: #862b2e; /* glow 渐变中点（accent 50% fg，sRGB 预算） */
+  --c-accent-4: rgba(220, 38, 38, 0.04);
+  --c-accent-8: rgba(220, 38, 38, 0.08);
+  --c-accent-10: rgba(220, 38, 38, 0.1);
+  --c-accent-12: rgba(220, 38, 38, 0.12);
+  --c-accent-15: rgba(220, 38, 38, 0.15);
+  --c-accent-20: rgba(220, 38, 38, 0.2);
+  --c-accent-30: rgba(220, 38, 38, 0.3);
+  --c-accent-40: rgba(220, 38, 38, 0.4);
+  --c-accent-60: rgba(220, 38, 38, 0.6);
+  --c-accent-70: rgba(220, 38, 38, 0.7);
+  --c-featured: #0c3f97;
+  --c-featured-5: rgba(12, 63, 151, 0.05);
+  --c-featured-8: rgba(12, 63, 151, 0.08);
+  --c-featured-10: rgba(12, 63, 151, 0.1);
+  --c-featured-15: rgba(12, 63, 151, 0.15);
+  --c-featured-25: rgba(12, 63, 151, 0.25);
+  --c-featured-30: rgba(12, 63, 151, 0.3);
+  --c-featured-50: rgba(12, 63, 151, 0.5);
+  --c-gallery: #084d3c;
+  --c-gallery-5: rgba(8, 77, 60, 0.05);
+  --c-gallery-8: rgba(8, 77, 60, 0.08);
+  --c-gallery-10: rgba(8, 77, 60, 0.1);
+  --c-gallery-15: rgba(8, 77, 60, 0.15);
+  --c-gallery-20: rgba(8, 77, 60, 0.2);
+  --c-gallery-25: rgba(8, 77, 60, 0.25);
+  --c-gallery-40: rgba(8, 77, 60, 0.4);
+}
+
+/* accent green（dark）#1f9d63 / #34d399 */
+.theme-dark.accent-green {
+  --c-accent: #34d399;
+  --c-accent-mix: #95e5c9; /* glow 渐变中点（accent 50% fg，sRGB 预算） */
+  --c-accent-4: rgba(52, 211, 153, 0.04);
+  --c-accent-8: rgba(52, 211, 153, 0.08);
+  --c-accent-10: rgba(52, 211, 153, 0.1);
+  --c-accent-12: rgba(52, 211, 153, 0.12);
+  --c-accent-15: rgba(52, 211, 153, 0.15);
+  --c-accent-20: rgba(52, 211, 153, 0.2);
+  --c-accent-30: rgba(52, 211, 153, 0.3);
+  --c-accent-40: rgba(52, 211, 153, 0.4);
+  --c-accent-60: rgba(52, 211, 153, 0.6);
+  --c-accent-70: rgba(52, 211, 153, 0.7);
+  --c-featured: #f87878;
+  --c-featured-5: rgba(248, 120, 120, 0.05);
+  --c-featured-8: rgba(248, 120, 120, 0.08);
+  --c-featured-10: rgba(248, 120, 120, 0.1);
+  --c-featured-15: rgba(248, 120, 120, 0.15);
+  --c-featured-25: rgba(248, 120, 120, 0.25);
+  --c-featured-30: rgba(248, 120, 120, 0.3);
+  --c-featured-50: rgba(248, 120, 120, 0.5);
+  --c-gallery: #38a8f0;
+  --c-gallery-5: rgba(56, 168, 240, 0.05);
+  --c-gallery-8: rgba(56, 168, 240, 0.08);
+  --c-gallery-10: rgba(56, 168, 240, 0.1);
+  --c-gallery-15: rgba(56, 168, 240, 0.15);
+  --c-gallery-20: rgba(56, 168, 240, 0.2);
+  --c-gallery-25: rgba(56, 168, 240, 0.25);
+  --c-gallery-40: rgba(56, 168, 240, 0.4);
+}
+
+/* accent purple（dark）#7c3aed / #a78bfa */
+.theme-dark.accent-purple {
+  --c-accent: #a78bfa;
+  --c-accent-mix: #cfc1f9; /* glow 渐变中点（accent 50% fg，sRGB 预算） */
+  --c-accent-4: rgba(167, 139, 250, 0.04);
+  --c-accent-8: rgba(167, 139, 250, 0.08);
+  --c-accent-10: rgba(167, 139, 250, 0.1);
+  --c-accent-12: rgba(167, 139, 250, 0.12);
+  --c-accent-15: rgba(167, 139, 250, 0.15);
+  --c-accent-20: rgba(167, 139, 250, 0.2);
+  --c-accent-30: rgba(167, 139, 250, 0.3);
+  --c-accent-40: rgba(167, 139, 250, 0.4);
+  --c-accent-60: rgba(167, 139, 250, 0.6);
+  --c-accent-70: rgba(167, 139, 250, 0.7);
+  --c-featured: #2dd4bf;
+  --c-featured-5: rgba(45, 212, 191, 0.05);
+  --c-featured-8: rgba(45, 212, 191, 0.08);
+  --c-featured-10: rgba(45, 212, 191, 0.1);
+  --c-featured-15: rgba(45, 212, 191, 0.15);
+  --c-featured-25: rgba(45, 212, 191, 0.25);
+  --c-featured-30: rgba(45, 212, 191, 0.3);
+  --c-featured-50: rgba(45, 212, 191, 0.5);
+  --c-gallery: #f59e0b;
+  --c-gallery-5: rgba(245, 158, 11, 0.05);
+  --c-gallery-8: rgba(245, 158, 11, 0.08);
+  --c-gallery-10: rgba(245, 158, 11, 0.1);
+  --c-gallery-15: rgba(245, 158, 11, 0.15);
+  --c-gallery-20: rgba(245, 158, 11, 0.2);
+  --c-gallery-25: rgba(245, 158, 11, 0.25);
+  --c-gallery-40: rgba(245, 158, 11, 0.4);
+}
+
+/* accent orange（dark）#ea580c / #fb923c */
+.theme-dark.accent-orange {
+  --c-accent: #fb923c;
+  --c-accent-mix: #f9c59a; /* glow 渐变中点（accent 50% fg，sRGB 预算） */
+  --c-accent-4: rgba(251, 146, 60, 0.04);
+  --c-accent-8: rgba(251, 146, 60, 0.08);
+  --c-accent-10: rgba(251, 146, 60, 0.1);
+  --c-accent-12: rgba(251, 146, 60, 0.12);
+  --c-accent-15: rgba(251, 146, 60, 0.15);
+  --c-accent-20: rgba(251, 146, 60, 0.2);
+  --c-accent-30: rgba(251, 146, 60, 0.3);
+  --c-accent-40: rgba(251, 146, 60, 0.4);
+  --c-accent-60: rgba(251, 146, 60, 0.6);
+  --c-accent-70: rgba(251, 146, 60, 0.7);
+  --c-featured: #aa90fa;
+  --c-featured-5: rgba(170, 144, 250, 0.05);
+  --c-featured-8: rgba(170, 144, 250, 0.08);
+  --c-featured-10: rgba(170, 144, 250, 0.1);
+  --c-featured-15: rgba(170, 144, 250, 0.15);
+  --c-featured-25: rgba(170, 144, 250, 0.25);
+  --c-featured-30: rgba(170, 144, 250, 0.3);
+  --c-featured-50: rgba(170, 144, 250, 0.5);
+  --c-gallery: #f87878;
+  --c-gallery-5: rgba(248, 120, 120, 0.05);
+  --c-gallery-8: rgba(248, 120, 120, 0.08);
+  --c-gallery-10: rgba(248, 120, 120, 0.1);
+  --c-gallery-15: rgba(248, 120, 120, 0.15);
+  --c-gallery-20: rgba(248, 120, 120, 0.2);
+  --c-gallery-25: rgba(248, 120, 120, 0.25);
+  --c-gallery-40: rgba(248, 120, 120, 0.4);
+}
+
+/* accent rose（dark）#dc2626 / #f87171 */
+.theme-dark.accent-rose {
+  --c-accent: #f87171;
+  --c-accent-mix: #f7b4b5; /* glow 渐变中点（accent 50% fg，sRGB 预算） */
+  --c-accent-4: rgba(248, 113, 113, 0.04);
+  --c-accent-8: rgba(248, 113, 113, 0.08);
+  --c-accent-10: rgba(248, 113, 113, 0.1);
+  --c-accent-12: rgba(248, 113, 113, 0.12);
+  --c-accent-15: rgba(248, 113, 113, 0.15);
+  --c-accent-20: rgba(248, 113, 113, 0.2);
+  --c-accent-30: rgba(248, 113, 113, 0.3);
+  --c-accent-40: rgba(248, 113, 113, 0.4);
+  --c-accent-60: rgba(248, 113, 113, 0.6);
+  --c-accent-70: rgba(248, 113, 113, 0.7);
+  --c-featured: #38a8f0;
+  --c-featured-5: rgba(56, 168, 240, 0.05);
+  --c-featured-8: rgba(56, 168, 240, 0.08);
+  --c-featured-10: rgba(56, 168, 240, 0.1);
+  --c-featured-15: rgba(56, 168, 240, 0.15);
+  --c-featured-25: rgba(56, 168, 240, 0.25);
+  --c-featured-30: rgba(56, 168, 240, 0.3);
+  --c-featured-50: rgba(56, 168, 240, 0.5);
+  --c-gallery: #2dd4bf;
+  --c-gallery-5: rgba(45, 212, 191, 0.05);
+  --c-gallery-8: rgba(45, 212, 191, 0.08);
+  --c-gallery-10: rgba(45, 212, 191, 0.1);
+  --c-gallery-15: rgba(45, 212, 191, 0.15);
+  --c-gallery-20: rgba(45, 212, 191, 0.2);
+  --c-gallery-25: rgba(45, 212, 191, 0.25);
+  --c-gallery-40: rgba(45, 212, 191, 0.4);
+}
+
+/* ── 结构令牌（圆角 / 间距 / 字号 / 字体栈，design.md §2 使用规则）── */
+page,
+.theme-light {
+  --r-sm: 12rpx; /* 小件 rounded-lg */
+  --r-card: 24rpx; /* 卡 rounded-2xl */
+  --r-hero: 48rpx; /* hero 容器 rounded-3xl */
+  --r-full: 999rpx; /* 胶囊 */
+
+  --sp-page: 32rpx; /* 页面边距（px-4 @375） */
+  --sp-gap: 16rpx; /* 卡间距 gap-4 */
+  --sp-section: 48rpx; /* 小节距 */
+  --sp-1: 8rpx;
+  --sp-2: 16rpx;
+  --sp-3: 24rpx;
+  --sp-4: 32rpx;
+  --sp-5: 48rpx;
+
+  --fs-cap: 22rpx; /* 小节标题（大写加宽）/ 徽章 / 计数 */
+  --fs-sm: 24rpx; /* meta / 辅助行 */
+  --fs-desc: 26rpx; /* 卡描述 */
+  --fs-body: 30rpx; /* 正文 */
+  --fs-card: 34rpx; /* 卡标题 */
+  --fs-hero: 96rpx; /* hero 大标题（text-5xl @375） */
+
+  /* 站点字体（D64 扩展）：前两个家族 = 偏好「站点字体」加载的 Maple Mono CN
+     ASCII 切片（utils/siteFont.ts）——偏好开启后正文/标题的拉丁字符与数字
+     随之变装（margin global.css 即「全站字体统一为 Maple Mono CN」）；未加载
+     时穿透系统栈，关偏好零变化。中文永远随系统：loadFontFace 不支持
+     unicode-range，CJK 全量 MB 级（D4 红线） */
+  --font-body: "Maple Mono CN", "Maple Mono CN Ext", -apple-system, "PingFang SC",
+    "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "Maple Mono CN", "Maple Mono CN Ext", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --lh-body: 1.75;
+  --lh-loose: 1.85; /* 瞬间正文（margin moment-text） */
+}
+
+/* ── 字号 / 行距偏好档（M2 步 3；requirements §10「正文 26–40rpx 可调」）────
+ * 为什么是构建期落死的类、而不是内联 style 挂 CSS 变量：rpx 由编译器换算，
+ * 把 `--fs-body: 32rpx` 写进内联样式再喂给 var() 属运行时赌注（D20 同族纪律）。
+ * 这些类挂在页面 root View 上 = 直接命中该元素，稳赢 `page` 传下来的继承值。
+ * 行距档用 lead- 前缀，避开已有的 --lh-loose（瞬间正文 1.85，语义不同）。 */
+.fs-26 { --fs-body: 26rpx; }
+.fs-28 { --fs-body: 28rpx; }
+.fs-30 { --fs-body: 30rpx; }
+.fs-32 { --fs-body: 32rpx; }
+.fs-34 { --fs-body: 34rpx; }
+.fs-36 { --fs-body: 36rpx; }
+.fs-38 { --fs-body: 38rpx; }
+.fs-40 { --fs-body: 40rpx; }
+.lead-tight { --lh-body: 1.6; }
+.lead-base { --lh-body: 1.75; } /* margin .app-prose 默认 */
+.lead-loose { --lh-body: 1.9; }

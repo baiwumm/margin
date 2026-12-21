@@ -74,6 +74,10 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
+          # 两份 lockfile（根 + apps/weapp）任一变更都刷新缓存
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            apps/weapp/pnpm-lock.yaml
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -92,6 +96,18 @@ jobs:
 
       - name: Dist contract
         run: pnpm test:dist
+
+      - name: Weapp gates（apps/weapp 检查 + 构建 + 产物巡检）
+        # 统一版本轴（D100）：发版提交同时 bump 两份 package.json，因此发版
+        # 预检也覆盖小程序闸门；产物落 apps/weapp/dist（gitignored），工作区不受影响。
+        working-directory: apps/weapp
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm lint
+          pnpm typecheck
+          pnpm test
+          pnpm build:weapp
+          pnpm test:dist
 
       - name: Restore AI usage snapshot
         # 构建期会回源重写 src/data/ai-usage.json，而 release-it 默认

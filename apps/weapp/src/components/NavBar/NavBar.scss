@@ -1,0 +1,61 @@
+/* 顶栏（margin Header.astro 同族）：透明起点，滚过后 surface 底 + 发丝线渐显。
+ * 本组件是普通页面组件，WXSS 变量可达（D19 仅限 custom-tab-bar）。 */
+.nav-root {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 100;
+}
+.nav-bg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background-color: var(--c-surface);
+  border-bottom: 1rpx solid var(--c-border-20);
+}
+.nav-row {
+  position: relative;
+  box-sizing: content-box;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-page);
+}
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+.nav-mark {
+  width: 56rpx;
+  height: 56rpx;
+}
+.nav-wordmark {
+  width: 202rpx; /* 素材 303:60，40rpx 高对应宽 */
+  height: 40rpx;
+}
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.nav-action {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: var(--r-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.nav-action-icon {
+  width: 44rpx;
+  height: 44rpx;
+}
+.nav-spacer {
+  /* 高度由内联样式按状态栏高度设置 */
+}

@@ -1,0 +1,105 @@
+/* 首页样式（design.md §3 首屏结构，margin index.astro 同构）：
+ * hero 终端徽章 + glow 大标题 + 描述 fg75 + 作者/社交虚线行；
+ * 卡片语言在 tailwind.css（card/card-featured），此处只做排版。 */
+
+.home {
+  padding: 0 var(--sp-page) calc(140rpx + env(safe-area-inset-bottom, 0px)); /* tabBar 100rpx + 留白 + 手势条安全区 */
+}
+
+/* ── Hero ─────────────────────────────────────────────────────── */
+/* Hero 居中（D66 同步 margin `8ee7572`：站点 hero 改 flex-col items-center
+ * text-center；描述行位置端上本就与站点新序一致——徽章→标题→描述→作者行，
+ * 站点在描述与作者行之间的 IntroAudio 播放器端上没有，D6/D7） */
+.home-hero {
+  padding-top: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.home-title {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-hero); /* text-5xl @375 */
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.home-desc {
+  margin-top: var(--sp-4);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--c-fg-75); /* margin opacity-75 */
+}
+.home-author-row {
+  margin-top: var(--sp-4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.home-author {
+  font-size: var(--fs-sm);
+  color: var(--c-fg-50);
+}
+.home-author-name {
+  font-weight: 500;
+  color: var(--c-fg);
+  border-bottom: 2rpx dashed var(--c-fg-45); /* margin 虚线下划线链接 */
+  padding-bottom: 4rpx;
+}
+.home-socials {
+  margin-top: var(--sp-3);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-3);
+}
+.home-social {
+  font-size: var(--fs-sm);
+  color: var(--c-fg-mid);
+  border-bottom: 2rpx dashed var(--c-fg-45);
+  padding-bottom: 4rpx;
+}
+
+/* ── 小节（标题在 SectionTitle 组件）──────────────────────────── */
+.home-section {
+  margin-top: var(--sp-2);
+}
+
+.post-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-gap);
+}
+
+/* ── outline CTA（margin LinkButton：accent 10% 底 + accent 20% 描边）── */
+.home-cta-row {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--sp-4);
+  margin-bottom: var(--sp-2);
+}
+.home-cta {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-1);
+  border-radius: var(--r-sm);
+  border: 1rpx solid var(--c-accent-20);
+  background-color: var(--c-accent-10);
+  padding: 20rpx 40rpx;
+}
+.home-cta-press {
+  opacity: 0.7;
+  background-color: var(--c-accent-20);
+}
+.home-cta-text {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--c-accent);
+}
+.home-cta-arrow {
+  font-size: var(--fs-sm);
+  color: var(--c-accent);
+}

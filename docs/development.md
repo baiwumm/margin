@@ -31,24 +31,24 @@
 - 灯箱：`src/components/Lightbox.astro` 是四处（文章正文 / 瞬间 / 画廊详情 / 画廊内嵌）共用的 dialog 外壳与样式，元素 id 统一为 `<id>-{counter,img,stage,caption,zoom-in,zoom-out,reset,rotate,close,prev,next}`，画廊内嵌另用 `data-lb-*` 区分同页多实例；开合、换图、键盘与滚动锁仍在各调用方的脚本里，新增灯箱不要再复制一份 dialog。
 - 图片变体档位：`astro.config.ts` 的 `image.breakpoints = [640, 800, 1200, 1600]` 决定正文内联图的 srcset（卡片 / 画廊 / 瞬间各自用 `widths` 指定）。导出层 `src/utils/export/images.ts` 的 `TIERS` 必须 ⊆ 这些档位，否则每张图会多出一批变体；新增档位时两侧同步改。
 - 排序口径：站点列表（`getSortedPosts`）按 `modDatetime ?? pubDatetime` 降序（最近更新优先）；导出层按 `pubDatetime` 降序，这是 api-contract D40 给小程序的列表契约。文章页「上一篇 / 下一篇」沿用站点顺序，因此相邻关系可能与小程序不一致——改任一侧都要按「关联项目」规则先评估。
-- 加性可选字段（导出层 → margin-app）：`PostMeta.series`（文章系列名），**未写 `series` 的文章不带该键**，老客户端忽略未知键、不涉 `schemaVersion` 变更；画廊单图元数据 `photos[].alt / name` 已在「P2-04」那一轮下发（`asset`/`alt`/`name` 三键）。新增此类字段一律走「有值才写」的加性口径，并在 margin-app 的 `docs/api-contract.md` 同步登记。
+- 加性可选字段（导出层 → 小程序端）：`PostMeta.series`（文章系列名），**未写 `series` 的文章不带该键**，老客户端忽略未知键、不涉 `schemaVersion` 变更；画廊单图元数据 `photos[].alt / name` 已在「P2-04」那一轮下发（`asset`/`alt`/`name` 三键）。新增此类字段一律走「有值才写」的加性口径，并在 `apps/weapp/docs/api-contract.md` 同步登记。
 - 构建后资源整理：`scripts/prune-assets.mjs` 先把 `dist/_astro` 中字节完全相同的图片变体合并成一份并改写 dist 内的引用，再删除仍然没有任何引用的图片（eager glob 为取宽高而落盘的原图等）。两段合计可回收约 114MB（产物 358MB → 194MB）；只碰「字节相同」与「无引用」的文件，若发现引用了不存在的图片会直接报错退出。
 
 # 关联项目（Ecosystem）
 
-margin 不是孤立仓库：内容被 **margin-app**（微信小程序）消费。margin-app 为独立**私有仓库**（GitHub 上无法匿名访问，需本地克隆权限），契约文件为其仓内的 `docs/api-contract.md`（本仓代码注释中的 api-contract §N 均指向它）。
+小程序阅读端 **margin-app**（微信小程序，Taro + React）随本仓维护于 `apps/weapp/`（2026-12-21 自独立仓库并入，git subtree 全历史保留，旧仓 baiwumm/margin-app 将在首个统一发版后归档）。它通过线上静态 JSON 消费本站内容，两端构建互不依赖；契约文件为 `apps/weapp/docs/api-contract.md`（本仓代码注释中的 api-contract §N 均指向它）。依赖隔离：apps/weapp 有自己的 `pnpm-workspace.yaml` / lockfile（`trustPolicy: off`，决策 D76），根 workspace 不收编；版本统一走根 release-it（v2.2.0 起两端同版本，D100）。
 
 评论链路已并入本仓库（原独立评论仓 margin-comments 已于 2026-12-11 迁移并废弃）：评论数据存放在本仓库 Discussions 的 **Announcements** 分类（giscus `mapping: pathname`，Discussion 标题即页面 canonical 路径），嵌入域名白名单在根目录 `giscus.json`，评论邮件通知在 `.github/workflows/giscus-comment-notification.yml` + `scripts/giscus-notify/`。
 
 | 触点 | margin 侧 | 对方 |
 | --- | --- | --- |
-| 导出管线（构建期） | `src/utils/export/`（9 个模块；类型定义 `export/types.ts` 与 api-contract 一一对应） | margin-app 拉取导出产物展示全量内容 |
-| 站点配置端点 | `src/pages/api/v1/site.json.ts`（api-contract §2，构建期落盘静态 JSON） | margin-app |
+| 导出管线（构建期） | `src/utils/export/`（9 个模块；类型定义 `export/types.ts` 与 api-contract 一一对应） | apps/weapp 拉取导出产物展示全量内容 |
+| 站点配置端点 | `src/pages/api/v1/site.json.ts`（api-contract §2，构建期落盘静态 JSON） | apps/weapp |
 | 评论标题映射 | `src/pages/comment-titles.json.ts` → 部署后 `https://www.baiwumm.com/comment-titles.json`（仅博客、与列表/详情同口径过滤草稿与定时文） | 本仓 `scripts/giscus-notify/send-email.js`（邮件通知 Action）查真实标题（discussion.title 只有 path） |
 | Markdown 插件 | `remarkVideo.ts` / `remarkMusic.ts` / `remarkLinkCard.ts` / `music.ts` | 插件本体与小程序导出层共用同一解析实现 |
 | 免责声明文案 | `src/pages/disclaimer.astro` | 与小程序端 pagesB/disclaimer 同文案逐句对齐（端上自指词除外） |
 
-**同步规则**：凡改动上述触点的数据形态（schema、字段、排序口径、图片格式清单、URL 形态），必须先评估 margin-app 是否需要同步改动，评估结论写进交付说明；对齐锚点是 api-contract 的分节号（§2 / §6 等）与 `export/builders.ts` 顶部注释。评论链路相关的改动则须同步检查 `giscus.json` / `Comments.astro` / `comment-titles.json.ts` / `send-email.js` 四处的口径一致性（见 docs/pitfalls.md）。
+**同步规则**：凡改动上述触点的数据形态（schema、字段、排序口径、图片格式清单、URL 形态），必须先评估小程序端（apps/weapp）是否需要同步改动，评估结论写进交付说明；对齐锚点是 api-contract 的分节号（§2 / §6 等）与 `export/builders.ts` 顶部注释。评论链路相关的改动则须同步检查 `giscus.json` / `Comments.astro` / `comment-titles.json.ts` / `send-email.js` 四处的口径一致性（见 docs/pitfalls.md）。
 
 # Directory Structure
 
@@ -69,6 +69,7 @@ src/
   utils/               # 内容处理、OG 生成、音频 store、小程序导出管线（export/）、工具
   scripts/theme.ts     # 主题切换逻辑
 public/                # 静态资源（favicon / og / audio）；pagefind 生成物不入库
+apps/weapp/            # 微信小程序阅读端（Taro + React；嵌套 workspace 独立依赖，AGENTS.md 见该目录）
 astro.config.ts        # 站点 / 集成 / Markdown / Shiki / 字体 / env schema
 edgeone.json           # EdgeOne Makers 项目配置（输出目录、边缘规则）
 ```

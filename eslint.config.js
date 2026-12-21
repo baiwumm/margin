@@ -14,5 +14,6 @@ export default [
     },
   },
   { rules: { "no-console": "error" } },
-  { ignores: ["dist/**", ".astro", "public/pagefind/**"] },
+  // apps/** = 小程序子项目（apps/weapp），自带 legacy .eslintrc（eslint 8），根 flat config 不扫
+  { ignores: ["dist/**", ".astro", "public/pagefind/**", "apps/**"] },
 ];

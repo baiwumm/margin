@@ -1,0 +1,57 @@
+name: Weapp CI
+
+# ── 小程序（apps/weapp）CI 闸门 ──────────────────────────────────────────────
+# 自 margin-app 仓库并入本仓（2026-12-21，D100）：原独立 ci.yml 搬入，闸门口径
+# 不变（lint / typecheck / test / build:weapp / test:dist / audit）。依赖安装走
+# apps/weapp 自己的嵌套 workspace 与 lockfile（与根 workspace 相互隔离）。
+#
+# 路径过滤：只在 apps/weapp/** 变更时触发；不进 main ruleset 的必需检查
+# （必需检查一旦被路径过滤跳过，不涉及小程序的 PR 会永远卡住）。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/weapp/**"
+  pull_request:
+    paths:
+      - "apps/weapp/**"
+
+concurrency:
+  # 同分支新推送取消旧 run（沿用 margin-app P2-2 / S1 口径）
+  group: weapp-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# 最小权限（CodeQL actions/missing-workflow-permissions）：CI 只需读仓库，
+# GITHUB_TOKEN 不赋写权限；发版统一走根 release.yml（contents: write）。
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    name: Weapp Gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/weapp
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6 # 版本取自根 package.json 的 packageManager 字段（pnpm@12.6.0，与 weapp 一致）
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          # 两份 lockfile 任一变更都刷新缓存
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            apps/weapp/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build:weapp
+      - run: pnpm test:dist # 产物自洽巡检（P2-1 / S2）
+      - name: pnpm audit（先告警不阻断，观察一个周期再定阈值）
+        run: pnpm audit --registry=https://registry.npmjs.org
+        continue-on-error: true

@@ -1,0 +1,63 @@
+# 项目级 pnpm 配置
+# trustPolicy: 用户全局设为 no-downgrade（pnpm 12.6 供应链信任检查），会对
+# vite/semver 等历史「代发」版本一律拦截，阻塞 Taro 工程依赖安装。
+# 本项目按 pnpm 默认值 off（记录进 docs 决策 D76）；不影响其它项目。
+trustPolicy: off
+
+# 脚本统一走 pnpm 内置 shell 模拟器：lint 需要 `ESLINT_USE_FLAT_CONFIG=false`
+# 前缀（合并后父目录的 eslint.config.js 会让 ESLint 8 误入 flat 模式），
+# 模拟器让该写法在 Windows / Linux 一致生效（2026-12-21 仓库合并，D100）。
+shellEmulator: true
+
+# weapp-tailwindcss 相关包发布较新，豁免 minimumReleaseAge 延迟
+minimumReleaseAgeExclude:
+  - '@weapp-tailwindcss/engine@0.1.3'
+  - '@weapp-tailwindcss/postcss@3.3.10'
+  - weapp-tailwindcss@5.5.11
+  - html-minifier@5.5.3
+
+# 原生依赖构建脚本批准（pnpm 12 字段名 allowBuilds，对齐 margin 仓库惯例）
+allowBuilds:
+  '@parcel/watcher': true
+  '@swc/core': true
+  '@tarojs/binding': true
+  '@tarojs/cli': true
+  core-js: true
+  core-js-pure: true
+  esbuild: true
+
+# 供应链修复（P1-8 / M8 步骤 3）：只影响构建与测试链，钉到含安全修复的版本。
+# 危险钉不做：swiper 11→12 ESM-only（Taro 组件编译期消费，随 Taro 升级评估）。
+# vitest 已升到 3.x（vite 6 / tinypool 已随之解决）；此处钉住 vite 的修复版。
+overrides:
+  'cross-spawn@<7.1.0': '7.1.1'
+  'shell-quote@<1.11.0': '1.11.0'
+  'websocket-driver@<0.8.0': '0.8.3'
+  'adm-zip@<0.6.0': '0.6.1'
+  'body-parser@<1.20.9': '1.20.9'
+  'follow-redirects@<1.16.1': '1.16.2'
+  'http-cache-semantics@<4.1.1': '4.1.1'
+  'http-proxy-middleware@<2.0.12': '2.0.12'
+  'joi@<17.13.9': '17.13.9'
+  'launch-editor@<2.14.2': '2.14.2'
+  'node-forge@<1.4.1': '1.4.4'
+  'basic-ftp@<6.2.4': '6.2.4'
+  'decode-uri-component@<0.5.1': '0.5.1'
+  'glob@<14.0.6': '14.0.6'
+  'serialize-javascript@<7.0.3': '7.1.3'
+  'minimatch@<11.0.10': '11.0.10'
+  'tinypool@<2.1.2': '2.1.2'
+  'webpack-dev-middleware@<7.4.6': '7.4.6'
+  'fast-uri@<3.1.9': '3.1.9'
+  'postcss@<8.5.18': '8.5.34'
+  'source-map-js@<1.2.2': '1.2.2'
+  'undici@<7.30.1': '7.30.1'
+  'ws@>=8 <8.23.0': '8.23.0'
+  'terser@<5.51.3': '5.51.4'
+  'qs@<6.16.1': '6.16.2'
+  'esbuild@<0.25.0': '0.25.0'
+  'webpack@<5.104.1': '5.104.1'
+  'postcss-selector-parser@<6.1.5': '6.1.5'
+  'vite@>=5 <6.4.5': '6.4.5'
+  'swiper@<12.1.2': '12.1.2'
+  'html-minifier@<5.5.3': '5.5.3'

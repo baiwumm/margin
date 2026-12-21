@@ -36,18 +36,25 @@
 
 1. 全新 checkout（`fetch-depth: 0`，完整 tag 历史供 CHANGELOG 计算区间）。
 2. `pnpm install --frozen-lockfile`，Node 版本取自 `package.json` 的 `packageManager` / `node-version: 24`。
-3. 预检：`lint` → `format:check` → `test` → `build` → `test:dist`，任一失败即中止，不产生任何副作用。
+3. 预检：`lint` → `format:check` → `test` → `build` → `test:dist` → **Weapp gates**（apps/weapp 内 install / lint / typecheck / test / build:weapp / test:dist），任一失败即中止，不产生任何副作用。
 4. `Restore AI usage snapshot`：构建期会回源重写 `src/data/ai-usage.json`，这里还原成仓库版本；否则 release-it 默认的 `requireCleanWorkingDir` 会中止。
 5. 校验 `RELEASE_TOKEN` 并以其身份覆盖 git 推送凭证：`persist-credentials: false` + `git config --local http.https://github.com/.extraheader`（不把令牌写进 remote URL）。
-6. `release-it <increment> --ci`：bump 根 `package.json` → 更新 `CHANGELOG.md` → 提交 `chore(release): 版本号升至 vX.Y.Z` → 打 tag `vX.Y.Z` → 发布 GitHub Release（直接发布，非草稿）。
+6. `release-it <increment> --ci`：bump 根 `package.json` → 更新 `CHANGELOG.md` → **after:bump 钩子把版本同步进 `apps/weapp/package.json`** → 提交 `chore(release): 版本号升至 vX.Y.Z` → 打 tag `vX.Y.Z` → 发布 GitHub Release（直接发布，非草稿）。
 7. 推送走 `RELEASE_TOKEN`（admin 身份，绕开 bot 身份的限制）；EdgeOne Makers 跟随 Git 仓库自动构建部署。
+
+# 版本轴（2026-12-21 仓库并入起）
+
+- **统一版本轴**（apps/weapp/docs/decisions.md D100）：v2.2.0 起站点与小程序共用同一版本号、同一 `v*` tag 与根 CHANGELOG；版本真源 = 根 `package.json`，release-it 的 after:bump 钩子自动同步 `apps/weapp/package.json`（只替换 version 行、自动暂存）。发版前无需手动改小程序版本号。
+- **小程序提交 scope 用 `weapp`**（如 `feat(weapp): ...`），CHANGELOG 里可一眼区分两端。
+- **首个统一版 v2.2.0 为过渡版本，人工发版**：实测自动 changelog 的区间会连带重发 v1.9.0 / v1.8.0 等历史段且 compare 链接错乱，不可用。人工步骤：两份 package.json 版本号改至 `2.2.0` → 根 CHANGELOG 手写 v2.2.0 段（compare 链接 `compare/v2.1.3...v2.2.0`）→ 提交 `chore(release): 版本号升至 v2.2.0` 并打 annotated tag `v2.2.0` → `gh release create v2.2.0` 粘贴说明 → 按推送纪律等指令推送。**自 v2.3.0 起恢复 release-it 自动生成**（届时 lastTag = v2.2.0，区间干净）。
+- 小程序「发版 ≠ 上线」不变：微信侧 DevTools 上传 / MP 后台提审 / 发布是平台强制的人工闸门，上传版本号照抄本次发版号。
 
 ## 发版后核对（必做）
 
-- `gh run watch <run-id>` 确认四段全绿：预检 → push → tag → Release。
+- `gh run watch <run-id>` 确认各段全绿：预检（含 Weapp gates）→ push → tag → Release。
 - `gh release view vX.Y.Z --json isDraft,isPrerelease` 应为 `false / false`。
 - 线上 `https://www.baiwumm.com/api/v1/manifest.json` 的 `buildId` 前缀应等于发版提交短 SHA。
-- 版本真源是根 `package.json`（release-it bump），tag 由它生成；README 版本徽章为动态徽章，均无需手动改。
+- 版本真源是根 `package.json`（release-it bump）；`apps/weapp/package.json` 版本号应与之一致（after:bump 钩子产物）。README 版本徽章为动态徽章，均无需手动改。
 
 ## 本地应急发版（仅 CI 不可用时）
 

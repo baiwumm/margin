@@ -1,0 +1,403 @@
+/* 正文块排版（M2 步 4）。数值全部溯源 margin src/styles/typography.css 的
+ * `.app-prose { @apply prose … }` = Tailwind Typography 默认值 + margin 覆盖项。
+ * 约定：
+ *  · prose 自带的 em 值保持 em（随 --fs-body / 后续字号偏好缩放）；
+ *  · margin 用 Tailwind 绝对间距覆盖的地方按 750 设计稿换算成 rpx（1rem=16px=32rpx）；
+ *  · WXSS 硬约束（D20）：不用通配符、不用伪类、color-mix 一律预计算成 rgba 令牌。
+ * 指令块（linkcard/music/video/unknown）与代码配色不在本文件（M2 步 8 / 步 5）。 */
+
+.blocks {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--c-fg);
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+/* ── 段落 / 标题（prose p margin 1.25em；h2 1.5em·1.333、h3 1.25em·1.6、
+      h4 1em·1.5；margin 用 mb-3 覆盖标题下距 = 24rpx）────────────────── */
+.block-p {
+  margin: 1.25em 0;
+}
+.block-h {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--c-fg);
+}
+.block-h-2 {
+  font-size: 1.5em;
+  line-height: 1.333;
+  margin: 2em 0 24rpx;
+}
+.block-h-3 {
+  font-size: 1.25em;
+  line-height: 1.6;
+  margin: 1.5em 0 24rpx;
+}
+.block-h-4 {
+  font-size: 1em;
+  line-height: 1.5;
+  margin: 1.5em 0 24rpx;
+}
+
+/* ── 引用（margin: rounded-r-xl + border-s-[3px] accent/80 + bg-accent/5
+      + py-4 pr-5 pl-6 + text-[1.05rem] + opacity-90；font-sriracha 不加载 = D4）── */
+.block-quote {
+  margin: 1.25em 0;
+  padding: 32rpx 40rpx 32rpx 48rpx;
+  border-left: 6rpx solid var(--c-accent-70); /* accent/80 → 现有档位取 70%（D24 预计算） */
+  border-radius: 0 24rpx 24rpx 0;
+  background-color: var(--c-accent-8); /* design.md §2 tint 底 8–10% 口径 */
+  color: var(--c-fg);
+  font-size: 1.05em;
+  opacity: 0.9;
+}
+
+/* ── 列表（prose ul/ol margin 1.25em + padding-left 1.625em + li .5em；
+      marker 色 = accent，由渲染器自绘 .block-list-dot / -num）────────────── */
+.block-list {
+  margin: 1.25em 0;
+  padding-left: 1.625em;
+}
+.block-list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+  margin: 0.5em 0;
+}
+.block-list-dot {
+  flex-shrink: 0;
+  width: 12rpx;
+  height: 12rpx;
+  margin-top: 22rpx; /* 与首行（30rpx × 1.75）视觉居中 */
+  border-radius: var(--r-full);
+  background-color: var(--c-accent);
+}
+.block-list-num {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  color: var(--c-accent);
+}
+
+/* ── 表格（站点口径实测：`.app-prose table` = w-full + table-auto + border-collapse，
+      td 边框 1px solid，390 视口下 4 列占比 15/24/31/30、表宽 358 = 容器不溢出）
+      端上走过两版：
+       · v1 flex 拼格 + `flex:1 0 auto`（不可收缩）+ View{overflow-x:auto} ⇒ 内容一宽就顶出容器，
+         而微信里 View 不产生滚动 ⇒ 右边那截永久看不见（D38 的起因，用户报「表格样式有问题」）；
+       · v2 display:table + border-collapse（D38）⇒ 模拟器全绿，**真机翻车**：整表边框消失 +
+         首列被压成一个字宽（用户真机截图，vConsole WEBVIEW 标）⇒ 表格 display 在真机渲染层不可靠。
+      v3 = 退回 View + flex（本 app 真机上被卡片/chip/引用卡反复证明可用的原语），
+      列宽改 `flex: 1 1 0` 等分 + `min-width: 0` 允许压到内容之下并换行 ⇒ 三件事同时成立：
+      有边框、不溢出、跨行列边缘对齐。代价 = 列宽从站点的「按内容 15/24/31/30」退成等分 25%，
+      首列反而比站点宽 10 个百分点（站点的 table-auto 把 CJK 首列压得很窄）。
+      已知边界：列数极多时每列会被压到只剩一两个字宽（不溢出但难看）；语料实测最宽 4 列。 ── */
+.block-table {
+  margin: 1.25em 0;
+  font-size: 0.875em;
+  line-height: 1.714;
+}
+.block-table-row {
+  display: flex;
+  margin-top: -1rpx; /* 相邻行双线压单线（border-collapse 不可用的替代） */
+}
+.block-table-cell {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 16rpx;
+  border: 1rpx solid var(--c-border);
+  margin-right: -1rpx; /* 相邻列同理 */
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+.block-table-head .block-table-cell {
+  padding-top: 12rpx;
+  padding-bottom: 12rpx;
+  font-weight: 600;
+}
+
+/* ── 分隔线（prose hr margin 3em 0 + margin border-border = #7cadff / #2264e3）─ */
+.block-hr {
+  height: 1rpx;
+  margin: 3em 0;
+  background-color: var(--c-border);
+}
+
+/* ── 图片（prose img margin 2em 0 + margin mx-auto rounded-xl；figcaption 75%）─ */
+.block-img {
+  max-width: 100%;
+  margin: 2em auto;
+  border-radius: 24rpx;
+  overflow: hidden;
+}
+/* 圆角与裁切必须**下沉到紧贴图片的那层**：.block-img 里除了图还有 .block-img-alt 图注，
+ * 容器底沿落在图注之下 ⇒ 只写在容器上，图只能圆到上两角、下两角是直边（真机实测形态；
+ * 语料 50/50 的 img 块都带 alt ⇒ 每张图都踩）。写在这层同时把占位底 avgColor 一起圆掉。
+ * 站点同形：margin `src/styles/typography.css:57` 是 `.app-prose img { rounded-xl }` ——
+ * 圆角挂在图片本身、`figcaption` 只给 opacity-75，本来就在圆角盒之外。 */
+.block-img .cache-image {
+  border-radius: 24rpx;
+  overflow: hidden;
+}
+.block-img-alt {
+  margin-top: 8rpx;
+  font-size: var(--fs-cap);
+  text-align: center;
+  color: var(--c-fg);
+  opacity: 0.75;
+}
+
+/* ── 行内修饰（margin a = font-medium + 1px accent/40 下划线、无 text-decoration；
+      inline code = rounded-md bg-muted/15 px-1.5 py-0.5 text-sm font-firacode）─ */
+.is-bold {
+  font-weight: 600;
+}
+.is-italic {
+  font-style: italic;
+}
+.is-strike {
+  text-decoration: line-through;
+}
+.link-ext,
+.link-int {
+  font-weight: 500;
+  color: var(--c-fg);
+  border-bottom: 1rpx solid var(--c-accent-40);
+  word-break: break-word;
+}
+.inline-code {
+  padding: 4rpx 12rpx;
+  border-radius: 12rpx;
+  background-color: var(--c-muted-15);
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  color: var(--c-fg);
+}
+
+/* ── 代码块外壳（.astro-code = border + shiki 背景；行号/角标/复制条为端上形态）
+     Mac 窗口风格标题栏：红黄绿灯 + 语言 + 文件名 + 复制，与站点 .code-window 同语言 ── */
+.code-block {
+  margin: 1.5em 0;
+  border: 1rpx solid var(--c-border-20);
+  border-radius: var(--r-card);
+  background-color: var(--c-surface-2);
+  overflow: hidden;
+}
+/* 栏高 = 站点 36px × 2；左缩进对齐站点 18px 起排灯 */
+.code-block-head {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  height: 72rpx;
+  padding: 0 24rpx 0 36rpx;
+  border-bottom: 1rpx solid var(--c-border-20);
+  background-color: var(--c-surface);
+  font-family: var(--font-mono);
+  font-size: var(--fs-cap);
+  color: var(--c-fg-mid);
+}
+/* 红黄绿灯：真实元素 + border-radius（不用渐变硬边，边缘抗锯齿干净；色值同站点） */
+.traffic-lights {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  flex-shrink: 0;
+}
+.tl-dot {
+  width: 24rpx;
+  height: 24rpx;
+  border-radius: 50%;
+}
+.tl-dot-red {
+  background-color: #ff5f57;
+}
+.tl-dot-yellow {
+  background-color: #febc2e;
+}
+.tl-dot-green {
+  background-color: #28c840;
+}
+.code-block-lang {
+  flex-shrink: 0;
+  color: var(--c-fg-mid);
+}
+.code-block-file {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.7;
+}
+.code-block-copy {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 4rpx 20rpx;
+  border: 1rpx solid var(--c-muted);
+  border-radius: var(--r-full);
+  background-color: var(--c-muted);
+  color: var(--c-fg);
+}
+.code-block-body {
+  width: 100%;
+  white-space: nowrap;
+}
+/* 行容器用 inline-flex 列（同 mine 页 heat-grid 的 ScrollView 模式）：宽随最长行，
+ * ScrollView 才有确定的可滚区域。别在行上写 min-width:100%——百分比对着 shrink-to-fit
+ * 父盒算，实测 178 行直接把渲染层卡死（selector query 全部超时）。
+ * 上下 24rpx 内边距**必须写在这层而不是 .code-block-body**：那层是 <scroll-view>，
+ * 微信 webview 渲染模式下不支持它的 padding（IDE 告警原文：`<scroll-view>: the padding
+ * property is not yet supported in webview rendering mode`）—— 写在 ScrollView 上时
+ * 首行是贴着块顶边框渲出去的，真机就是这样。 */
+.code-block-rows {
+  display: inline-flex;
+  flex-direction: column;
+  padding: 24rpx 0;
+}
+.code-line {
+  display: flex;
+}
+/* 长块的未渲占位片（M2 步 9）：高度由 tsx 给内联 `未渲行数 × 1.6em`，这里的 font-size
+ * 就是 em 的基数 —— 必须与 .code-line-num / .code-line-content 的 26rpx 同值，占位的
+ * 1.6em 才正好等于一个行盒（内核会把 26rpx 字号量化，实测行盒 20.796875px ≠ 按
+ * windowWidth 换算的 21.632px ⇒ 别在 JS 里算 px，让它跟着 CSS 走）。
+ * 顶住高度是为了让文档总高第一帧就正确 ⇒ detail 页的 TOC 锚点偏移表、进度条分母
+ * 都不会因为分片追加而漂（也就不用改 measure 通路）。 */
+.code-block-tail {
+  flex-shrink: 0;
+  font-size: 26rpx;
+}
+.code-line-num {
+  /* 列宽不再写死：原来 `width:88rpx + padding-right:24rpx` 是 content-box 相加 ⇒ 实测整列
+     57px（109.6rpx），而两位数字本身只有 ~16px，左侧白吃 28px（用户报「左边空白太宽」）。
+     现在宽度由 tsx 按 total 的位数给内联 `min-width: Nch`（ch = 等宽字形的 0 宽 ⇒ 自校准，
+     1000 行的 4 位数也不会挤），这里只留 16rpx 的数字-代码间隙。 */
+  flex-shrink: 0;
+  /* 左边留 20rpx（≈10px）：列宽改成按位数自校准后，1 位数的块行号几乎贴着边框（数字左边缘
+     距块左只有 1px 边框），用户报「太贴边了，给个 10 像素间距」 */
+  padding-left: 20rpx;
+  padding-right: 16rpx;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 26rpx;
+  line-height: 1.6;
+  color: var(--c-fg-45);
+}
+.code-line-content {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 26rpx;
+  line-height: 1.6;
+  white-space: pre;
+  color: var(--c-fg);
+}
+
+/* 代码换行（prefs.codeWrap —— 偏好页那个开关的首个消费者，M2 收尾 A）：
+ * 关 = 横向滚动（margin 原站默认，也是上面的形态）；开 = 行内换行填满容器宽。
+ * 三处必须一起改，少一处就换不了行：
+ *  · 行容器从 shrink-to-fit 的 inline-flex 改成 width:100% 的 flex，否则子节点按 max-content 撑开、永远不换行；
+ *  · 内容 Text 放开 flex-shrink + min-width:0（默认 0 是给它 nowrap 用的，换行时反而不让压）；
+ *  · white-space 从 pre 换 pre-wrap（保留空格与缩进，同时允许断行）。
+ * 副作用：行高不再等 ⇒ 占位片改用实测平均行高（CodeBlock 的 avgRowPx），不再用固定 1.6em。 */
+.code-block-wrap .code-block-rows {
+  display: flex;
+  width: 100%;
+}
+.code-block-wrap .code-line-content {
+  flex-shrink: 1;
+  min-width: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+.code-block-lines {
+  padding: 12rpx 24rpx;
+  border-top: 1rpx solid var(--c-border-20);
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: var(--fs-cap);
+  color: var(--c-fg-45);
+}
+
+/* ── 引用卡 linkcard / video 降级形态（margin typography.css `.link-card*`）
+ * padding 1rem 1.25rem、border border/30、radius 1rem、bg muted/12、缩略图 4rem
+ * （窄屏 3.25rem）radius .75rem、标题 1rem/600/1.45 两行截断、描述 .85rem/1.5、
+ * 域名行 .7rem 等宽大写加宽 fg55%。hover 态（accent/45 描边 + accent/5 底 + 抬 1px）
+ * 在端上由 hoverClass 承担。 ─────────────────────────────────────────────── */
+.link-card {
+  display: flex;
+  align-items: center;
+  gap: 32rpx;
+  margin: 48rpx 0;
+  padding: 32rpx 40rpx;
+  border: 1rpx solid var(--c-border-30);
+  border-radius: 32rpx;
+  background-color: var(--c-muted-12);
+}
+.link-card-press {
+  border-color: var(--c-accent-40);
+  background-color: var(--c-accent-8);
+}
+.link-card-thumb {
+  flex-shrink: 0;
+  width: 128rpx;
+  height: 128rpx;
+  border: 1rpx solid var(--c-border-20);
+  border-radius: 24rpx;
+  background-color: var(--c-fg-4);
+  overflow: hidden;
+}
+.link-card-thumb-img {
+  width: 100%;
+  height: 100%;
+}
+.link-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  min-width: 0;
+  flex: 1;
+}
+.link-card-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--c-fg);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.link-card-desc {
+  font-size: 27rpx;
+  line-height: 1.5;
+  color: var(--c-fg-mid);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.link-card-domain {
+  font-family: var(--font-mono);
+  font-size: 22rpx;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-fg-55);
+}
+.link-card-action {
+  flex-shrink: 0;
+  font-size: var(--fs-cap);
+  color: var(--c-accent-60);
+}
+
+/* ── unknown 兜底（35 处/10 篇，视觉细化在 M2 步 8）──────────────────── */
+.block-unknown {
+  margin: 1.25em 0;
+  padding: 24rpx;
+  border: 1rpx dashed var(--c-border-40);
+  border-radius: var(--r-card);
+}
+.block-unknown-note {
+  font-size: var(--fs-sm);
+  color: var(--c-fg-45);
+}
