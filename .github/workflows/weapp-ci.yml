@@ -12,10 +12,10 @@ on:
   push:
     branches: [main]
     paths:
-      - 'apps/weapp/**'
+      - "apps/weapp/**"
   pull_request:
     paths:
-      - 'apps/weapp/**'
+      - "apps/weapp/**"
 
 concurrency:
   # 同分支新推送取消旧 run（沿用 margin-app P2-2 / S1 口径）

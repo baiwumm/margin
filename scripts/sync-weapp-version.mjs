@@ -30,4 +30,6 @@ if (JSON.parse(weappPkg).version !== rootVersion) {
 
 writeFileSync(weappPath, weappPkg)
 execSync(`git add ${weappPath}`, { stdio: 'ignore' })
+// 发版期的有意输出（发版日志），非调试残留：豁免 no-console 红线
+// eslint-disable-next-line no-console
 console.log(`sync-weapp-version: apps/weapp/package.json -> ${rootVersion}（已暂存）`)
