@@ -1,5 +1,10 @@
 # Changelog
 
+> **历史归档（2026-12-21，D100）**：margin-app 仓库并入 margin 仓库后启用统一
+> 版本轴——v2.2.0 起两端共用同一版本号与 tag，后续发版条目记录在仓库根目录的
+> [CHANGELOG.md](../../CHANGELOG.md)。本文件保留 v2.1.3 及更早的小程序历史；
+> 文中指向 baiwumm/margin-app 的链接在旧仓归档后仍可访问。
+
 ## [2.1.3](https://github.com/baiwumm/margin-app/compare/v2.1.2...v2.1.3) (2026-12-09)
 
 ### 🐛 Bug Fixes | Bug 修复

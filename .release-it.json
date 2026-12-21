@@ -2,6 +2,9 @@
   "npm": {
     "publish": false
   },
+  "hooks": {
+    "after:bump": "node scripts/sync-weapp-version.mjs"
+  },
   "plugins": {
     "@release-it/conventional-changelog": {
       "preset": {
