@@ -1,6 +1,6 @@
-# 📱 margin-app
+# 📱 Margin 小程序
 
-[Margin 博客](https://www.baiwumm.com/)（白雾茫茫丶的个人技术站点）的微信小程序阅读端。Taro 4 + React + TypeScript，内容源为 margin 站点构建期导出的静态 JSON（`/api/v1/**`，13 端点），端上零后端、全只读。源码随 margin 主仓维护于 `apps/weapp/`（2026-12-21 自独立仓库 margin-app 并入）。
+[Margin 博客](https://www.baiwumm.com/)（白雾茫茫丶的个人技术站点）的微信小程序阅读端。Taro 4 + React + TypeScript，内容源为 margin 站点构建期导出的静态 JSON（`/api/v1/**`，13 端点），端上零后端、全只读。源码随 margin 主仓维护于 `apps/weapp/`（2026-12-21 并入）。
 
 > 版本口径：v2.2.0 起与站点统一版本号（D100）；接口兼容以站点 API v1 契约为准（`schemaVersion: 1`，冻结，只允许加性可选字段）。
 
@@ -68,8 +68,6 @@ pnpm build:weapp    # 生产构建
 | [decisions.md](docs/decisions.md) | 决策记录（表尾追加，不回改） |
 | [research.md](docs/research.md) | 调研事实 / 排查方法论 |
 | [toolchain-quirks.md](docs/toolchain-quirks.md) | 工具链症状速查（IDE / automator / 量测口径） |
-| [audit-report.md](docs/audit-report.md) | 2026-12-08 只读审计报告（基线快照） |
-| [audit-dev-plan.md](docs/audit-dev-plan.md) | 对应修复计划与逐项勾选记录 |
 
 ## 🔗 相关项目
 

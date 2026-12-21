@@ -112,7 +112,7 @@ MDX 内嵌画廊（无需 import）：
 
 ## 📱 扫码体验
 
-Margin 的微信小程序阅读端（源码随本仓维护于 [`apps/weapp/`](apps/weapp/)，2026-12-21 自独立仓库 margin-app 并入），内容与本站同源（构建期导出管线），微信扫码即用。v2.2.0 起两端统一版本号，接口兼容以 API v1 契约（`apps/weapp/docs/api-contract.md`，`schemaVersion: 1`）为准：
+Margin 的微信小程序阅读端（源码随本仓维护于 [`apps/weapp/`](apps/weapp/)，2026-12-21 并入），内容与本站同源（构建期导出管线），微信扫码即用。v2.2.0 起两端统一版本号，接口兼容以 API v1 契约（`apps/weapp/docs/api-contract.md`，`schemaVersion: 1`）为准：
 
 | 微信小程序                                      | 微信公众号                                               |
 | ----------------------------------------------- | -------------------------------------------------------- |
@@ -120,7 +120,7 @@ Margin 的微信小程序阅读端（源码随本仓维护于 [`apps/weapp/`](ap
 
 ## 🧩 相关项目
 
-- margin-app —— 微信小程序阅读端（Taro + React），源码在 [`apps/weapp/`](apps/weapp/)，见上方扫码体验
+- 微信小程序阅读端 —— Taro + React，源码在 [`apps/weapp/`](apps/weapp/)，见上方扫码体验
 
 评论系统基于 [giscus](https://giscus.app)，评论数据存放在本仓库 Discussions 的 Announcements 分类（嵌入域名白名单见根目录 `giscus.json`，评论邮件通知见 `.github/workflows/giscus-comment-notification.yml`）。
 

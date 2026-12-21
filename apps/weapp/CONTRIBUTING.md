@@ -1,6 +1,6 @@
 # 贡献指南
 
-Margin 小程序（margin-app）是 [Margin 博客](https://www.baiwumm.com/) 的微信小程序阅读端：
+Margin 小程序是 [Margin 博客](https://www.baiwumm.com/) 的微信小程序阅读端：
 Taro 4 + React 18 + TypeScript strict。数据全部来自站点构建期导出的静态 JSON，**端上零后端、全只读**。
 源码随 margin 主仓维护于 `apps/weapp/`（2026-12-21 自独立仓库并入），以下命令均在该目录内执行。
 
