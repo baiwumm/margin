@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全漏洞（私密报告）
+    url: https://github.com/baiwumm/margin-app/blob/main/SECURITY.md
+    about: 请不要用公开 issue 报告安全问题，按 SECURITY.md 的渠道私密反馈。
+  - name: 使用问题 / 站点内容问题
+    url: https://www.baiwumm.com/
+    about: 小程序是只读阅读端；文章内容或站点渲染的问题请到站点侧反馈。

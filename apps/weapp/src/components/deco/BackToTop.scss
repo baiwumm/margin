@@ -1,0 +1,51 @@
+/* 返回顶部圆钮（margin BackToTopButton：size-11=44px=88rpx、end-4=32rpx、
+ * bottom-8=64rpx、border-accent/15、shadow 0 4px 20px rgba(0,0,0,.2)、
+ * 隐藏态 translate-y-8=2rem=64rpx + opacity 0，300ms 过渡） */
+.btt {
+  position: fixed;
+  right: 32rpx;
+  bottom: calc(64rpx + env(safe-area-inset-bottom, 0px));
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4rpx;
+  width: 88rpx;
+  height: 88rpx;
+  border: 1rpx solid var(--c-accent-15);
+  border-radius: var(--r-full);
+  background-color: var(--c-surface);
+  box-shadow: 0 8rpx 40rpx rgba(0, 0, 0, 0.2);
+  /* D31 一度判定「transform 内 rpx 不换算」而砍掉 margin 的上滑位移；D36 复测
+   * 推翻该判定（光球振幅实测成立，当年的「不动」是模拟器没重编译的误判）⇒
+   * 按设计值恢复 64rpx 上滑 + 300ms 过渡（transform 内与全站一律 rpx） */
+  opacity: 0;
+  transform: translateY(64rpx);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
+  pointer-events: none;
+}
+.btt-on {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.btt-press {
+  opacity: 0.85;
+}
+.btt-arrow {
+  width: 18rpx;
+  height: 18rpx;
+  margin-top: 8rpx;
+  border-top: 4rpx solid var(--c-accent);
+  border-right: 4rpx solid var(--c-accent);
+  transform: rotate(-45deg);
+}
+.btt-label {
+  font-size: 14rpx; /* margin text-[7px] */
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--c-accent-70);
+}

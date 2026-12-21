@@ -1,0 +1,74 @@
+name: Bug 报告
+description: 报告小程序端的可复现缺陷（崩溃、空白、错位、数据不对）
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。**安全问题请不要用这个模板**，按 [SECURITY.md](../blob/main/SECURITY.md) 私密报告。
+  - type: input
+    id: version
+    attributes:
+      label: 小程序版本
+      description: 版本号（如 2.1.0）或「开发版 / 体验版」
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 运行环境
+      description: 机型 + 系统版本 + 微信版本 + 基础库版本
+      placeholder: iPhone 15 / iOS 18.2 / 微信 8.0.50 / 基础库 3.x.x
+    validations:
+      required: true
+  - type: dropdown
+    id: page
+    attributes:
+      label: 出问题的页面
+      options:
+        - 首页
+        - 标签
+        - 图库 / 画廊详情
+        - 瞬间
+        - 我的
+        - 文章详情
+        - 搜索
+        - 归档 / 标签详情
+        - 收藏 / 阅读记录 / 统计
+        - 偏好设置 / 关于 / 免责声明 / 联系站长
+        - 其它（在下方说明）
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 冷启动小程序
+        2. 进入「标签」→ 点某个标签
+        3. ……
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望 vs 实际
+      description: 描述期望行为，以及实际看到的现象（有截图更好）
+    validations:
+      required: true
+  - type: dropdown
+    id: network
+    attributes:
+      label: 网络情况
+      options:
+        - 正常 Wi-Fi / 4G
+        - 弱网（限速、信号差）
+        - 离线（飞行模式）
+        - 不确定
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充信息
+      description: 控制台报错、vConsole 截图、是否必现等

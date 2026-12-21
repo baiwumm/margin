@@ -1,0 +1,51 @@
+/* 自定义 tabBar 几何（design.md §10 步骤 5）：全宽 5 项等宽、图标 44rpx、
+ * 选中底块 12rpx 圆角。⚠️ D19：本组件内 WXSS 变量不可达——这里不用任何
+ * var/颜色/背景，底色/发丝线/选中底块全部在 index.tsx 内联。 */
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.tabbar-row {
+  display: flex;
+  align-items: center;
+  height: 100rpx;
+}
+.tabbar-item {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tabbar-press {
+  opacity: 0.7;
+}
+.tabbar-block {
+  width: 96rpx;
+  height: 64rpx;
+  border-radius: 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tabbar-icon {
+  width: 44rpx;
+  height: 44rpx;
+}
+
+/* 读屏文本（D90）：本组件是微信**自定义组件**，样式默认 isolated——
+ * app.scss 里的 .a11y-text 进不来，真机上文字会直接显示出来并把栏撑高
+ * （2026-12-09 真机反馈）。故在此重复一份，保持 1px 盒 + 裁切、不占布局。
+ * 页面级组件由 Taro 内联编译、吃全局样式，无需重复。 */
+.a11y-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}

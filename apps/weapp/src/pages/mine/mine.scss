@@ -1,0 +1,194 @@
+/* 我的页（margin AboutLayout / SiteStats / ContributionCalendar 同构）：
+ * hero 头像 accent 描边圆环 + glow 昵称；统计卡 = border 25% + muted 10% 底
+ * mono accent 大数；热力图 = accent 强度分级小方格周列横滚（强度色走内联
+ * accentRgba，跟随五套轮换）；功能行 = surface-2 底圆角行。 */
+
+.mine {
+  padding: 0 var(--sp-page) calc(140rpx + env(safe-area-inset-bottom, 0px));
+}
+
+/* ── hero ─────────────────────────────────────────────────────── */
+.mine-hero {
+  padding-top: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.mine-avatar-ring {
+  padding: 6rpx;
+  border: 2rpx solid var(--c-accent-40);
+  border-radius: var(--r-full);
+}
+.mine-avatar {
+  width: 176rpx;
+  height: 176rpx;
+  border-radius: var(--r-full);
+  display: block;
+}
+.mine-name {
+  margin-top: var(--sp-3);
+  font-size: 40rpx;
+  font-weight: 700;
+}
+.mine-desc {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-sm);
+  color: var(--c-fg-75);
+  text-align: center;
+  padding: 0 80rpx;
+}
+.mine-socials {
+  margin-top: var(--sp-3);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-3);
+}
+.mine-social {
+  font-size: var(--fs-sm);
+  color: var(--c-fg-mid);
+  border-bottom: 2rpx dashed var(--c-fg-45);
+  padding-bottom: 4rpx;
+}
+
+/* ── 统计卡（margin SiteStats：2 列移动端取 3 列窄格）──────────────── */
+.mine-stats {
+  margin-top: var(--sp-4);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-1);
+}
+.mine-stat {
+  border-radius: var(--r-card);
+  border: 1rpx solid var(--c-border-25);
+  background-color: var(--c-muted-10);
+  padding: var(--sp-3) var(--sp-1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.mine-stat-num {
+  font-family: var(--font-mono);
+  font-size: 40rpx;
+  font-weight: 700;
+  color: var(--c-accent);
+}
+.mine-stat-label {
+  margin-top: 8rpx;
+  font-size: var(--fs-cap);
+  color: var(--c-fg-mid);
+}
+
+/* ── 贡献日历（近 53 周一屏放完：格 10rpx + 间距 2rpx ⇒ 53×10+52×2 = 634rpx
+ * ≤ 卡片内宽 654rpx（750 − 2×32 页边距 − 2×16 卡内边距），不横滚。
+ * 对齐 margin 的做法——它的格子是 flex-1 + aspect-square 靠容器撑开，端上
+ * 不赌 aspect-ratio（D20），改按 750 设计稿定档。强度色走内联 accentRgba。 ── */
+.mine-heat {
+  padding: var(--sp-2);
+}
+.heat-scroll {
+  width: 100%;
+}
+/* 月份标签行：与网格同为 53 列 + 2rpx 间距 ⇒ 天然逐列对齐；标签绝对定位向右溢出到
+ * 后续空列（margin ContributionCalendar「标签允许溢出」同法）。18rpx 字号下「10月」
+ * 约 40rpx 宽，相邻月间隔约 52rpx，不会叠字。末 4 列改右对齐，避免最后一个月的标签
+ * 探出卡片被裁。 */
+.heat-months {
+  display: flex;
+  /* 两行同为 53 槽 = 634rpx、卡片内宽 654rpx，居中后左右各留 10rpx ⇒ 两侧留白对称
+   * （不居中时 20rpx 余量全堆在一边，实测看起来就是歪的），且两行槽位仍逐列对齐 */
+  justify-content: center;
+  gap: 2rpx;
+  margin-bottom: 6rpx;
+}
+.heat-month-slot {
+  position: relative;
+  width: 10rpx;
+  height: 22rpx;
+  flex-shrink: 0;
+}
+.heat-month-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 18rpx;
+  line-height: 22rpx;
+  color: var(--c-fg-45);
+}
+.heat-grid {
+  display: flex;
+  justify-content: center;
+  gap: 2rpx;
+}
+.heat-col {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 2rpx;
+}
+.heat-cell {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 2rpx;
+  background-color: var(--c-fg-16); /* 有日历无文的空格也可见（margin gh-level-0） */
+}
+.heat-empty {
+  display: block;
+  padding: var(--sp-3);
+  font-size: var(--fs-cap);
+  color: var(--c-fg-45);
+  text-align: center;
+}
+
+/* ── 功能列表行（surface-2 底圆角行）────────────────────────────── */
+.mine-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+.mine-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: var(--r-sm);
+  background-color: var(--c-surface-2); /* fg 2% 底圆角行（design §3） */
+  padding: var(--sp-3);
+}
+.mine-row-label {
+  font-size: var(--fs-body);
+  color: var(--c-fg);
+}
+.mine-row-arrow {
+  font-size: 34rpx;
+  color: var(--c-fg-45);
+}
+
+/* ── accent 五色圆点（圆点本体 .accent-dot* 已上移到 app.scss，与偏好页共用）── */
+.accent-dots {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: var(--sp-1) 0;
+}
+
+/* ── 版权/备案行（备案号 = 小程序自己的编号，点击复制，验收④；M4 步 5） ── */
+.mine-footer {
+  padding: var(--sp-4) 0 var(--sp-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+}
+.mine-footer-text {
+  font-family: var(--font-mono);
+  font-size: var(--fs-cap);
+  color: var(--c-fg-45);
+}
+.mine-footer-beian {
+  font-family: var(--font-mono);
+  font-size: var(--fs-cap);
+  color: var(--c-fg-45);
+  text-decoration: underline;
+}

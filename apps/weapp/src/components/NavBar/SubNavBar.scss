@@ -1,0 +1,68 @@
+/* 二级页顶栏（与 NavBar.scss 同族，只补返回件与居中标题）。
+ * 返回箭头用边框旋转 45° 画，不新增位图素材（D24 只约束装饰性位图）。 */
+.sub-nav-back {
+  width: 64rpx;
+  height: 64rpx;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sub-nav-chevron {
+  width: 22rpx;
+  height: 22rpx;
+  margin-left: 10rpx;
+  border-left: 4rpx solid var(--c-fg);
+  border-bottom: 4rpx solid var(--c-fg);
+  transform: rotate(45deg);
+}
+.sub-nav-title {
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--sp-1);
+  text-align: center;
+  font-size: var(--fs-card);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sub-nav-slot {
+  width: 64rpx;
+  flex-shrink: 0;
+}
+/* 右槽动作（步 8 收藏开关等）：mono 星标，激活态 accent（margin featured ★ 同族） */
+.sub-nav-action {
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
+  line-height: 1;
+  color: var(--c-fg-45);
+}
+.sub-nav-action-on {
+  color: var(--c-accent);
+}
+
+/* 阅读进度（margin PostDetails.astro createProgressBar：容器 h-0.5 w-full
+ * bg-background，条 h-0.5 rounded-full + accent 20%→60%→100% 横向渐变） */
+.nav-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4rpx;
+  background-color: var(--c-bg);
+}
+.nav-progress-bar {
+  height: 4rpx;
+  border-radius: var(--r-full);
+  background: linear-gradient(
+    90deg,
+    var(--c-accent-20),
+    var(--c-accent-60),
+    var(--c-accent)
+  );
+}

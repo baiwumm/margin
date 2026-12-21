@@ -1,0 +1,36 @@
+name: 功能建议
+description: 提议端上缺失的能力（页面、交互、可访问性、性能）
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提之前请先看 [`docs/requirements.md`](../blob/main/docs/requirements.md) 与
+        [`docs/decisions.md`](../blob/main/docs/decisions.md)——不少需求是**刻意不做**的（个人主体限制 / 只读定位）。
+  - type: textarea
+    id: problem
+    attributes:
+      label: 你遇到的问题
+      description: 描述场景与痛点，而不是先给方案
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望的做法
+      description: 如果有想法写在这里；能指出复用现有组件更好
+  - type: dropdown
+    id: scope
+    attributes:
+      label: 预计涉及范围
+      options:
+        - 只改端上（样式 / 交互 / 页面）
+        - 需要新数据字段（跨 margin 仓库，加性可选）
+        - 需要新页面（要进分包，主包 ≤1.5MB）
+        - 不确定
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 备选方案 / 已考虑过的取舍

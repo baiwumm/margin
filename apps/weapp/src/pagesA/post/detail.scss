@@ -1,0 +1,108 @@
+/* 详情页页面级样式（分包 A）。二级页没有 tabBar，底部只需安全区。 */
+.detail {
+  padding: 0 var(--sp-page) calc(96rpx + env(safe-area-inset-bottom, 0px));
+}
+.detail-loading {
+  display: block;
+  padding: var(--sp-5) 0;
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--c-fg-45);
+}
+/* 阅读模式（D7：margin 的 r 键转偏好开关）。隐藏项对齐 margin ReadMode.astro:534-547
+ * 的 html[data-read-mode] 清单——装饰层 / 上下篇 /（步 6 的 TOC 与进度条也归这里撤）
+ * 只留正文；.post-header 下移 2.5rem 同 margin「标题别贴着顶」那条。
+ * 端上唯一偏离：顶栏不隐藏。margin 靠 r 键 + 底部悬浮条退出，两者都在 D7 不做清单里，
+ * 没有顶栏就没有退出入口。 */
+.read-mode .bg-grid,
+.read-mode .bg-noise {
+  display: none;
+}
+.read-mode .post-nav {
+  display: none;
+}
+/* margin 的 data-read-mode 清单里 TOC、进度条、返回顶部都在撤除之列 */
+.read-mode .toc-card,
+.read-mode .nav-progress,
+.read-mode .btt {
+  display: none;
+}
+.read-mode .post-header {
+  margin-top: 80rpx;
+}
+
+/* 系列导航（P2-16 / D91）：同名 series 的文章按发布时间升序，当前篇高亮。
+ * 只在该系列 ≥2 篇时渲染（与站点 SeriesNav 同口径），无 series 的文章不受影响。 */
+.post-series {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  margin-top: 64rpx;
+  padding: 32rpx 32rpx 24rpx;
+  border: 1rpx solid var(--c-border-20);
+  border-radius: var(--r-card);
+  background-color: var(--c-fg-5);
+}
+.post-series-head {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--c-fg-mid);
+  margin-bottom: 8rpx;
+}
+.post-series-item {
+  display: flex;
+  align-items: baseline;
+  gap: 16rpx;
+  padding: 12rpx 0;
+  min-width: 0;
+}
+.post-series-index {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--c-accent);
+  min-width: 32rpx;
+}
+.post-series-title {
+  font-size: var(--fs-body);
+  color: var(--c-fg);
+  flex: 1;
+  min-width: 0;
+}
+.post-series-current .post-series-title {
+  color: var(--c-accent);
+  font-weight: 600;
+}
+
+/* 上下篇(margin .post-pagination:grid-cols-2 gap-3 + rounded-2xl 描边卡) */
+.post-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24rpx;
+  margin-top: 64rpx;
+}
+.post-nav-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  padding: 32rpx 40rpx;
+  border: 1rpx solid var(--c-border-20);
+  border-radius: var(--r-card);
+  min-width: 0;
+}
+.post-nav-right {
+  align-items: flex-end;
+  text-align: right;
+}
+.post-nav-label {
+  font-size: var(--fs-cap);
+  color: var(--c-accent-60);
+}
+.post-nav-title {
+  font-size: var(--fs-sm);
+  color: var(--c-fg);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

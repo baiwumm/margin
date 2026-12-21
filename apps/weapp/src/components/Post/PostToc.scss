@@ -1,0 +1,77 @@
+/* 本页目录卡（margin .toc-mobile + TableOfContents 样式，换算 1rem=32rpx） */
+.toc-card {
+  margin-bottom: var(--sp-4);
+  padding: 24rpx 32rpx;
+  border: 1rpx solid var(--c-border-30);
+  border-radius: var(--r-card);
+  background-color: var(--c-surface-2); /* margin bg = fg 2% + background */
+}
+.toc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.toc-title {
+  font-size: 24rpx; /* 12px */
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--c-fg-75);
+}
+.toc-caret {
+  /* = margin summary::after（14px 框里的折角 7×3.5px、描边 1.46px、fg 45%）：
+     端上不用 mask/伪元素，改「两条边框的方框转 45°」——10rpx 方框转后正好
+     画出 14.1rpx(≈7.3px) 宽、7.1rpx 深的折角，3rpx 边框 ≈ margin 的 1.46px 描边。 */
+  position: relative;
+  width: 10rpx;
+  height: 10rpx;
+  flex-shrink: 0;
+  border-right: 3rpx solid var(--c-fg-45);
+  border-bottom: 3rpx solid var(--c-fg-45);
+  /* 画出的 V 只落在盒子中心以下（重心偏下 ~3.5rpx），用 top 补偿而不是 transform 内位移
+     （两者几何等价，少一层合成；展开态 V 朝上、偏移反向，两态各一个符号正好对称）。 */
+  top: -4rpx;
+  transform: rotate(45deg);
+  transition:
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    top 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.toc-caret-open {
+  /* margin details[open] summary::after = rotate(180°) + accent 70% */
+  border-color: var(--c-accent-70);
+  top: 4rpx;
+  transform: rotate(225deg);
+}
+.toc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx; /* .35rem */
+  margin-top: 24rpx; /* summary[open] mb .75rem */
+}
+.toc-row {
+  padding: 10rpx 16rpx; /* .3rem .5rem */
+  border-radius: 16rpx; /* .5rem */
+}
+.toc-l2 {
+  padding-left: 18rpx; /* .55rem */
+}
+.toc-l3 {
+  padding-left: 36rpx; /* 1.1rem */
+}
+.toc-l4 {
+  padding-left: 58rpx; /* 1.8rem */
+}
+.toc-link {
+  font-size: 28rpx; /* .85rem */
+  line-height: 1.45;
+  color: var(--c-fg-75);
+}
+.toc-l3 .toc-link {
+  font-size: 26rpx; /* .8rem */
+}
+.toc-l4 .toc-link {
+  font-size: 24rpx; /* .75rem */
+}
+.toc-link-active {
+  color: var(--c-accent);
+  text-shadow: 0 0 20rpx var(--c-accent-40);
+}
