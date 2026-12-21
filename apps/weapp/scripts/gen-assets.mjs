@@ -1,6 +1,7 @@
 /**
  * M1-b 资产管线（design.md §10 步骤 4）：构建期用 sharp 预渲染装饰资产。
- * sharp 不新增依赖：优先取 margin 仓库 node_modules（D1 唯一事实源仓库），
+ * sharp 不新增依赖：优先取 margin 仓库 node_modules（D1 唯一事实源仓库；
+ * 2026-12-21 margin-app 并入 margin 后即本仓库根，D100），
  * 可用 SHARP_PATH 环境变量覆盖（margin 仓库路径可用 MARGIN_REPO 覆盖）。用法：
  *   node scripts/gen-assets.mjs [noise|tabbar|navicons|logo|aurora|about|all]
  * 输出落 src/assets/（deco/ tabbar/ logo/ aurora/ about/）。
@@ -35,7 +36,8 @@ function loadSharp() {
     ...(process.env.MARGIN_REPO
       ? [path.resolve(process.env.MARGIN_REPO, "node_modules", "sharp", "dist", "index.cjs")]
       : []),
-    path.resolve(ROOT, "..", "margin", "node_modules", "sharp", "dist", "index.cjs"),
+    // 仓库根（2026-12-21 并入 margin，D100）：原跨仓 `../margin` 改为 `../..`
+    path.resolve(ROOT, "..", "..", "node_modules", "sharp", "dist", "index.cjs"),
     path.resolve(ROOT, "..", "personal-project", "margin", "node_modules", "sharp", "dist", "index.cjs"),
   ];
   for (const p of candidates) {
@@ -132,7 +134,7 @@ async function genNavIcons() {
 /* ── logo（margin src/assets/logo）：mark = fg 外框 + accent 色块（60% 圆点）；
  *    字标 margin.svg = fg 单色。各明暗两版 ── */
 async function genLogo() {
-  const margin = process.env.MARGIN_REPO || path.resolve(ROOT, "..", "margin");
+  const margin = process.env.MARGIN_REPO || path.resolve(ROOT, "..", "..");
   const read = rel => readFileSync(path.join(margin, "src", "assets", "logo", rel), "utf8");
 
   for (const theme of ["light", "dark"]) {
@@ -243,7 +245,7 @@ const ABOUT_GLYPHS = {
 };
 
 async function genAboutIcons() {
-  const margin = process.env.MARGIN_REPO || path.resolve(ROOT, "..", "margin");
+  const margin = process.env.MARGIN_REPO || path.resolve(ROOT, "..", "..");
   const outDir = path.join(ASSETS, "about");
   for (const theme of ["light", "dark"]) {
     const fg = FG[theme];
