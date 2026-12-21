@@ -126,18 +126,9 @@
 | 大面积 `filter: blur` | 光球用预渲染 PNG（§6）；正文内禁用 |
 | Tailwind v4 必须配 weapp-tailwindcss v5 | `space-x-*` / `divide-*` / 复杂 arbitrary 勿用，手写 WXSS |
 
-## 8. 打样清单（M1-b 视觉基线，6 项全过才进 M2）
+## 8. 打样清单（M1-b 视觉基线）
 
-> **状态：✅ 已执行完毕**（模拟器 2026-10-06 D27 + 真机复核 2026-10-06 D28）；第 3 项对比度按拍板**口径 A：装饰性小件 ≥3，保 margin 原值**判 PASS（D27）；第 5 项站点字体在 D58 落地后可验（D75 起默认开启）。本清单保留作历史记录。
-
-| # | 打样项 | 通过判据 |
-| --- | --- | --- |
-| 1 | 浅色令牌 | 与 margin 线上站（DevTools 移动视口）逐屏对照，四类色无明显偏差 |
-| 2 | 暗色令牌 | margin 暗色稿对照；featured/gallery 语义色随主题正确轮转 |
-| 3 | accent 五套 | 偏好切换即点即生效；五套 × 明暗十组对比度 ≥3:1（口径 A，D27） |
-| 4 | tabBar margin 皮 | 细边框 + 线性图标 + accent 选中；明暗三态；内联样式无变量依赖 |
-| 5 | 字体换装 | 偏好开启后 Maple Mono 生效；断网/失败静默回落系统栈；TTI 无回退 |
-| 6 | 装饰层降级 | 无 mask / 无 background-clip:text 机型：网格均匀化、glow 标题纯色，可读无破相 |
+> ✅ 已全部通过（模拟器 D27 + 真机复核 D28，2026-10-06）；第 3 项对比度按拍板**口径 A：装饰性小件 ≥3，保 margin 原值**判 PASS，第 5 项站点字体随 D58/D75 落地后通过。视觉基线自此冻结；六项验收判据明细见 git 历史（本文件 v1.6 之前版本）。
 
 ## 9. 端上不支持 / 不做清单（验收时别当 bug 查）
 
@@ -154,9 +145,9 @@
 | 瞬间发布入口 / 点赞云同步 | 点赞/评论/云同步**永久砍掉（D73，全站只读）**；瞬间发布走 margin 站点既有链路，端上只读 | D8/D73 |
 | 标签彩色块（旧 D45 色板视觉） | 不用（margin 标签卡 = 细边框 + accent 交互）；契约三色字段保留不消费 | D14 |
 
-## 10. M1-b 执行清单（✅ 已完结：代码侧 D25、打样 D27/D28；保留作历史记录）
+## 10. M1-b 执行清单
 
-> 数据接线（services/hooks/useCollection/types/CacheImage/Block 渲染器机制）**全程不动**，只换视图层。所有样式数值以本文档与 margin 源码为准；两条铁律贯穿：**custom-tab-bar 内禁用 CSS 变量做关键视觉（内联 style，D19）**；**rgba 逗号写法、color-mix 预计算、@supports 裸声明（D20）**。
+> ✅ 已完结（代码侧 D25、打样 D27/D28）。口径两条铁律仍长期有效：**custom-tab-bar 内禁用 CSS 变量做关键视觉（内联 style，D19）**；**rgba 逗号写法、color-mix 预计算、@supports 裸声明（D20）**。数据接线（services/hooks/useCollection/types/CacheImage/Block 渲染器机制）全程未动，只换视图层；资产管线实现 = `scripts/gen-assets.mjs`（sharp 取仓库根 node_modules）。十一步执行明细见 git 历史（本文件 v1.6 之前版本）。
 
 | 步 | 内容 | 要点 | 验收 |
 | --- | --- | --- | --- |

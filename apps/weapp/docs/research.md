@@ -18,9 +18,9 @@
 
 **其他已确认事实**：
 
-- **部署**：`wrangler.jsonc` → Cloudflare Workers Static Assets，由 Dashboard 连 Git 自动构建，无需新 CI。
+- **部署**：EdgeOne Makers（腾讯云边缘，`edgeone.json`），Git 仓库集成自动构建，无需新 CI。
 - **构建脚本**：`astro check && astro build && pagefind --site dist && node -e "...cpSync('dist/pagefind','public/pagefind',...)"`——末段把产物写回源码目录，导出脚本**不要照抄**。
-- **margin 本地 build 会随机卡死**（三次复现、进程零 CPU；`astro check` 始终 0 错误）→ 验证策略：本地只跑 `astro check` + 单测 + dev 冒烟；合并前信号 = 分支构建 check-run（构建内断言）；合并后 = 生产域（www）复核。workers.dev 已关闭。
+- **margin 本地完整构建**：2026-09 曾随机卡死（三次复现、进程零 CPU；`astro check` 始终 0 错误），EdgeOne 迁移后未再复现——2026-12-21 实测多轮全量构建通过。验证策略：本地 astro check + 单测 + 本地构建 + 分支 CI（构建内断言）；合并后 = 生产域（www）复核。
 - **margin 仓库硬约束**（其 AGENTS.md）：不升级/不新增依赖须用户批准（pinyin-pro 已批）；禁改 `astro.config.ts` / `content.config.ts` / `Layout.astro` / `src/config.ts`。字体子集文件与 `_headers` CORS（D4 配套）走其正常评审流程。
 - 主题常量：`SITE.title="Margin"`、`desc="边白 · 记录代码、思考与灵感"`、作者「白雾茫茫丶」、`lang=zh-CN`、时区 Asia/Shanghai、`postPerPage=12`、**`showCoverImages: false`**（文章卡本就无图）。动态数据：`friends.ts`（4 组）、`projects.ts`（7 个）。
 
@@ -110,7 +110,7 @@ uni-halo 3.0.0（柠檬绿 + 玻璃拟态）曾为视觉基准（2026-09-29 前�
 | 设计令牌 / 卡片 / 装饰 / 页面结构 | margin `src/styles/*.css`、`src/components/*.astro`、`src/pages/*.astro`（2026-09-29 逐文件实测） |
 | 图片档位 | `astro.config.ts` + dist srcset + `GalleryCard.astro` / `MomentCard.astro` 实测 |
 | 指令降级 HTML | `remarkVideo.ts:87-89`、`remarkMusic.ts:160`、`remarkLinkCard.ts:429` |
-| 部署方式 / 构建脚本 | `wrangler.jsonc`、`package.json` |
+| 部署方式 / 构建脚本 | `edgeone.json`、`package.json` |
 | 个人主体限制 / 音频域名 | 微信开放社区官方文档（2026-09-28 复核） |
 | 备案 / 小程序后台状态 | 工信部查询、小程序后台截图（2026-09-28） |
 | M0 生产数字 | www.baiwumm.com 生产域 curl + 构建内断言（2026-09-29） |

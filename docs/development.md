@@ -17,7 +17,7 @@
 - SEO：`@astrojs/sitemap`、`@astrojs/rss`、Layout 内 JSON-LD / OpenGraph / Twitter meta
 - 工具库：dayjs（utc/timezone 插件）、slugify、lodash.kebabcase；Markdown 插件 `remarkRemoveTocMarker` / `remarkLinkCard` / `remarkMusic` / `remarkVideo` 与 `rehypeExternalLinks`（全部在 `astro.config.ts` 的 `markdown.processor` 注册，项目未使用 `remark-toc` / `remark-collapse`）
 - 包管理 pnpm；ESLint（`no-console` 为 error）+ Prettier（astro / tailwind 插件）
-- 无 React / Vue 等框架组件，全部组件为 Astro Component
+- 站点 `src/` 无 React / Vue 等框架组件，全部组件为 Astro Component（`apps/weapp/` 小程序子项目为 Taro + React 工程，见其 `apps/weapp/AGENTS.md`）
 
 # Architecture
 
