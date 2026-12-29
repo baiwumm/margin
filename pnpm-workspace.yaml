@@ -21,7 +21,7 @@ overrides:
   'zod': '4.6.7'
   'satori>fflate': '0.7.5'
   'ajv>fast-uri': '3.1.9'
-  '@tailwindcss/typography>postcss-selector-parser': '6.1.5'
+  '@tailwindcss/typography>postcss-selector-parser': '6.1.6'
   # 安全修复（pnpm audit，2026-12-01）：
   # cross-spawn 命令注入（critical，eslint 链）、source-map-js 事件循环 DoS
   # （high，astro → svgo / css-tree）、fast-xml-parser 解析 DoS（low，@astrojs/rss）
@@ -40,3 +40,13 @@ overrides:
   # PR #18 同源，此处区间钉后 PR 作废）；区间钉允许修复线之后的版本自然通过
   'css-what@<8.1.0': '8.1.0'
   'minimatch@<11.0.10': '11.0.10'
+  # 安全修复（pnpm audit，2026-12-29，GitHub Dependabot 告警清零）：
+  # domutils 深层嵌套 / Feed 媒体对象系列（high ×2 + medium ×4，≤ 4.0.2 全版本线，
+  # astro → svgo → css-select 链）；修复版仅 4.1.0（跨大版本，构建门禁已验证）
+  'domutils': '4.1.0'
+  # parse5 低代理对解析 DoS（high，≥ 7 < 8.1.1，astro → rehype-raw → hast-util-raw 链）；
+  # 7.x 无修复线，修复版仅 8.1.1（跨大版本，构建门禁已验证）
+  'parse5': '8.1.1'
+  # postcss-selector-parser 选择器解析二次复杂度（medium，< 6.1.6 / < 7.1.8；
+  # @tailwindcss/typography 线见上方父域钉升级，此处收 eslint-plugin-astro 的 7.x 线）
+  'postcss-selector-parser@>=7 <7.1.8': '7.1.8'
