@@ -50,18 +50,16 @@ jobs:
         run: pnpm build
 
       # push 构建即生产构建：密钥仍以 Infisical 为真源（AGENTS.md「密钥」节），经服务令牌注入。
+      # CLI 只认 INFISICAL_TOKEN（Secret 名保持 INFISICAL_SERVICE_TOKEN 不变，仅此处映射）；
+      # 版本 pin 0.45.19（本地实测该版识别 INFISICAL_TOKEN，0.46+ profile 机制有行为差异，勿盲升）。
       # 必须先 unset GITHUB_TOKEN，避免 Actions 内置 token 抢在 Infisical 注入之前生效。
-      - name: Install Infisical CLI (push)
-        if: github.event_name == 'push'
-        run: npm i -g @infisical/cli
-
       - name: Build with secrets (push)
         if: github.event_name == 'push'
         env:
-          INFISICAL_SERVICE_TOKEN: ${{ secrets.INFISICAL_SERVICE_TOKEN }}
+          INFISICAL_TOKEN: ${{ secrets.INFISICAL_SERVICE_TOKEN }}
         run: |
           unset GITHUB_TOKEN
-          infisical run --env prod --projectId e4fc7f27-9bcc-4e48-b0a2-bcc236c40ab3 -- pnpm build
+          npx --yes @infisical/cli@0.45.19 run --env prod --projectId e4fc7f27-9bcc-4e48-b0a2-bcc236c40ab3 -- pnpm build
 
       - name: Dist contract
         run: pnpm test:dist
