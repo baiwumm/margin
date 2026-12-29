@@ -1,15 +1,36 @@
-# 🖥️ Margin
+<p align="center">
+  <img src="public/favicon.svg" width="96" height="96" alt="Margin Logo" />
+</p>
 
-白雾茫茫丶的个人技术博客 + 图片画廊，基于 [AstroPaper](https://github.com/satnaing/astro-paper) 深度二次开发，纯静态生成（SSG）。
+<h1 align="center">Margin</h1>
 
-在线地址：[https://baiwumm.com](https://baiwumm.com)
+<p align="center">
+  白雾茫茫丶的个人技术博客 + 图片画廊，基于 <a href="https://github.com/satnaing/astro-paper">AstroPaper</a> 深度二次开发，纯静态生成（SSG）。
+</p>
 
-![Version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwww.baiwumm.com%2Fversion.json&query=%24.version&prefix=v&label=version&color=1158d1)
-![License](https://img.shields.io/badge/license-MIT-1f9d63)
-![Astro](https://img.shields.io/badge/Astro-7-ff5d01)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-38bdf8)
-![pnpm](https://img.shields.io/badge/pnpm-12-f69220)
+<p align="center">
+  <a href="https://github.com/baiwumm/margin/actions/workflows/ci.yml"><img src="https://github.com/baiwumm/margin/actions/workflows/ci.yml/badge.svg?branch=main&style=flat-square" alt="CI" /></a>
+  <a href="https://baiwumm.com"><img src="https://img.shields.io/badge/site-baiwumm.com-0A0A0A?style=flat-square" alt="baiwumm.com" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0A0A0A?style=flat-square" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fwww.baiwumm.com%2Fversion.json&query=%24.version&prefix=v&label=version&color=0A0A0A&style=flat-square" alt="Version" />
+  <img src="https://img.shields.io/badge/deploy-EdgeOne%20Makers-2ea44f?style=flat-square" alt="EdgeOne Makers" />
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Astro-7-111?style=flat-square&logo=astro&logoColor=ff5d01&labelColor=111" alt="Astro 7" />
+  <img src="https://img.shields.io/badge/TypeScript-strict-111?style=flat-square&logo=typescript&logoColor=3178c6&labelColor=111" alt="TypeScript strict" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-4-111?style=flat-square&logo=tailwindcss&logoColor=38bdf8&labelColor=111" alt="Tailwind CSS 4" />
+  <img src="https://img.shields.io/badge/MDX-3-111?style=flat-square&logo=mdx&logoColor=fcb32c&labelColor=111" alt="MDX 3" />
+  <img src="https://img.shields.io/badge/Pagefind-搜索-111?style=flat-square&labelColor=111" alt="Pagefind" />
+  <img src="https://img.shields.io/badge/pnpm-12-111?style=flat-square&logo=pnpm&logoColor=f69220&labelColor=111" alt="pnpm 12" />
+</p>
+
+<p align="center">
+  🌐 <a href="https://baiwumm.com">baiwumm.com</a> ·
+  📖 <a href="docs/development.md">开发文档</a> ·
+  🤖 <a href="AGENTS.md">Agent 规则</a> ·
+  📱 <a href="apps/weapp/">小程序阅读端</a>
+</p>
 
 ## ✨ 特性
 
@@ -22,7 +43,7 @@
 - 阅读模式（`r` 键）、首页音频播放器、Giscus 评论、回到顶部进度环
 - 文章与画廊混合内容流：首页 / 文章列表 / 归档 / 标签 / RSS 统一排序
 
-## 🛠️ 技术栈
+## 🧱 技术栈
 
 Astro 7（SSG）· TypeScript（strict）· Tailwind CSS 4 · MDX · Shiki 代码高亮 · Pagefind · Satori · dayjs · pnpm
 
@@ -44,7 +65,7 @@ pnpm run format     # Prettier 格式化
 
 ## 📁 目录结构
 
-```
+```text
 public/             # 静态资源（favicon、giscus 字体等）
 src/
   assets/           # 字体、图标、logo
@@ -69,7 +90,7 @@ astro.config.ts     # 站点配置、字体、Shiki、集成
 
 ## 📝 写内容
 
-### 📝 文章
+### 📄 文章
 
 在 `src/data/blog/` 新建 `<slug>.md` / `.mdx`，frontmatter：
 
@@ -108,7 +129,11 @@ MDX 内嵌画廊（无需 import）：
 - 社交链接与 Giscus 评论参数来自环境变量（不硬编码个人数据）：复制 `.env.example` 为 `.env` 并填写；未设置的项自动隐藏对应入口
 - Giscus 需配置 `PUBLIC_GISCUS_REPO` / `PUBLIC_GISCUS_REPO_ID` / `PUBLIC_GISCUS_CATEGORY` / `PUBLIC_GISCUS_CATEGORY_ID`，并在 `SITE.comments.enabled` 开启
 - AI 用量页 `/ai-usage` 的数据来自自托管 [token-usage](https://github.com/baiwumm/token-usage) 的公开聚合快照：在 token-usage 的 Settings → 公开徽章 复制公开页链接，配置 `TOKEN_USAGE_ORIGIN` 与 `TOKEN_USAGE_PAGE_TOKEN`（私有变量，勿加 `PUBLIC_` 前缀）；未配置时页面显示空状态，拉取失败时沿用仓库里的上一次快照，构建不会中断
-- 该数据与 `/projects` 一样**只在构建期回源、没有定时任务**，所以部署平台（如 EdgeOne）的构建环境也要配这两个变量，否则页面会一直用仓库快照 `src/data/ai-usage.json` 里的数据
+- 该数据与 `/projects` 一样**只在构建期回源、没有定时任务**，构建环境必须配这两个变量，否则页面会一直用仓库快照 `src/data/ai-usage.json` 里的数据（密钥真源是 Infisical：本地 `pnpm build:secrets`，线上 GitHub Actions 经服务令牌注入）
+
+## 🚢 部署
+
+push 到 `main` 后由 GitHub Actions 全自动完成：lint / format / test 门禁 → 带密钥生产构建 → [EdgeOne Makers](https://edgeone.ai/products/pages) 直接上传发布（平台侧零构建）。PR 只跑门禁，不触发部署。
 
 ## 📱 扫码体验
 
