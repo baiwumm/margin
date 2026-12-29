@@ -2,7 +2,7 @@
 
 Margin（原 Devosfera）：基于 AstroPaper 深度二次开发的个人博客（纯静态站点，作者：白雾茫茫丶，域名：https://baiwumm.com）。项目定位是「个人技术博客 + 图片画廊」，当前主要目标是在保持静态生成、页面性能与既有视觉体系（终端/赛博朋克风格、玻璃拟态、Aurora 光效）的前提下，持续扩展和维护博客内容、画廊、全局搜索、SEO 与 OG 图等既有能力，不做架构性重写。微信小程序阅读端（`apps/weapp/`）随本仓维护（2026-12-21 并入）。
 
-关键事实：提交历史较短（版本 tag 自 `v1.1.0` 起，可回退）、站点侧无自动化测试（小程序侧 `apps/weapp` 有 vitest）；CI 有四个——手动触发的发版 workflow（`.github/workflows/release.yml`：站点 + 小程序双预检，release-it 自动完成版本号（v2.2.0 起两端统一）、CHANGELOG、tag 与 GitHub Release 发布，不负责部署）、push/PR 触发的 lint + build 校验 workflow（`.github/workflows/ci.yml`）、图片压缩校验 workflow（`.github/workflows/image-check.yml`，兜底 pre-commit 钩子）与小程序校验 workflow（`.github/workflows/weapp-ci.yml`，仅 apps/weapp/** 变更触发）；改动质量依赖 `astro check` + 构建与人工验证。本项目处于「先理解、后修改」的长期 AI 协作模式。
+关键事实：提交历史较短（版本 tag 自 `v1.1.0` 起，可回退）、站点侧无自动化测试（小程序侧 `apps/weapp` 有 vitest）；CI 有四个——手动触发的发版 workflow（`.github/workflows/release.yml`：站点 + 小程序双预检，release-it 自动完成版本号（v2.2.0 起两端统一）、CHANGELOG、tag 与 GitHub Release 发布，不负责部署）、push/PR 触发的 lint + build 校验 workflow（`.github/workflows/ci.yml`；push 时额外构建带密钥生产产物并直传 EdgeOne Makers 发布，平台侧零构建）、图片压缩校验 workflow（`.github/workflows/image-check.yml`，兜底 pre-commit 钩子）与小程序校验 workflow（`.github/workflows/weapp-ci.yml`，仅 apps/weapp/** 变更触发）；改动质量依赖 `astro check` + 构建与人工验证。本项目处于「先理解、后修改」的长期 AI 协作模式。
 
 # 修改原则
 
@@ -20,7 +20,7 @@ Margin（原 Devosfera）：基于 AstroPaper 深度二次开发的个人博客�
 2. **检查与复用**：读目标文件及其调用方并寻找现有实现，按修改原则 1–3 执行。
 3. **制定最小修改方案**：列出改动点、影响面与验证方式后再动手。
 4. **修改**：只改必要文件，遵循本文件与 `docs/` 相关文档的全部约定。
-5. **检查（本步骤完成判据）**：`pnpm run build`（含 `astro check`）退出码为 0；需要密钥的构建用 `pnpm run build:secrets`（本机不保留 `.env`，见「密钥」节）；`pnpm run lint` 需要时也必须退出码 0，两项通过才算完成。**改动 `apps/weapp/**` 时另跑其五道检查**（在该目录内：`pnpm lint` / `pnpm typecheck` / `pnpm test` / `pnpm build:weapp` / `pnpm test:dist`）。
+5. **检查（本步骤完成判据）**：`pnpm run build`（含 `astro check`）退出码为 0；需要密钥的构建用 `pnpm run build:secrets`（本机不保留 `.env`，见「密钥」节）；`pnpm run lint` 与 `pnpm run format:check` 也必须退出码 0（CI 三项全跑，本地漏跑 format:check 会让 CI 红，2026-12-29 实际踩过），全部通过才算完成。**改动 `apps/weapp/**` 时另跑其五道检查**（在该目录内：`pnpm lint` / `pnpm typecheck` / `pnpm test` / `pnpm build:weapp` / `pnpm test:dist`）。
 6. **总结**：说明改了什么、依赖项、验证结果与遗留事项。
 
 # 提交规范
@@ -43,7 +43,7 @@ infisical init --project-id e4fc7f27-9bcc-4e48-b0a2-bcc236c40ab3
 pnpm secrets:check                                     # 自检：必需键全部 set
 ```
 
-构建要读 `GITHUB_TOKEN` / `TOKEN_USAGE_*`，所以一律 `pnpm dev:secrets` / `pnpm build:secrets`；其余命令前置 `infisical run --env prod --`（`--env` 默认是 `dev`，漏写会静默取错环境）。`pnpm lint` / `test` 不读 env，照旧直接跑。密钥不得进仓库、聊天、日志。
+构建要读 `GITHUB_TOKEN` / `TOKEN_USAGE_*`，所以一律 `pnpm dev:secrets` / `pnpm build:secrets`；其余命令前置 `infisical run --env prod --`（`--env` 默认是 `dev`，漏写会静默取错环境）。`pnpm lint` / `test` 不读 env，照旧直接跑。密钥不得进仓库、聊天、日志。CI（ci.yml）用 Infisical 服务令牌注入同一组密钥：GitHub Secret `INFISICAL_SERVICE_TOKEN` 在 workflow 里映射为 CLI 实际识别的 `INFISICAL_TOKEN`（CLI 不认 `INFISICAL_SERVICE_TOKEN` 这个名字，2026-12-29 实测）；轮换密钥只动 Infisical，CI 侧无需改。
 
 # 文档索引（docs/）
 
@@ -71,4 +71,4 @@ pnpm secrets:check                                     # 自检：必需键全�
 - 创作内容时 AI 负责生成 title / description / tags、按规范命名文章与图片文件，且新增 / 替换图片必须先压缩（`pnpm images`；pre-commit 自动执行、CI 兜底）（→ docs/content.md）。
 - 搜索索引只在 build 后存在：改动正文结构或 Pagefind 标记后必须跑 `pnpm run build` 验证（→ docs/pitfalls.md）。
 - 涉及样式 / 交互的改动，人工验证 light / dark 双主题与移动端表现（→ docs/ui-guidelines.md）。
-- **`git push` 必须先得到用户明确指令**：仓库接 EdgeOne Makers 自动部署，每次推 main 都消耗一次部署额度。本地 commit 可自由做，但不得自行推送、也不得为「验证一下」排空提交或试发版（→ docs/release.md 推送纪律）。
+- **`git push` 必须先得到用户明确指令**：push main 会经 GitHub Actions 构建并直传 EdgeOne Makers，直接发布线上（2026-12-29 迁移后平台侧零构建、不再消耗构建额度）。本地 commit 可自由做，但不得自行推送、也不得为「验证一下」排空提交或试发版（→ docs/release.md 推送纪律）。

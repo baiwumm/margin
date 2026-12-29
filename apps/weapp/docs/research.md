@@ -18,7 +18,7 @@
 
 **其他已确认事实**：
 
-- **部署**：EdgeOne Makers（腾讯云边缘，`edgeone.json`），Git 仓库集成自动构建，无需新 CI。
+- **部署**：EdgeOne Makers（腾讯云边缘，`edgeone.json`），2026-12-29 起 GitHub Actions 构建后 CLI 直传（平台侧零构建），站点无需新 CI。
 - **构建脚本**：`astro check && astro build && pagefind --site dist && node -e "...cpSync('dist/pagefind','public/pagefind',...)"`——末段把产物写回源码目录，导出脚本**不要照抄**。
 - **margin 本地完整构建**：2026-09 曾随机卡死（三次复现、进程零 CPU；`astro check` 始终 0 错误），EdgeOne 迁移后未再复现——2026-12-21 实测多轮全量构建通过。验证策略：本地 astro check + 单测 + 本地构建 + 分支 CI（构建内断言）；合并后 = 生产域（www）复核。
 - **margin 仓库硬约束**（其 AGENTS.md）：不升级/不新增依赖须用户批准（pinyin-pro 已批）；禁改 `astro.config.ts` / `content.config.ts` / `Layout.astro` / `src/config.ts`。字体子集文件与 `_headers` CORS（D4 配套）走其正常评审流程。

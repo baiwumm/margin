@@ -36,11 +36,11 @@ overrides:
   'adm-zip@<0.6.0': '0.6.1'
   'body-parser@<1.20.9': '1.20.9'
   'follow-redirects@<1.16.1': '1.16.2'
-  'http-cache-semantics@<4.1.1': '4.1.1'
+  'http-cache-semantics@<4.3.0': '4.3.0'
   'http-proxy-middleware@<2.0.12': '2.0.12'
   'joi@<17.13.9': '17.13.9'
   'launch-editor@<2.14.2': '2.14.2'
-  'node-forge@<1.4.1': '1.4.4'
+  'node-forge@<1.5.0': '1.5.0'
   'basic-ftp@<6.0.0': '6.2.4'
   'decode-uri-component@<0.5.1': '0.5.1'
   'glob@<14.0.6': '14.0.6'
@@ -57,7 +57,7 @@ overrides:
   'qs@<6.16.1': '6.16.2'
   'esbuild@<0.25.0': '0.25.0'
   'webpack@<5.104.1': '5.104.1'
-  'postcss-selector-parser@<6.1.5': '6.1.5'
+  'postcss-selector-parser@<6.1.6': '6.1.6'
   'vite@>=5 <6.4.6': '6.4.6'
   'swiper@<12.1.2': '12.1.2'
   'html-minifier@<5.5.3': '5.5.3'
@@ -67,3 +67,12 @@ overrides:
   'css-what@<8.1.0': '8.1.0'
   'semver@<5.7.3': '5.7.3'
   'semver@>=6.0.0 <6.3.2': '6.3.2'
+  # 安全修复（pnpm audit，2026-12-29，GitHub Dependabot 告警清零）：
+  # domutils 深层嵌套系列（high ×3 + medium ×3，≤ 4.0.2 全版本线，
+  # @tarojs/taro → html-webpack-plugin → pretty-error → renderkid → css-select 链）；
+  # 修复版仅 4.1.0（跨大版本，weapp 五道门禁已验证）。
+  # decompress（download-git-repo → download 链，仅 taro init 模板下载触达，
+  # 本仓从不调用）无修复版，两条 GitHub 告警按「不修复」豁免（dev 依赖，2026-12-29）
+  'domutils': '4.1.0'
+  # postcss-selector-parser 7.x 线（medium，< 7.1.8；6.x 线见上方钉升级）
+  'postcss-selector-parser@>=7 <7.1.8': '7.1.8'

@@ -71,13 +71,14 @@ src/
 public/                # 静态资源（favicon / og / audio）；pagefind 生成物不入库
 apps/weapp/            # 微信小程序阅读端（Taro + React；嵌套 workspace 独立依赖，AGENTS.md 见该目录）
 astro.config.ts        # 站点 / 集成 / Markdown / Shiki / 字体 / env schema
-edgeone.json           # EdgeOne Makers 项目配置（输出目录、边缘规则）
+edgeone.json           # EdgeOne Makers 边缘规则（重定向 / CORS；部署时复制进 dist 并剥离 outputDirectory）
 ```
 
 # 部署与边缘规则
 
-- 托管：EdgeOne Makers（Git 仓库集成，push 自动构建部署）；构建产物 `dist/`，纯静态无服务端渲染。
+- 托管：EdgeOne Makers（GitHub Actions 构建后经 `@edgeone/makers` CLI 直接上传发布，平台侧零构建，见 `.github/workflows/ci.yml` 的 deploy-edgeone job）；构建产物 `dist/`，纯静态无服务端渲染。
 - `edgeone.json` 放在**项目根目录**（不是 `public/`），JSON 不支持注释，规则动机在此记录：
+  - 根目录这份的 `outputDirectory` 是 Git 集成时代的语义，仅作保留；ci.yml 复制进 `dist/` 时**必须剥掉该字段**——Upload 类型项目平台侧会按它 lstat 内层目录，产物根目录没有内层 `dist/` 会直接部署失败（ENOENT，2026-12-29 实际踩过）。
   - `/giscus/*` → `Access-Control-Allow-Origin: *`：giscus 自定义主题 CSS 需被 giscus.com 跨域加载。**这条必须显式配**——Makers 不读旧的 `public/_headers`，缺这个头评论主题会直接失效。
   - `/_astro/*` 的长缓存**不用自己写**：Makers 对内容哈希资源默认给 `Cache-Control: public,max-age=31536000,immutable`。HTML / JSON 则维持 `public,max-age=0,must-revalidate` + ETag，符合 api-contract §7，不要给它们加长缓存。
 - 规范域名是 **www**：`SITE.website = https://www.baiwumm.com/`，canonical / sitemap / RSS / 动态 OG 全部由它生成。裸域 `baiwumm.com` 只做 301 入口，不承载内容 URL。
