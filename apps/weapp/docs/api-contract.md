@@ -180,7 +180,7 @@ parseVideoCard(node: MdNode): VideoCardAttrs | null   // { id?, src?, poster?, t
 - `unknown` 兜底实测 35 处/10 篇：作者手写 `<div class="grid …">` 布局 HTML（成对出现，端上按 unknown 呈现占位说明）、MDX 文章的 JSX（仅 1 篇 4 处）、远程图（1 处）。构建期警告不阻断。
 - 块统计实测：p 1070 / h 520 / list 442 / code 365 / img 246 / linkcard 46 / quote 52 / table 29 / music 3 / video 4 / hr 2 / unknown 35。
 
-**禁止联网**：`remarkLinkCard.ts:222 fetchTdk()` 会在构建期发网络请求抓外链 TDK——导出层**不得**重跑（EdgeOne Makers 构建容器耗时/内存更紧，不拿已知不稳定环节赌发布）；linkcard 块只填 `href` + 作者手写标题/备注，已解析的 TDK 从 `music-cache.json` / `video-cache.json` 读。
+**禁止联网**：`remarkLinkCard.ts:222 fetchTdk()` 会在构建期发网络请求抓外链 TDK——导出层**不得**重跑（构建容器资源与联网环境有限，不拿已知不稳定环节赌发布）；linkcard 块只填 `href` + 作者手写标题/备注，已解析的 TDK 从 `music-cache.json` / `video-cache.json` 读。
 
 ```ts
 type Block =

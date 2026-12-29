@@ -17,7 +17,7 @@
 
 ### 1.1 背景
 
-- `margin` 是纯静态站：Astro SSG，内容为本地 Markdown/MDX（`src/data/blog|galleries|moments`），部署在 EdgeOne Makers（腾讯云边缘，Git 仓库集成自动构建），**无任何运行时后端**。
+- `margin` 是纯静态站：Astro SSG，内容为本地 Markdown/MDX（`src/data/blog|galleries|moments`），部署在 EdgeOne Makers（腾讯云边缘，GitHub Actions 构建直传），**无任何运行时后端**。
 - 内容规模（动态口径，端上零硬编码计数、全部走 stats/manifest 读取，D66）：2026-12-08 线上实测文章 **83** 篇、画廊 **3** 个、瞬间 **9** 条、标签 **67** 个（blog+galleries 口径）、正文图引用 **272** 个。
 - 站点自带成熟设计体系：终端/等宽气质（全站 Maple Mono CN）、细边框极简卡片、双主题、五色 accent 轮换、aurora/网格/噪点装饰层——**这就是小程序要对齐的全部**。
 - uni-halo 曾作结构与视觉参考（至 2026-09-29），现**全面转向 margin 原设计**，不再作为任何基准（D1）。
@@ -56,7 +56,7 @@ graph TB
     A2["git push"]
   end
 
-  subgraph B["margin 构建期（EdgeOne Makers Git 集成，无新增 CI）"]
+  subgraph B["margin 构建期（GitHub Actions，无新增服务）"]
     B1["astro check + build"]
     B2["小程序导出管线<br/>src/pages/api/v1/**"]
     B3["复用：astro:assets 图片优化<br/>getImage() + .astro 缓存"]
@@ -145,7 +145,7 @@ UGC 承载方案曾比选微信云开发并完成成本分析（官方口径：�
 
 1. margin 纯静态，任何接口化都要新起运行时服务，与 G1/G2 冲突。
 2. 正文结构化/高亮/图片变体/聚合/索引全部构建期算完，端上零计算。
-3. 内容更新频率 = 发文频率（低频），与 EdgeOne Makers 的 Git 自动构建天然契合，**无需新 CI**。
+3. 内容更新频率 = 发文频率（低频），与站点现有 CI（GitHub Actions 构建）天然契合，**无需新 CI**。
 4. 失败模式好：CDN 没有「接口挂了」，最坏读到旧缓存仍可用。
 
 ### 5.2 契约概览（全文与类型见 api-contract.md）
