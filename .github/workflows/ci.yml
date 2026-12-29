@@ -2,6 +2,8 @@ name: CI
 
 # PR 与 main 推送的构建门禁：lint + build（含 astro check）。
 # 与 image-check.yml 互补：那边只管图片压缩，这边管类型检查、构建与 Pagefind。
+# push 到 main 时额外产出带密钥的生产构建并直传 EdgeOne Makers：
+# 平台侧不再做 Git 构建，不消耗构建时长额度（直接上传模式）。
 
 on:
   push:
@@ -19,7 +21,7 @@ jobs:
   verify:
     name: Lint & Build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
 
@@ -42,8 +44,62 @@ jobs:
       - name: Test
         run: pnpm test
 
-      - name: Build
+      # PR 构建不带密钥（GitHub 对 Dependabot / fork PR 隐藏 Secrets，站点功能静默降级即可）
+      - name: Build (PR)
+        if: github.event_name == 'pull_request'
         run: pnpm build
+
+      # push 构建即生产构建：密钥仍以 Infisical 为真源（AGENTS.md「密钥」节），经服务令牌注入。
+      # 必须先 unset GITHUB_TOKEN，避免 Actions 内置 token 抢在 Infisical 注入之前生效。
+      - name: Install Infisical CLI (push)
+        if: github.event_name == 'push'
+        run: npm i -g @infisical/cli
+
+      - name: Build with secrets (push)
+        if: github.event_name == 'push'
+        env:
+          INFISICAL_SERVICE_TOKEN: ${{ secrets.INFISICAL_SERVICE_TOKEN }}
+        run: |
+          unset GITHUB_TOKEN
+          infisical run --env prod --projectId e4fc7f27-9bcc-4e48-b0a2-bcc236c40ab3 -- pnpm build
 
       - name: Dist contract
         run: pnpm test:dist
+
+      # CLI 直传时应用配置（重定向 / CORS 头）读产物目录里的 edgeone.json，仓库根目录那份不会被读取
+      - name: Copy edgeone.json into dist (push)
+        if: github.event_name == 'push'
+        run: cp edgeone.json dist/edgeone.json
+
+      - name: Upload site artifact (push)
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: dist
+          retention-days: 7
+
+  # 产物直传 EdgeOne Makers（直接上传）：不触发平台构建，不消耗构建时长额度。
+  # 构建与部署职责分离：本 job 不 checkout 源码，只拿已验证的产物和部署凭据。
+  deploy-edgeone:
+    name: Deploy to EdgeOne Makers
+    needs: verify
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: edgeone
+      url: https://baiwumm.com/
+    steps:
+      - name: Download site artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: dist
+
+      # -a 仅在项目首次创建时生效；带 token 时站点归属由 token 决定。
+      # -n margin：项目存在则更新（现有项目解除 Git 关联后走这里），不存在则创建（兜底重建路径）。
+      - name: Deploy to EdgeOne Makers
+        env:
+          MAKERS_API_TOKEN: ${{ secrets.MAKERS_API_TOKEN }}
+        run: npx --yes @edgeone/makers@1.0.5 deploy ./dist -n margin -a global
