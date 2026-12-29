@@ -96,8 +96,9 @@ jobs:
           path: dist
 
       # -a 仅在项目首次创建时生效；带 token 时站点归属由 token 决定。
-      # -n margin：项目存在则更新（现有项目解除 Git 关联后走这里），不存在则创建（兜底重建路径）。
+      # -n margin-site：Upload 类型新项目（旧 margin 项目 Provider=Github 不可直传，
+      # 按「新建-验证-切域名-删旧」迁移；域名切换后此处名称即最终项目名）。
       - name: Deploy to EdgeOne Makers
         env:
           MAKERS_API_TOKEN: ${{ secrets.MAKERS_API_TOKEN }}
-        run: npx --yes @edgeone/makers@1.0.5 deploy ./dist -n margin -a global
+        run: npx --yes @edgeone/makers@1.0.5 deploy ./dist -n margin-site -a global
