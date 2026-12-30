@@ -1,0 +1,17 @@
+# 仓库与工作区统一使用 LF（与 Prettier endOfLine: "lf" 一致，防 Windows CRLF 破坏 format:check）
+* text=auto eol=lf
+
+# 二进制资产不转码、不换行符规范化
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.mp3 binary
+*.mp4 binary

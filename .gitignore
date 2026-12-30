@@ -1,0 +1,31 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# build output & caches
+dist/
+.astro/
+.cache/
+
+# Pagefind 生成索引（构建时拷回 public/pagefind 供 dev 用，不入库）
+public/pagefind/
+
+# env & local secrets
+.env
+.env.*
+!.env.example
+.infisical.yaml
+.infisical/
+.secrets/
+
+# editor & os
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
