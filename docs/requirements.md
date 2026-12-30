@@ -250,7 +250,7 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
 
 **纯文档阶段（当前阶段）验收**：
 
-- 仓库只含 `AGENTS.md`、`README.md`、`docs/`、`public/avatar.png` 与基础仓库配置（`.gitignore` / `.gitattributes` / `.env.example`），不含 `package.json`、`src/`、`astro.config.ts`、构建产物或 workflow 文件。
+- 仓库只含 `AGENTS.md`、`README.md`、`docs/`、`public/avatar.png`、基础仓库配置（`.gitignore` / `.gitattributes` / `.prettierignore` / `.env.example`）与内置第三方技能目录 `.agents/skills/ai-commit-trailer/`（只含 `SKILL.md`、`LICENSE`、`references/` 与 `scripts/normalize.mjs` 共 6 个文件，无 `package.json`、无外部依赖、无嵌套 `AGENTS.md` 或 `.github/workflows`），不含根 `package.json`、`src/`、`astro.config.ts`、构建产物或根 `.github/workflows/` CI 文件。
 - 全部 Markdown 通过 Prettier 格式检查，所有文档相对链接指向真实存在的文件（无指向已删文件的死链），`git diff --cached --check` 无空白错误。
 - 分支为独立孤儿分支 `refactor/design`（与 `main` 无共同祖先），`main` 分支引用未被移动，工作区 `git status` 干净。
 

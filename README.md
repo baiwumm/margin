@@ -61,6 +61,8 @@ pnpm verify            # 完整门禁：lint → format:check → test → build
 | [docs/release.md](docs/release.md)               | 提交规范、AI trailer、分支与推送纪律、一键发版与本地应急发版                  |
 | [docs/launch-runbook.md](docs/launch-runbook.md) | EdgeOne 部署、凭证清单、冒烟验证、回滚与评论数据连续性                        |
 
+仓库还在 `.agents/skills/ai-commit-trailer/` 内置了 `ai-commit-trailer` 第三方技能（[SKILL.md](.agents/skills/ai-commit-trailer/SKILL.md)，含注册表与 `normalize.mjs` 校验脚本，随仓分发、零 npm 依赖，不依赖全局安装）。所有提交必须遵循它的 trailer 规则并通过其 `--strict` 校验，细则见 [AGENTS.md](AGENTS.md)「提交与分支红线」与 [docs/release.md](docs/release.md) §1。
+
 ## License
 
 MIT

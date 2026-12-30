@@ -8,16 +8,16 @@
 
 ## 任务路由（做对应任务前必读）
 
-| 任务类型                                                                  | 动手前必读                                                      |
-| ------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| 任何代码、UI、配置改动                                                    | `docs/architecture.md` 对应章节 + `docs/requirements.md`        |
-| 删减或调整功能模块、改需求边界                                            | `docs/requirements.md`（§4「明确不做」+ §6.2 模块删减清单）     |
-| 改颜色、字号、圆角、阴影、间距、组件外观、交互、动画                      | `docs/ui-spec.md`（编码级 token 与状态对照表）                  |
-| 新建或修改文章 / 画廊 / 瞬间、生成 title / description / tags、重命名图片 | `docs/content.md`                                               |
-| 新建页面、改布局、改客户端脚本                                            | `docs/architecture.md` §3–§6                                    |
-| 动导出端点、`src/lib/export/` 或 `docs/api-contract.md`                   | `docs/api-contract.md`（逐字段契约）+ `docs/architecture.md` §8 |
-| 写测试、跑构建门禁、排查构建或 CI 失败                                    | `docs/testing.md`、`docs/development.md`                        |
-| 提交代码、发版、部署、回滚、改评论或 `edgeone.json`                       | `docs/release.md`、`docs/launch-runbook.md`                     |
+| 任务类型                                                                  | 动手前必读                                                                                              |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| 任何代码、UI、配置改动                                                    | `docs/architecture.md` 对应章节 + `docs/requirements.md`                                                |
+| 删减或调整功能模块、改需求边界                                            | `docs/requirements.md`（§4「明确不做」+ §6.2 模块删减清单）                                             |
+| 改颜色、字号、圆角、阴影、间距、组件外观、交互、动画                      | `docs/ui-spec.md`（编码级 token 与状态对照表）                                                          |
+| 新建或修改文章 / 画廊 / 瞬间、生成 title / description / tags、重命名图片 | `docs/content.md`                                                                                       |
+| 新建页面、改布局、改客户端脚本                                            | `docs/architecture.md` §3–§6                                                                            |
+| 动导出端点、`src/lib/export/` 或 `docs/api-contract.md`                   | `docs/api-contract.md`（逐字段契约）+ `docs/architecture.md` §8                                         |
+| 写测试、跑构建门禁、排查构建或 CI 失败                                    | `docs/testing.md`、`docs/development.md`                                                                |
+| 提交代码、写提交信息、发版、部署、回滚、改评论或 `edgeone.json`           | `docs/release.md`、`docs/launch-runbook.md`；写提交信息必读 `.agents/skills/ai-commit-trailer/SKILL.md` |
 
 ## 命令
 
@@ -54,7 +54,11 @@
 ## 提交与分支红线
 
 - 本重构分支固定为 `refactor/design`：独立孤儿分支（无父提交、与 `main` 无共同提交祖先），不从 `main` 继承或合并代码，也不把 `main` merge / rebase 进本分支。
-- 提交信息用中文 Conventional Commits（`类型(scope): 描述`）。AI 参与的提交按 `ai-commit-trailer` skill 处理 trailer：注册表中有官方身份的写 `Co-authored-by` 与 `Assisted-by`；未注册且无可确认归属官方邮箱的宿主只写 `Assisted-by: 宿主:模型`（严禁编造邮箱或拿同名个人号凑数），并用 `node <SKILL_DIR>/scripts/normalize.mjs check --require-assisted-by` 校验退出码 `0`。
+- **提交信息必须遵循项目内置 `ai-commit-trailer` skill**（已随仓安装在 `.agents/skills/ai-commit-trailer/`，强制使用仓库内这份，不依赖全局是否安装同名 skill）：
+  - 每次 `git commit` 前先读 `.agents/skills/ai-commit-trailer/SKILL.md`。把 `SKILL_DIR` 解析为仓库根下 `.agents/skills/ai-commit-trailer` 的绝对路径（用 `git rev-parse --show-toplevel` 拼接，例如 `SKILL_DIR="$(git rev-parse --show-toplevel)/.agents/skills/ai-commit-trailer"`），统一运行 `node "$SKILL_DIR/scripts/normalize.mjs" <子命令>`（纯 Node 内置模块、零 npm 依赖）；不改全局 skill 目录。
+  - 标题与正文用中文 Conventional Commits（`类型(scope): 描述`）。trailer 位于正文之后、空一行分隔的末尾连续行块。**AI 参与的提交**按 SKILL.md 组合 trailer：宿主在 `references/agents.json` 有官方身份时写 `Co-authored-by`（官方产品名 + registry 邮箱，名字里不夹模型名）与 `Assisted-by`（`宿主:模型`）；未注册且无可确认归属官方邮箱时**只写 `Assisted-by: 宿主:模型`**，严禁编造邮箱或拿无官方归属证明的同名个人账号凑数（非注册表邮箱默认只报 warning，必须靠 `--strict` 与本条红线共同拦截）。宿主取当前会话真实运行的 agent（不从历史提交照抄；在 agent 自己运行的命令里可用 `detect --model <模型>` 辅助，但 `detect` 无会话变量不代表无 AI 参与），模型名取当前会话真实模型、不猜测。纯人工且无 AI 参与的改动不加 AI trailer。
+  - 提交消息写入 git 目录内文件（如 `"$(git rev-parse --git-dir)/COMMIT_TRAILER_MSG"`，UTF-8 无 BOM，该临时文件不提交），依次执行 `node "$SKILL_DIR/scripts/normalize.mjs" fix --message <文件> --write` 和 `node "$SKILL_DIR/scripts/normalize.mjs" check --strict --require-assisted-by --message <文件>`（确无 AI 参与的纯人工提交用 `check --strict`）。**两条命令退出码都必须为 `0`** 才允许执行 `git commit -F <文件>`；若 `fix` 提示从 `Co-authored-by` 名字里剥离了模型名，手工补进 `Assisted-by` 后重新执行这两条命令。禁止绕过校验用未经检查的 `git commit -m` 提交。
+  - 默认不添加未经用户确认的人类 `Co-authored-by`（个人邮箱非注册表地址在 `--strict` 下会因警告判失败；如用户明确要求给真实人类合作者署名，先与用户确认身份后按 SKILL.md 处理）。不改写已推送的提交历史。内置 `.agents/skills/ai-commit-trailer/` 保持上游原样（已列入 `.prettierignore`），升级时从可信上游同步 `SKILL.md`、`references/`、`scripts/normalize.mjs` 与 `LICENSE` 后重跑校验测试。
 - **提交与推送权限**：
   - 本地 `commit`：纯文档阶段（仓库无 `package.json`）先做 Markdown 格式检查、文档相对链接检查与 `git diff --cached --check`；进入代码阶段后先跑 `pnpm verify`（仅改文档可跑 `pnpm lint && pnpm format:check`）。
   - 推送 `refactor/design`：允许 `git push origin refactor/design` 推送到远端同名分支用于备份与协作；若用户明确限定某次只本地提交，则以当次指令为准。推送该分支**不得**触发生产部署（CI 部署 job 必须限定 `github.event_name == 'push' && github.ref == 'refs/heads/main'`）。

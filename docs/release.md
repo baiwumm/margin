@@ -9,13 +9,14 @@
   - 描述用简洁中文说清改了什么，例如 `feat(ui): 接入暖纸色彩与字体 token`、`fix(lightbox): 修复关闭时背景滚动锁未释放`。
   - 不额外引入 commitlint / commitizen 依赖，提交信息直接按本节规则书写；release-it 按 conventionalcommits preset 自动归类 CHANGELOG 分组。
 - 一次提交只包含一个逻辑改动，不把无关文件混进来。
-- **AI 参与的提交必须带 trailer**（纯人工改动不加）：
-  1. 按 `ai-commit-trailer` skill 规则确定身份：注册表中已有官方身份时写 `Co-authored-by`（产品名 + registry 官方邮箱）与 `Assisted-by`（`宿主:模型`）；宿主未注册且没有可确认归属该产品的官方 GitHub 邮箱时，**只写 `Assisted-by: 宿主:模型`**——严禁编造邮箱，也严禁拿公开搜索到但无官方归属证明的同名个人账号充当 `Co-authored-by`。模型名以当前会话真实运行模型为准，不猜测。
-  2. 消息存到 git 目录内文件（如 `$(git rev-parse --git-dir)/COMMIT_TRAILER_MSG`，UTF-8 无 BOM）。
-  3. 运行 `node <SKILL_DIR>/scripts/normalize.mjs fix --message <文件> --write` 后执行 `node <SKILL_DIR>/scripts/normalize.mjs check --require-assisted-by --message <文件>`，**退出码 0** 才用 `git commit -F <文件>` 提交。
-  4. 不改写已推送的提交历史。
+- **AI 参与的提交必须遵循 `ai-commit-trailer` 并带 trailer**（纯人工改动不加 AI trailer）：项目已内置该 skill 于 `.agents/skills/ai-commit-trailer/`，**强制使用仓库内这份，不依赖全局是否安装**。提交前先读 [SKILL.md](../.agents/skills/ai-commit-trailer/SKILL.md)。
+  1. 确定 `SKILL_DIR` 为仓库根下 `.agents/skills/ai-commit-trailer` 的绝对路径（用 `git rev-parse --show-toplevel` 拼接），校验器为 `node "$SKILL_DIR/scripts/normalize.mjs"`（纯 Node 内置模块，零 npm 依赖）。
+  2. 按 SKILL.md 规则确定身份：宿主取当前会话实际运行的 agent（不从历史提交照抄；在 agent 自己运行的命令里可用 `detect --model <模型>` 辅助，但返回无会话变量不代表无 AI 参与）。宿主在 `references/agents.json` 有官方身份时写 `Co-authored-by`（官方产品名 + registry 邮箱，名字不含模型名）与 `Assisted-by`（`宿主:模型`）两条；未注册且没有可确认归属官方邮箱时**只写 `Assisted-by: 宿主:模型`**——严禁编造邮箱，也严禁拿公开搜索到但无官方归属证明的同名个人账号充当 `Co-authored-by`（这类未注册邮箱在默认 `check` 下只是 warning，必须靠 `--strict` 与本条红线一起拦截）。模型名以当前会话真实运行模型为准，不猜测。默认不加未经用户确认的人类 `Co-authored-by`（个人邮箱在 `--strict` 下也会因警告判失败；用户明确要求署名真实人类合作者时先确认身份再按 SKILL.md 处理）。
+  3. 消息存到 git 目录内文件（如 `"$(git rev-parse --git-dir)/COMMIT_TRAILER_MSG"`，UTF-8 无 BOM）。
+  4. 运行 `node "$SKILL_DIR/scripts/normalize.mjs" fix --message <文件> --write` 后执行 `node "$SKILL_DIR/scripts/normalize.mjs" check --strict --require-assisted-by --message <文件>`（确无 AI 参与的纯人工提交跑 `check --strict`），**两条命令退出码都为 0** 才用 `git commit -F <文件>` 提交。若 `fix` 提示剥离了 `Co-authored-by` 名字里的模型名，需把模型名补进 `Assisted-by` 后重新 `fix` + `check`。
+  5. 不改写已推送的提交历史。进入代码阶段配置好 `core.hooksPath` 后，可选运行 `node "$SKILL_DIR/scripts/normalize.mjs" hook --install --strict --require-assisted-by` 安装 `commit-msg` 钩子加固（它只写钩子文件，不覆盖非本工具生成的钩子）；内置 `.agents/skills/ai-commit-trailer/` 升级时从可信上游同步 `SKILL.md`、`references/`、`scripts/normalize.mjs` 与 `LICENSE`。
 - **提交前门禁按阶段执行**：
-  - **纯文档阶段**（仓库尚无 `package.json`）：不跑 `pnpm verify`、不创建 `package.json`、不安装依赖；改为执行 Markdown 格式检查（环境有 Prettier 时对暂存 `.md` 跑 `prettier --check`）、文档相对链接存在性检查与 `git diff --cached --check`。
+  - **纯文档阶段**（仓库尚无 `package.json`）：不跑 `pnpm verify`、不创建 `package.json`、不安装依赖；改为执行 Markdown 格式检查（环境有 Prettier 时跑 `prettier --check`，自动遵循 `.prettierignore` 排除内置 `.agents/` 第三方技能资产）、文档相对链接存在性检查与 `git diff --cached --check`。
   - **代码实现阶段**：本地 commit 前跑 `pnpm verify`（仅改文档可跑 `pnpm lint && pnpm format:check`）。已配置 pre-commit 钩子时，钩子对暂存图片执行 `pnpm images` 压缩，压缩改动了文件需重新 `git add`。
 
 ## 2. 分支与推送纪律（最重要的一节）
