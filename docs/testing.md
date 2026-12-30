@@ -20,22 +20,29 @@
 
 `pnpm verify` 是代码实现阶段的总门禁命令（CI 与提交前都跑这一条链路）。**纯文档阶段**（仓库无 `package.json`）不执行 `pnpm verify`，按 [release.md](release.md) §1 的文档格式与相对链接检查验收。
 
-| 顺序 | 命令                | 校验内容                                                                                                | 失败即阻断 |
-| ---- | ------------------- | ------------------------------------------------------------------------------------------------------- | ---------- |
-| 1    | `pnpm lint`         | ESLint（含 Astro 规则与 `no-console`）                                                                  | 是         |
-| 2    | `pnpm format:check` | Prettier（含 `.astro` 与 Tailwind 类排序）                                                              | 是         |
-| 3    | `pnpm test`         | `node --test` 纯逻辑单元测试（无需先构建）                                                              | 是         |
-| 4    | `pnpm build`        | `astro check`（类型错误即红）→ `astro build` → 资源整理 → Pagefind 索引（无搜索模块时无 Pagefind 步骤） | 是         |
-| 5    | `pnpm test:dist`    | 对 `dist/` 的产物契约测试                                                                               | 是         |
+| 顺序 | 命令                | 校验内容                                                                         | 失败即阻断 |
+| ---- | ------------------- | -------------------------------------------------------------------------------- | ---------- |
+| 1    | `pnpm lint`         | ESLint（含 Astro 规则与 `no-console`）                                           | 是         |
+| 2    | `pnpm format:check` | Prettier（含 `.astro` 与 Tailwind 类排序）                                       | 是         |
+| 3    | `pnpm test`         | `node --test` 纯逻辑单元测试（无需先构建）                                       | 是         |
+| 4    | `pnpm build`        | `astro check`（类型即红）→ `astro build` → 资源整理 → Pagefind（无搜索模块跳过） | 是         |
+| 5    | `pnpm test:dist`    | 对 `dist/` 的产物契约测试                                                        | 是         |
 
 ### CI 中的构建模式（防止「无密钥静默上线」）
 
 CI（`.github/workflows/ci.yml`）的 `verify` job（显示名 `Lint & Build`）按事件分支区分模式，**只有 push 到 `main` 且预检全绿时产出的产物才允许进入 `deploy-edgeone` 发布 job**（PR 与 `refactor/design` 等其它分支产物绝不部署）：
 
-| 事件                                                                                     | 构建方式                                                                                                                                                                                                                                                                                     | 产物是否部署 | 原因                                                                                                                                                                                   |
-| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pull_request`（含 fork / Dependabot）或 `push` 到非 `main` 分支（含 `refactor/design`） | 先跑 `lint` / `format:check` / `test`，再直接跑 `pnpm build`（**不注入任何密钥**）→ `pnpm test:dist`                                                                                                                                                                                         | **否**       | 非 `main` 构建只验证代码可编译；无密钥时社交入口与 Giscus 按降级规则隐藏，构建仍须通过；纯文档阶段的 `refactor/design` 不含 workflow 文件，推送时不触发 Actions                        |
-| `push` 到 `main`                                                                         | 先跑 `lint` / `format:check` / `test`；构建步骤设置 `INFISICAL_TOKEN: ${{ secrets.INFISICAL_SERVICE_TOKEN }}` 并执行 `unset GITHUB_TOKEN` 后运行 **`npx --yes @infisical/cli@0.45.19 run --env prod --projectId e4fc7f27-9bcc-4e48-b0a2-bcc236c40ab3 -- pnpm build`**，随后 `pnpm test:dist` | **是**       | 只设 `INFISICAL_TOKEN` 再跑裸 `pnpm build` 是不会把 Infisical 里的 `PUBLIC_*` 注入进进程环境的（那只是 CLI 自身的认证令牌）——**必须用 `infisical run ... -- pnpm build` 包裹构建命令** |
+| 触发事件                                           | 构建与检查速览                                                       | 产物部署 |
+| -------------------------------------------------- | -------------------------------------------------------------------- | -------- |
+| PR / fork 或非 `main` push（含 `refactor/design`） | `lint` / `format:check` / `test` → 无密钥 `pnpm build` → `test:dist` | **否**   |
+| `push` 到 `main`                                   | 前置三项检查 → `infisical run` 包裹 `pnpm build` → `test:dist`       | **是**   |
+
+两种模式的完整命令与原因：
+
+- **pull_request（含 fork / Dependabot）或 push 到非 main 分支（含 refactor/design）**（产物部署：否）：构建方式：先跑 `lint` / `format:check` / `test`，再直接跑 `pnpm build`（**不注入任何密钥**）→ `pnpm test:dist`。
+  - 原因：非 `main` 构建只验证代码可编译；无密钥时社交入口与 Giscus 按降级规则隐藏，构建仍须通过；纯文档阶段的 `refactor/design` 不含 workflow 文件，推送时不触发 Actions。
+- **push 到 main**（产物部署：是）：构建方式：先跑 `lint` / `format:check` / `test`；构建步骤设置 `INFISICAL_TOKEN: ${{ secrets.INFISICAL_SERVICE_TOKEN }}` 并执行 `unset GITHUB_TOKEN` 后运行 **`npx --yes @infisical/cli@0.45.19 run --env prod --projectId e4fc7f27-9bcc-4e48-b0a2-bcc236c40ab3 -- pnpm build`**，随后 `pnpm test:dist`。
+  - 原因：只设 `INFISICAL_TOKEN` 再跑裸 `pnpm build` 是不会把 Infisical 里的 `PUBLIC_*` 注入进进程环境的（那只是 CLI 自身的认证令牌）——**必须用 `infisical run ... -- pnpm build` 包裹构建命令**。
 
 - `npx --yes @infisical/cli@0.45.19` 的版本号锁定 `0.45.19`：该版本已验证能识别 `INFISICAL_TOKEN` 环境变量（`0.46+` 的 profile 机制有行为差异，不要盲目升级）。
 - `unset GITHUB_TOKEN` 必须在 `infisical run` 之前执行，避免 Actions 内置 `GITHUB_TOKEN` 抢先覆盖了 Infisical 里为构建准备的 `GITHUB_TOKEN`（用于更高额度的 GitHub API 拉取）。

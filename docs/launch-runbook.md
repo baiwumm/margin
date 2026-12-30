@@ -30,13 +30,17 @@
 
 部署与校验在 GitHub Actions 中运行，仓库 `Settings → Secrets and variables → Actions` 需要配置：
 
-| Secret / Variable                   | 必需性           | 说明                                                                                                                                                             |
-| ----------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `INFISICAL_SERVICE_TOKEN`           | 必需             | Infisical 服务令牌（读取 `margin` / `prod` 环境）；workflow 内赋给环境变量 `INFISICAL_TOKEN` 供 CLI 识别                                                         |
-| `MAKERS_API_TOKEN`                  | 必需（部署 job） | EdgeOne Makers 上传凭证（workflow 环境变量名同名 `MAKERS_API_TOKEN`）；仅授予该项目的部署权限                                                                    |
-| `GITHUB_TOKEN`                      | 自动注入         | Actions 默认令牌；生产构建前在 shell 里 `unset GITHUB_TOKEN` 以便 Infisical `prod` 环境注入的同名变量生效（若 Infisical 未配置该项，再让 GitHub 拉取走匿名额度） |
-| `RELEASE_TOKEN`                     | 发版必需         | fine-grained PAT（Contents 读写），专供 release.yml 推 release commit 与 tag（见 `docs/release.md`）                                                             |
-| 固定项目 ID（写在 workflow 参数中） | 非敏感           | Infisical 项目 ID `e4fc7f27-9bcc-4e48-b0a2-bcc236c40ab3`，在 `infisical run --projectId ...` 参数里显式传入                                                      |
+| Secret / Variable         | 必需性           | 说明                                                           |
+| ------------------------- | ---------------- | -------------------------------------------------------------- |
+| `INFISICAL_SERVICE_TOKEN` | 必需             | 读取 `margin/prod` 的 Infisical 令牌，映射为 `INFISICAL_TOKEN` |
+| `MAKERS_API_TOKEN`        | 必需（部署 job） | EdgeOne Makers 上传凭证（变量同名），仅授予该项目部署权限      |
+| `GITHUB_TOKEN`            | 自动注入         | Actions 默认令牌；生产构建前 `unset` 让 Infisical 同名变量生效 |
+| `RELEASE_TOKEN`           | 发版必需         | fine-grained PAT（Contents 读写），推 release commit 与 tag    |
+| 固定项目 ID（非敏感）     | 写进参数         | `e4fc7f27-9bcc-4e48-b0a2-bcc236c40ab3`（传给 `--projectId`）   |
+
+- `GITHUB_TOKEN` 回退规则：生产构建 `unset GITHUB_TOKEN` 让 Infisical `prod` 注入的同名变量生效；若 Infisical 未配置该项，再让 GitHub 拉取走匿名额度。
+- 固定项目 ID（非敏感）：写在 workflow 参数中，在 `infisical run --projectId ...` 参数里显式传入。
+- `RELEASE_TOKEN` 完整权限说明见 `docs/release.md` §3.1。
 
 代码安全检查：所有 workflow 文件显式声明 `permissions:`（默认 `contents: read`，仅在需要写 release 的 job 或 release-it 步骤按需授予）。
 

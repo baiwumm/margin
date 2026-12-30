@@ -17,20 +17,22 @@
 
 ## 3. 已对齐的决策清单
 
-| #   | 决策点           | 结论                                                                                                                                                                                                                                                                                | 理由 / 约束                                                      |
-| --- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| D1  | 视觉基调         | **暖纸（Soft Paper）修订版**：纸底 + 墨字 + 宋体标题 + 无衬线正文 + 朱红「朱批」强调色，深色为暖咖啡底 + 珊瑚                                                                                                                                                                       | 长文阅读优先；站名 Margin（页边的白）与朱批（页边批注）同源      |
-| D2  | 强调色           | 全站固定一个朱红（浅 `#c64a30` / 深 `#e8785e`），不做多强调色轮盘                                                                                                                                                                                                                   | 确定性、主题一致、截图可复现                                     |
-| D3  | 字体方案         | 界面正文系统无衬线栈、标题系统宋体栈、等宽字体（Maple Mono CN）仅用于日期 / 标签 / 小标签等元信息；OG 图字体使用自托管的字体文件（见 §6.1 OG 说明）                                                                                                                                 | 界面零字体下载开销；等宽只承担「注记」角色                       |
-| D4  | 装饰层           | 无光球、无旋转边框、无跑马灯流光、无光标辉光、无噪点网格背景；纸面静态暖色径向渐变 + 发丝线 + 柔影                                                                                                                                                                                  | 图层少才有 60fps 动效余量                                        |
-| D5  | 文章页版式       | **版心 + 页边栏**：左侧页边栏放发布日期、阅读时长、标签、目录；中间版心 ≤ `68ch`                                                                                                                                                                                                    | 把 Margin（页边）落成版式本身                                    |
-| D6  | 导航语言         | 一级导航与主导航项用英文术语；面包屑、按钮、提示等正文文案用中文                                                                                                                                                                                                                    | 双语视觉语言是既定界面风格                                       |
-| D7  | 动效标准         | 全套状态变化按 `ui-spec.md` §7 执行：曲线与时长走 token、只动 `transform`/`opacity`、进入 `--ease-out` 退出 `--ease-in` 且退出更快、跟手可打断、全局尊重 `prefers-reduced-motion` 与 `(hover: hover)`                                                                               | 目标接近系统级细腻丝滑，且性能可控                               |
-| D8  | 评论             | 保留 Giscus（GitHub Discussions），域名白名单、`Comments`、标题映射与邮件通知脚本四处口径一致                                                                                                                                                                                       | 沿用现有 Discussions 数据，不丢历史评论                          |
-| D9  | 小程序内容契约   | **提供 13 个 `/api/v1/*` 静态 JSON 端点**（清单见 §8.2），`schemaVersion` 恒为 `1`，字段只增不改（加性可选字段）                                                                                                                                                                    | 微信小程序阅读端按固定路径与字段消费内容，其数据契约独立冻结     |
-| D10 | 部署             | 沿用 EdgeOne Makers：GitHub Actions 构建后用 CLI 直传产物，平台侧零构建；规范域名 `https://www.baiwumm.com/`（裸域 301 到 `www`）                                                                                                                                                   | 部署成熟、不消耗平台构建额度                                     |
-| D11 | 密钥管理         | 真源为 Infisical（项目 `margin`，环境 `prod`），本机不保留 `.env`；本地构建用 `pnpm build:secrets`                                                                                                                                                                                  | 密钥不进仓库、不进聊天、不进日志                                 |
-| D12 | 分支、仓库与版本 | 在孤儿分支 `refactor/design` 上从零重建（无父提交、与 `main` 无共同历史）；允许提交并推送 `refactor/design` 到远端同名分支，但全部开发验收完成并获用户明确指令前禁止合并或推送到 `main`；初始版本 `0.1.0`，首次正式发布为 `v1.0.0`；采用 Conventional Commits + release-it 自动发版 | 历史完全独立；线上 `main` 与生产站点在验收完成前不受新站开发影响 |
+| #   | 决策点           | 已定结论                                                                                      |
+| --- | ---------------- | --------------------------------------------------------------------------------------------- |
+| D1  | 视觉基调         | 暖纸修订版（纸底墨字、宋体标题、无衬线正文、朱红强调，深色暖咖啡配珊瑚）；Margin 与朱批同源   |
+| D2  | 强调色           | 全站单一朱红（浅 `#c64a30` / 深 `#e8785e`），不多强调色轮盘（确定、可复现）                   |
+| D3  | 字体方案         | 正文无衬线、标题宋体，等宽（Maple Mono CN）只用于元信息；OG 字体自托管（§6.1）                |
+| D4  | 装饰层           | 无光球、流光、光标辉光、噪点背景；纸面暖色渐变 + 发丝线 + 柔影（保 60fps 余量）               |
+| D5  | 文章页版式       | 版心 + 页边栏：左页边栏放日期/时长/标签/目录，版心 ≤ `68ch`（Margin 落成版式）                |
+| D6  | 导航语言         | 一级与主导航用英文术语，面包屑、按钮、提示等正文文案用中文                                    |
+| D7  | 动效标准         | 曲线时长走 token、只动 transform/opacity、进出对称可打断，守 reduced-motion 与 hover          |
+| D8  | 评论             | 保留 Giscus：域名白名单、Comments、标题映射、邮件脚本四处一致（不丢历史评论）                 |
+| D9  | 小程序内容契约   | 13 个 `/api/v1/*` 静态 JSON（§8.2），`schemaVersion` 恒为 `1`，字段只增不改                   |
+| D10 | 部署             | EdgeOne Makers 经 Actions CLI 直传、平台零构建；`www.baiwumm.com`（裸域 301）                 |
+| D11 | 密钥管理         | Infisical（`margin`/`prod`）为真源，本机不留 `.env`；本地构建 `pnpm build:secrets`            |
+| D12 | 分支、仓库与版本 | 孤儿分支 `refactor/design` 重建、与 `main` 隔离；验收前禁碰 `main`；`0.1.0` 起、首发 `v1.0.0` |
+
+补充约束：D3 界面零字体下载开销（等宽只承担「注记」角色）；D7 进入 `--ease-out` 退出 `--ease-in` 且退出更快，尊重 `prefers-reduced-motion` 与 `(hover: hover)`，细则全按 `ui-spec.md` §7；D12 分支、推送权限与发版工具链细则见下方 §3.1（采用 Conventional Commits + release-it，允许推送 `refactor/design` 到远端同名分支，历史独立保证线上 `main` 在验收前不受影响）。
 
 ### 3.1 分支与协作边界
 
@@ -85,21 +87,43 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
 
 所有页面的文档骨架都来自根布局 `src/layouts/Layout.astro`（只提供 `<html>`、`<head>`、SEO meta、JSON-LD、主题初始化内联脚本、`ClientRouter`、skip-link 与 `<slot />`，**只由 `MainLayout` 直接引用**）；全局搜索弹窗、快捷键面板与返回顶部按钮统一挂在 `MainLayout.astro` 中（`PostLayout` 与 `AboutLayout` 内部都包一层 `MainLayout`：`PostLayout` 传 `wrapMain={false}` 并自行输出唯一 `<main>`，`AboutLayout` 用默认 `wrapMain={true}`，见 `architecture.md` §3）。
 
-| 路由                              | 文件                                                                     | 主要区块 / 功能                                                                                                                                                                                                                                    | SEO / 索引                                                                          |
-| --------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `/`                               | `src/pages/index.astro`                                                  | §5.2 的三个区块                                                                                                                                                                                                                                    | 入 sitemap；`WebSite` JSON-LD（含 `SearchAction`）                                  |
-| `/posts`、`/posts/2`…             | `src/pages/posts/[...page].astro`                                        | 页头（标题 + 篇数）+ 子导航（`All` / `Tags` / `Archives`）+ 文章卡片列表 + 分页（每页 12 篇）+ 页内即时筛选输入框（按当前已渲染文章卡片的标题与标签做纯客户端 DOM 过滤，不请求 Pagefind）                                                          | 入 sitemap                                                                          |
-| `/posts/<slug>`                   | `src/pages/posts/[...slug]/index.astro`                                  | 页边栏 + 版心正文（Shiki 双主题代码块、链接卡、音乐卡、视频卡、图片灯箱）+ 系列导航 + 相关阅读（按标签重合度，最多 3 篇）+ 上一篇 / 下一篇（按站点排序 `modDatetime ?? pubDatetime` 的全站顺序）+ 分享 + Giscus 评论 + 返回顶部 + 沉浸阅读模式入口 | 入 sitemap；`BlogPosting` + `BreadcrumbList` JSON-LD；动态 OG；`data-pagefind-body` |
-| `/tags`、`/tags/<tag>`            | `src/pages/tags/index.astro`、`src/pages/tags/[tag]/[...page].astro`     | 标签云（带文章数）与单标签分页文章列表                                                                                                                                                                                                             | 入 sitemap                                                                          |
-| `/archives`                       | `src/pages/archives/index.astro`                                         | 按年 / 月分组的时间线（桌面左轴点线）                                                                                                                                                                                                              | 入 sitemap                                                                          |
-| `/projects`                       | `src/pages/projects.astro`                                               | 项目卡（名称、描述、语言色点、stars / forks、topics、GitHub 链接；`featured` 置顶）                                                                                                                                                                | 入 sitemap                                                                          |
-| `/galleries`、`/galleries/<slug>` | `src/pages/galleries/index.astro`、`src/pages/galleries/[gallery].astro` | 画廊封面卡网格；详情页图片网格 + 灯箱（缩放 / 旋转 / 键盘 / 手势）+ 上一组 / 下一组 + 评论                                                                                                                                                         | 入 sitemap                                                                          |
-| `/friends`                        | `src/pages/friends.astro`                                                | 友链分组卡片（头像、名称、简介、主页链接）+ 友链申请说明（复制模板 + 跳评论区）                                                                                                                                                                    | 入 sitemap                                                                          |
-| `/moments`                        | `src/pages/moments/index.astro`                                          | 瞬间流（文字、可选图片网格、音乐卡、视频卡、相对时间），**用 CSS 多列布局，禁止 JS 瀑布流搬移 DOM**                                                                                                                                                | 入 sitemap                                                                          |
-| `/about`                          | `src/pages/about.mdx`（套 `AboutLayout.astro`）                          | 作者简介与头像、正在做的事、技能与工具（静态分组列表，不做跑马灯）、经历时间线、联系方式与社交链接、友链入口                                                                                                                                       | 入 sitemap；`ProfilePage` JSON-LD                                                   |
-| `/search`                         | `src/pages/search.astro`                                                 | Pagefind 全文搜索页，支持 `?q=` 参数回填                                                                                                                                                                                                           | `noindex, follow`，不入 sitemap                                                     |
-| `/disclaimer`                     | `src/pages/disclaimer.astro`                                             | 内容免责声明正文（与小程序免责声明页文案逐句对齐）                                                                                                                                                                                                 | 入 sitemap                                                                          |
-| `/404`                            | `src/pages/404.astro`                                                    | 纸面风格 404 提示 + 回首页按钮                                                                                                                                                                                                                     | `noindex, follow`                                                                   |
+| 路由                  | 页面文件（相对 `src/pages/`） | 索引速览                |
+| --------------------- | ----------------------------- | ----------------------- |
+| `/`                   | `index.astro`                 | `sitemap` · WebSite     |
+| `/posts`、`/posts/2`… | `posts/[...page].astro`       | `sitemap`               |
+| `/posts/<slug>`       | `posts/[...slug]/index.astro` | `sitemap` · BlogPosting |
+| `/tags`               | `tags/index.astro`            | `sitemap`               |
+| `/tags/<tag>`         | `tags/[tag]/[...page].astro`  | `sitemap`               |
+| `/archives`           | `archives/index.astro`        | `sitemap`               |
+| `/projects`           | `projects.astro`              | `sitemap`               |
+| `/galleries`          | `galleries/index.astro`       | `sitemap`               |
+| `/galleries/<slug>`   | `galleries/[gallery].astro`   | `sitemap`               |
+| `/friends`            | `friends.astro`               | `sitemap`               |
+| `/moments`            | `moments/index.astro`         | `sitemap`               |
+| `/about`              | `about.mdx`                   | `sitemap` · ProfilePage |
+| `/search`             | `search.astro`                | `noindex, follow`       |
+| `/disclaimer`         | `disclaimer.astro`            | `sitemap`               |
+| `/404`                | `404.astro`                   | `noindex, follow`       |
+
+各页完整区块功能与 SEO 配置（与上表一一对应）：
+
+- **/**：文件：`src/pages/index.astro`。区块：§5.2 的三个区块。SEO：入 sitemap；`WebSite` JSON-LD（含 `SearchAction`）。
+- **/posts、/posts/2…**：文件：`src/pages/posts/[...page].astro`。区块：页头（标题 + 篇数）+ 子导航（`All` / `Tags` / `Archives`）+ 文章卡片列表 + 分页（每页 12 篇）+ 页内即时筛选输入框（按当前已渲染文章卡片的标题与标签做纯客户端 DOM 过滤，不请求 Pagefind）。SEO：入 sitemap。
+- **/posts/<slug>**：文件：`src/pages/posts/[...slug]/index.astro`。
+  - 区块：页边栏 + 版心正文（Shiki 双主题代码块、链接卡、音乐卡、视频卡、图片灯箱）+ 系列导航 + 相关阅读（按标签重合度，最多 3 篇）+ 上一篇 / 下一篇（按站点排序 `modDatetime ?? pubDatetime` 的全站顺序）+ 分享 + Giscus 评论 + 返回顶部 + 沉浸阅读模式入口。
+  - SEO：入 sitemap；`BlogPosting` + `BreadcrumbList` JSON-LD；动态 OG；`data-pagefind-body`。
+- **/tags**：文件：`src/pages/tags/index.astro`。区块：标签云（带文章数）与单标签分页文章列表。SEO：入 sitemap。
+- **/tags/<tag>**：文件：`src/pages/tags/[tag]/[...page].astro`。区块：标签云（带文章数）与单标签分页文章列表。SEO：入 sitemap。
+- **/archives**：文件：`src/pages/archives/index.astro`。区块：按年 / 月分组的时间线（桌面左轴点线）。SEO：入 sitemap。
+- **/projects**：文件：`src/pages/projects.astro`。区块：项目卡（名称、描述、语言色点、stars / forks、topics、GitHub 链接；`featured` 置顶）。SEO：入 sitemap。
+- **/galleries**：文件：`src/pages/galleries/index.astro`。区块：画廊封面卡网格；详情页图片网格 + 灯箱（缩放 / 旋转 / 键盘 / 手势）+ 上一组 / 下一组 + 评论。SEO：入 sitemap。
+- **/galleries/<slug>**：文件：`src/pages/galleries/[gallery].astro`。区块：画廊封面卡网格；详情页图片网格 + 灯箱（缩放 / 旋转 / 键盘 / 手势）+ 上一组 / 下一组 + 评论。SEO：入 sitemap。
+- **/friends**：文件：`src/pages/friends.astro`。区块：友链分组卡片（头像、名称、简介、主页链接）+ 友链申请说明（复制模板 + 跳评论区）。SEO：入 sitemap。
+- **/moments**：文件：`src/pages/moments/index.astro`。区块：瞬间流（文字、可选图片网格、音乐卡、视频卡、相对时间），**用 CSS 多列布局，禁止 JS 瀑布流搬移 DOM**。SEO：入 sitemap。
+- **/about**：文件：`src/pages/about.mdx`（套 `AboutLayout.astro`）。区块：作者简介与头像、正在做的事、技能与工具（静态分组列表，不做跑马灯）、经历时间线、联系方式与社交链接、友链入口。SEO：入 sitemap；`ProfilePage` JSON-LD。
+- **/search**：文件：`src/pages/search.astro`。区块：Pagefind 全文搜索页，支持 `?q=` 参数回填。SEO：`noindex, follow`，不入 sitemap。
+- **/disclaimer**：文件：`src/pages/disclaimer.astro`。区块：内容免责声明正文（与小程序免责声明页文案逐句对齐）。SEO：入 sitemap。
+- **/404**：文件：`src/pages/404.astro`。区块：纸面风格 404 提示 + 回首页按钮。SEO：`noindex, follow`。
 
 ### 6.1 功能行为要求
 
@@ -196,11 +220,18 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
 
 默认三个内容集合（`src/content.config.ts` 用 `zod` schema 校验；删减画廊或瞬间模块时移除对应行与 schema）：
 
-| 集合        | 目录                                                              | 必填字段                              | 可选字段                                                                                                                                                                   |
-| ----------- | ----------------------------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `blog`      | `src/content/blog/`（`xxx.md` / `xxx.mdx` 或 `<slug>/index.md`）  | `title`、`description`、`pubDatetime` | `modDatetime`、`tags`（默认 `["others"]`）、`featured`、`draft`、`series`、`ogImage`、`coverImage`、`canonicalURL`、`timezone`                                             |
-| `galleries` | `src/content/galleries/<slug>/index.md` + 图片                    | `title`、`description`、`pubDatetime` | `coverImage`、`tags`、`images`（`{ file, alt? }[]`）                                                                                                                       |
-| `moments`   | `src/content/moments/`（`<id>.md` 或 `<id>/index.md` + 本地图片） | `pubDatetime`、`text`                 | `images`（本地图片相对路径数组，未写为 `[]`）、`tags`（未写为 `[]`）、`music`（`platform` 限 `netease` / `qq`，含 `id` / `audio`）、`video`（`id` 或 `src` + `poster` 等） |
+| 集合        | 内容目录                        | 必填字段                              |
+| ----------- | ------------------------------- | ------------------------------------- |
+| `blog`      | `src/content/blog/`             | `title`、`description`、`pubDatetime` |
+| `galleries` | `src/content/galleries/<slug>/` | `title`、`description`、`pubDatetime` |
+| `moments`   | `src/content/moments/`          | `pubDatetime`、`text`                 |
+
+目录布局与全部可选字段（与上表对应）：
+
+- **blog**：目录约定：`src/content/blog/`（`xxx.md` / `xxx.mdx` 或 `<slug>/index.md`）。可选字段：`modDatetime`、`tags`（默认 `["others"]`）、`featured`、`draft`、`series`、`ogImage`、`coverImage`、`canonicalURL`、`timezone`。
+- **galleries**：目录约定：`src/content/galleries/<slug>/index.md` + 图片。可选字段：`coverImage`、`tags`、`images`（`{ file, alt? }[]`）。
+- **moments**：目录约定：`src/content/moments/`（`<id>.md` 或 `<id>/index.md` + 本地图片）。
+  - 可选字段：`images`（本地图片相对路径数组，未写为 `[]`）、`tags`（未写为 `[]`）、`music`（`platform` 限 `netease` / `qq`，含 `id` / `audio`）、`video`（`id` 或 `src` + `poster` 等）。
 
 过滤口径：草稿（`draft: true`）一律不发布、不导出；定时发布按「提前 `SITE.scheduledPostMargin`（默认 15 分钟）可见」处理，即 `pubDatetime > now + 15min` 时才隐藏，等价于 `now > pubDatetime - 15min` 时可见。dev 模式下（`import.meta.env.DEV`）只豁免时间判断以便预览定时稿，但 `draft: true` 在 dev 与生产构建都隐藏。所有过滤只在 `src/lib/content/filterPosts.ts` 实现一次。
 

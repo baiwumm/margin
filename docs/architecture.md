@@ -5,23 +5,42 @@
 
 ## 1. 技术栈与版本基线
 
-| 层            | 选型                                                                                                                                  | 版本基线                                                                      | 说明                                                                                                                               |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| 框架          | **Astro**（纯 SSG 静态构建）                                                                                                          | `^7.5.5`                                                                      | 使用 Content Layer API（`glob` loader）、`astro:transitions` 的 `ClientRouter`、`astro:assets` 本地 `<Image>`                      |
-| UI 组件       | **Astro Component**（`.astro`）                                                                                                       | —                                                                             | 站点 `src/` 下只有 `.astro` 与纯 TS DOM 脚本；不使用 React / Vue / Svelte 组件，不引入 UI 库与图标库                               |
-| 样式          | **Tailwind CSS 4**（CSS-first）                                                                                                       | `^4.3.5`（配 `@tailwindcss/vite` 与 `@tailwindcss/typography`）               | 设计 token 集中在 `src/styles/tokens.css`，Tailwind 通过 `@theme inline` 映射；组件不写裸 hex                                      |
-| 内容          | `astro:content` + `zod`                                                                                                               | 随 Astro                                                                      | 默认三个集合：`blog`、`galleries`、`moments`（删减集合时按 `requirements.md` §6.2 同步清理）；MDX 用 `@astrojs/mdx`（`^8.2`）      |
-| Markdown 处理 | `markdown.processor: unified({...})`（来自 `@astrojs/markdown-remark`）                                                               | `^7.4`                                                                        | 插件注册统一通过 `markdown.processor: unified(...)`，插件文件放 `src/lib/markdown/`                                                |
-| 代码高亮      | Shiki（Astro 内置双主题）+ `@shikijs/transformers`                                                                                    | `^4.8`                                                                        | `defaultColor: false`，深浅色由 CSS 变量控制，底色对齐暖纸                                                                         |
-| 搜索          | **Pagefind**（仅 JS API，不用 `@pagefind/default-ui`）                                                                                | `1.6`                                                                         | 构建后生成索引（`dist/pagefind`）；浏览器端经 `src/lib/search/pagefind.ts` 按需 `import(/* @vite-ignore */ ...)` 加载，不进首屏 JS |
-| 动态 OG       | `satori` + `@resvg/resvg-js`                                                                                                          | `^0.67` / `^2.6`                                                              | 构建期静态生成站点 / 文章 / 标签 OG                                                                                                |
-| SEO / 订阅    | `@astrojs/sitemap`、`@astrojs/rss`                                                                                                    | `^3.7` / `^4.0`                                                               | 自动过滤草稿与 `noindex` 页面；路由文件删减后自动不再生成对应 sitemap 项                                                           |
-| 图片处理      | `sharp`                                                                                                                               | `^0.35`                                                                       | Astro 图片服务与导出层平均色 / 压缩脚本使用                                                                                        |
-| 检索拼音      | `pinyin-pro`（仅构建期导出层使用）                                                                                                    | 实现期 lockfile 锁定                                                          | 只用于生成小程序 `search/titles.json` 的拼音检索串，不进浏览器包（无 `weappApi` 契约时随导出层移除）                               |
-| 语言与类型    | TypeScript strict（`astro/tsconfigs/strict`）+ `@astrojs/check`                                                                       | TypeScript `^6.0.3`（满足 `@astrojs/check` peer 声明 `^5.0.0 \|\| ^6.0.0`）   | 框架 API 一律以 `node_modules` 内随安装版本的 `.d.ts` 与官方文档为准，禁止凭训练记忆猜 API                                         |
-| 代码质量      | ESLint（flat config，`eslint-plugin-astro`，`no-console: error`）+ Prettier（`prettier-plugin-astro`、`prettier-plugin-tailwindcss`） | 与 `package.json` 锁定版本一致                                                | 提交前钩子 + CI 全量检查                                                                                                           |
-| 包管理        | **pnpm**（`packageManager` 字段固定精确版本）                                                                                         | `pnpm@12`                                                                     | `allowBuilds` / `onlyBuiltDependencies` 只放行 `esbuild`、`sharp` 等确有原生构建的包                                               |
-| 测试          | 内置 `node:test`（纯函数单测，命令 `node --test --experimental-strip-types`）+ 构建产物契约测试脚本                                   | Node `24` LTS（`engines.node >= 24`，原生 type stripping 无需额外 TS 加载器） | 零额外测试框架依赖；产物契约测试对 `dist/` 直接断言                                                                                |
+| 层            | 选型速览                    | 版本基线速览   |
+| ------------- | --------------------------- | -------------- |
+| 框架          | **Astro**（纯 SSG）         | `^7.5.5`       |
+| UI 组件       | Astro Component（`.astro`） | —              |
+| 样式          | **Tailwind CSS 4**          | `^4.3.5`       |
+| 内容          | `astro:content` + `zod`     | 随 Astro       |
+| Markdown 处理 | `markdown.processor`        | `^7.4`         |
+| 代码高亮      | Shiki + transformers        | `^4.8`         |
+| 搜索          | **Pagefind**（JS API）      | `1.6`          |
+| 动态 OG       | `satori` + `resvg`          | `^0.67`/`^2.6` |
+| SEO / 订阅    | `sitemap` + `rss`           | `^3.7`/`^4.0`  |
+| 图片处理      | `sharp`                     | `^0.35`        |
+| 检索拼音      | `pinyin-pro`                | lockfile       |
+| 语言与类型    | TypeScript strict           | `^6.0.3`       |
+| 代码质量      | ESLint + Prettier           | 锁定版         |
+| 包管理        | **pnpm**                    | `pnpm@12`      |
+| 测试          | `node:test`                 | Node 24        |
+
+各层完整选型、版本约束与使用边界（与上表一一对应）：
+
+- **框架**：选型：**Astro**（纯 SSG 静态构建）；版本：`^7.5.5`。约束：使用 Content Layer API（`glob` loader）、`astro:transitions` 的 `ClientRouter`、`astro:assets` 本地 `<Image>`。
+- **UI 组件**：选型：**Astro Component**（`.astro`）；版本：—。约束：站点 `src/` 下只有 `.astro` 与纯 TS DOM 脚本；不使用 React / Vue / Svelte 组件，不引入 UI 库与图标库。
+- **样式**：选型：**Tailwind CSS 4**（CSS-first）；版本：`^4.3.5`（配 `@tailwindcss/vite` 与 `@tailwindcss/typography`）。约束：设计 token 集中在 `src/styles/tokens.css`，Tailwind 通过 `@theme inline` 映射；组件不写裸 hex。
+- **内容**：选型：`astro:content` + `zod`；版本：随 Astro。约束：默认三个集合：`blog`、`galleries`、`moments`（删减集合时按 `requirements.md` §6.2 同步清理）；MDX 用 `@astrojs/mdx`（`^8.2`）。
+- **Markdown 处理**：选型：`markdown.processor: unified({...})`（来自 `@astrojs/markdown-remark`）；版本：`^7.4`。约束：插件注册统一通过 `markdown.processor: unified(...)`，插件文件放 `src/lib/markdown/`。
+- **代码高亮**：选型：Shiki（Astro 内置双主题）+ `@shikijs/transformers`；版本：`^4.8`。约束：`defaultColor: false`，深浅色由 CSS 变量控制，底色对齐暖纸。
+- **搜索**：选型：**Pagefind**（仅 JS API，不用 `@pagefind/default-ui`）；版本：`1.6`。约束：构建后生成索引（`dist/pagefind`）；浏览器端经 `src/lib/search/pagefind.ts` 按需 `import(/* @vite-ignore */ ...)` 加载，不进首屏 JS。
+- **动态 OG**：选型：`satori` + `@resvg/resvg-js`；版本：`^0.67` / `^2.6`。约束：构建期静态生成站点 / 文章 / 标签 OG。
+- **SEO / 订阅**：选型：`@astrojs/sitemap`、`@astrojs/rss`；版本：`^3.7` / `^4.0`。约束：自动过滤草稿与 `noindex` 页面；路由文件删减后自动不再生成对应 sitemap 项。
+- **图片处理**：选型：`sharp`；版本：`^0.35`。约束：Astro 图片服务与导出层平均色 / 压缩脚本使用。
+- **检索拼音**：选型：`pinyin-pro`（仅构建期导出层使用）；版本：实现期 lockfile 锁定。约束：只用于生成小程序 `search/titles.json` 的拼音检索串，不进浏览器包（无 `weappApi` 契约时随导出层移除）。
+- **语言与类型**：选型：TypeScript strict（`astro/tsconfigs/strict`）+ `@astrojs/check`；版本：TypeScript `^6.0.3`（满足 `@astrojs/check` peer 声明 `^5.0.0 \|\| ^6.0.0`）。
+  - 约束：框架 API 一律以 `node_modules` 内随安装版本的 `.d.ts` 与官方文档为准，禁止凭训练记忆猜 API。
+- **代码质量**：选型：ESLint（flat config，`eslint-plugin-astro`，`no-console: error`）+ Prettier（`prettier-plugin-astro`、`prettier-plugin-tailwindcss`）；版本：与 `package.json` 锁定版本一致。约束：提交前钩子 + CI 全量检查。
+- **包管理**：选型：**pnpm**（`packageManager` 字段固定精确版本）；版本：`pnpm@12`。约束：`allowBuilds` / `onlyBuiltDependencies` 只放行 `esbuild`、`sharp` 等确有原生构建的包。
+- **测试**：选型：内置 `node:test`（纯函数单测，命令 `node --test --experimental-strip-types`）+ 构建产物契约测试脚本；版本：Node `24` LTS（`engines.node >= 24`，原生 type stripping 无需额外 TS 加载器）。约束：零额外测试框架依赖；产物契约测试对 `dist/` 直接断言。
 
 ## 2. 目录结构
 
@@ -167,12 +186,19 @@ Layout.astro（唯一输出 <html>/<head>/<body> 与 <slot /> 的根布局：SEO
 
 ### 5.2 初始化时机规则
 
-| 场景                                                                      | 挂载事件                                                                                                 | 理由                                                          |
-| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| 默认全部 UI 交互（卡片、搜索、复制、TOC、灯箱、评论、菜单）               | `astro:page-load`（经 `onPageLoad`）                                                                     | 换入的新 DOM 已就位、滚动位置已恢复                           |
-| 主题防闪色同步                                                            | `astro:before-swap`（写 `event.newDocument.documentElement` 的 `data-theme`）+ `<head>` 内联脚本首屏同步 | 换入的新文档在渲染前必须有正确 `data-theme`，否则会闪一下浅色 |
-| 全局弹层强制关闭、滚动锁释放、正在播放的媒体暂停                          | `astro:before-swap`（经 `lifecycle.ts` 统一清理回调）                                                    | 旧页面卸载前释放状态，避免弹层 / 遮罩带到新页面               |
-| `transition:persist` 保留的元素（仅限 `Layout` 的 `<body>` 背景装饰容器） | 若容器内挂事件则用事件委托绑定在容器自身（只绑一次）                                                     | 容器跨页面存活；背景装饰纯静态时无需额外监听                  |
+| 场景           | 挂载方式                              | 原因                          |
+| -------------- | ------------------------------------- | ----------------------------- |
+| 默认 UI 交互   | `astro:page-load`（`onPageLoad`）     | 新 DOM 与滚动位置已就绪       |
+| 主题防闪色同步 | `astro:before-swap` + `<head>` 内联   | 渲染前写好新文档 `data-theme` |
+| 卸载前状态清理 | `astro:before-swap`（lifecycle 清理） | 弹层/锁/媒体不带入新页面      |
+| persist 容器   | 容器自身事件委托（只绑一次）          | 跨页存活，静态容器免监听      |
+
+场景覆盖范围与精确落点：
+
+- **默认全部 UI 交互（卡片、搜索、复制、TOC、灯箱、评论、菜单）**：挂载：`astro:page-load`（经 `onPageLoad`）。理由：换入的新 DOM 已就位、滚动位置已恢复。
+- **主题防闪色同步**：挂载：`astro:before-swap`（写 `event.newDocument.documentElement` 的 `data-theme`）+ `<head>` 内联脚本首屏同步。理由：换入的新文档在渲染前必须有正确 `data-theme`，否则会闪一下浅色。
+- **全局弹层强制关闭、滚动锁释放、正在播放的媒体暂停**：挂载：`astro:before-swap`（经 `lifecycle.ts` 统一清理回调）。理由：旧页面卸载前释放状态，避免弹层 / 遮罩带到新页面。
+- **transition:persist 保留的元素（仅限 Layout 的 <body> 背景装饰容器）**：挂载：若容器内挂事件则用事件委托绑定在容器自身（只绑一次）。理由：容器跨页面存活；背景装饰纯静态时无需额外监听。
 
 **禁止**：散落的 `document.addEventListener("astro:page-load", ...)` 且不清理；禁止 `cloneNode(true)` + `replaceWith` 重绑按钮；禁止在 `setTimeout` 回调里不检查 `signal.aborted` 直接操作 DOM。
 
@@ -229,12 +255,22 @@ Giscus 配置 `mapping: "pathname"` 时，**Discussion 的标题（`discussion.t
 
 ## 8. 勿推翻登记（反直觉承重设计，改动前必须停下来确认）
 
-| 设计                                                                                                                                         | 为什么不能「好心优化」掉                                                                                                                                                                                                                                                       |
-| -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **13 个 `/api/v1/*` 端点与 `schemaVersion: 1`**（保留 `weappApi` 契约时）                                                                    | 已发布的微信小程序按固定路径与字段解析数据；单独删端点或改字段会让线上用户小程序白屏。想加字段只允许「有值才写」的可选键；删减站内子模块但契约保留时按 `api-contract.md` §1 输出合法空数组；只有用户明确整体废弃小程序端契约时，才按 `requirements.md` §6.2 第 11 条整组移除。 |
-| **文章排序双轨**：站点列表与「上一篇/下一篇」按 `modDatetime ?? pubDatetime` 降序；导出层列表与 `PostDetail.prev/next` 按 `pubDatetime` 降序 | 站点希望「最近更新优先」，小程序契约（api-contract）冻结的是「发布时间倒序」。统一成一边会破坏另一端的一致性约定。                                                                                                                                                             |
-| **评论标题尾斜杠「页面 pathname 带、comment-titles 键无前导/尾斜杠、邮件脚本先剥斜杠」**                                                     | `mapping: "pathname"` 下 Discussion 标题即 pathname（带尾斜杠），而 `comment-titles.json` 键为 `posts/<slug>`（无首/尾斜杠）。统一成同一种格式会让已有 Discussions 匹配不到或邮件查不到标题。                                                                                  |
-| **`site.json` 的强调色从 `tokens.css` 解析 `--accent`**                                                                                      | 保证小程序读到的强调色永远与网站 CSS 真源一致；若在 CSS 里改 `--accent` 写法（如改成 `oklch()` 或拆到别的文件），解析正则必须有对应单元测试兜底，不能静默回落成蓝色。                                                                                                          |
-| **构建后 `prune-assets`（及保留网页搜索时的 Pagefind 索引生成与拷回）**                                                                      | `import.meta.glob` 为取宽高会落盘无引用原图，`prune-assets` 可回收大量体积，但绝不能删「有引用但 URL 改写后匹配不到」的文件——它的断链断言就是护栏，不能放宽成 warning。Pagefind 部分仅在网页搜索模块保留时适用。                                                               |
-| **全局禁止 `transition: all` 与布局属性动画**                                                                                                | 短改动省事会让「零重排、跟手可打断、减少动态」三条目标失效；所有过渡显式列出属性。                                                                                                                                                                                             |
-| **不使用全局 `scroll-behavior: smooth`**                                                                                                     | CSS 平滑滚动在 Safari/旧内核与部分减少动态场景下无法可靠豁免，必须由 JS 按媒体查询逐次决定。                                                                                                                                                                                   |
+| 设计                                             | 为什么不能「好心优化」掉                                             |
+| ------------------------------------------------ | -------------------------------------------------------------------- |
+| **13 个 `/api/v1/*` 端点（`schemaVersion: 1`）** | 已发布小程序按固定路径字段解析，单独删改会白屏（保留 `weappApi` 时） |
+| **文章排序双轨**                                 | 站点重「最近更新」、小程序契约冻结「发布时间倒序」，不可统一成一边   |
+| **评论标题斜杠口径**                             | 页面、JSON 键、邮件脚本三处斜杠口径不一致会让评论匹配失败            |
+| **`site.json` 强调色解析**                       | 保证小程序强调色与网站 CSS 真源一致，不能静默回落成默认色            |
+| **`prune-assets` 断链护栏**                      | 回收 glob 落盘的无引用原图，但断链断言护栏不能放宽成 warning         |
+| **禁 `transition: all` 与布局动画**              | 省事写 `all` 会让「零重排、跟手可打断、减少动态」三条目标失效        |
+| **禁全局 `scroll-behavior: smooth`**             | CSS 平滑滚动在 Safari/旧内核与减少动态场景下无法可靠豁免             |
+
+涉及的具体口径与执行条件（补充上表速览的精确细节）：
+
+- **13 个端点**：新增字段只允许「有值才写」的可选键；删减站内子模块但契约保留时按 `api-contract.md` §1 输出合法空数组；只有用户明确整体废弃小程序端契约时，才按 `requirements.md` §6.2 第 11 条整组移除。
+- **排序双轨**：站点列表与「上一篇/下一篇」按 `modDatetime ?? pubDatetime` 降序；导出层列表与 `PostDetail.prev/next` 按 `pubDatetime` 降序（见 `api-contract.md`）。
+- **斜杠口径**：`mapping: "pathname"` 下 Discussion 标题即 pathname（带尾斜杠），而 `comment-titles.json` 键为 `posts/<slug>`（无首/尾斜杠），邮件脚本查表前先剥斜杠。
+- **`site.json` 强调色**：从 `tokens.css` 解析 `--accent`；若在 CSS 里改写法（如改 `oklch()` 或拆到别的文件），解析正则必须有对应单元测试兜底。
+- **`prune-assets`**：`import.meta.glob` 为取宽高会落盘无引用原图，`prune-assets` 负责回收；Pagefind 索引生成与拷回仅网页搜索模块保留时适用；绝不能删掉「有引用但 URL 改写后匹配不到」的文件。
+- **禁布局动画**：所有过渡显式列出属性（`transform` / `opacity` / `clip-path` 及小面积颜色），不图省事写 `all`。
+- **平滑滚动**：由 JS 按 `prefers-reduced-motion` 媒体查询逐次决定是否平滑滚动。

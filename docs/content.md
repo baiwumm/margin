@@ -28,20 +28,20 @@ src/content/
 
 ### 2.1 `blog`（文章）
 
-| 字段           | 类型              | 必填 | 说明                                                                                                                                |
-| -------------- | ----------------- | ---- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `title`        | string            | 是   | 文章标题                                                                                                                            |
-| `description`  | string            | 是   | 摘要（30–100 字，规则见 §4）                                                                                                        |
-| `pubDatetime`  | date / ISO string | 是   | 首次发布日期时间（带时区偏移最佳，格式如 `YYYY-MM-DDTHH:mm:ss+08:00`（例：`2030-01-15T10:00:00+08:00`））                           |
-| `modDatetime`  | date / ISO string | 否   | 实质性更新日期；仅修错别字不改；站点列表排序取 `modDatetime ?? pubDatetime`                                                         |
-| `tags`         | string[]          | 否   | 1–3 个（最多 4 个），缺省时 schema 默认 `["others"]`，但创作规范要求 AI 必须按正文生成，不留默认占位                                |
-| `featured`     | boolean           | 否   | 默认 `false`；精选文章在列表中带朱批竖线并进入首页候选                                                                              |
-| `draft`        | boolean           | 否   | 默认 `false`；`true` 时在所有生产产物与导出中隐藏                                                                                   |
-| `series`       | string            | 否   | 系列名；同名系列文章按 `pubDatetime` 升序组成系列导航；若 `weappApi` 契约保留，导出给小程序的加性字段 `series` 同步（未写不带该键） |
-| `ogImage`      | string 或 image() | 否   | 自定义分享卡图；默认**不写**，用构建期生成的动态 OG                                                                                 |
-| `coverImage`   | image()           | 否   | 仅当 `SITE.showCoverImages` 开启时用于列表卡片封面（默认关闭）                                                                      |
-| `canonicalURL` | string (url)      | 否   | 外链转载原文 canonical 地址；站内原创不写                                                                                           |
-| `timezone`     | string            | 否   | 单篇时区（默认 `Asia/Shanghai`）                                                                                                    |
+| 字段           | 类型              | 必填 | 说明                                                                                         |
+| -------------- | ----------------- | ---- | -------------------------------------------------------------------------------------------- |
+| `title`        | string            | 是   | 文章标题                                                                                     |
+| `description`  | string            | 是   | 摘要（30–100 字，规则见 §4）                                                                 |
+| `pubDatetime`  | date / ISO string | 是   | 首次发布时间（带时区最佳，格式 `YYYY-MM-DDTHH:mm:ss+08:00`，例 `2030-01-15T10:00:00+08:00`） |
+| `modDatetime`  | date / ISO string | 否   | 实质更新日期（修错字不改）；排序取 `modDatetime ?? pubDatetime`                              |
+| `tags`         | string[]          | 否   | 1–3 个（最多 4）；schema 默认 `["others"]`，AI 须按正文生成                                  |
+| `featured`     | boolean           | 否   | 默认 `false`；精选带朱批竖线并进入首页候选                                                   |
+| `draft`        | boolean           | 否   | 默认 `false`；`true` 时所有生产产物与导出隐藏                                                |
+| `series`       | string            | 否   | 系列名（同名按 `pubDatetime` 升序导航）；契约保留时导出 `series`                             |
+| `ogImage`      | string / image()  | 否   | 自定义分享卡；默认**不写**，用构建期动态 OG                                                  |
+| `coverImage`   | image()           | 否   | 仅 `SITE.showCoverImages` 开启时用于列表封面（默认关）                                       |
+| `canonicalURL` | string (url)      | 否   | 外链转载原文 canonical；站内原创不写                                                         |
+| `timezone`     | string            | 否   | 单篇时区（默认 `Asia/Shanghai`）                                                             |
 
 定时发布采用「提前 `SITE.scheduledPostMargin`（默认 15 分钟）可见」口径：`now > pubDatetime - scheduledPostMargin`（等价于 `pubDatetime < now + 15min`）时视为可见；`pubDatetime > now + 15min` 的将来稿件隐藏。生产构建下隐藏稿件不生成详情页、不进列表 / RSS / sitemap / OG，也不进启用中的 `comment-titles.json`（保留评论模块时）与 `/api/v1/*`（保留 `weappApi` 契约时）；`draft: true` 始终隐藏。dev 模式只豁免时间判断以便预览未到点的定时稿；`draft: true` 在 dev 与生产都隐藏（要保持本地预览体验直接看到草稿，临时把 `draft` 改为 `false` 即可）。过滤逻辑只在 `src/lib/content/filterPosts.ts` 实现一次。
 
@@ -62,14 +62,14 @@ MDX 正文中内嵌画廊：`<GalleryEmbed slug="目录名" cols={3} limit={6} s
 
 ### 2.3 `moments`（瞬间）
 
-| 字段          | 类型                                      | 必填 | 说明                                                                                                                                               |
-| ------------- | ----------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pubDatetime` | date                                      | 是   | 发布时间                                                                                                                                           |
-| `text`        | string                                    | 是   | 瞬间正文（纯文本段落）                                                                                                                             |
-| `images`      | string[]                                  | 否   | 相对该 Markdown 文件的本地图片路径数组（或经 `image()` 校验的图片引用），用于瞬间图片网格；未写时为空 `[]`，导出为 `Moment.images`（`AssetRef[]`） |
-| `tags`        | string[]                                  | 否   | 瞬间标签，未写时为空 `[]`，导出为 `Moment.tags`                                                                                                    |
-| `music`       | `{ platform, id, audio? }`                | 否   | 附带的歌曲信息，`platform` 限定 `"netease"` 或 `"qq"`（删减音乐卡模块时从 schema 移除本字段）                                                      |
-| `video`       | `{ id? , src?, poster?, title?, ratio? }` | 否   | B 站 BV 号或本地 mp4（删减视频卡模块时从 schema 移除本字段）                                                                                       |
+| 字段          | 类型                                     | 必填 | 说明                                                                           |
+| ------------- | ---------------------------------------- | ---- | ------------------------------------------------------------------------------ |
+| `pubDatetime` | date                                     | 是   | 发布时间                                                                       |
+| `text`        | string                                   | 是   | 瞬间正文（纯文本段落）                                                         |
+| `images`      | string[]                                 | 否   | 本地相对路径或 `image()` 数组，默认 `[]`，导出 `Moment.images`（`AssetRef[]`） |
+| `tags`        | string[]                                 | 否   | 标签数组，默认 `[]`，导出 `Moment.tags`                                        |
+| `music`       | `{ platform, id, audio? }`               | 否   | `platform` 限 `"netease"` / `"qq"`（删音乐卡时移除）                           |
+| `video`       | `{ id?, src?, poster?, title?, ratio? }` | 否   | B 站 BV 号或本地 mp4（删视频卡时移除本字段）                                   |
 
 ## 3. 图片规范（压缩与视频化）
 

@@ -70,11 +70,25 @@
 
 ## 3. 字体与排版 Tokens
 
-| Token          | 字体栈                                                                                                                                            | 用途                                                |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| `--font-sans`  | `"Inter", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif`                 | 正文、按钮、表单、卡片描述（`body` 默认）           |
-| `--font-serif` | `"Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif` | 标题 h1–h6、引用块、数值展示                        |
-| `--font-mono`  | `"Maple Mono CN", ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas, monospace`                                                           | 日期、标签、eyebrow / kicker 小标签、快捷键、代码块 |
+| Token          | 主字体与中文回落                                      | 用途                                                |
+| -------------- | ----------------------------------------------------- | --------------------------------------------------- |
+| `--font-sans`  | `Inter` → 系统无衬线 → `PingFang SC` / `Noto Sans SC` | 正文、按钮、表单、卡片描述（`body` 默认）           |
+| `--font-serif` | `Palatino` 系 → 中文 `Noto Serif SC` / `Songti SC`    | 标题 h1–h6、引用块、数值展示                        |
+| `--font-mono`  | `Maple Mono CN` → 系统等宽字体                        | 日期、标签、eyebrow / kicker 小标签、快捷键、代码块 |
+
+完整字体栈原值（写入 `src/styles/tokens.css`，顺序即回落优先级）：
+
+```css
+--font-sans:
+  "Inter", system-ui, -apple-system, "Segoe UI", "PingFang SC",
+  "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+--font-serif:
+  "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia,
+  "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+--font-mono:
+  "Maple Mono CN", ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas,
+  monospace;
+```
 
 - 字重分工：标题 `h1` 默认 `font-weight: 300`（系统宋体只有常规字重时回落 `400`），`h2`/`h3` 用 `400` 或 `500`；正文 `400`；按钮与强调 `500`–`600`。**禁止使用 `700+` 粗黑标题**。
 - 标题统一在 `@layer base` 设置 `font-family: var(--font-serif); text-wrap: balance;`，组件只调字号与字重。
@@ -129,19 +143,41 @@
 
 下列组件是全站视觉与行为的**基准实现**，新增页面必须优先复用它们，不得为单页重造一套长相：
 
-| 组件                            | 基准外观与行为                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Header.astro`                  | 吸顶 `top: 0`（z-40）。左侧 Logo lockup（符号 + `Margin` 宋体字标 + 等宽小字 `边白`）；右侧一级导航（默认 `Posts` / `Projects` / `Galleries` / `About`，从 `PRIMARY_NAV` 读取；删减模块后随配置只保留剩余项，顺序与间距 token 不变）+ 搜索圆钮 + 主题圆钮（搜索模块删减后去掉搜索圆钮）；`<640px` 折叠为 Logo + 搜索钮（若有）+ 汉堡钮。未滚动时透明底，滚动 > `16px` 后加一层 `blur(16px)` 与底部 `1px` 发丝线（`--border`）。导航高度恒定 `72px`（滚动时**不改 padding 高度**，避免重排抖动）。当前项：墨色文字 + 底部 `1.5px` 朱红短线；悬停仅变 `--accent`。`640px–1023px` 中等宽度下收紧导航间距（`gap` 从 `28px` 降为 `14px`），不隐藏文字也不换行；若实际链接总宽超宽，允许在 `<768px` 提前切汉堡菜单（断点以实测为准，写进组件）。 |
-| `Footer.astro`                  | 纸面实底（无 `backdrop-filter`），顶部 `1px` 发丝线 `--border`。上排：左 Logo lockup + 一句简介，右社交图标圆钮（`32px`、`1px` 发丝线圆）+ `Shortcuts` 胶囊小钮。下排：`© 年份 白雾茫茫丶` 与 ICP / 公安备案链接（图标 + 等宽小字）。社交钮悬停只改边框与图标色，不位移。                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `Card.astro`（文章 / 画廊通用） | 默认圆角 `--radius-lg`（`18px`）、`1px` `--border`、`--background` 或 `--surface` 底。标题宋体 `500`，最多 `2` 行省略显示，悬停标题变 `--accent`。元信息行：等宽小字日期 + 阅读时长。描述 `--foreground-soft`，`2` 行 `line-clamp`。标签行：标签文字直接排布（不加 `#` 符号，或用 `0.6rem` 圆点前缀），胶囊小字 `--surface-subtle` 底，悬停变朱红字。精选卡：左侧 `3px` 内嵌朱批竖线（`box-shadow: inset 3px 0 0 var(--accent)`）+ 极淡 `--accent-soft` 底，不做外发光阴影。画廊卡（仅画廊模块保留时）：`--olive` 细描边与画廊小图标；删减画廊后 `Card` 只渲染文章卡，样式不变。                                                                                                                                                           |
-| 文章条目（首页最新 / 纯列表态） | 用于首页最新文章或归档：无卡片外框，`1px` 下边框分隔。桌面两列网格：左 `140px` 日期列（等宽 `0.8rem`，`--muted-foreground`），右标题 + 描述 + 标签。悬停整行底色变为 `color-mix(in srgb, var(--surface) 80%, transparent)`，标题变 `--accent`。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `Pagination.astro`              | 居中一行：左 `44px` 圆钮（箭头）、中间等宽小字 `1 / 8`（`--surface-subtle` 胶囊）、右 `44px` 圆钮。无玻璃模糊；悬停朱红描边与文字；按下 `scale(0.97)`（`--dur-instant`）。禁用态 `opacity: 0.4` 且无悬停态。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| `Breadcrumb.astro`              | 页顶一行等宽小字（`12px`），无胶囊框：`‹ 返回`（可选，左）与 `首页 / Posts / …`（分隔符 `/` 用 `--accent` 透明度 `0.5`）。当前页用墨色不加底框。窄屏只保留返回钮与当前页。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `SearchModal.astro`             | 纸面索引卡：宽 `min(94vw, 680px)`，`--radius-xl`（`22px`），`--surface` 底，`1px` `--border-strong` 描边，`--shadow-md`，**零装饰背景层、零 `backdrop-filter`**。顶栏：搜索图标 + `Search` 标题 + `⌘K · esc` 小键帽 + 关闭圆钮；主体为自绘搜索界面（底层调 Pagefind JS API：输入框 `56px` 高、`--radius-md`、聚焦时朱红细描边 + `3px` `--accent-soft` 外环；结果卡 `1px` `--border` 边框）；底栏快捷键提示等宽小字。遮罩为 `color-mix(in srgb, var(--background) 72%, transparent)`（非黑遮罩）。                                                                                                                                                                                                                                          |
-| `Lightbox.astro`                | 全屏 `<dialog>` 实底 `--background`。顶栏：左计数（等宽）+ 右工具钮组（缩小、放大、重置、旋转、关闭）+ 左右切图圆钮；按钮全部 `40px` 圆钮、`--surface` 实底、`1px` `--border` 描边，**不加 `backdrop-filter`**。切图方向滑动动画时长 `--dur-base`、位移 `24px`。                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `Comments.astro`                | 懒加载 Giscus iframe；加载前显示发丝线边框占位框（最小高度 `200px`，防 CLS）；主题切换时通过 `postMessage` 把 `data-theme` 同步给 Giscus，使用 `/giscus/giscus-light.css` 与 `/giscus/giscus-dark.css`（色值镜像本文件 token，正文无衬线字体栈）。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| `BackToTopButton.astro`         | 固定右下（距右 `24px`、距底 `24px`），`44px` 圆钮，`--surface` 底、`1px` `--border` 描边；滚动超过 `1.5` 屏时出现（`opacity` + `translateY(8px)`）。进度环用 `conic-gradient` 静态遮罩或 SVG `stroke-dashoffset`（优先 SVG 属性，避免每帧改 `background-image` 重绘）。                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `EmptyState.astro`              | 静态放大镜 / 纸张线性图标（`--accent` `40%` 不透明度），标题宋体 `1.25rem`，说明文字 `--foreground-soft`。**禁止上下浮动动画**。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| 组件                            | 核心规格速览                                                                 |
+| ------------------------------- | ---------------------------------------------------------------------------- |
+| `Header.astro`                  | 吸顶 `top: 0`（z-40）、高恒 `72px`；未滚动透明，滚动 `>16px` 加 `blur(16px)` |
+| `Footer.astro`                  | 纸面实底无毛玻璃、顶部 `1px` 发丝线；上排 Logo 社交、下排版权备案            |
+| `Card.astro`                    | `--radius-lg`（`18px`）圆角、`1px` 边框；宋体 `500` 标题两行截断             |
+| 文章条目（首页最新 / 纯列表态） | 无外框、`1px` 下边框分隔；左 `140px` 日期列 + 右标题描述标签                 |
+| `Pagination.astro`              | 居中 `44px` 左右圆钮 + 页码胶囊；悬停朱红、按下 `scale(0.97)`                |
+| `Breadcrumb.astro`              | `12px` 等宽小字无框；返回钮 + 路径，当前页墨色不加底框                       |
+| `SearchModal.astro`             | `min(94vw, 680px)` 纸面卡、`--radius-xl`、零 `backdrop-filter`               |
+| `Lightbox.astro`                | 全屏 `<dialog>` 实底；`40px` 工具圆钮组、不加 `backdrop-filter`              |
+| `Comments.astro`                | 懒加载 Giscus，最小高 `200px` 防 CLS；随主题 `postMessage` 换肤              |
+| `BackToTopButton.astro`         | 右下 `24px` 固定 `44px` 圆钮；滚过 `1.5` 屏出现、SVG 进度环                  |
+| `EmptyState.astro`              | 朱红 `40%` 线性图标 + `1.25rem` 宋体标题；禁止上下浮动                       |
+
+各组件完整基准（与上表对应，补充全部状态、间距与条件细则）：
+
+- **`Header.astro`**：吸顶 `top: 0`（z-40）。
+  - 左侧 Logo lockup（符号 + `Margin` 宋体字标 + 等宽小字 `边白`）；右侧一级导航（默认 `Posts` / `Projects` / `Galleries` / `About`，从 `PRIMARY_NAV` 读取；删减模块后随配置只保留剩余项，顺序与间距 token 不变）+ 搜索圆钮 + 主题圆钮（搜索模块删减后去掉搜索圆钮）；`<640px` 折叠为 Logo + 搜索钮（若有）+ 汉堡钮。
+  - 未滚动时透明底，滚动 > `16px` 后加一层 `blur(16px)` 与底部 `1px` 发丝线（`--border`）。导航高度恒定 `72px`（滚动时**不改 padding 高度**，避免重排抖动）。当前项：墨色文字 + 底部 `1.5px` 朱红短线；悬停仅变 `--accent`。
+  - `640px–1023px` 中等宽度下收紧导航间距（`gap` 从 `28px` 降为 `14px`），不隐藏文字也不换行；若实际链接总宽超宽，允许在 `<768px` 提前切汉堡菜单（断点以实测为准，写进组件）。
+- **`Footer.astro`**：纸面实底（无 `backdrop-filter`），顶部 `1px` 发丝线 `--border`。上排：左 Logo lockup + 一句简介，右社交图标圆钮（`32px`、`1px` 发丝线圆）+ `Shortcuts` 胶囊小钮。下排：`© 年份 白雾茫茫丶` 与 ICP / 公安备案链接（图标 + 等宽小字）。社交钮悬停只改边框与图标色，不位移。
+- **`Card.astro`（文章 / 画廊通用）**：默认圆角 `--radius-lg`（`18px`）、`1px` `--border`、`--background` 或 `--surface` 底。标题宋体 `500`，最多 `2` 行省略显示，悬停标题变 `--accent`。元信息行：等宽小字日期 + 阅读时长。描述 `--foreground-soft`，`2` 行 `line-clamp`。
+  - 标签行：标签文字直接排布（不加 `#` 符号，或用 `0.6rem` 圆点前缀），胶囊小字 `--surface-subtle` 底，悬停变朱红字。精选卡：左侧 `3px` 内嵌朱批竖线（`box-shadow: inset 3px 0 0 var(--accent)`）+ 极淡 `--accent-soft` 底，不做外发光阴影。
+  - 画廊卡（仅画廊模块保留时）：`--olive` 细描边与画廊小图标；删减画廊后 `Card` 只渲染文章卡，样式不变。
+- **文章条目（首页最新 / 纯列表态）**：用于首页最新文章或归档：无卡片外框，`1px` 下边框分隔。桌面两列网格：左 `140px` 日期列（等宽 `0.8rem`，`--muted-foreground`），右标题 + 描述 + 标签。悬停整行底色变为 `color-mix(in srgb, var(--surface) 80%, transparent)`，标题变 `--accent`。
+- **`Pagination.astro`**：居中一行：左 `44px` 圆钮（箭头）、中间等宽小字 `1 / 8`（`--surface-subtle` 胶囊）、右 `44px` 圆钮。无玻璃模糊；悬停朱红描边与文字；按下 `scale(0.97)`（`--dur-instant`）。禁用态 `opacity: 0.4` 且无悬停态。
+- **`Breadcrumb.astro`**：页顶一行等宽小字（`12px`），无胶囊框：`‹ 返回`（可选，左）与 `首页 / Posts / …`（分隔符 `/` 用 `--accent` 透明度 `0.5`）。当前页用墨色不加底框。窄屏只保留返回钮与当前页。
+- **`SearchModal.astro`**：纸面索引卡：宽 `min(94vw, 680px)`，`--radius-xl`（`22px`），`--surface` 底，`1px` `--border-strong` 描边，`--shadow-md`，**零装饰背景层、零 `backdrop-filter`**。
+  - 顶栏：搜索图标 + `Search` 标题 + `⌘K · esc` 小键帽 + 关闭圆钮；主体为自绘搜索界面（底层调 Pagefind JS API：输入框 `56px` 高、`--radius-md`、聚焦时朱红细描边 + `3px` `--accent-soft` 外环；结果卡 `1px` `--border` 边框）；底栏快捷键提示等宽小字。
+  - 遮罩为 `color-mix(in srgb, var(--background) 72%, transparent)`（非黑遮罩）。
+- **`Lightbox.astro`**：全屏 `<dialog>` 实底 `--background`。顶栏：左计数（等宽）+ 右工具钮组（缩小、放大、重置、旋转、关闭）+ 左右切图圆钮；按钮全部 `40px` 圆钮、`--surface` 实底、`1px` `--border` 描边，**不加 `backdrop-filter`**。切图方向滑动动画时长 `--dur-base`、位移 `24px`。
+- **`Comments.astro`**：懒加载 Giscus iframe；加载前显示发丝线边框占位框（最小高度 `200px`，防 CLS）；主题切换时通过 `postMessage` 把 `data-theme` 同步给 Giscus，使用 `/giscus/giscus-light.css` 与 `/giscus/giscus-dark.css`（色值镜像本文件 token，正文无衬线字体栈）。
+- **`BackToTopButton.astro`**：固定右下（距右 `24px`、距底 `24px`），`44px` 圆钮，`--surface` 底、`1px` `--border` 描边；滚动超过 `1.5` 屏时出现（`opacity` + `translateY(8px)`）。
+  - 进度环用 `conic-gradient` 静态遮罩或 SVG `stroke-dashoffset`（优先 SVG 属性，避免每帧改 `background-image` 重绘）。
+- **`EmptyState.astro`**：静态放大镜 / 纸张线性图标（`--accent` `40%` 不透明度），标题宋体 `1.25rem`，说明文字 `--foreground-soft`。**禁止上下浮动动画**。
 
 ## 6. 页面基准状态
 
@@ -190,24 +226,56 @@
 
 ### 7.3 状态变化对照表
 
-| 状态变化                                             | 语义解释             | 曲线与时长                                                                                                                                                                                                                                                    | 实现要点                                                                                                                                                                                                                                                               | `prefers-reduced-motion: reduce` 时                                |
-| ---------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| 出现（卡片列表、提示条）                             | 内容落位到纸面       | 进入 `--ease-out` / `--dur-base`；`opacity: 0→1` + `translateY(8px→0)`                                                                                                                                                                                        | 同一列表首屏最多交错 `5` 项；路由切换后的新列表统一交错一次，不要每次筛选都交错                                                                                                                                                                                        | 仅 `opacity`（`var(--dur-base) / 2`，即 `120ms`）或直接显示        |
-| 消失（条目移除、提示关闭）                           | 退场让位             | 退出 `--ease-in` / `--dur-fast`（`160ms`）；`opacity→0` + `translateY(0→4px)`                                                                                                                                                                                 | 退出完成前保留布局占位或配合 `grid` 容器动画，防止邻近元素瞬跳                                                                                                                                                                                                         | 直接移除或 `120ms` 淡隐                                            |
-| 浮层出现（搜索弹窗、快捷键面板）                     | 从纸面抬起的索引卡   | 容器 `scale(0.98)→1` + `translateY(-8px→0)` + `opacity: 0→1`，`--ease-out` / `--dur-base`；遮罩 `opacity` `--dur-base`                                                                                                                                        | 容器 `transform-origin: 50% 0`（搜索弹窗顶部偏中）；焦点同步进入输入框（延迟 `≤100ms`）                                                                                                                                                                                | 直接显示（`opacity` 可保留 `120ms`）                               |
-| 浮层消失                                             | 收回纸面             | `calc(var(--dur-base) * 0.8)` `--ease-in`，`scale→0.98` + `translateY(0→-4px)` + `opacity→0`；遮罩同步淡出                                                                                                                                                    | 关闭后焦点归还触发按钮；滚动锁用引用计数保证只释放一次（见 §7.5）                                                                                                                                                                                                      | 瞬时关闭（直接 `close()`，不等 `transitionend`）                   |
-| 抽屉 / 移动菜单开合                                  | 从顶栏下方展开       | 面板 `translateY(-8px)→0` + `opacity`，`--dur-base` `--ease-out`；关闭 `calc(var(--dur-base) * 0.8)` `--ease-in`；遮罩 `opacity`                                                                                                                              | 链接列表交错 `30ms × min(i, 4)` 且总延迟 `≤120ms`；关闭时取消所有 `transition-delay`（避免退出拖尾）                                                                                                                                                                   | 直接显隐                                                           |
-| 移动（卡片换位、tab 下划线、分页）                   | 从 A 位置连续滑到 B  | `--ease-in-out` / `--dur-base`；列表重排用 View Transitions（FLIP）或 `transform`                                                                                                                                                                             | tab 下划线用 `transform: translateX(...) scaleX(...)` 滑动，不重新创建元素                                                                                                                                                                                             | 直接落位                                                           |
-| 缩放（图片预览、按下态）                             | 大小变化有物理因果   | 按下 `scale(0.97)`（`--dur-instant`），松开回 `1`（`--dur-fast` `--ease-out`）；灯箱图片缩放 `--dur-fast`                                                                                                                                                     | 灯箱平移拖拽时 `transition: none`；图片 hover 放大 `scale(1.03)` / `calc(var(--dur-slow) * 1.5)` `--ease-out` 且父容器 `overflow: hidden`（仅 `(hover: hover)`）                                                                                                       | 不缩放（灯箱手势拖拽跟随用户手指的实时位移不在「动画」范畴，保留） |
-| 内容 / 图标切换（复制图标→勾、播放→暂停、菜单→关闭） | 同一位置的状态替换   | 旧图标 `opacity→0` + `scale(0.85)`、新图标 `scale(0.85)→1` + `opacity→1`，`--dur-fast` `--ease-out`                                                                                                                                                           | 图标叠放在同一网格单元（`grid-area: 1/1`）避免占位抖动；汉堡三线变形只用 `transform`（旋转 + 位移 + 缩放）与 `opacity`，禁止改 `top` / `width`                                                                                                                         | 直接替换                                                           |
-| 数值跳动（统计计数、KPI）                            | 数字增长到目标值     | 默认**直接显示终值**；仅用户主动触发的统计动画用 `calc(var(--dur-slow) * 1.5)` easeOutCubic tween                                                                                                                                                             | 必须加 `font-variant-numeric: tabular-nums` 并预留最大位数宽度，防止数字变宽推挤邻近文字                                                                                                                                                                               | 直接显示终值                                                       |
-| 按下（按钮、链接、卡片、分页）                       | 被按住的即时触感     | 统一 `transform: scale(0.97)`，`--dur-instant`（`90ms`） `--ease-out`（全站按压缩放只取 `0.97` 这一个值）                                                                                                                                                     | 配 `touch-action: manipulation` 去移动端双击缩放延迟；`:focus-visible` 保留统一外环                                                                                                                                                                                    | 瞬时按下态（不缩放），只变背景色                                   |
-| 悬停（链接、按钮、卡片）                             | 可交互提示           | 颜色过渡 `color` / `border-color` / `background-color`：`--dur-fast` `--ease-out`，离开 `--dur-instant`–`--dur-fast`；卡片上浮 `translateY(-2px)`（`--dur-fast`）                                                                                             | 链接下划线用 `text-decoration-color` 或伪元素 `transform: scaleX(0→1)`（`transform-origin: left`），不用 `background-size` 动画                                                                                                                                        | 仅颜色变化                                                         |
-| 加载（骨架屏、图片就位）                             | 告知正在准备         | 骨架占位块 `opacity` 在 `0.6` 与 `1` 间呼吸（`1.2s` `ease-in-out` infinite，CSS 动画）；图片就位 `opacity` `--dur-base`                                                                                                                                       | 骨架块尺寸与真实内容尺寸完全一致（`aspect-ratio` / 固定行高）                                                                                                                                                                                                          | 骨架静态不透明（`opacity: 1`），图片瞬时显示                       |
-| 完成（复制成功、操作成功、Toast）                    | 已为你做完           | 图标交叉淡化到勾 + 颜色切 `--olive`（`--dur-fast`）；停留 `1600ms` 后恢复（全局统一 `1600ms`）；Toast 底部进入 `translateY(12px)→0`（`--dur-base` `--ease-out`），停留 `2400ms`（Toast 驻留常量，非动画时长），退出 `--ease-in` `calc(var(--dur-base) * 0.8)` | 所有复制类反馈（代码块、分享、友链）复用同一个 `useCopied` 工具函数与 `1600ms` 常量，杜绝各写各的毫秒数                                                                                                                                                                | 只换图标颜色与文字，不位移                                         |
-| 出错（校验失败、加载失败）                           | 需要用户处理         | 错误文案 `opacity` + `translateY(2px→0)` `--dur-fast` `--ease-out`；输入框边框 `border-color` 切 `--danger`（`--dur-fast`）                                                                                                                                   | 错误区域用 `min-height` 预留空间或行内插入，**禁止横向抖动 shake 动画**                                                                                                                                                                                                | 静态显示                                                           |
-| 页面切换（Astro ClientRouter）                       | 前进有方向，后退安静 | 前进：新页 `opacity 0→1` + `translateY(8px→0)`，`--ease-out` `--dur-base`（`240ms`），旧页 `opacity 1→0` `--ease-in` `160ms`；后退（`history` back）：仅淡入 `calc(var(--dur-base) * 0.8)`                                                                    | 文章列表 → 详情页标题用 `transition:name="vt-post-<slug>"` 做共享元素过渡（`--dur-slow` `--ease-out`），列表中不存在的其他元素不参与形变；Header 当前项与主题脚本状态在 `before-swap` 同步（Header 与弹层不做 `transition:persist`）；面包屑不做每次导航都播的入场动画 | 全部瞬时切换（`animation: none`）                                  |
-| 主题切换（light ↔ dark）                             | 纸面换一盏灯         | 仅对 `body`、Header 背景、面板 `background-color` 与 `color` 做过渡：`240ms` `--ease-in-out`；若用 View Transitions 圆形揭幕，`::view-transition` 时长 `360ms`                                                                                                | 切换期间临时给 `<html>` 加 `.theme-transitioning` 类只约束这几类属性，切换结束移除，避免给 `*` 加 transition 引发连锁动画                                                                                                                                              | 瞬时切换                                                           |
+| 状态变化           | 曲线与时长速览                 | 减少动态速览         |
+| ------------------ | ------------------------------ | -------------------- |
+| 出现（列表、提示） | `--ease-out` / `--dur-base`    | 仅 `opacity` 120ms   |
+| 消失               | `--ease-in` / `--dur-fast`     | 移除或 120ms 淡隐    |
+| 浮层出现           | `--ease-out` / `--dur-base`    | `120ms` 淡入或直接显 |
+| 浮层消失           | `--dur-base`×0.8 `--ease-in`   | 瞬时 `close()`       |
+| 抽屉 / 菜单        | `--dur-base` `--ease-out`      | 直接显隐             |
+| 移动 / 换位        | `--ease-in-out` / `--dur-base` | 直接落位             |
+| 缩放 / 按下        | `--dur-instant` → `--dur-fast` | 不缩放（手势除外）   |
+| 内容 / 图标切换    | `--dur-fast` `--ease-out`      | 直接替换             |
+| 数值跳动           | 默认直显（tween 见下）         | 直接显示终值         |
+| 按下               | `scale(0.97)` `--dur-instant`  | 不缩放、仅变色       |
+| 悬停               | `--dur-fast` `--ease-out`      | 仅颜色变化           |
+| 加载 / 骨架        | `1.2s` 呼吸 / `--dur-base`     | 骨架 `opacity: 1`    |
+| 完成 / Toast       | `--dur-fast`（驻留 1600ms）    | 只换图标色与文字     |
+| 出错               | `--dur-fast` `--ease-out`      | 静态显示             |
+| 页面切换           | `--dur-base`（旧页 160ms）     | 全部瞬时切换         |
+| 主题切换           | `240ms` `--ease-in-out`        | 瞬时切换             |
+
+各状态完整语义、参数与实现要点（与上表一一对应）：
+
+- **出现（卡片列表、提示条）**：语义：内容落位到纸面。曲线与时长：进入 `--ease-out` / `--dur-base`；`opacity: 0→1` + `translateY(8px→0)`。实现：同一列表首屏最多交错 `5` 项；路由切换后的新列表统一交错一次，不要每次筛选都交错。减少动态：仅 `opacity`（`var(--dur-base) / 2`，即 `120ms`）或直接显示。
+- **消失（条目移除、提示关闭）**：语义：退场让位。曲线与时长：退出 `--ease-in` / `--dur-fast`（`160ms`）；`opacity→0` + `translateY(0→4px)`。实现：退出完成前保留布局占位或配合 `grid` 容器动画，防止邻近元素瞬跳。减少动态：直接移除或 `120ms` 淡隐。
+- **浮层出现（搜索弹窗、快捷键面板）**：语义：从纸面抬起的索引卡。曲线与时长：容器 `scale(0.98)→1` + `translateY(-8px→0)` + `opacity: 0→1`，`--ease-out` / `--dur-base`；遮罩 `opacity` `--dur-base`。
+  - 实现：容器 `transform-origin: 50% 0`（搜索弹窗顶部偏中）；焦点同步进入输入框（延迟 `≤100ms`）。减少动态：直接显示（`opacity` 可保留 `120ms`）。
+- **浮层消失**：语义：收回纸面。曲线与时长：`calc(var(--dur-base) * 0.8)` `--ease-in`，`scale→0.98` + `translateY(0→-4px)` + `opacity→0`；遮罩同步淡出。实现：关闭后焦点归还触发按钮；滚动锁用引用计数保证只释放一次（见 §7.5）。
+  - 减少动态：瞬时关闭（直接 `close()`，不等 `transitionend`）。
+- **抽屉 / 移动菜单开合**：语义：从顶栏下方展开。曲线与时长：面板 `translateY(-8px)→0` + `opacity`，`--dur-base` `--ease-out`；关闭 `calc(var(--dur-base) * 0.8)` `--ease-in`；遮罩 `opacity`。
+  - 实现：链接列表交错 `30ms × min(i, 4)` 且总延迟 `≤120ms`；关闭时取消所有 `transition-delay`（避免退出拖尾）。减少动态：直接显隐。
+- **移动（卡片换位、tab 下划线、分页）**：语义：从 A 位置连续滑到 B。曲线与时长：`--ease-in-out` / `--dur-base`；列表重排用 View Transitions（FLIP）或 `transform`。实现：tab 下划线用 `transform: translateX(...) scaleX(...)` 滑动，不重新创建元素。减少动态：直接落位。
+- **缩放（图片预览、按下态）**：语义：大小变化有物理因果。曲线与时长：按下 `scale(0.97)`（`--dur-instant`），松开回 `1`（`--dur-fast` `--ease-out`）；灯箱图片缩放 `--dur-fast`。
+  - 实现：灯箱平移拖拽时 `transition: none`；图片 hover 放大 `scale(1.03)` / `calc(var(--dur-slow) * 1.5)` `--ease-out` 且父容器 `overflow: hidden`（仅 `(hover: hover)`）。减少动态：不缩放（灯箱手势拖拽跟随用户手指的实时位移不在「动画」范畴，保留）。
+- **内容 / 图标切换（复制图标→勾、播放→暂停、菜单→关闭）**：语义：同一位置的状态替换。曲线与时长：旧图标 `opacity→0` + `scale(0.85)`、新图标 `scale(0.85)→1` + `opacity→1`，`--dur-fast` `--ease-out`。
+  - 实现：图标叠放在同一网格单元（`grid-area: 1/1`）避免占位抖动；汉堡三线变形只用 `transform`（旋转 + 位移 + 缩放）与 `opacity`，禁止改 `top` / `width`。减少动态：直接替换。
+- **数值跳动（统计计数、KPI）**：语义：数字增长到目标值。曲线与时长：默认**直接显示终值**；仅用户主动触发的统计动画用 `calc(var(--dur-slow) * 1.5)` easeOutCubic tween。实现：必须加 `font-variant-numeric: tabular-nums` 并预留最大位数宽度，防止数字变宽推挤邻近文字。减少动态：直接显示终值。
+- **按下（按钮、链接、卡片、分页）**：语义：被按住的即时触感。曲线与时长：统一 `transform: scale(0.97)`，`--dur-instant`（`90ms`） `--ease-out`（全站按压缩放只取 `0.97` 这一个值）。实现：配 `touch-action: manipulation` 去移动端双击缩放延迟；`:focus-visible` 保留统一外环。
+  - 减少动态：瞬时按下态（不缩放），只变背景色。
+- **悬停（链接、按钮、卡片）**：语义：可交互提示。曲线与时长：颜色过渡 `color` / `border-color` / `background-color`：`--dur-fast` `--ease-out`，离开 `--dur-instant`–`--dur-fast`；卡片上浮 `translateY(-2px)`（`--dur-fast`）。
+  - 实现：链接下划线用 `text-decoration-color` 或伪元素 `transform: scaleX(0→1)`（`transform-origin: left`），不用 `background-size` 动画。减少动态：仅颜色变化。
+- **加载（骨架屏、图片就位）**：语义：告知正在准备。曲线与时长：骨架占位块 `opacity` 在 `0.6` 与 `1` 间呼吸（`1.2s` `ease-in-out` infinite，CSS 动画）；图片就位 `opacity` `--dur-base`。实现：骨架块尺寸与真实内容尺寸完全一致（`aspect-ratio` / 固定行高）。
+  - 减少动态：骨架静态不透明（`opacity: 1`），图片瞬时显示。
+- **完成（复制成功、操作成功、Toast）**：语义：已为你做完。
+  - 曲线与时长：图标交叉淡化到勾 + 颜色切 `--olive`（`--dur-fast`）；停留 `1600ms` 后恢复（全局统一 `1600ms`）；Toast 底部进入 `translateY(12px)→0`（`--dur-base` `--ease-out`），停留 `2400ms`（Toast 驻留常量，非动画时长），退出 `--ease-in` `calc(var(--dur-base) * 0.8)`。
+  - 实现：所有复制类反馈（代码块、分享、友链）复用同一个 `useCopied` 工具函数与 `1600ms` 常量，杜绝各写各的毫秒数。减少动态：只换图标颜色与文字，不位移。
+- **出错（校验失败、加载失败）**：语义：需要用户处理。曲线与时长：错误文案 `opacity` + `translateY(2px→0)` `--dur-fast` `--ease-out`；输入框边框 `border-color` 切 `--danger`（`--dur-fast`）。实现：错误区域用 `min-height` 预留空间或行内插入，**禁止横向抖动 shake 动画**。减少动态：静态显示。
+- **页面切换（Astro ClientRouter）**：语义：前进有方向，后退安静。曲线与时长：前进：新页 `opacity 0→1` + `translateY(8px→0)`，`--ease-out` `--dur-base`（`240ms`），旧页 `opacity 1→0` `--ease-in` `160ms`；后退（`history` back）：仅淡入 `calc(var(--dur-base) * 0.8)`。
+  - 实现：文章列表 → 详情页标题用 `transition:name="vt-post-<slug>"` 做共享元素过渡（`--dur-slow` `--ease-out`），列表中不存在的其他元素不参与形变；Header 当前项与主题脚本状态在 `before-swap` 同步（Header 与弹层不做 `transition:persist`）；面包屑不做每次导航都播的入场动画。
+  - 减少动态：全部瞬时切换（`animation: none`）。
+- **主题切换（light ↔ dark）**：语义：纸面换一盏灯。曲线与时长：仅对 `body`、Header 背景、面板 `background-color` 与 `color` 做过渡：`240ms` `--ease-in-out`；若用 View Transitions 圆形揭幕，`::view-transition` 时长 `360ms`。
+  - 实现：切换期间临时给 `<html>` 加 `.theme-transitioning` 类只约束这几类属性，切换结束移除，避免给 `*` 加 transition 引发连锁动画。减少动态：瞬时切换。
 
 ### 7.4 常驻动画（`infinite`）白名单与媒体互斥
 

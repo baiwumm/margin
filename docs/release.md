@@ -37,10 +37,16 @@
 
 发版 workflow（`.github/workflows/release.yml`）是**手动触发**（`workflow_dispatch`）：
 
-| Secret                    | 用途                                                                                                    | 为什么需要                                                                                                                                                                                            |
-| ------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `RELEASE_TOKEN`           | fine-grained PAT，Repository access = Only select repositories（本仓），权限 `Contents: Read and write` | `main` 受保护 ruleset 要求 `Lint & Build` 必需检查通过，默认 `GITHUB_TOKEN`（github-actions 身份）不能绕过 ruleset 直推 `chore(release)` 提交与 tag；只能用 admin 身份的 PAT 推 release commit 与 tag |
-| `INFISICAL_SERVICE_TOKEN` | Infisical 服务令牌，workflow 中映射为 CLI 识别的 `INFISICAL_TOKEN`                                      | 构建预检需注入 `prod` 环境的密钥；注意 CLI 只认 `INFISICAL_TOKEN` 这个环境变量名                                                                                                                      |
+| Secret                    | 用途与权限                                             |
+| ------------------------- | ------------------------------------------------------ |
+| `RELEASE_TOKEN`           | fine-grained PAT（仅本仓，`Contents: Read and write`） |
+| `INFISICAL_SERVICE_TOKEN` | Infisical 服务令牌（映射为 `INFISICAL_TOKEN`）         |
+
+为什么需要：
+
+- **`RELEASE_TOKEN`**：fine-grained PAT，Repository access = Only select repositories（本仓），权限 `Contents: Read and write`。
+  - 原因：`main` 受保护 ruleset 要求 `Lint & Build` 必需检查通过，默认 `GITHUB_TOKEN`（github-actions 身份）不能绕过 ruleset 直推 `chore(release)` 提交与 tag；只能用 admin 身份的 PAT 推 release commit 与 tag。
+- **`INFISICAL_SERVICE_TOKEN`**：Infisical 服务令牌，workflow 中映射为 CLI 识别的 `INFISICAL_TOKEN`。原因：构建预检需注入 `prod` 环境的密钥；注意 CLI 只认 `INFISICAL_TOKEN` 这个环境变量名。
 
 缺少 `RELEASE_TOKEN` 时 workflow 会在最前面的 `Check release token` 步骤失败退出，**不产生任何提交、tag 或 Release**。
 

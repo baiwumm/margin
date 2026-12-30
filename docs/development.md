@@ -27,20 +27,23 @@ pnpm secrets:check                                       # 校验必需密钥全
 
 `secrets:check` 脚本只把**当前保留功能模块的生产必备项**列为必需项（默认基线下为 `PUBLIC_SOCIAL_GITHUB`、`PUBLIC_SOCIAL_X`、`PUBLIC_SOCIAL_EMAIL`、`PUBLIC_GISCUS_REPO`、`PUBLIC_GISCUS_REPO_ID`、`PUBLIC_GISCUS_CATEGORY`、`PUBLIC_GISCUS_CATEGORY_ID`）——只要其中任何一项 unset 就以退出码 `1` 失败；表中标注「可选」的变量不参与 `secrets:check` 必需判定（CI 的 PR / 非 `main` 分支构建允许全部缺失，靠降级逻辑跑通构建）。删减评论、项目等模块时按 `requirements.md` §6.2 同步增减必需项清单、`.env.example` 与 `scripts/check-env.mjs`。
 
-| 变量                              | 类型           | 用途                                                                                                                                       | 缺失时的行为                              |
-| --------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
-| `PUBLIC_SOCIAL_GITHUB`            | public         | GitHub 主页 URL（导航、页脚、关于页、导出 `site.json`）                                                                                    | 对应社交入口隐藏                          |
-| `PUBLIC_SOCIAL_X`                 | public         | X 主页 URL                                                                                                                                 | 对应社交入口隐藏                          |
-| `PUBLIC_SOCIAL_LINKEDIN`          | public         | LinkedIn URL（可选）                                                                                                                       | 隐藏                                      |
-| `PUBLIC_SOCIAL_EMAIL`             | public         | 邮箱（写 `mailto:` 前缀或完整 URL，导出层统一处理）                                                                                        | 隐藏                                      |
-| `PUBLIC_GISCUS_REPO`              | public         | 评论所在仓库，形如 `baiwumm/margin`                                                                                                        | `Comments` 不渲染                         |
-| `PUBLIC_GISCUS_REPO_ID`           | public         | Giscus 仓库 ID                                                                                                                             | 同上                                      |
-| `PUBLIC_GISCUS_CATEGORY`          | public         | 分类名（`Announcements`）                                                                                                                  | 同上                                      |
-| `PUBLIC_GISCUS_CATEGORY_ID`       | public         | 分类 ID                                                                                                                                    | 同上                                      |
-| `PUBLIC_GOOGLE_SITE_VERIFICATION` | public（可选） | Google 站点验证 meta                                                                                                                       | 不输出该 meta                             |
-| `PUBLIC_EDIT_POST_URL`            | public（可选） | 编辑本文链接模板（受 `SITE.editPost` 控制）                                                                                                | 编辑按钮隐藏                              |
-| `GITHUB_TOKEN`                    | 私有           | 构建期拉取项目 stars/forks（避免 GitHub API 限流；删除 `projects` 模块且小程序 `projects.json` 也不再拉 GitHub 时可从必需/可选配置中移除） | 降级为不带 stars 的静态项目卡，构建不失败 |
-| `INFISICAL_TOKEN`                 | CI 注入        | CI 用 Infisical 服务令牌（GitHub Secret 名叫 `INFISICAL_SERVICE_TOKEN`，workflow 里映射为 CLI 识别的 `INFISICAL_TOKEN`）                   | 本地开发不需要                            |
+| 变量                              | 类型           | 用途与缺失行为                                                                  |
+| --------------------------------- | -------------- | ------------------------------------------------------------------------------- |
+| `PUBLIC_SOCIAL_GITHUB`            | public         | GitHub 主页 URL（导航、页脚、关于页、导出 `site.json`）；缺失：对应社交入口隐藏 |
+| `PUBLIC_SOCIAL_X`                 | public         | X 主页 URL；缺失：对应社交入口隐藏                                              |
+| `PUBLIC_SOCIAL_LINKEDIN`          | public         | LinkedIn URL（可选）；缺失：隐藏                                                |
+| `PUBLIC_SOCIAL_EMAIL`             | public         | 邮箱（写 `mailto:` 或完整 URL，导出层处理）；缺失：对应入口隐藏                 |
+| `PUBLIC_GISCUS_REPO`              | public         | 评论所在仓库，形如 `baiwumm/margin`；缺失：`Comments` 不渲染                    |
+| `PUBLIC_GISCUS_REPO_ID`           | public         | Giscus 仓库 ID；缺失：`Comments` 不渲染                                         |
+| `PUBLIC_GISCUS_CATEGORY`          | public         | 分类名（`Announcements`）；缺失：`Comments` 不渲染                              |
+| `PUBLIC_GISCUS_CATEGORY_ID`       | public         | 分类 ID；缺失：`Comments` 不渲染                                                |
+| `PUBLIC_GOOGLE_SITE_VERIFICATION` | public（可选） | Google 站点验证 meta；缺失：不输出该 meta                                       |
+| `PUBLIC_EDIT_POST_URL`            | public（可选） | 编辑本文链接模板（受 `SITE.editPost` 控制）；缺失：编辑按钮隐藏                 |
+| `GITHUB_TOKEN`                    | 私有（可选）   | 构建期拉 stars/forks 防限流（可选）；缺失：降级静态项目卡、不阻断构建           |
+| `INFISICAL_TOKEN`                 | CI 注入        | CI 注入 Infisical 令牌（本地不需要）；缺失：本地开发不需要                      |
+
+- `GITHUB_TOKEN` 移除条件：删除 `projects` 模块且小程序 `projects.json` 不再拉取 GitHub 时，可从配置中移除（见 `requirements.md` §6.2）。
+- `INFISICAL_TOKEN` 名称映射：GitHub Secret 名叫 `INFISICAL_SERVICE_TOKEN`，workflow 里映射为 Infisical CLI 识别的 `INFISICAL_TOKEN`。
 
 **两组评论变量命名空间不同，不要混用**：上表的 `PUBLIC_GISCUS_*` 是 Astro 构建期与浏览器评论组件读取的公开环境变量；`scripts/giscus-notify/send-email.js` 是独立 Node 脚本，只读 `GISCUS_CATEGORY`（分类名，默认 `Announcements`）、`AUTHOR_WHITELIST`、`SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD`、`NOTIFY_EMAIL` 与可选 `TITLES_URL`，由 `giscus-comment-notification.yml` 从仓库 Secrets / Variables 映射注入，不读 `PUBLIC_GISCUS_*`。
 
@@ -109,14 +112,24 @@ node scripts/clean-search.mjs        # 先删除旧的 public/pagefind（防止�
 
 ## 6. Markdown 扩展语法（渲染与导出共用解析）
 
-| 语法                         | 示例                                                                            | 渲染结果                                                                                                                                                         |
-| ---------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 代码块行高亮 / 增删 / 词高亮 | `// [!code highlight]`、`// [!code ++]`、`// [!code --]`、`// [!code word:foo]` | `@shikijs/transformers` 生成高亮行 / 增删行；**统一只使用这种行内注释写法**，不使用围栏 meta `{1,3}` 行号写法（保证网页 transformer 与导出层剥离器共用同一规则） |
-| 代码块文件名标题栏           | ` ```ts file=src/demo.ts `                                                      | `file=` 后的值必须不含空格（路径用 `/` 与 `-`），标题栏显示等宽文件名（无文件名时显示语言名）                                                                    |
-| 链接卡                       | `::link-card[https://example.com]`                                              | 链接卡片组件（优先读本地 TDK 缓存；未命中时网页构建期可联网补全并写回缓存，见下方缓存表；小程序导出层始终只读缓存不联网）                                        |
-| 音乐卡                       | `::music{platform="netease" id="..."}`                                          | 音乐卡（曲名与封面构建期查缓存）                                                                                                                                 |
-| 视频卡                       | `::video{src="/videos/x.mp4" poster="/videos/x.jpg"}` 或 `::video{id="BV..."}`  | 本地 `<video>` 卡片或 B 站点击后再注入 iframe 的 facade（防自动播放与隐私追踪）                                                                                  |
-| 画廊内嵌（MDX）              | `<GalleryEmbed slug="..." cols={3} limit={6} />`                                | 引用指定画廊的图片网格，点击进灯箱；`slug` 与目录名逐字一致                                                                                                      |
+| 语法         | 写法速览                           | 渲染结果                       |
+| ------------ | ---------------------------------- | ------------------------------ |
+| 代码块标记   | `// [!code highlight]` 等          | Shiki 高亮行 / 增删行 / 词高亮 |
+| 文件名标题栏 | ` ```ts file=src/demo.ts `         | 显示等宽文件名（无则语言名）   |
+| 链接卡       | `::link-card[https://example.com]` | 链接卡（读本地 TDK 缓存）      |
+| 音乐卡       | `::music{platform, id}`            | 音乐卡（构建期查缓存）         |
+| 视频卡       | `::video{src, poster}` 或 `{id}`   | 本地视频卡或 B 站 facade       |
+| 画廊内嵌     | `<GalleryEmbed slug="..." />`      | 指定画廊网格（点击进灯箱）     |
+
+完整指令格式与缓存/删减边界：
+
+- **代码块行高亮 / 增删 / 词高亮**：原写法示例：`// [!code highlight]`、`// [!code ++]`、`// [!code --]`、`// [!code word:foo]`。
+  - 完整行为：`@shikijs/transformers` 生成高亮行 / 增删行；**统一只使用这种行内注释写法**，不使用围栏 meta `{1,3}` 行号写法（保证网页 transformer 与导出层剥离器共用同一规则）。
+- **代码块文件名标题栏**：原写法示例：` ```ts file=src/demo.ts `。完整行为：`file=` 后的值必须不含空格（路径用 `/` 与 `-`），标题栏显示等宽文件名（无文件名时显示语言名）。
+- **链接卡**：原写法示例：`::link-card[https://example.com]`。完整行为：链接卡片组件（优先读本地 TDK 缓存；未命中时网页构建期可联网补全并写回缓存，见下方缓存表；小程序导出层始终只读缓存不联网）。
+- **音乐卡**：原写法示例：`::music{platform="netease" id="..."}`。完整行为：音乐卡（曲名与封面构建期查缓存）。
+- **视频卡**：原写法示例：`::video{src="/videos/x.mp4" poster="/videos/x.jpg"}` 或 `::video{id="BV..."}`。完整行为：本地 `<video>` 卡片或 B 站点击后再注入 iframe 的 facade（防自动播放与隐私追踪）。
+- **画廊内嵌（MDX）**：原写法示例：`<GalleryEmbed slug="..." cols={3} limit={6} />`。完整行为：引用指定画廊的图片网格，点击进灯箱；`slug` 与目录名逐字一致。
 
 `remarkMusic` / `remarkVideo` / `remarkLinkCard` 的解析函数同时被页面渲染层和 `src/lib/export/`（小程序 Block AST 生成，`weappApi` 契约保留时）引用——**解析逻辑只写一份**，保证网页与小程序对同一指令拿到相同参数（但呈现形态不同：网页是 HTML 卡片，小程序是 Block AST 块）。导出层引用 `src/lib/markdown/` 的解析器与缓存读取器，反向依赖（网页插件依赖 `src/lib/export/`）一律禁止，保证废弃导出层时网页正文渲染不受影响。
 
@@ -126,11 +139,19 @@ node scripts/clean-search.mjs        # 先删除旧的 public/pagefind（防止�
 
 缓存文件与共用读取器统一放在 **`src/lib/markdown/cache/`**（`mediaCache.ts`）并**提交进 git**——它们首先服务网页正文卡片，导出层（若保留）复用同一个读取器：
 
-| 文件                  | 结构                                                                                             | 生成与更新方式                                                                                                                                                                                                                                    |
-| --------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `music-cache.json`    | `{ "<platform>:<id>": { "name": string, "artist": string, "cover": string, "audio"?: string } }` | 开发期作者新增音乐指令时运行 `pnpm fetch-music`（`node scripts/fetch-media-cache.mjs music`）联网补全并回写；网页构建期只读缓存，未命中时降级为只显示平台与 id 的卡片（导出块不带 `name`/`artist`）；删减音乐卡时连同本文件与对应脚本子命令一起删 |
-| `video-cache.json`    | `{ "<bvid:...或aid:...>": { "title": string, "poster": string } }`                               | 同上，脚本子命令 `video`（`::video` 传了 `id` 而非显式 `poster`/`title` 时拉取 B 站元数据）；删减视频卡时一并删                                                                                                                                   |
-| `link-tdk-cache.json` | `{ "<url>": { "title": string, "description": string, "fetchedAt": string } }`                   | 网页端 `remarkLinkCard` 在页面构建时允许对未缓存外链联网取 TDK 并写入此缓存（写失败不中断构建，降级用 URL 主机名）；**导出层只读此缓存，绝不联网**（见 `api-contract.md` §4）                                                                     |
+| 缓存文件              | 键格式            | 网页端更新方式                   |
+| --------------------- | ----------------- | -------------------------------- |
+| `music-cache.json`    | `<platform>:<id>` | `fetch-media-cache` music 子命令 |
+| `video-cache.json`    | `<bvid / aid>`    | `fetch-media-cache` video 子命令 |
+| `link-tdk-cache.json` | `<url>`           | 网页构建未命中可联网补写         |
+
+完整结构类型与更新/降级规则（与上表对应）：
+
+- **`music-cache.json`**：结构：`{ "<platform>:<id>": { "name": string, "artist": string, "cover": string, "audio"?: string } }`。
+  - 生成与更新：开发期作者新增音乐指令时运行 `pnpm fetch-music`（`node scripts/fetch-media-cache.mjs music`）联网补全并回写；网页构建期只读缓存，未命中时降级为只显示平台与 id 的卡片（导出块不带 `name`/`artist`）；删减音乐卡时连同本文件与对应脚本子命令一起删。
+- **`video-cache.json`**：结构：`{ "<bvid:...或aid:...>": { "title": string, "poster": string } }`。生成与更新：同上，脚本子命令 `video`（`::video` 传了 `id` 而非显式 `poster`/`title` 时拉取 B 站元数据）；删减视频卡时一并删。
+- **`link-tdk-cache.json`**：结构：`{ "<url>": { "title": string, "description": string, "fetchedAt": string } }`。
+  - 生成与更新：网页端 `remarkLinkCard` 在页面构建时允许对未缓存外链联网取 TDK 并写入此缓存（写失败不中断构建，降级用 URL 主机名）；**导出层只读此缓存，绝不联网**（见 `api-contract.md` §4）。
 
 网页端读到缓存未命中的音乐 / 视频卡时先显示指令自带参数与占位封面，不阻塞页面渲染；`public/videos/` 下的 mp4 只放经压缩（CRF 26、≤1200 宽、单个尽量 <8MB）的短录屏，超大演示视频托管在外部视频平台用 B 站卡片引用，避免仓库与上传产物膨胀。
 
