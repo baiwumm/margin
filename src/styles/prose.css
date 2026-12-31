@@ -167,6 +167,61 @@
   background-color: var(--surface-subtle);
   box-shadow: var(--shadow-sm);
   cursor: zoom-in;
+  /* 加载前不渲染 alt 文本，避免与图注重复；图注已由 figcaption 承担。 */
+  color: transparent;
+}
+
+/* 加载完成淡入；加载失败隐藏破图，只留画板占位色块（requirements §6）。 */
+.app-prose img.is-loaded {
+  animation: prose-img-in var(--dur-base) var(--ease-out) both;
+}
+
+.app-prose img.is-error {
+  visibility: hidden;
+}
+
+@keyframes prose-img-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 独占一行的图片：figure + 暖纸画板 + 图注 */
+.app-prose .prose-figure {
+  margin: 2.2em 0 1.8em;
+}
+
+.app-prose .figure-plate {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-subtle);
+}
+
+.app-prose .figure-plate img {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+.app-prose .prose-figure figcaption {
+  margin-top: 12px;
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+
+/* 深色下把插图收进暖纸画板，避免亮图直接压在深底上。 */
+html[data-theme="dark"] .app-prose .figure-plate {
+  border-color: color-mix(in srgb, var(--foreground) 16%, transparent);
+  background-color: var(--mascot-plate-bg);
+  box-shadow: var(--shadow-md);
 }
 
 .app-prose hr {
@@ -213,6 +268,18 @@
   border-bottom: 1px solid var(--border);
   color: var(--foreground-soft);
   vertical-align: top;
+}
+
+/* 阅读模式：字号缩放与正文字体切换（requirements §6.1），仅在开启时生效。 */
+html[data-read-font="serif"] {
+  --read-font-stack:
+    ui-serif, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun",
+    serif;
+}
+
+html[data-read-mode="true"] .app-prose {
+  font-size: calc(1.0625rem * var(--read-scale, 1));
+  font-family: var(--read-font-stack, var(--font-sans));
 }
 
 /* Shiki 双主题：底色对齐暖纸 surface，文字色由 Shiki 变量切换 */

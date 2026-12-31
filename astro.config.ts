@@ -8,6 +8,7 @@ import {
 } from "@shikijs/transformers";
 import tailwindcss from "@tailwindcss/vite";
 import { rehypeExternalLinks } from "./src/lib/markdown/rehypeExternalLinks.ts";
+import { rehypeFigure } from "./src/lib/markdown/rehypeFigure.ts";
 import { rehypeTableWrap } from "./src/lib/markdown/rehypeTableWrap.ts";
 import { remarkRemoveTocMarker } from "./src/lib/markdown/remarkRemoveTocMarker.ts";
 import { transformerFileName } from "./src/lib/markdown/transformerFileName.ts";
@@ -20,7 +21,7 @@ export default defineConfig({
   markdown: {
     processor: unified({
       remarkPlugins: [remarkRemoveTocMarker],
-      rehypePlugins: [rehypeExternalLinks, rehypeTableWrap],
+      rehypePlugins: [rehypeExternalLinks, rehypeFigure, rehypeTableWrap],
     }),
     shikiConfig: {
       themes: { light: "one-light", dark: "one-dark-pro" },

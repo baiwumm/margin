@@ -22,8 +22,8 @@ const { posts } = Astro.props;
   {posts.length > 0 ? (
     <>
       <div class="post-list">
-        {posts.map((post) => (
-          <PostRow post={post} />
+        {posts.map((post, index) => (
+          <PostRow post={post} index={index} />
         ))}
       </div>
       <div class="latest-more">

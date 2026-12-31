@@ -1,0 +1,78 @@
+type HastNode = {
+  type?: string;
+  tagName?: string;
+  value?: string;
+  properties?: Record<string, unknown>;
+  children?: HastNode[];
+};
+
+function isImage(node: HastNode): boolean {
+  return node.type === "element" && node.tagName === "img";
+}
+
+function isWhitespace(node: HastNode): boolean {
+  return node.type === "text" && (node.value ?? "").trim() === "";
+}
+
+/**
+ * 独占一行的正文图片统一渲染为 `figure` + 暖纸画板 + 图注：
+ * 画板负责圆角、边框与深色下的暖纸衬底，图注取图片 alt，
+ * 加载淡入与灯箱仍按 `.app-prose img` 收集。
+ */
+export function rehypeFigure() {
+  return (tree: unknown): void => {
+    const wrap = (image: HastNode): HastNode => {
+      const alt = image.properties?.alt;
+      const caption =
+        typeof alt === "string" && alt.trim() !== ""
+          ? [
+              {
+                type: "element",
+                tagName: "figcaption",
+                properties: {},
+                children: [{ type: "text", value: alt }],
+              },
+            ]
+          : [];
+
+      return {
+        type: "element",
+        tagName: "figure",
+        properties: { className: ["prose-figure"] },
+        children: [
+          {
+            type: "element",
+            tagName: "div",
+            properties: { className: ["figure-plate"] },
+            children: [image],
+          },
+          ...caption,
+        ],
+      };
+    };
+
+    // inParagraph：段落内与文字混排的图片保持原样，避免 figure 嵌进 p 造成非法嵌套。
+    const walk = (node: HastNode, inParagraph = false): void => {
+      if (!node.children) return;
+      node.children = node.children.map((child) => {
+        if (child.type === "element" && child.tagName === "p") {
+          const children = child.children ?? [];
+          const images = children.filter(isImage);
+          const standalone =
+            images.length === 1 &&
+            children.every((item) => isImage(item) || isWhitespace(item));
+          if (standalone) return wrap(images[0]);
+          walk(child, true);
+          return child;
+        }
+
+        if (isImage(child)) return inParagraph ? child : wrap(child);
+
+        walk(child, inParagraph);
+        return child;
+      });
+    };
+
+    walk(tree as HastNode);
+  };
+}

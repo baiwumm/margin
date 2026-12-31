@@ -15,18 +15,34 @@ import Icon from "../ui/Icon.astro";
       <button
         type="button"
         class="icon-circle lightbox-tool"
-        data-lightbox-prev
-        aria-label="上一张图片"
+        data-lightbox-zoom-out
+        aria-label="缩小"
       >
-        <Icon name="arrow-left" size={18} />
+        <Icon name="zoom-out" size={18} />
       </button>
       <button
         type="button"
         class="icon-circle lightbox-tool"
-        data-lightbox-next
-        aria-label="下一张图片"
+        data-lightbox-zoom-in
+        aria-label="放大"
       >
-        <Icon name="arrow-right" size={18} />
+        <Icon name="zoom-in" size={18} />
+      </button>
+      <button
+        type="button"
+        class="icon-circle lightbox-tool"
+        data-lightbox-reset
+        aria-label="重置缩放与旋转"
+      >
+        <Icon name="rotate-ccw" size={18} />
+      </button>
+      <button
+        type="button"
+        class="icon-circle lightbox-tool"
+        data-lightbox-rotate
+        aria-label="旋转"
+      >
+        <Icon name="rotate-cw" size={18} />
       </button>
       <button
         type="button"
@@ -38,18 +54,43 @@ import Icon from "../ui/Icon.astro";
       </button>
     </div>
   </div>
-  <figure class="lightbox-body">
-    <!-- 不写 src：空 src 会让浏览器对当前页面发起一次无效图片请求；打开时由脚本写入。 -->
-    <img class="lightbox-img" data-lightbox-img alt="" />
-    <figcaption class="lightbox-caption" data-lightbox-caption></figcaption>
-  </figure>
+  <div class="lightbox-body">
+    <button
+      type="button"
+      class="icon-circle lightbox-nav is-prev"
+      data-lightbox-prev
+      aria-label="上一张图片"
+    >
+      <Icon name="arrow-left" size={18} />
+    </button>
+    <figure class="lightbox-stage">
+      <!-- 不写 src：空 src 会让浏览器对当前页面发起一次无效图片请求；打开时由脚本写入。 -->
+      <img class="lightbox-img" data-lightbox-img alt="" />
+      <figcaption class="lightbox-caption" data-lightbox-caption></figcaption>
+    </figure>
+    <button
+      type="button"
+      class="icon-circle lightbox-nav is-next"
+      data-lightbox-next
+      aria-label="下一张图片"
+    >
+      <Icon name="arrow-right" size={18} />
+    </button>
+  </div>
 </dialog>
 
 <style>
+  /* 全屏实底：覆盖 .paper-dialog 的卡片尺寸与圆角阴影，保留其开合过渡。 */
   .lightbox-dialog {
-    width: min(94vw, 1080px);
-    max-height: min(92vh, 860px);
+    width: 100vw;
+    max-width: none;
+    height: 100vh;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
     background-color: var(--background);
+    box-shadow: none;
   }
 
   .lightbox-head {
@@ -75,27 +116,55 @@ import Icon from "../ui/Icon.astro";
     gap: 8px;
   }
 
-  .lightbox-tool:disabled {
+  .lightbox-tool:disabled,
+  .lightbox-nav:disabled {
     opacity: 0.4;
     pointer-events: none;
   }
 
   .lightbox-body {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 20px;
+    overflow: hidden;
+  }
+
+  .lightbox-stage {
     display: grid;
+    min-width: 0;
+    max-height: 100%;
     place-items: center;
     gap: 14px;
     margin: 0;
-    padding: 20px;
-    overflow: auto;
+  }
+
+  .lightbox-nav {
+    flex: none;
+    background-color: var(--surface);
   }
 
   .lightbox-img {
     max-width: 100%;
-    max-height: min(62vh, 620px);
-    object-fit: contain;
+    max-height: min(72vh, 720px);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     background-color: var(--surface-subtle);
+    object-fit: contain;
+    touch-action: none;
+    user-select: none;
+    transition-property: transform;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .lightbox-img.is-dragging {
+    cursor: grabbing;
+    transition: none;
   }
 
   .lightbox-caption {
@@ -110,11 +179,37 @@ import Icon from "../ui/Icon.astro";
   .lightbox-caption:empty {
     display: none;
   }
+
+  @media (max-width: 639px) {
+    .lightbox-body {
+      padding: 16px 12px 72px;
+    }
+
+    /* 窄屏把切图钮移到底部两侧，避免挤占图片宽度。 */
+    .lightbox-nav {
+      position: absolute;
+      bottom: 16px;
+    }
+
+    .lightbox-nav.is-prev {
+      left: 16px;
+    }
+
+    .lightbox-nav.is-next {
+      right: 16px;
+    }
+  }
 </style>
 
 <script>
   import { onPageLoad } from "../../scripts/client/lifecycle";
   import { closeDialog, openDialog } from "../../scripts/client/dialog";
+
+  const ZOOM_STEP = 0.5;
+  const ZOOM_MIN = 1;
+  const ZOOM_MAX = 3;
+  // 切图方向滑动：位移 24px、时长 --dur-base（ui-spec §5）。
+  const SLIDE_OFFSET = 24;
 
   onPageLoad("article-lightbox", (ctx) => {
     const dialog = document.querySelector<HTMLDialogElement>("[data-lightbox]");
@@ -138,10 +233,62 @@ import Icon from "../ui/Icon.astro";
     const closeBtn = dialog.querySelector<HTMLButtonElement>(
       "[data-lightbox-close]",
     );
-    if (!imgEl || !captionEl || !countEl || !prevBtn || !nextBtn || !closeBtn)
+    const zoomInBtn = dialog.querySelector<HTMLButtonElement>(
+      "[data-lightbox-zoom-in]",
+    );
+    const zoomOutBtn = dialog.querySelector<HTMLButtonElement>(
+      "[data-lightbox-zoom-out]",
+    );
+    const resetBtn = dialog.querySelector<HTMLButtonElement>(
+      "[data-lightbox-reset]",
+    );
+    const rotateBtn = dialog.querySelector<HTMLButtonElement>(
+      "[data-lightbox-rotate]",
+    );
+    if (
+      !imgEl ||
+      !captionEl ||
+      !countEl ||
+      !prevBtn ||
+      !nextBtn ||
+      !closeBtn ||
+      !zoomInBtn ||
+      !zoomOutBtn ||
+      !resetBtn ||
+      !rotateBtn
+    ) {
       return;
+    }
 
     let index = 0;
+    let scale = 1;
+    let rotation = 0;
+    let panX = 0;
+    let panY = 0;
+    let dragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+
+    const reducedMotion = (): boolean =>
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const clampPan = (): void => {
+      const maxX = (imgEl.offsetWidth * (scale - 1)) / 2;
+      const maxY = (imgEl.offsetHeight * (scale - 1)) / 2;
+      panX = Math.min(maxX, Math.max(-maxX, panX));
+      panY = Math.min(maxY, Math.max(-maxY, panY));
+    };
+
+    const applyTransform = (offsetX = 0): void => {
+      imgEl.style.transform = `translate3d(${panX + offsetX}px, ${panY}px, 0) scale(${scale}) rotate(${rotation}deg)`;
+    };
+
+    const resetView = (): void => {
+      scale = 1;
+      rotation = 0;
+      panX = 0;
+      panY = 0;
+    };
 
     const sync = (): void => {
       const image = images[index];
@@ -152,12 +299,29 @@ import Icon from "../ui/Icon.astro";
       countEl.textContent = `${index + 1} / ${images.length}`;
       prevBtn.disabled = index === 0;
       nextBtn.disabled = index === images.length - 1;
+      zoomOutBtn.disabled = scale <= ZOOM_MIN;
+      zoomInBtn.disabled = scale >= ZOOM_MAX;
+      applyTransform();
+    };
+
+    // 切图滑动：先无过渡落到入射位置，再交给 transition 滑回原位（可打断、不重播 keyframe）。
+    const slide = (step: number): void => {
+      if (reducedMotion()) {
+        applyTransform();
+        return;
+      }
+      imgEl.style.transitionDuration = "0s";
+      applyTransform(step * SLIDE_OFFSET);
+      void imgEl.offsetWidth;
+      imgEl.style.transitionDuration = "";
+      applyTransform();
     };
 
     const openAt = (image: HTMLImageElement): void => {
       const next = images.indexOf(image);
       if (next < 0) return;
       index = next;
+      resetView();
       sync();
       openDialog(dialog, image, ctx.signal);
     };
@@ -165,7 +329,30 @@ import Icon from "../ui/Icon.astro";
     const move = (step: number): void => {
       const next = index + step;
       if (next < 0 || next >= images.length) return;
-      index = next;
+      const target = images[next];
+      const src = target.currentSrc || target.src;
+
+      const commit = (): void => {
+        index = next;
+        resetView();
+        sync();
+        slide(step);
+      };
+
+      // 先预加载，避免滑动过程中显示上一张或空白。
+      const preload = new Image();
+      preload.src = src;
+      if (preload.complete) {
+        commit();
+        return;
+      }
+      preload.addEventListener("load", commit, { once: true });
+      preload.addEventListener("error", commit, { once: true });
+    };
+
+    const zoom = (delta: number): void => {
+      scale = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, scale + delta));
+      clampPan();
       sync();
     };
 
@@ -175,20 +362,8 @@ import Icon from "../ui/Icon.astro";
       });
     });
 
-    prevBtn.addEventListener(
-      "click",
-      () => {
-        move(-1);
-      },
-      { signal: ctx.signal },
-    );
-    nextBtn.addEventListener(
-      "click",
-      () => {
-        move(1);
-      },
-      { signal: ctx.signal },
-    );
+    prevBtn.addEventListener("click", () => move(-1), { signal: ctx.signal });
+    nextBtn.addEventListener("click", () => move(1), { signal: ctx.signal });
     closeBtn.addEventListener(
       "click",
       () => {
@@ -196,21 +371,66 @@ import Icon from "../ui/Icon.astro";
       },
       { signal: ctx.signal },
     );
-
-    dialog.addEventListener(
+    zoomInBtn.addEventListener("click", () => zoom(ZOOM_STEP), {
+      signal: ctx.signal,
+    });
+    zoomOutBtn.addEventListener("click", () => zoom(-ZOOM_STEP), {
+      signal: ctx.signal,
+    });
+    resetBtn.addEventListener(
       "click",
-      (event) => {
-        if (event.target !== dialog) return;
-        const rect = dialog.getBoundingClientRect();
-        const inside =
-          event.clientX >= rect.left &&
-          event.clientX <= rect.right &&
-          event.clientY >= rect.top &&
-          event.clientY <= rect.bottom;
-        if (!inside) closeDialog(dialog);
+      () => {
+        resetView();
+        sync();
       },
       { signal: ctx.signal },
     );
+    rotateBtn.addEventListener(
+      "click",
+      () => {
+        rotation = (rotation + 90) % 360;
+        sync();
+      },
+      { signal: ctx.signal },
+    );
+
+    // 放大后拖拽平移：拖拽期间关闭过渡，松手后恢复（ui-spec §7.2.4）。
+    imgEl.addEventListener(
+      "pointerdown",
+      (event) => {
+        if (scale <= ZOOM_MIN) return;
+        dragging = true;
+        dragStartX = event.clientX - panX;
+        dragStartY = event.clientY - panY;
+        imgEl.classList.add("is-dragging");
+        imgEl.setPointerCapture(event.pointerId);
+      },
+      { signal: ctx.signal },
+    );
+
+    imgEl.addEventListener(
+      "pointermove",
+      (event) => {
+        if (!dragging) return;
+        panX = event.clientX - dragStartX;
+        panY = event.clientY - dragStartY;
+        clampPan();
+        applyTransform();
+      },
+      { signal: ctx.signal },
+    );
+
+    const endDrag = (event: PointerEvent): void => {
+      if (!dragging) return;
+      dragging = false;
+      imgEl.classList.remove("is-dragging");
+      if (imgEl.hasPointerCapture(event.pointerId)) {
+        imgEl.releasePointerCapture(event.pointerId);
+      }
+    };
+
+    imgEl.addEventListener("pointerup", endDrag, { signal: ctx.signal });
+    imgEl.addEventListener("pointercancel", endDrag, { signal: ctx.signal });
 
     window.addEventListener(
       "keydown",

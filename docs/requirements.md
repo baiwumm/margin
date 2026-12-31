@@ -114,9 +114,9 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
 各页完整区块功能与 SEO 配置（与上表一一对应）：
 
 - **/**：文件：`src/pages/index.astro`。区块：§5.2 的三个区块。SEO：入 sitemap；`WebSite` JSON-LD（含 `SearchAction`）。
-- **/posts、/posts/2…**：文件：`src/pages/posts/[...page].astro`。区块：页头（标题 + 篇数）+ 子导航（`All` / `Tags` / `Archives`）+ 文章卡片列表 + 分页（每页 12 篇）+ 页内即时筛选输入框（按当前已渲染文章卡片的标题与标签做纯客户端 DOM 过滤，不请求 Pagefind）。SEO：入 sitemap。
+- **/posts、/posts/2…**：文件：`src/pages/posts/[...page].astro`。区块：页头（标题 + 篇数）+ 子导航（`All` / `Tags` / `Archives`，随 `/tags` 与 `/archives` 路由里程碑落地，当前阶段不渲染）+ 文章卡片列表 + 分页（每页 12 篇，`Pagination.astro`）+ 页内即时筛选输入框（按当前已渲染文章卡片的标题与标签做纯客户端 DOM 过滤，不请求 Pagefind）。SEO：入 sitemap。
 - **/posts/<slug>**：文件：`src/pages/posts/[...slug]/index.astro`。
-  - 区块：页边栏 + 版心正文（Shiki 双主题代码块、链接卡、音乐卡、视频卡、图片灯箱）+ 系列导航 + 相关阅读（按标签重合度，最多 3 篇）+ 上一篇 / 下一篇（按站点排序 `modDatetime ?? pubDatetime` 的全站顺序）+ 分享 + Giscus 评论 + 返回顶部 + 沉浸阅读模式入口。
+  - 区块：页边栏 + 版心正文（Shiki 双主题代码块、链接卡、音乐卡、视频卡、图片灯箱）+ 系列导航 + 相关阅读（按标签重合度，最多 3 篇）+ 上一篇 / 下一篇（按站点排序 `modDatetime ?? pubDatetime` 的全站顺序）+ 分享（文末 `ShareLinks.astro`：复制链接 + 分享到 X，复制反馈复用 `copy.ts` 的 `1600ms` 常量）+ Giscus 评论 + 返回顶部 + 沉浸阅读模式入口。
   - SEO：入 sitemap；`BlogPosting` + `BreadcrumbList` JSON-LD；动态 OG；`data-pagefind-body`。
 - **/tags**：文件：`src/pages/tags/index.astro`。区块：标签云（带文章数）与单标签分页文章列表。SEO：入 sitemap。
 - **/tags/<tag>**：文件：`src/pages/tags/[tag]/[...page].astro`。区块：标签云（带文章数）与单标签分页文章列表。SEO：入 sitemap。
@@ -132,8 +132,8 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
 
 - **搜索**：全局搜索弹窗（`Cmd/Ctrl+K` 开关、`Esc` 关闭、原生 `<dialog>` 焦点圈定让 Tab 在弹层内循环、↑↓ 选择结果、关闭后焦点归还触发元素）与 `/search` 页共用 Pagefind 静态索引。Pagefind 只在构建后生成；开发模式未构建索引时显示明确提示，不抛未捕获异常。搜索弹窗背景不做光球动画，采用纸面索引卡样式（`ui-spec.md` §5）。
 - **主题**：`html[data-theme="light"|"dark"]` 控制，跟随系统为默认；`localStorage` 键为 `theme`，值 `light` / `dark`；未手动设置时跟随 `prefers-color-scheme`。首屏在 `<head>` 内联脚本中同步设置 `data-theme` 与 `meta[name="theme-color"]` 防闪烁（FOUC）；View Transitions 导航前后同步主题避免闪色。
-- **沉浸阅读模式**：在文章页页边栏操作区提供 `Read Mode` 切换按钮与快捷键 `r`（弹层打开时不响应）。开启后给 `<html>` 设置 `data-read-mode="true"`，隐藏页边栏、上下篇、相关阅读与评论区，正文宽度居中放大至 `44rem`（`70ch` 内）；提供字号缩放（`90%` / `100%` / `115%`）与 Maple Mono CN / 阅读衬线字体切换控件，字号偏好存 `localStorage` 键 `readScale`（默认 `1`）。切换到其它页面时自动退出阅读模式。
-- **正文图片与灯箱收集**：Markdown 正文图片由自定义 rehype 插件（或 Astro Markdown 组件映射）统一渲染为带显式 `width` / `height` 与 `aspect-ratio` 包装容器的外壳，加载完成淡入（`--dur-base`），点击打开 `Lightbox`；`PostLayout` 的客户端灯箱脚本在初始化时收集 `article .app-prose img`（排除徽章 / 图标）作为一个相册序列，支持左右切图。全站只维护一个 `<dialog>` 外壳组件 `src/components/media/Lightbox.astro`（当前由文章正文图复用，各页面初始化时各自收集图片集）；开合必须有过渡动画（用 `@starting-style` + `transition-behavior: allow-discrete` + `overlay`，禁止 `display:none` 与 `opacity` 同帧切换）。
+- **沉浸阅读模式**：在文章页页边栏操作区（移动端在标题下方的操作行）提供 `Read Mode` 切换按钮与快捷键 `r`（弹层打开时不响应）。开启后给 `<html>` 设置 `data-read-mode="true"`，隐藏页边栏、上下篇、相关阅读与评论区，正文宽度居中放大至 `44rem`（`70ch` 内）；字号缩放（`90%` / `100%` / `115%`）与 Maple Mono CN / 阅读衬线字体切换控件放在阅读模式底部工具条（页边栏在阅读模式下隐藏，工具条同时承担退出入口），字号偏好存 `localStorage` 键 `readScale`（默认 `1`），字体偏好存 `localStorage` 键 `readFont`（`mono` / `serif`，默认 `mono`）；衬线字体用系统衬线栈（`ui-serif` / `Songti SC` / `Noto Serif CJK SC` / `Source Han Serif SC` / `SimSun` / `serif`），只作用于阅读模式正文，不改全局字体 token、不引入字体文件。切换到其它页面时自动退出阅读模式。
+- **正文图片与灯箱收集**：Markdown 正文图片由自定义 rehype 插件（`rehypeFigure`）统一渲染为 `figure` + 暖纸画板（`.figure-plate`，深色下收进暖纸衬底）+ 图注（取图片 `alt`）的外壳，图片保留显式 `width` / `height`（浏览器据此预留比例，避免 CLS），加载完成淡入（`--dur-base`），加载失败隐藏破图只留画板占位色块，点击打开 `Lightbox`；`PostLayout` 的客户端灯箱脚本在初始化时收集 `article .app-prose img`（排除徽章 / 图标）作为一个相册序列，支持左右切图。全站只维护一个 `<dialog>` 外壳组件 `src/components/media/Lightbox.astro`（当前由文章正文图复用，各页面初始化时各自收集图片集）；开合必须有过渡动画（用 `@starting-style` + `transition-behavior: allow-discrete` + `overlay`，禁止 `display:none` 与 `opacity` 同帧切换）。
 - **相关阅读算法**：与当前文章共享标签的文章按「共同标签数」降序排序；同分按站点列表顺序（`modDatetime ?? pubDatetime` 降序）排；排除当前文章自身、草稿与定时未发布文章；不足 3 篇时不用无关文章补齐（有几篇显示几篇，0 篇则不渲染整个区块）。最多取 `3` 篇。
 - **上一篇 / 下一篇**：取全部已发布文章按站点顺序（`modDatetime ?? pubDatetime` 降序）排成的一维列表，当前文章的「上一篇」= 列表中紧跟其后的那篇（更早的），「下一篇」= 排在它前面的那篇（更新的）。
 - **阅读时长与字数**：纯函数集中在 `src/lib/content/readingTime.ts`：先剔除围栏代码块、行内代码、HTML 标签与注释、指令行及 URL，图片标记不计字数，普通 Markdown 链接与引用式链接只保留锚文本；`wordCount = 汉字数 + 拉丁词数`（汉字按 Unicode Han 字符计，拉丁词按连续字母/数字词计，词内撇号、连字符与小数点不拆词），`readingTime = max(1, ceil(汉字数 / 400 + 拉丁词数 / 200))` 分钟，界面显示「X 分钟阅读」；导出层的 `readingTime` 与 `wordCount` 必须调用同一纯函数。

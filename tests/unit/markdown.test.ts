@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { rehypeFigure } from "../../src/lib/markdown/rehypeFigure.ts";
 import { rehypeTableWrap } from "../../src/lib/markdown/rehypeTableWrap.ts";
 
 type Node = {
   type?: string;
   tagName?: string;
+  value?: string;
   properties?: Record<string, unknown>;
   children?: Node[];
 };
@@ -60,5 +62,63 @@ describe("rehypeTableWrap", () => {
   it("没有 children 的节点不抛错", () => {
     const tree: Node = { type: "root" };
     assert.doesNotThrow(() => rehypeTableWrap()(tree));
+  });
+});
+
+describe("rehypeFigure", () => {
+  const image = (alt?: string): Node => ({
+    type: "element",
+    tagName: "img",
+    properties: alt === undefined ? {} : { alt },
+    children: [],
+  });
+
+  it("独占一行的图片包成 figure + 画板 + 图注", () => {
+    const tree = element("root", [element("p", [image("统一格式的成功响应")])]);
+    rehypeFigure()(tree);
+
+    const figure = tree.children?.[0];
+    assert.equal(figure?.tagName, "figure");
+    assert.deepEqual(figure?.properties?.className, ["prose-figure"]);
+    assert.equal(figure?.children?.[0]?.tagName, "div");
+    assert.deepEqual(figure?.children?.[0]?.properties?.className, [
+      "figure-plate",
+    ]);
+    assert.equal(figure?.children?.[0]?.children?.[0]?.tagName, "img");
+    assert.equal(figure?.children?.[1]?.tagName, "figcaption");
+    assert.equal(
+      figure?.children?.[1]?.children?.[0]?.value,
+      "统一格式的成功响应",
+    );
+  });
+
+  it("alt 为空时不渲染图注", () => {
+    const tree = element("root", [element("p", [image("")])]);
+    rehypeFigure()(tree);
+
+    const figure = tree.children?.[0];
+    assert.equal(figure?.children?.length, 1);
+  });
+
+  it("与文字混排的图片保持原样，不在段落内嵌 figure", () => {
+    const tree = element("root", [
+      element("p", [{ type: "text", value: "看图：" }, image("说明")]),
+    ]);
+    rehypeFigure()(tree);
+
+    const paragraph = tree.children?.[0];
+    assert.equal(paragraph?.tagName, "p");
+    assert.equal(paragraph?.children?.[1]?.tagName, "img");
+    assert.equal(find(tree, "figure"), undefined);
+  });
+
+  it("列表项里独立成行的图片同样包裹", () => {
+    const tree = element("root", [
+      element("ul", [element("li", [image("图")])]),
+    ]);
+    rehypeFigure()(tree);
+
+    const li = tree.children?.[0]?.children?.[0];
+    assert.equal(li?.children?.[0]?.tagName, "figure");
   });
 });

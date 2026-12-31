@@ -2,6 +2,7 @@
 import type { Page, PaginateFunction } from "astro";
 import MainLayout from "../../layouts/MainLayout.astro";
 import PostRow from "../../components/post/PostRow.astro";
+import Pagination from "../../components/post/Pagination.astro";
 import EmptyState from "../../components/ui/EmptyState.astro";
 import { SITE } from "../../config/site.ts";
 import { getVisibleBlogPosts } from "../../lib/content/blog.ts";
@@ -49,8 +50,8 @@ const pageTitle = `文章 · ${SITE.name}（${SITE.subtitle}）`;
     </header>
 
     <div class="post-list" data-post-list>
-      {page.data.map((post) => (
-        <PostRow post={post} />
+      {page.data.map((post, index) => (
+        <PostRow post={post} index={index} />
       ))}
     </div>
 
@@ -61,31 +62,12 @@ const pageTitle = `文章 · ${SITE.name}（${SITE.subtitle}）`;
       />
     </div>
 
-    {page.lastPage > 1 && (
-      <nav class="posts-pagination" aria-label="文章分页">
-        {page.url.prev ? (
-          <a class="page-link" href={page.url.prev}>
-            ‹ 上一页
-          </a>
-        ) : (
-          <span class="page-link is-disabled" aria-hidden="true">
-            ‹ 上一页
-          </span>
-        )}
-        <span class="page-count">
-          {page.currentPage} / {page.lastPage}
-        </span>
-        {page.url.next ? (
-          <a class="page-link" href={page.url.next}>
-            下一页 ›
-          </a>
-        ) : (
-          <span class="page-link is-disabled" aria-hidden="true">
-            下一页 ›
-          </span>
-        )}
-      </nav>
-    )}
+    <Pagination
+      currentPage={page.currentPage}
+      lastPage={page.lastPage}
+      prevUrl={page.url.prev}
+      nextUrl={page.url.next}
+    />
   </div>
 </MainLayout>
 
@@ -155,7 +137,8 @@ const pageTitle = `文章 · ${SITE.name}（${SITE.subtitle}）`;
     font-size: 0.8125rem;
     line-height: 1.5;
     padding: 10px 14px;
-    transition-property: border-color, box-shadow;
+    /* 只过渡边框色：box-shadow 属于禁止插值的属性（ui-spec §7.2.2），聚焦外环保持静态。 */
+    transition-property: border-color;
     transition-duration: var(--dur-fast);
     transition-timing-function: var(--ease-out);
   }
@@ -181,44 +164,6 @@ const pageTitle = `文章 · ${SITE.name}（${SITE.subtitle}）`;
   .posts-empty {
     border-top: 1px solid var(--border-strong);
     padding: 32px 0;
-  }
-
-  .posts-pagination {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-    margin-top: 36px;
-  }
-
-  .page-link {
-    color: var(--foreground-soft);
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    line-height: 1.5;
-    padding: 8px 12px;
-    border-radius: var(--radius-full);
-    transition-property: color, background-color;
-    transition-duration: var(--dur-fast);
-    transition-timing-function: var(--ease-out);
-  }
-
-  a.page-link:hover {
-    color: var(--accent);
-    background-color: var(--accent-soft);
-  }
-
-  .page-link.is-disabled {
-    opacity: 0.4;
-  }
-
-  .page-count {
-    color: var(--foreground-soft);
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    line-height: 1.5;
-    font-variant-numeric: tabular-nums;
-    padding: 8px 12px;
   }
 
   @media (max-width: 639px) {

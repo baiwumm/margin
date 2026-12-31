@@ -1,0 +1,90 @@
+---
+import Icon from "../ui/Icon.astro";
+
+interface Props {
+  currentPage: number;
+  lastPage: number;
+  prevUrl?: string;
+  nextUrl?: string;
+}
+
+const { currentPage, lastPage, prevUrl, nextUrl } = Astro.props;
+---
+
+{lastPage > 1 && (
+  <nav class="pagination" aria-label="文章分页">
+    {prevUrl ? (
+      <a class="page-circle" href={prevUrl} aria-label="上一页">
+        <Icon name="arrow-left" size={18} />
+      </a>
+    ) : (
+      <span class="page-circle is-disabled" aria-hidden="true">
+        <Icon name="arrow-left" size={18} />
+      </span>
+    )}
+    <span class="page-count">
+      {currentPage} / {lastPage}
+    </span>
+    {nextUrl ? (
+      <a class="page-circle" href={nextUrl} aria-label="下一页">
+        <Icon name="arrow-right" size={18} />
+      </a>
+    ) : (
+      <span class="page-circle is-disabled" aria-hidden="true">
+        <Icon name="arrow-right" size={18} />
+      </span>
+    )}
+  </nav>
+)}
+
+<style>
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 36px;
+  }
+
+  .page-circle {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background-color: var(--surface);
+    color: var(--foreground-soft);
+    transition-property: color, border-color, background-color, transform;
+    transition-duration:
+      var(--dur-fast), var(--dur-fast), var(--dur-fast), var(--dur-instant);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .page-circle:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .page-circle:active {
+    transform: scale(0.97);
+  }
+
+  .page-circle.is-disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .page-count {
+    border-radius: var(--radius-full);
+    background-color: var(--surface-subtle);
+    color: var(--foreground-soft);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+    padding: 6px 14px;
+  }
+</style>

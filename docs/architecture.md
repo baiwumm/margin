@@ -117,7 +117,7 @@ margin/
 │  │  ├─ seo/                     # canonical.ts、jsonLd.ts、og/（Satori 模板与字体缓存）、rss.ts
 │  │  ├─ comments/                # giscus.ts（normalizePathname / toTitleKey；评论模块专属）
 │  │  ├─ search/                  # pagefind.ts（客户端 Pagefind 加载器与类型封装；网页搜索模块专属）
-│  │  ├─ markdown/                # remarkMusic.ts、remarkVideo.ts、remarkLinkCard.ts、remarkRemoveTocMarker.ts、rehypeExternalLinks.ts、transformerFileName.ts
+│  │  ├─ markdown/                # remarkMusic.ts、remarkVideo.ts、remarkLinkCard.ts、remarkRemoveTocMarker.ts、rehypeExternalLinks.ts、rehypeFigure.ts（正文图 → figure + 画板 + 图注）、rehypeTableWrap.ts（表格 → 可横向滚动容器）、transformerFileName.ts
 │  │  │  └─ cache/                # link-tdk-cache.json、music-cache.json、video-cache.json 及 mediaCache.ts 读取器（网页与导出共用，入 git）
 │  │  └─ export/                  # 小程序导出层（整组归属 weappApi 契约）：builders.ts、blocks.ts、assets.ts、search.ts、tags.ts、stats.ts、theme.ts、assert.ts、types.ts
 │  │
@@ -129,6 +129,9 @@ margin/
 │  │     ├─ scroll-lock.ts        # lockScroll() / unlockScroll() 引用计数滚动锁
 │  │     ├─ copy.ts               # 复制与 COPIED_DURATION=1600 工具
 │  │     ├─ scroll.ts             # 尊重减少动态效果的滚动定位
+│  │     ├─ reveal.ts             # 列表条目首次进入视口的一次性入场（IntersectionObserver）
+│  │     ├─ shared-title.ts       # 列表 → 详情标题共享元素过渡（点击时挂 view-transition-name）
+│  │     ├─ prose-images.ts       # 正文图片加载完成淡入 / 失败隐藏破图
 │  │     └─ media.ts              # 全站音乐卡与视频卡互斥播放协调器
 │  │
 │  └─ assets/

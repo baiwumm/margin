@@ -9,9 +9,12 @@ import { postPath } from "../../lib/content/paths.ts";
 
 interface Props {
   post: BlogPostLike;
+  /** 列表内序号：只用于首屏最多 5 项的入场交错（ui-spec §7.2）。 */
+  index?: number;
 }
 
-const { post } = Astro.props;
+const { post, index = 0 } = Astro.props;
+const staggerIndex = Math.min(Math.max(index, 0), 4);
 const effectiveDate = effectivePostDate(post);
 const dateLabel = formatChineseDate(
   effectiveDate,
@@ -20,7 +23,7 @@ const dateLabel = formatChineseDate(
 const readingMinutes = getReadingStats(post.body).readingTime;
 ---
 
-<article class="post-row">
+<article class="post-row" data-reveal style={`--stagger-i: ${staggerIndex}`}>
   <div class="post-date-col">
     <time class="post-date" datetime={effectiveDate.toISOString()}>
       {dateLabel}
@@ -38,7 +41,11 @@ const readingMinutes = getReadingStats(post.body).readingTime;
       </span>
     )}
     <h3 class="post-title">
-      <a class="post-title-link" href={postPath(post.slug)}>
+      <a
+        class="post-title-link"
+        data-post-title-link
+        href={postPath(post.slug)}
+      >
         {post.title}
       </a>
     </h3>
@@ -86,8 +93,36 @@ const readingMinutes = getReadingStats(post.body).readingTime;
     background-color: color-mix(in srgb, var(--surface) 80%, transparent);
   }
 
-  .post-row:hover::before {
-    transform: scaleY(1);
+  /* 朱批竖线展开属于位移动效，只在指针设备生效，触屏点击后不留残影（ui-spec §7.2.8）。 */
+  @media (hover: hover) {
+    .post-row:hover::before {
+      transform: scaleY(1);
+    }
+  }
+
+  /* 首次进入视口的一次性入场：未进入前隐藏，脚本观察到后加 .is-inview 播放。 */
+  @media (scripting: enabled) {
+    .post-row[data-reveal] {
+      opacity: 0;
+    }
+  }
+
+  .post-row[data-reveal].is-inview {
+    animation: row-in var(--dur-base) var(--ease-out) both;
+    animation-delay: calc(var(--stagger-i, 0) * 30ms);
+  }
+
+  @keyframes row-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    /* 显式写 to：基础态被 [data-reveal] 压成 opacity: 0，只写 from 会让动画收在透明。 */
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 
   .post-date-col {
@@ -202,3 +237,8 @@ const readingMinutes = getReadingStats(post.body).readingTime;
     }
   }
 </style>
+
+<script>
+  import "../../scripts/client/reveal";
+  import "../../scripts/client/shared-title";
+</script>

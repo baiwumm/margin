@@ -149,20 +149,23 @@
 
 下列组件是全站视觉与行为的**基准实现**，新增页面必须优先复用它们，不得为单页重造一套长相：
 
-| 组件                            | 核心规格速览                                                                                             |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `Header.astro`                  | 吸顶 `top: 0`（z-40）、高恒 `72px`；未滚动透明，滚动 `>16px` 加 `blur(16px)`                             |
-| `Footer.astro`                  | 纸面实底无毛玻璃、顶部 `1px` 发丝线；仅单行底栏（版权 / 社交圆钮 + 备案），无 `.footer-top` 与快捷键按钮 |
-| 首页主视觉插画（Hero 右侧）     | 无框暖纸插画（浅色 `multiply` + 径向羽化；深色暖纸圆角藏书票画板）；支持轻视差倾斜与点击 Q 弹            |
-| `Card.astro`                    | `--radius-lg`（`18px`）圆角、`1px` 边框；标题 `400` 两行截断                                             |
-| 文章条目（首页最新 / 纯列表态） | 无外框、`1px` 下边框分隔；左 `140px` 日期/阅读时长列 + 右徽标/标题/描述/标签                             |
-| `Pagination.astro`              | 居中 `44px` 左右圆钮 + 页码胶囊；悬停朱红、按下 `scale(0.97)`                                            |
-| `Breadcrumb.astro`              | `12px` 等宽小字无框；返回钮 + 路径，当前页墨色不加底框                                                   |
-| `SearchModal.astro`             | `min(94vw, 680px)` 纸面卡、`--radius-xl`、零 `backdrop-filter`                                           |
-| `Lightbox.astro`                | 全屏 `<dialog>` 实底；`40px` 工具圆钮组、不加 `backdrop-filter`                                          |
-| `Comments.astro`                | 懒加载 Giscus，最小高 `200px` 防 CLS；随主题 `postMessage` 换肤                                          |
-| `BackToTopButton.astro`         | 右下 `24px` 固定 `44px` 圆钮；滚过 `1.5` 屏出现、SVG 进度环                                              |
-| `EmptyState.astro`              | 朱红 `40%` 线性图标 + `1.25rem` 标题；禁止上下浮动                                                       |
+| 组件                              | 核心规格速览                                                                                             |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `Header.astro`                    | 吸顶 `top: 0`（z-40）、高恒 `72px`；未滚动透明，滚动 `>16px` 加 `blur(16px)`                             |
+| `Footer.astro`                    | 纸面实底无毛玻璃、顶部 `1px` 发丝线；仅单行底栏（版权 / 社交圆钮 + 备案），无 `.footer-top` 与快捷键按钮 |
+| 首页主视觉插画（Hero 右侧）       | 无框暖纸插画（浅色 `multiply` + 径向羽化；深色暖纸圆角藏书票画板）；支持轻视差倾斜与点击 Q 弹            |
+| `Card.astro`                      | `--radius-lg`（`18px`）圆角、`1px` 边框；标题 `400` 两行截断                                             |
+| 文章条目（首页最新 / 纯列表态）   | 无外框、`1px` 下边框分隔；左 `140px` 日期/阅读时长列 + 右徽标/标题/描述/标签                             |
+| `Pagination.astro`                | 居中 `44px` 左右圆钮 + 页码胶囊；悬停朱红、按下 `scale(0.97)`                                            |
+| `Breadcrumb.astro`                | `12px` 等宽小字无框；返回钮 + 路径，当前页墨色不加底框                                                   |
+| `SearchModal.astro`               | `min(94vw, 680px)` 纸面卡、`--radius-xl`、零 `backdrop-filter`                                           |
+| `Lightbox.astro`                  | 全屏 `<dialog>` 实底；`40px` 工具圆钮组、不加 `backdrop-filter`                                          |
+| `Comments.astro`                  | 懒加载 Giscus，最小高 `200px` 防 CLS；随主题 `postMessage` 换肤                                          |
+| `BackToTopButton.astro`           | 右下 `24px` 固定 `44px` 圆钮；滚过 `1.5` 屏出现、SVG 进度环                                              |
+| `EmptyState.astro`                | 朱红 `40%` 线性图标 + `1.25rem` 标题；禁止上下浮动                                                       |
+| `ShareLinks.astro`                | 文末分享条：区块头（`Share` 眉标 + 「分享」）+ 胶囊钮「复制链接」「分享到 X」；复制反馈复用 `1600ms`     |
+| 阅读模式工具条（`.read-toolbar`） | 仅 `data-read-mode="true"` 显示；底部居中纸面胶囊，含字号三档、字体两档与「退出阅读」                    |
+| 正文插图画板（`.prose-figure`）   | `figure` + `.figure-plate`（`--radius-lg`、`1px` 边框；深色收进暖纸衬底）+ 等宽小字图注                  |
 
 各组件完整基准（与上表对应，补充全部状态、间距与条件细则）：
 
@@ -188,6 +191,10 @@
 - **`BackToTopButton.astro`**：固定右下（距右 `24px`、距底 `24px`），`44px` 圆钮，`--surface` 底、`1px` `--border` 描边；滚动超过 `1.5` 屏时出现（`opacity` + `translateY(8px)`）。
   - 进度环用 `conic-gradient` 静态遮罩或 SVG `stroke-dashoffset`（优先 SVG 属性，避免每帧改 `background-image` 重绘）。
 - **`EmptyState.astro`**：静态放大镜 / 纸张线性图标（`--accent` `40%` 不透明度），标题 `1.25rem`，说明文字 `--foreground-soft`。**禁止上下浮动动画**。
+
+- **`ShareLinks.astro`**：文末分享条，结构与文章底部其它区块一致（`1px` 发丝线区块头 + `14px` 上间距的胶囊钮行）。「复制链接」复用 `src/scripts/client/copy.ts` 的 `copyText` 与 `COPIED_DURATION`（`1600ms`），文案在「复制链接 / 已复制 / 复制失败」间切换；「分享到 X」为 `https://x.com/intent/post?text=<标题>&url=<canonical>` 外链，`target="_blank"` + `rel="noopener noreferrer"`。页边栏与移动端的「复制链接」与本组件共用同一 `[data-copy-link]` 行为。
+- **阅读模式工具条（`.read-toolbar`）**：只在 `html[data-read-mode="true"]` 时 `display: flex`（非阅读模式 `display: none`，不占焦点顺序）；`position: fixed` 底部居中（`bottom: 24px`，`<640px` 上移到 `76px` 避开返回顶部圆钮）、`--surface` 实底、`1px` `--border`、`--shadow-md`、无 `backdrop-filter`。内含两组胶囊分段钮（字号 `90% / 100% / 115%`、字体「等宽 / 衬线」，选中态 `--surface` 底 + `--accent` 字，`aria-pressed` 标记）与「退出阅读」胶囊钮；字号写入 `--read-scale`、字体写入 `html[data-read-font]`，仅在阅读模式下作用于 `.app-prose`。
+- **正文插图画板（`.prose-figure` / `.figure-plate`）**：独占一行的正文图片由 `rehypeFigure` 包成 `figure`；画板负责 `--radius-lg` 圆角、`1px` `--border` 与 `--surface-subtle` 衬底，深色下换为暖纸衬底 `--mascot-plate-bg` + `color-mix(in srgb, var(--foreground) 16%, transparent)` 描边 + `--shadow-md`，避免亮图直接压在深底上；图注为 `--font-mono` `0.6875rem` 居中 `--muted-foreground`（取图片 `alt`，`alt` 为空则不渲染）。画板内图片去掉自身边框 / 圆角 / 阴影，加载完成淡入 `--dur-base`，加载失败隐藏破图只留画板占位色块。
 
 ## 6. 页面基准状态
 

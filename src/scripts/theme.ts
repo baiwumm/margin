@@ -26,6 +26,25 @@ interface ThemeControllerState {
   transitionTimer: number | null;
 }
 
+/**
+ * 主题圆形揭幕期间临时摘掉共享元素名：带 view-transition-name 的元素会成为独立过渡组，
+ * 不参与 root 的 clip-path 揭幕，会出现标题单独 cross-fade 的割裂感。
+ */
+function suspendSharedNames(): () => void {
+  const restore: Array<() => void> = [];
+  document
+    .querySelectorAll<HTMLElement>("[data-post-title-link], .post-title")
+    .forEach((element) => {
+      const name = element.style.viewTransitionName;
+      if (!name) return;
+      element.style.viewTransitionName = "";
+      restore.push(() => {
+        element.style.viewTransitionName = name;
+      });
+    });
+  return () => restore.forEach((restoreName) => restoreName());
+}
+
 function getThemeState(): ThemeControllerState {
   return getWindowState(CONTROLLER_KEY, () => ({
     initialized: false,
@@ -144,6 +163,7 @@ function applyTheme(
 
     document.documentElement.classList.remove("theme-transitioning");
     document.documentElement.classList.add("theme-wipe-active");
+    const restoreSharedNames = suspendSharedNames();
 
     const transition = document.startViewTransition(() => {
       applyThemeToDocument(preference, document);
@@ -172,6 +192,7 @@ function applyTheme(
 
     transition.finished.finally(() => {
       document.documentElement.classList.remove("theme-wipe-active");
+      restoreSharedNames();
     });
     return;
   }

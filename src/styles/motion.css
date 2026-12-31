@@ -10,6 +10,54 @@
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+/* 页面切换（ClientRouter）：前进有方向，后退安静（ui-spec §7.3）。
+   data-astro-transition 由路由在过渡开始前写入、结束后移除，主题切换不受影响。 */
+html[data-astro-transition]::view-transition-old(root),
+html[data-astro-transition]::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+
+html[data-astro-transition="forward"]::view-transition-old(root) {
+  animation: nav-old-out 160ms var(--ease-in) both;
+}
+
+html[data-astro-transition="forward"]::view-transition-new(root) {
+  animation: nav-new-in var(--dur-base) var(--ease-out) both;
+}
+
+html[data-astro-transition="back"]::view-transition-old(root) {
+  animation: none;
+}
+
+html[data-astro-transition="back"]::view-transition-new(root) {
+  animation: nav-fade-in calc(var(--dur-base) * 0.8) var(--ease-out) both;
+}
+
+/* 列表 → 详情的标题共享元素 */
+::view-transition-group(vt-post-title) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease-out);
+}
+
+@keyframes nav-old-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes nav-new-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes nav-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
