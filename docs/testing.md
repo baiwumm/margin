@@ -18,7 +18,7 @@
 
 ### 1.2 机器门禁
 
-`pnpm verify` 是**完整代码实现阶段**的总门禁命令（CI 与提交前都跑这一条链路），在 `package.json` 尚未定义 `verify` / `test:dist` 的首页 UI 预览阶段**不执行也不宣称通过**；首页 UI 预览按 [requirements.md](requirements.md) §9 的预览门禁验收。**纯文档阶段**（仓库无 `package.json`）按 [release.md](release.md) §1 的文档格式与相对链接检查验收。
+`pnpm verify` 是**完整代码实现阶段**的总门禁命令（CI 与提交前都跑这一条链路），在 `package.json` 尚未定义 `verify` / `test:dist` 的多页面实现阶段**不执行也不宣称通过**；当前阶段按 [requirements.md](requirements.md) §9 的文章闭环验收口径检查。**纯文档阶段**（仓库无 `package.json`）按 [release.md](release.md) §1 的文档格式与相对链接检查验收。
 
 | 顺序 | 命令                | 校验内容                                                                         | 失败即阻断 |
 | ---- | ------------------- | -------------------------------------------------------------------------------- | ---------- |
@@ -54,7 +54,7 @@ CI（`.github/workflows/ci.yml`）的 `verify` job（显示名 `Lint & Build`）
 
 `pnpm test` 固定为 `node --test --experimental-strip-types "tests/unit/**/*.test.ts"`，要求 Node `>=24`（原生 type stripping）。被测的 `src/lib/**` 文件只允许使用可被类型擦除的 TS 语法（interface / type / `as` 断言 / 泛型），**不使用 `enum` 或参数属性 `constructor(private x)`**（这类语法需要真正转译而非擦除）；相对 import 显式写 `.ts` 扩展名。
 
-本地提交前门禁按 [release.md](release.md) §1 分阶段执行：首页 UI 预览阶段跑 `pnpm check && pnpm lint && pnpm format:check && pnpm test && pnpm build` 并做浏览器截图走查；完整代码阶段统一跑 `pnpm verify`（本机配好 Infisical 时也可用 `pnpm build:secrets` 验证带密钥构建）。
+本地提交前门禁按 [release.md](release.md) §1 分阶段执行：多页面实现阶段（当前）跑 `pnpm check && pnpm lint && pnpm format:check && pnpm test && pnpm build` 并做浏览器截图走查；完整代码阶段统一跑 `pnpm verify`（本机配好 Infisical 时也可用 `pnpm build:secrets` 验证带密钥构建）。
 
 ## 2. 单元测试范围（`tests/unit/`）
 

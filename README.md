@@ -6,7 +6,7 @@
 
 ## 当前阶段与分支约定
 
-- 本仓库当前处于**首页 UI 预览阶段**：已落地 `package.json`、`src/` 与构建产物目录 `dist/`（不入库），只实现首页视觉与页面外壳，首页数据为显式标注的合成预览 fixture；其余路由、内容集合、Pagefind 索引与导出契约按后续里程碑实现，阶段边界见 [docs/requirements.md](docs/requirements.md) §3.1。
+- 本仓库当前处于**多页面实现阶段 · 文章闭环里程碑**：首页已切到真实 `blog` 内容集合，已落地 `/posts/` 文章列表与 `/posts/<slug>/` 文章详情（含 Markdown/Shiki、页边栏目录、代码复制、阅读模式、图片灯箱、上下篇与相关阅读）；样例文章先从 `main` 迁移少量验证，其余路由、Pagefind、OG、评论与导出契约按后续里程碑实现，阶段边界见 [docs/requirements.md](docs/requirements.md) §3.1。
 - 当前分支为 **`refactor/design`**，是从零开始的独立孤儿分支（无父提交、与 `main` 无共同提交历史，完全不基于 `main`）。
 - 模块范围：图片画廊与瞬间已去掉；友链暂保留、后续视情况再定；`weappApi` 小程序静态 JSON 契约保留，导出层实现排在博客核心功能全部完成后再讨论接入。
 - `refactor/design` 允许本地提交并推送到远端同名分支（`git push origin refactor/design`），用于远端备份与后续开发；推送该分支**不触发生产部署**。
@@ -14,7 +14,7 @@
 
 ## 特性（目标默认功能基线）
 
-以下特性为完整首版的目标基线；**当前首页 UI 预览阶段只落地其中的首页视觉与页面外壳**，其余特性按后续里程碑实现。作者后续可按需删减部分功能模块，删减范围与联动清理规则见 [docs/requirements.md](docs/requirements.md) §6.2，删减时直接移除对应代码与文档条目，不在仓库里留关闭态死代码。
+以下特性为完整首版的目标基线；**当前多页面实现阶段先落地首页、文章列表与文章详情闭环**，其余特性按后续里程碑实现。作者后续可按需删减部分功能模块，删减范围与联动清理规则见 [docs/requirements.md](docs/requirements.md) §6.2，删减时直接移除对应代码与文档条目，不在仓库里留关闭态死代码。
 
 - **暖纸视觉与版心页边布局**：全局自托管 Maple Mono CN 字体（按 unicode-range 分片加载）+ 朱红强调；固定朱红强调色，浅色暖纸 / 深色暖咖啡双主题。
 - **状态统一动效体系**：时长与曲线统一 token，只动 `transform` / `opacity`，跟手可打断，完整支持系统「减少动态效果」与触屏无粘滞悬停。
@@ -26,30 +26,30 @@
 
 ## 技术栈（目标基线）
 
-Astro 7（SSG）· TypeScript（strict）· Tailwind CSS 4（CSS-first）· pnpm · Node 24；MDX、Shiki 转换器、Pagefind、Satori + resvg、Giscus 等随对应功能里程碑接入，不在首页 UI 预览阶段预装未用依赖。
+Astro 7（SSG）· TypeScript（strict）· Tailwind CSS 4（CSS-first）· pnpm · Node 24；MDX、Pagefind、Satori + resvg、Giscus 等随对应功能里程碑接入，不在当前阶段预装未用依赖。
 
-## 快速开始（首页 UI 预览阶段）
+## 快速开始（多页面实现阶段）
 
-需要 Node `24` LTS（`>=24`）与 pnpm（`package.json` 的 `packageManager` 固定精确版本）。首页数据为显式标注的合成预览 fixture，普通 `pnpm dev` 即可查看全部首页视觉；社交圆钮读取 Infisical `prod` 环境的 `PUBLIC_SOCIAL_*`（未配置时按规范隐藏），本机已登录 Infisical 可运行 `pnpm dev:secrets`（脚本显式带 `--env prod` 与非密钥项目 ID，不创建本地 `.env`）。
+需要 Node `24` LTS（`>=24`）与 pnpm（`package.json` 的 `packageManager` 固定精确版本）。首页与文章页读取 `src/content/blog/` 的真实 Markdown 内容（当前先迁移少量样例文章）；社交圆钮读取 Infisical `prod` 环境的 `PUBLIC_SOCIAL_*`（未配置时按规范隐藏），本机已登录 Infisical 可运行 `pnpm dev:secrets`（脚本显式带 `--env prod` 与非密钥项目 ID，不创建本地 `.env`）。
 
 ```bash
 pnpm install
-pnpm dev            # 普通首页 UI 预览（localhost:4321）
+pnpm dev            # 本地开发预览（localhost:4321）
 pnpm dev:secrets    # 注入 Infisical prod 公开环境变量预览
 ```
 
-## 检查与构建（首页 UI 预览阶段）
+## 检查与构建（多页面实现阶段）
 
 ```bash
 pnpm check          # astro check 类型检查
 pnpm lint           # ESLint（含 no-console）
 pnpm format:check   # Prettier 检查
-pnpm test           # 阅读时长、首页选文与日期格式化等纯函数单测
-pnpm build          # astro check + astro build（输出 dist/，仅首页 HTML 与 sitemap）
+pnpm test           # 阅读时长、选文、文章排序等纯函数单测
+pnpm build          # astro check + astro build（输出 dist/，含首页、文章列表与样例文章详情）
 pnpm preview        # 本地预览生产构建产物
 ```
 
-本阶段按 [docs/requirements.md](docs/requirements.md) §9 **不定义也不宣称通过** `pnpm test:dist` 或 `pnpm verify`；待入口路由、内容集合、Pagefind 与导出契约里程碑落地后再恢复完整门禁。首页 UI 预览不合并、不推送 `main`。
+本阶段按 [docs/requirements.md](docs/requirements.md) §9 **不定义也不宣称通过** `pnpm test:dist` 或 `pnpm verify`；待其余页面、导出契约与 Pagefind 管线落地后再恢复完整门禁。当前阶段不合并、不推送 `main`。
 
 ## 文档导航
 
