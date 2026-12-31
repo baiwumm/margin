@@ -1,0 +1,43 @@
+{
+  "name": "margin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.11.2",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "dev:secrets": "infisical run --env prod --projectId e4fc7f27-9bcc-4e48-b0a2-bcc236c40ab3 -- pnpm dev",
+    "build": "astro check && astro build",
+    "build:secrets": "infisical run --env prod --projectId e4fc7f27-9bcc-4e48-b0a2-bcc236c40ab3 -- pnpm build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test --experimental-strip-types \"tests/unit/**/*.test.ts\""
+  },
+  "dependencies": {
+    "astro": "^7.5.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/sitemap": "^3.7.8",
+    "@iconify-json/lucide": "^1.2.170",
+    "@iconify/utils": "^3.1.8",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "eslint": "10.17.0",
+    "eslint-plugin-astro": "3.2.3",
+    "globals": "17.15.1",
+    "prettier": "3.10.3",
+    "prettier-plugin-astro": "1.1.2",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "8.79.0"
+  }
+}

@@ -1,0 +1,212 @@
+---
+import Icon from "../ui/Icon.astro";
+import ThemeToggle from "../ui/ThemeToggle.astro";
+import { isNavActive, type NavItem } from "../../config/navigation.ts";
+
+interface Props {
+  primaryItems: readonly NavItem[];
+  secondaryItems: readonly NavItem[];
+}
+
+const { primaryItems, secondaryItems } = Astro.props;
+const currentPath = Astro.url.pathname;
+---
+
+<div class="mobile-backdrop" data-menu-backdrop aria-hidden="true"></div>
+
+<div id="mobile-menu" class="mobile-panel" data-mobile-menu inert={true}>
+  <nav aria-label="移动端导航">
+    <ul class="mobile-nav-list">
+      {primaryItems.map((item, index) => {
+        const active = isNavActive(currentPath, item.path);
+        return (
+          <li class="mobile-nav-item" style={`--item-index: ${index}`}>
+            {/* 首页 UI 预览阶段：/posts 等目标路由未建，省略 href 避免 404；接线时绑回 item.path。 */}
+            <a
+              class:list={["mobile-link", { "is-active": active }]}
+              data-menu-link
+            >
+              <span class="mobile-link-label">
+                <Icon name={item.icon} size={18} />
+                <span>{item.label}</span>
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+
+    <ul class="mobile-nav-list mobile-nav-secondary" aria-label="次级页面">
+      {secondaryItems.map((item, index) => {
+        const active = isNavActive(currentPath, item.path);
+        return (
+          <li
+            class="mobile-nav-item"
+            style={`--item-index: ${index + primaryItems.length}`}
+          >
+            <a
+              class:list={[
+                "mobile-link",
+                "mobile-link-secondary",
+                { "is-active": active },
+              ]}
+              data-menu-link
+            >
+              <span class="mobile-link-label">
+                <Icon name={item.icon} size={16} />
+                <span>{item.label}</span>
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </nav>
+
+  <div class="mobile-theme-box">
+    <ThemeToggle withLabel />
+  </div>
+</div>
+
+<style>
+  .mobile-backdrop {
+    position: fixed;
+    inset: 72px 0 0;
+    z-index: 30;
+    background-color: color-mix(in srgb, var(--background) 72%, transparent);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition-property: opacity, visibility;
+    transition-duration: calc(var(--dur-base) * 0.8), 0s;
+    transition-delay: 0s, calc(var(--dur-base) * 0.8);
+    transition-timing-function: var(--ease-in), linear;
+  }
+
+  .mobile-backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition-duration: var(--dur-base), 0s;
+    transition-delay: 0s, 0s;
+    transition-timing-function: var(--ease-out), linear;
+  }
+
+  .mobile-panel {
+    position: fixed;
+    top: 72px;
+    left: 0;
+    right: 0;
+    z-index: 39;
+    max-height: calc(100dvh - 72px);
+    overflow-y: auto;
+    padding: 8px 16px 16px;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    /* 面板优先实底：全页 backdrop-filter 始终只有滚动后的 Header 一处。 */
+    background-color: var(--surface);
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-8px);
+    transition-property: opacity, transform, visibility;
+    transition-duration:
+      calc(var(--dur-base) * 0.8), calc(var(--dur-base) * 0.8), 0s;
+    transition-delay: 0s, 0s, calc(var(--dur-base) * 0.8);
+    transition-timing-function: var(--ease-in), var(--ease-in), linear;
+  }
+
+  .mobile-panel.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+    transition-duration: var(--dur-base), var(--dur-base), 0s;
+    transition-delay: 0s, 0s, 0s;
+    transition-timing-function: var(--ease-out), var(--ease-out), linear;
+  }
+
+  .mobile-nav-item {
+    opacity: 0;
+    transform: translateY(-4px);
+    transition-property: opacity, transform;
+    transition-duration: calc(var(--dur-base) * 0.8);
+    transition-delay: 0s;
+    transition-timing-function: var(--ease-in);
+  }
+
+  .mobile-panel.is-open .mobile-nav-item {
+    opacity: 1;
+    transform: translateY(0);
+    transition-duration: var(--dur-base);
+    transition-delay: calc(min(var(--item-index, 0), 4) * 30ms);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .mobile-link {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-radius: var(--radius-md);
+    color: var(--foreground-soft);
+    font-size: 0.95rem;
+    font-weight: 400;
+    transition-property: color, background-color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .mobile-link-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .mobile-link.is-active {
+    color: var(--foreground);
+  }
+
+  .mobile-link.is-active::after {
+    content: "";
+    width: 16px;
+    height: 1.5px;
+    background-color: var(--accent);
+  }
+
+  .mobile-link:hover {
+    background-color: color-mix(
+      in srgb,
+      var(--surface-subtle) 80%,
+      transparent
+    );
+    color: var(--accent);
+  }
+
+  .mobile-nav-secondary {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .mobile-link-secondary {
+    min-height: 40px;
+    color: var(--foreground-soft);
+    font-size: 0.875rem;
+  }
+
+  .mobile-theme-box {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (min-width: 640px) {
+    .mobile-backdrop,
+    .mobile-panel {
+      display: none;
+    }
+  }
+</style>

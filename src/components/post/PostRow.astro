@@ -1,0 +1,181 @@
+---
+import Icon from "../ui/Icon.astro";
+import type { BlogPostLike } from "../../lib/content/posts.ts";
+import { effectivePostDate } from "../../lib/content/posts.ts";
+import { getReadingStats } from "../../lib/content/readingTime.ts";
+import { formatChineseDate } from "../../lib/content/datetime.ts";
+import { SITE } from "../../config/site.ts";
+
+interface Props {
+  post: BlogPostLike;
+}
+
+const { post } = Astro.props;
+const effectiveDate = effectivePostDate(post);
+const dateLabel = formatChineseDate(
+  effectiveDate,
+  post.timezone ?? SITE.timezone,
+);
+const readingMinutes = getReadingStats(post.body).readingTime;
+---
+
+<article class="post-row">
+  <div class="post-date-col">
+    <time class="post-date" datetime={effectiveDate.toISOString()}>
+      {dateLabel}
+    </time>
+    <span class="post-reading">
+      <Icon name="clock" size={12} />
+      <span>{readingMinutes} 分钟阅读</span>
+    </span>
+  </div>
+  <div class="post-body">
+    {post.featured && (
+      <span class="post-featured-badge">
+        <Icon name="sparkles" size={11} />
+        <span>FEATURED</span>
+      </span>
+    )}
+    <h3 class="post-title">
+      {/* 首页 UI 预览阶段文章详情未建，标题链接省略 href；接线时指向 post slug 路径。 */}
+      <a class="post-title-link">{post.title}</a>
+    </h3>
+    <p class="post-desc">{post.description}</p>
+    <ul class="post-tags" aria-label="文章标签">
+      {post.tags.map((tag) => (
+        <li>
+          <span class="tag-capsule">{tag}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</article>
+
+<style>
+  .post-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 12px;
+    padding: 20px 16px;
+    border-bottom: 1px solid var(--border);
+    transition-property: background-color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .post-row:hover {
+    background-color: color-mix(in srgb, var(--surface) 80%, transparent);
+  }
+
+  .post-date-col {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+  }
+
+  .post-date {
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.6;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .post-reading {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .post-featured-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 10px;
+    padding: 3px 9px;
+    border-radius: var(--radius-full);
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+  }
+
+  .post-title {
+    font-size: 1.2rem;
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+
+  .post-title-link {
+    transition-property: color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .post-row:hover .post-title-link {
+    color: var(--accent);
+  }
+
+  .post-desc {
+    display: -webkit-box;
+    margin-top: 8px;
+    overflow: hidden;
+    color: var(--foreground-soft);
+    font-size: 0.95rem;
+    line-height: 1.8;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .tag-capsule {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: var(--radius-full);
+    background-color: var(--surface-subtle);
+    color: var(--foreground-soft);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+  }
+
+  @media (min-width: 640px) {
+    .post-row {
+      grid-template-columns: 140px minmax(0, 1fr);
+      column-gap: 32px;
+      padding: 24px 16px;
+    }
+
+    .post-date-col {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      padding-top: 2px;
+    }
+
+    .post-title {
+      font-size: 1.25rem;
+    }
+
+    .post-desc {
+      font-size: 1rem;
+    }
+  }
+</style>

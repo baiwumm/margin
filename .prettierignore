@@ -1,2 +1,6 @@
 # 内置第三方技能资产：保持上游文件原样便于整目录核对升级，不参与项目 Prettier 格式化
 .agents/
+pnpm-lock.yaml
+dist/
+.astro/
+bohrium/

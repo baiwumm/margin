@@ -69,8 +69,8 @@ interface PostMeta {
   draft: false; // 导出前已过滤草稿，恒为 false
   cover?: AssetRef; // 一期默认不输出；为精选封面预留的可选字段
   ogImage: string | null; // "/posts/<slug>/index.png"（绝对 URL 或相对路径均可，推荐绝对 URL），只服务分享
-  readingTime: number; // 分钟（整数，与 src/lib/content/readingTime.ts 同一纯函数）
-  wordCount: number; // 字数统计（同一 readingTime.ts 口径）
+  readingTime: number; // 分钟（整数，400 汉字/分 + 200 拉丁词/分公式见 requirements.md §6.1，与 readingTime.ts 同一纯函数）
+  wordCount: number; // 汉字数 + 拉丁词数（与 readingTime 同一 readingTime.ts 口径，见 requirements.md §6.1）
 }
 
 interface PostDetail {

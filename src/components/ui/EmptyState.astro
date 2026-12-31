@@ -1,0 +1,69 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  href?: string;
+  linkText?: string;
+}
+
+const { title, description, href, linkText = "查看全部文章" } = Astro.props;
+---
+
+<div class="empty-state">
+  <div class="empty-icon" aria-hidden="true">
+    <Icon name="search" size={40} />
+  </div>
+  <h3 class="empty-title">{title}</h3>
+  <p class="empty-desc">{description}</p>
+  {href && (
+    <a class="empty-link" href={href}>
+      {linkText}
+    </a>
+  )}
+</div>
+
+<style>
+  .empty-state {
+    padding: 32px 16px;
+    text-align: center;
+  }
+
+  .empty-icon {
+    width: 40px;
+    height: 40px;
+    margin: 0 auto 16px;
+    color: var(--accent);
+    opacity: 0.4;
+  }
+
+  .empty-icon :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .empty-title {
+    font-size: 1.25rem;
+    font-weight: 400;
+    color: var(--foreground);
+  }
+
+  .empty-desc {
+    max-width: 40ch;
+    margin: 8px auto 0;
+    color: var(--foreground-soft);
+    font-size: 0.95rem;
+    line-height: 1.8;
+  }
+
+  .empty-link {
+    display: inline-block;
+    margin-top: 16px;
+    color: var(--accent);
+    font-weight: 400;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+</style>

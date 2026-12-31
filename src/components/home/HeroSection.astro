@@ -1,0 +1,212 @@
+---
+import Icon from "../ui/Icon.astro";
+import AuthorCard from "./AuthorCard.astro";
+import type { PortalKey } from "../../config/navigation.ts";
+import { SITE } from "../../config/site.ts";
+
+interface Props {
+  counts: Record<PortalKey, string>;
+  lastUpdated: Date | null;
+}
+
+const { counts, lastUpdated } = Astro.props;
+const sloganParts = SITE.heroSlogan.split("，");
+const sloganFirst = `${sloganParts[0] ?? ""}，`;
+const sloganTail = sloganParts.slice(1).join("，");
+---
+
+<section class="hero-section" aria-labelledby="hero-title">
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <p class="hero-eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        <span>{SITE.author} · 个人博客</span>
+      </p>
+      <h1 id="hero-title" class="hero-title">
+        {sloganFirst}
+        <br />
+        <em class="hero-title-accent">{sloganTail}</em>
+      </h1>
+      <p class="hero-lede">{SITE.desc}</p>
+      <div class="hero-actions">
+        {/* 首页 UI 预览阶段 /posts 与 /about 未建，省略 href；多页面接线时分别绑回对应路径。 */}
+        <a class="hero-primary pressable">
+          <Icon name="book-open" size={16} />
+          <span>开始阅读</span>
+        </a>
+        <a class="hero-secondary">
+          <Icon name="user-round" size={16} />
+          <span>关于我</span>
+          <Icon name="arrow-right" size={15} class="icon-arrow" />
+        </a>
+      </div>
+    </div>
+
+    <AuthorCard counts={counts} lastUpdated={lastUpdated} />
+  </div>
+</section>
+
+<style>
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 40px;
+    align-items: center;
+    padding: 48px 0;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    color: var(--foreground-soft);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+  }
+
+  .eyebrow-dot {
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-radius: var(--radius-full);
+    background-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+
+  .hero-title {
+    color: var(--foreground);
+    font-size: clamp(2rem, 8.8vw, 2.25rem);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-title-accent {
+    color: var(--accent);
+    font-style: normal;
+  }
+
+  .hero-lede {
+    max-width: 46ch;
+    margin-top: 24px;
+    color: var(--foreground-soft);
+    font-size: 0.95rem;
+    line-height: 1.8;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+    margin-top: 40px;
+  }
+
+  .hero-primary {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: var(--radius-md);
+    background-color: var(--accent);
+    color: var(--on-accent);
+    font-size: 0.95rem;
+    font-weight: 400;
+    line-height: 1.5;
+    transition-property: background-color, transform;
+    transition-duration: var(--dur-fast), var(--dur-instant);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .hero-primary:hover {
+    background-color: var(--accent-hover);
+  }
+
+  .hero-primary:active {
+    transform: scale(0.97);
+    transition-duration: var(--dur-instant);
+  }
+
+  .hero-secondary {
+    position: relative;
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 4px;
+    color: var(--accent);
+    font-size: 0.95rem;
+    font-weight: 400;
+    line-height: 1.5;
+    transition-property: color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .hero-secondary::after {
+    content: "";
+    position: absolute;
+    right: 4px;
+    bottom: 8px;
+    left: 4px;
+    height: 1.5px;
+    background-color: currentColor;
+    opacity: 0.35;
+    transition-property: opacity;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .hero-secondary :global(.icon-arrow) {
+    transition-property: transform;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .hero-secondary:hover {
+    color: var(--accent-hover);
+  }
+
+  .hero-secondary:hover::after {
+    opacity: 1;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .hero-primary:hover {
+      transform: translateY(-2px);
+    }
+
+    .hero-secondary:hover :global(.icon-arrow) {
+      transform: translateX(2px);
+    }
+  }
+
+  @media (min-width: 640px) {
+    .hero-title {
+      font-size: clamp(2.5rem, 4.6vw, 4rem);
+    }
+
+    .hero-lede {
+      font-size: 1.0625rem;
+    }
+
+    .hero-primary,
+    .hero-secondary {
+      font-size: 1rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr) 384px;
+      column-gap: 64px;
+      padding: 80px 0 64px;
+    }
+  }
+</style>

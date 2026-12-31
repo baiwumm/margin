@@ -1,0 +1,94 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  withLabel?: boolean;
+}
+
+const { withLabel = false } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={[withLabel ? "theme-toggle-wide" : "icon-circle", "theme-toggle"]}
+  data-theme-toggle
+  data-preference="system"
+  aria-label="当前跟随系统主题，点击切换为浅色主题"
+>
+  <span class="theme-icon-stack" aria-hidden="true">
+    <span class="theme-icon-layer" data-theme-icon="system">
+      <Icon name="monitor" size={20} />
+    </span>
+    <span class="theme-icon-layer" data-theme-icon="light">
+      <Icon name="sun" size={20} />
+    </span>
+    <span class="theme-icon-layer" data-theme-icon="dark">
+      <Icon name="moon" size={20} />
+    </span>
+  </span>
+  {withLabel && (
+    <span class="theme-text-label" data-theme-label>
+      主题：跟随系统
+    </span>
+  )}
+</button>
+
+<style>
+  .theme-icon-stack {
+    display: grid;
+    width: 20px;
+    height: 20px;
+    flex: none;
+  }
+
+  .theme-icon-layer {
+    grid-area: 1 / 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.85);
+    transition-property: opacity, transform;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .theme-icon-layer :global(svg) {
+    display: block;
+    width: 20px;
+    height: 20px;
+  }
+
+  .theme-toggle[data-preference="system"] [data-theme-icon="system"],
+  .theme-toggle[data-preference="light"] [data-theme-icon="light"],
+  .theme-toggle[data-preference="dark"] [data-theme-icon="dark"] {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .theme-toggle-wide {
+    display: inline-flex;
+    width: 100%;
+    height: 48px;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-subtle);
+    color: var(--foreground);
+    transition-property: background-color, border-color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .theme-toggle-wide:hover {
+    border-color: var(--border-strong);
+  }
+
+  .theme-text-label {
+    font-size: 0.95rem;
+    font-weight: 400;
+  }
+</style>

@@ -1,0 +1,273 @@
+---
+import Icon from "../ui/Icon.astro";
+import type { HomePortalItem, PortalKey } from "../../config/navigation.ts";
+
+interface Props {
+  items: readonly HomePortalItem[];
+  counts: Record<PortalKey, string>;
+}
+
+const { items, counts } = Astro.props;
+---
+
+{items.length >= 2 && (
+  <section class="portal-section" aria-labelledby="portals-title">
+    <div class="section-head">
+      <h2 id="portals-title" class="section-title">
+        四处走走
+      </h2>
+    </div>
+
+    <div class="portal-grid" style={`--portal-count: ${items.length}`}>
+      {items.map((item) => (
+        /* 首页 UI 预览阶段目标路由未建，入口卡省略 href；接线时绑回 item.path。 */
+        <a class="portal-card liftable">
+          <div class="portal-top">
+            <span class="portal-kind">
+              <span
+                class={`portal-dot portal-dot-${item.dotTone}`}
+                aria-hidden="true"
+              />
+              <span>{item.kindLabel}</span>
+            </span>
+            <span class="portal-count">{counts[item.key]}</span>
+          </div>
+          <div class="portal-heading">
+            <span class="portal-icon-chip" aria-hidden="true">
+              <Icon name={item.icon} size={18} />
+            </span>
+            <h3 class="portal-title">{item.label}</h3>
+          </div>
+          <p class="portal-desc">{item.description}</p>
+          <div class="portal-foot">
+            <span class="portal-cta">进入</span>
+            <span class="portal-cta-arrow" aria-hidden="true">
+              <Icon name="arrow-right" size={16} />
+            </span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+)}
+
+<style>
+  .portal-section {
+    padding-top: 16px;
+  }
+
+  .section-head {
+    margin-bottom: 32px;
+  }
+
+  .section-title {
+    color: var(--foreground);
+    font-size: 1.65rem;
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+
+  .portal-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .portal-card {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+    transition-property: transform, border-color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .portal-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    pointer-events: none;
+    transition-property: opacity;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .portal-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .portal-kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--foreground-soft);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  .portal-dot {
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-radius: var(--radius-full);
+  }
+
+  .portal-dot-foreground {
+    background-color: var(--foreground);
+  }
+
+  .portal-dot-accent {
+    background-color: var(--accent);
+  }
+
+  .portal-dot-olive {
+    background-color: var(--olive);
+  }
+
+  .portal-dot-soft {
+    background-color: var(--muted-foreground);
+  }
+
+  .portal-count {
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .portal-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .portal-icon-chip {
+    display: inline-flex;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-md);
+    background-color: color-mix(
+      in srgb,
+      var(--accent-soft) 72%,
+      var(--surface)
+    );
+    color: var(--accent);
+    transition-property: background-color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .portal-title {
+    color: var(--foreground);
+    font-size: 1.2rem;
+    font-weight: 400;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    transition-property: color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .portal-desc {
+    margin-top: 10px;
+    margin-bottom: 20px;
+    color: var(--foreground-soft);
+    font-size: 0.875rem;
+    line-height: 1.75;
+  }
+
+  .portal-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .portal-cta {
+    color: var(--foreground-soft);
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.5;
+    transition-property: color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .portal-cta-arrow {
+    display: inline-flex;
+    color: var(--foreground-soft);
+    transition-property: color, transform;
+    transition-duration: var(--dur-fast), var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .portal-card:hover .portal-cta,
+  .portal-card:hover .portal-cta-arrow {
+    color: var(--accent);
+  }
+
+  .portal-card:hover .portal-title {
+    color: var(--accent);
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .portal-card:hover .portal-cta-arrow {
+      transform: translateX(2px);
+    }
+  }
+
+  @media (hover: hover) {
+    .portal-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+
+    .portal-card:hover::after {
+      opacity: 1;
+    }
+  }
+
+  @media (min-width: 480px) {
+    .portal-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 640px) {
+    .section-title {
+      font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+    }
+
+    .portal-title {
+      font-size: 1.25rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .portal-grid {
+      grid-template-columns: repeat(var(--portal-count), minmax(0, 1fr));
+    }
+  }
+</style>

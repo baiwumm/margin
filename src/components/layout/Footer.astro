@@ -1,0 +1,172 @@
+---
+import Icon from "../ui/Icon.astro";
+import { SITE } from "../../config/site.ts";
+import { SOCIAL_LINKS, type SocialLinkItem } from "../../config/env.ts";
+
+const socialIconNames: Record<
+  SocialLinkItem["key"],
+  "github" | "x-social" | "linkedin" | "mail"
+> = {
+  github: "github",
+  x: "x-social",
+  linkedin: "linkedin",
+  email: "mail",
+};
+
+const currentYear = new Intl.DateTimeFormat("en-US", {
+  timeZone: SITE.timezone,
+  year: "numeric",
+}).format(new Date());
+---
+
+<footer class="site-footer">
+  <div class="app-layout footer-bottom">
+    <div class="footer-left">
+      <p class="footer-copy">
+        © {currentYear} {SITE.author} · {SITE.name}
+      </p>
+      {SOCIAL_LINKS.length > 0 && (
+        <ul class="footer-socials" aria-label="社交链接">
+          {SOCIAL_LINKS.map((item) => {
+            const isExternal =
+              item.href.startsWith("http://") ||
+              item.href.startsWith("https://");
+            return (
+              <li>
+                <a
+                  class="social-circle"
+                  href={item.href}
+                  aria-label={item.label}
+                  title={item.label}
+                  target={isExternal ? "_blank" : undefined}
+                  rel={isExternal ? "noopener noreferrer me" : undefined}
+                >
+                  <Icon name={socialIconNames[item.key]} size={15} />
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+
+    <div class="footer-beian">
+      <a
+        class="beian-link"
+        href={SITE.beian.icpUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <img src="/icp.png" alt="" width="20" height="20" class="beian-icon" />
+        <span>{SITE.beian.icp}</span>
+      </a>
+      <a
+        class="beian-link"
+        href={SITE.beian.policeUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <img
+          src="/gongan.png"
+          alt=""
+          width="30"
+          height="29"
+          class="beian-icon"
+        />
+        <span>{SITE.beian.police}</span>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 56px;
+    border-top: 1px solid var(--border);
+    background-color: var(--background);
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 28px;
+    padding-top: 20px;
+    padding-bottom: 28px;
+  }
+
+  .footer-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+  }
+
+  .footer-socials {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .social-circle {
+    display: inline-flex;
+    width: 32px;
+    height: 32px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background-color: var(--surface);
+    color: var(--foreground-soft);
+    transition-property: color, border-color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .social-circle:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .footer-copy {
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+  }
+
+  .footer-beian {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 20px;
+  }
+
+  .beian-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--foreground-soft);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    transition-property: color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .beian-link:hover {
+    color: var(--accent);
+  }
+
+  .beian-icon {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    object-fit: contain;
+  }
+</style>

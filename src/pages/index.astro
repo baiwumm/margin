@@ -1,0 +1,76 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import HeroSection from "../components/home/HeroSection.astro";
+import PortalSection from "../components/home/PortalSection.astro";
+import LatestSection from "../components/home/LatestSection.astro";
+import { SITE } from "../config/site.ts";
+import { HOME_PORTALS, type PortalKey } from "../config/navigation.ts";
+import {
+  PREVIEW_HOME_POSTS,
+  PREVIEW_PORTAL_METRICS,
+} from "../lib/content/homePreviewFixture.ts";
+import {
+  effectivePostDate,
+  filterPosts,
+  selectHomeLatest,
+  sortPostsBySiteOrder,
+} from "../lib/content/posts.ts";
+
+// 首页 UI 预览阶段（requirements.md §3.1）：使用显式标注的合成 fixture，不读取内容集合。
+const visiblePosts = filterPosts(PREVIEW_HOME_POSTS, {
+  now: new Date(),
+  dev: import.meta.env.DEV,
+  scheduledMarginMinutes: SITE.scheduledPostMargin,
+});
+const latestPosts = selectHomeLatest(visiblePosts, 6);
+const newestPost = sortPostsBySiteOrder(visiblePosts)[0];
+const lastUpdated = newestPost ? effectivePostDate(newestPost) : null;
+
+const portalCounts: Record<PortalKey, string> = {
+  posts: String(visiblePosts.length),
+  galleries: String(PREVIEW_PORTAL_METRICS.galleryPhotoCount),
+  projects: String(PREVIEW_PORTAL_METRICS.projectCount),
+  about: "01",
+};
+
+const searchPreviewItems = visiblePosts.map((post) => ({
+  title: post.title,
+  description: post.description,
+  tags: [...post.tags],
+}));
+
+// /search 未建时不输出 SearchAction，避免向爬虫声明不存在的搜索端点。
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: SITE.name,
+  alternateName: SITE.subtitle,
+  url: `${SITE.domain}/`,
+  description: SITE.desc,
+  inLanguage: "zh-CN",
+  publisher: {
+    "@type": "Organization",
+    name: SITE.name,
+    logo: {
+      "@type": "ImageObject",
+      url: `${SITE.domain}/logo.png`,
+    },
+  },
+};
+
+const pageTitle = `${SITE.name}（${SITE.subtitle}）· ${SITE.author}的个人博客`;
+---
+
+<MainLayout
+  title={pageTitle}
+  description={SITE.desc}
+  jsonLd={websiteJsonLd}
+  searchItems={searchPreviewItems}
+>
+  <Fragment set:html="<!-- 合成预览数据（非真实文章）：来自 src/lib/content/homePreviewFixture.ts，仅用于首页 UI 预览。 -->" />
+  <div class="app-layout" data-preview-fixture="synthetic">
+    <HeroSection counts={portalCounts} lastUpdated={lastUpdated} />
+    <PortalSection items={HOME_PORTALS} counts={portalCounts} />
+    <LatestSection posts={latestPosts} />
+  </div>
+</MainLayout>

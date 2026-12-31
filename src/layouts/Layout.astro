@@ -1,0 +1,108 @@
+---
+import { ClientRouter } from "astro:transitions";
+import "../styles/global.css";
+import { SITE } from "../config/site.ts";
+
+interface Props {
+  title: string;
+  description?: string;
+  canonical?: string;
+  ogImage?: string;
+  jsonLd?: Record<string, unknown>;
+}
+
+const {
+  title,
+  description = SITE.desc,
+  canonical = new URL(Astro.url.pathname, SITE.domain).href,
+  ogImage = `${SITE.domain}/avatar.png`,
+  jsonLd,
+} = Astro.props;
+
+const serializedJsonLd = jsonLd
+  ? JSON.stringify(jsonLd).replace(/</g, "\\u003c")
+  : undefined;
+---
+
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#f4f0e7" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <!-- UI 预览阶段 OG 端点未建，临时引用真实存在的方形头像，卡片尺寸同步为 summary。 -->
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta name="twitter:card" content="summary" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="512x512" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="stylesheet" href="/fonts/maple-mono-cn/maple-mono-cn.css" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/maple-mono-cn/2f04d0609cf5de6e65c92a1db9b41dee.woff2"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/maple-mono-cn/4eee787d900af2eff915fa460dcc0904.woff2"
+      crossorigin="anonymous"
+    />
+
+    <script is:inline>
+      (() => {
+        let preference = "system";
+        try {
+          const saved = localStorage.getItem("theme");
+          if (saved === "light" || saved === "dark") preference = saved;
+        } catch {}
+        const isDark =
+          preference === "dark" ||
+          (preference === "system" &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
+        const resolved = isDark ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", resolved);
+        document.documentElement.setAttribute(
+          "data-theme-preference",
+          preference,
+        );
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", isDark ? "#1c1814" : "#f4f0e7");
+      })();
+    </script>
+
+    <ClientRouter />
+    {serializedJsonLd && (
+      <script
+        type="application/ld+json"
+        is:inline
+        set:html={serializedJsonLd}
+      />
+    )}
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">
+      跳到正文
+    </a>
+    <slot />
+  </body>
+</html>
+
+<script>
+  import "../scripts/theme.ts";
+</script>

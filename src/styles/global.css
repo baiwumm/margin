@@ -1,0 +1,273 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./motion.css";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-foreground: var(--foreground);
+  --color-foreground-soft: var(--foreground-soft);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-olive: var(--olive);
+  --color-olive-soft: var(--olive-soft);
+  --color-danger: var(--danger);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-full: var(--radius-full);
+}
+
+@layer base {
+  html {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: auto;
+  }
+
+  body {
+    min-height: 100vh;
+    margin: 0;
+    background-color: var(--background);
+    background-image: var(--paper-glow);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
+  p,
+  ul,
+  ol,
+  dl,
+  dd {
+    margin: 0;
+  }
+
+  ul,
+  ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  button,
+  input {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+    color: var(--foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+.app-layout {
+  width: min(100% - 2rem, 1120px);
+  margin-inline: auto;
+}
+
+@media (min-width: 1280px) {
+  .app-layout {
+    width: min(100% - 2rem, 1200px);
+  }
+}
+
+.measure {
+  max-width: 68ch;
+}
+
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  color: var(--foreground);
+  padding: 8px 16px;
+  font-size: 0.875rem;
+  font-weight: 400;
+  transform: translateY(calc(-100% - 16px));
+  transition-property: transform;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+html.is-scroll-locked {
+  overflow: hidden;
+}
+
+.theme-transitioning body,
+.theme-transitioning .header-shell {
+  transition-property: background-color, color;
+  transition-duration: var(--dur-base);
+  transition-timing-function: var(--ease-in-out);
+}
+
+.icon-circle {
+  display: inline-flex;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  background-color: transparent;
+  color: var(--foreground-soft);
+  padding: 0;
+  transition-property: color, border-color, background-color, transform;
+  transition-duration:
+    var(--dur-fast), var(--dur-fast), var(--dur-fast), var(--dur-instant);
+  transition-timing-function: var(--ease-out);
+}
+
+.icon-circle:hover {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.icon-circle:active {
+  transform: scale(0.97);
+}
+
+.keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-subtle);
+  color: var(--foreground-soft);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.paper-dialog {
+  position: fixed;
+  inset: 0;
+  max-width: none;
+  max-height: min(90vh, 760px);
+  height: fit-content;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  background-color: var(--surface);
+  color: var(--foreground);
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  transform: translateY(-8px) scale(0.98);
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: var(--dur-base);
+  transition-timing-function: var(--ease-out);
+  transition-behavior: normal, normal, allow-discrete, allow-discrete;
+}
+
+.paper-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  transform: none;
+}
+
+.paper-dialog.is-closing,
+.paper-dialog[open].is-closing {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.98);
+  transition-duration: calc(var(--dur-base) * 0.8);
+  transition-timing-function: var(--ease-in);
+}
+
+@starting-style {
+  .paper-dialog[open] {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+}
+
+.paper-dialog::backdrop {
+  background-color: color-mix(in srgb, var(--background) 72%, transparent);
+  opacity: 1;
+  transition-property: opacity, display, overlay;
+  transition-duration: var(--dur-base);
+  transition-timing-function: var(--ease-out);
+  transition-behavior: normal, allow-discrete, allow-discrete;
+}
+
+.paper-dialog.is-closing::backdrop,
+.paper-dialog[open].is-closing::backdrop {
+  opacity: 0;
+  transition-duration: calc(var(--dur-base) * 0.8);
+  transition-timing-function: var(--ease-in);
+}
+
+@starting-style {
+  .paper-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}

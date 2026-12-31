@@ -1,0 +1,176 @@
+import { getWindowState, onPageLoad } from "./client/lifecycle";
+import { bindScrollLockSwapReset } from "./client/scroll-lock";
+
+export type ThemePreference = "system" | "light" | "dark";
+type ResolvedTheme = "light" | "dark";
+
+const STORAGE_KEY = "theme";
+const CONTROLLER_KEY = Symbol.for("margin:theme-controller");
+const LIGHT_META_COLOR = "#f4f0e7";
+const DARK_META_COLOR = "#1c1814";
+
+const PREFERENCE_LABELS: Record<ThemePreference, string> = {
+  system: "跟随系统",
+  light: "浅色",
+  dark: "深色",
+};
+
+const NEXT_LABELS: Record<ThemePreference, string> = {
+  system: "当前跟随系统主题，点击切换为浅色主题",
+  light: "当前为浅色主题，点击切换为深色主题",
+  dark: "当前为深色主题，点击切换为跟随系统主题",
+};
+
+interface ThemeControllerState {
+  initialized: boolean;
+  transitionTimer: number | null;
+}
+
+function getThemeState(): ThemeControllerState {
+  return getWindowState(CONTROLLER_KEY, () => ({
+    initialized: false,
+    transitionTimer: null,
+  }));
+}
+
+export function readThemePreference(): ThemePreference {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === "light" || saved === "dark") return saved;
+  } catch {
+    // 隐私模式或禁用存储时回退跟随系统。
+  }
+  return "system";
+}
+
+function persistThemePreference(preference: ThemePreference): void {
+  try {
+    // localStorage 的 theme 键只允许 light/dark；system 以缺失表示，绝不写入字面量 "system"。
+    if (preference === "light" || preference === "dark") {
+      localStorage.setItem(STORAGE_KEY, preference);
+    } else {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+  } catch {
+    // 存储不可用时仅在当前页内生效。
+  }
+}
+
+function resolveTheme(preference: ThemePreference): ResolvedTheme {
+  if (preference !== "system") return preference;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+}
+
+function nextPreference(preference: ThemePreference): ThemePreference {
+  if (preference === "system") return "light";
+  if (preference === "light") return "dark";
+  return "system";
+}
+
+function applyThemeToDocument(
+  preference: ThemePreference,
+  targetDocument: Document,
+): void {
+  const resolved = resolveTheme(preference);
+  targetDocument.documentElement.setAttribute("data-theme", resolved);
+  targetDocument.documentElement.setAttribute(
+    "data-theme-preference",
+    preference,
+  );
+  targetDocument
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute(
+      "content",
+      resolved === "dark" ? DARK_META_COLOR : LIGHT_META_COLOR,
+    );
+}
+
+function updateToggleControls(
+  preference: ThemePreference,
+  root: ParentNode,
+): void {
+  root
+    .querySelectorAll<HTMLButtonElement>("[data-theme-toggle]")
+    .forEach((button) => {
+      button.dataset.preference = preference;
+      button.setAttribute("aria-label", NEXT_LABELS[preference]);
+      button.title = NEXT_LABELS[preference];
+      const label = button.querySelector<HTMLElement>("[data-theme-label]");
+      if (label) label.textContent = `主题：${PREFERENCE_LABELS[preference]}`;
+    });
+}
+
+function applyTheme(
+  preference: ThemePreference,
+  options: { withTransition: boolean },
+): void {
+  const state = getThemeState();
+  const reduceMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+
+  if (state.transitionTimer !== null) {
+    window.clearTimeout(state.transitionTimer);
+    state.transitionTimer = null;
+  }
+
+  if (options.withTransition && !reduceMotion) {
+    document.documentElement.classList.add("theme-transitioning");
+    state.transitionTimer = window.setTimeout(() => {
+      document.documentElement.classList.remove("theme-transitioning");
+      state.transitionTimer = null;
+    }, 240);
+  } else {
+    document.documentElement.classList.remove("theme-transitioning");
+  }
+
+  applyThemeToDocument(preference, document);
+  updateToggleControls(preference, document);
+}
+
+function ensureThemeController(): void {
+  const state = getThemeState();
+  if (state.initialized) return;
+  state.initialized = true;
+
+  bindScrollLockSwapReset();
+
+  // 模块初始化即同步按钮文案与图标状态，不重复改 html 属性以免首屏抖动。
+  updateToggleControls(readThemePreference(), document);
+
+  document.addEventListener("astro:before-swap", (event) => {
+    const newDocument = (event as Event & { newDocument?: Document })
+      .newDocument;
+    if (!newDocument) return;
+    applyThemeToDocument(readThemePreference(), newDocument);
+    updateToggleControls(readThemePreference(), newDocument);
+  });
+
+  const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  darkQuery.addEventListener("change", () => {
+    if (readThemePreference() === "system") {
+      applyTheme("system", { withTransition: true });
+    }
+  });
+
+  onPageLoad("theme-toggle", (ctx) => {
+    updateToggleControls(readThemePreference(), ctx.root);
+    ctx.root
+      .querySelectorAll<HTMLButtonElement>("[data-theme-toggle]")
+      .forEach((button) => {
+        button.addEventListener(
+          "click",
+          () => {
+            const next = nextPreference(readThemePreference());
+            persistThemePreference(next);
+            applyTheme(next, { withTransition: true });
+          },
+          { signal: ctx.signal },
+        );
+      });
+  });
+}
+
+ensureThemeController();

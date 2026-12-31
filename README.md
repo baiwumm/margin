@@ -2,7 +2,7 @@
 
 > 页边的白，留给代码与思考。
 
-白雾茫茫丶的个人博客（`https://www.baiwumm.com`）。以长文阅读为中心的个人技术博客，默认功能基线包含文章、标签、归档、画廊、项目、友链、瞬间与关于页，采用「暖纸」视觉体系（纸底、宋体标题、无衬线正文、朱红朱批强调色、版心 + 页边栏）。
+白雾茫茫丶的个人博客（`https://www.baiwumm.com`）。以长文阅读为中心的个人技术博客，默认功能基线包含文章、标签、归档、画廊、项目、友链、瞬间与关于页，采用「暖纸」视觉体系（纸底、Maple Mono CN 全局字体、朱红朱批强调色、版心 + 页边栏）。
 
 ## 当前阶段与分支约定
 
@@ -11,11 +11,11 @@
 - `refactor/design` 允许本地提交并推送到远端同名分支（`git push origin refactor/design`），用于远端备份与后续开发；推送该分支**不触发生产部署**。
 - 未经全部功能开发完成、验收通过和用户明确指令，**禁止合并或推送到 `main`**。合并或切换到 `main` 只在全部开发验收完成并由用户拍板后进行。
 
-## 特性（默认功能基线）
+## 特性（目标默认功能基线）
 
-以下特性为已对齐的默认基线；作者后续可按需删减部分功能模块，删减范围与联动清理规则见 [docs/requirements.md](docs/requirements.md) §6.2，删减时直接移除对应代码与文档条目，不在仓库里留关闭态死代码。
+以下特性为完整首版的目标基线；**当前首页 UI 预览阶段只落地其中的首页视觉与页面外壳**，其余特性按后续里程碑实现。作者后续可按需删减部分功能模块，删减范围与联动清理规则见 [docs/requirements.md](docs/requirements.md) §6.2，删减时直接移除对应代码与文档条目，不在仓库里留关闭态死代码。
 
-- **暖纸视觉与版心页边布局**：宋体标题 + 系统无衬线正文 + 等宽元信息注记；固定朱红强调色，浅色暖纸 / 深色暖咖啡双主题。
+- **暖纸视觉与版心页边布局**：全局自托管 Maple Mono CN 字体（按 unicode-range 分片加载）+ 朱红强调；固定朱红强调色，浅色暖纸 / 深色暖咖啡双主题。
 - **状态统一动效体系**：时长与曲线统一 token，只动 `transform` / `opacity`，跟手可打断，完整支持系统「减少动态效果」与触屏无粘滞悬停。
 - **Astro 纯静态构建**：Content Layer 内容集合、MDX、Shiki 双主题代码高亮、链接卡 / 音乐卡 / 视频卡指令、系列与相关阅读。
 - **搜索与 SEO**：构建期 Pagefind 索引 + 全局 `⌘K` 弹窗与 `/search` 页；canonical、Open Graph、JSON-LD、Sitemap、动态 OG（Satori + resvg）、RSS（含 XSL 美化）。
@@ -23,28 +23,32 @@
 - **Giscus 评论**：基于 GitHub Discussions 的零后端评论，深浅主题自动同步与评论邮件通知。
 - **静态 JSON 内容契约**：13 个 `/api/v1/*` 构建期静态 JSON 端点，供小程序阅读端按冻结契约消费（若后续确认废弃小程序阅读端契约，按 [docs/requirements.md](docs/requirements.md) §6.2 整组清理）。
 
-## 技术栈（规划基线）
+## 技术栈（目标基线）
 
-Astro 7（SSG）· TypeScript（strict）· Tailwind CSS 4（CSS-first）· MDX · Shiki · Pagefind · Satori + resvg · Giscus · pnpm · Infisical · EdgeOne Makers。
+Astro 7（SSG）· TypeScript（strict）· Tailwind CSS 4（CSS-first）· pnpm · Node 24；MDX、Shiki 转换器、Pagefind、Satori + resvg、Giscus 等随对应功能里程碑接入，不在首页 UI 预览阶段预装未用依赖。
 
-## 快速开始（代码脚手架落地后执行）
+## 快速开始（首页 UI 预览阶段）
 
-当前纯文档阶段没有 `package.json`，**不要执行 `pnpm install` 或启动构建命令**。进入代码实现阶段后需要 Node `24` LTS（`>=24`）与 pnpm（版本以 `package.json` 的 `packageManager` 字段为准）。环境变量真源为 Infisical（项目 `margin`、环境 `prod`），本机不存放 `.env`（说明见 [docs/development.md](docs/development.md)）。
+需要 Node `24` LTS（`>=24`）与 pnpm（`package.json` 的 `packageManager` 固定精确版本）。首页数据为显式标注的合成预览 fixture，普通 `pnpm dev` 即可查看全部首页视觉；社交圆钮读取 Infisical `prod` 环境的 `PUBLIC_SOCIAL_*`（未配置时按规范隐藏），本机已登录 Infisical 可运行 `pnpm dev:secrets`（脚本显式带 `--env prod` 与非密钥项目 ID，不创建本地 `.env`）。
 
 ```bash
 pnpm install
-pnpm dev:secrets       # 注入 prod 密钥启动开发服务器（localhost:4321）
+pnpm dev            # 普通首页 UI 预览（localhost:4321）
+pnpm dev:secrets    # 注入 Infisical prod 公开环境变量预览
 ```
 
-未配置 Infisical 也可直接 `pnpm dev` 启动预览（社交链接与 Giscus 因缺少环境变量自动隐藏）。
-
-## 构建与检查（代码实现阶段）
+## 检查与构建（首页 UI 预览阶段）
 
 ```bash
-pnpm build:secrets     # astro check + 静态构建 + 图片去重整理 + Pagefind 索引
-pnpm preview           # 本地预览生产构建产物
-pnpm verify            # 完整门禁：lint → format:check → test → build → test:dist
+pnpm check          # astro check 类型检查
+pnpm lint           # ESLint（含 no-console）
+pnpm format:check   # Prettier 检查
+pnpm test           # 阅读时长、首页选文与日期格式化等纯函数单测
+pnpm build          # astro check + astro build（输出 dist/，仅首页 HTML 与 sitemap）
+pnpm preview        # 本地预览生产构建产物
 ```
+
+本阶段按 [docs/requirements.md](docs/requirements.md) §9 **不定义也不宣称通过** `pnpm test:dist` 或 `pnpm verify`；待入口路由、内容集合、Pagefind 与导出契约里程碑落地后再恢复完整门禁。首页 UI 预览不合并、不推送 `main`。
 
 ## 文档导航
 

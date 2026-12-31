@@ -1,0 +1,349 @@
+---
+import Logo from "../ui/Logo.astro";
+import Icon from "../ui/Icon.astro";
+import ThemeToggle from "../ui/ThemeToggle.astro";
+import MobileMenu from "./MobileMenu.astro";
+import {
+  PRIMARY_NAV,
+  SECONDARY_NAV,
+  isNavActive,
+} from "../../config/navigation.ts";
+
+const currentPath = Astro.url.pathname;
+---
+
+<header class="header-shell" data-header>
+  <div class="app-layout header-inner">
+    <Logo />
+
+    <div class="header-right">
+      <nav class="primary-nav" aria-label="主导航">
+        <ul class="primary-nav-list">
+          {PRIMARY_NAV.map((item) => {
+            const active = isNavActive(currentPath, item.path);
+            return (
+              <li>
+                {/* 首页 UI 预览阶段：未建目标路由不输出 href；多页面接线时绑回 item.path。 */}
+                <a
+                  class:list={["nav-link", { "is-active": active }]}
+                  aria-current={active ? "page" : undefined}
+                  data-nav-path={item.path}
+                >
+                  <Icon name={item.icon} size={15} />
+                  <span>{item.label}</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      <div class="header-tools">
+        <button
+          type="button"
+          class="icon-circle"
+          data-open-search
+          aria-label="搜索文章"
+          title="搜索（Ctrl+K / ⌘K）"
+        >
+          <Icon name="search" size={20} />
+        </button>
+
+        <div class="header-theme-slot">
+          <ThemeToggle />
+        </div>
+
+        <button
+          type="button"
+          class="icon-circle menu-toggle"
+          data-menu-toggle
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          aria-label="打开导航菜单"
+        >
+          <span class="menu-bars" aria-hidden="true">
+            <span class="menu-bar menu-bar-top"></span>
+            <span class="menu-bar menu-bar-mid"></span>
+            <span class="menu-bar menu-bar-bottom"></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<MobileMenu primaryItems={PRIMARY_NAV} secondaryItems={SECONDARY_NAV} />
+
+<style>
+  .header-shell {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: 72px;
+    border-bottom: 1px solid transparent;
+    background-color: transparent;
+    transition-property: background-color, border-color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .header-shell.is-scrolled {
+    border-bottom-color: var(--border);
+    background-color: color-mix(in srgb, var(--background) 78%, transparent);
+    backdrop-filter: blur(16px);
+  }
+
+  .header-inner {
+    display: flex;
+    height: 72px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .header-right,
+  .header-tools {
+    display: flex;
+    align-items: center;
+  }
+
+  .header-right {
+    gap: 14px;
+  }
+
+  .header-tools {
+    gap: 8px;
+  }
+
+  .primary-nav {
+    display: none;
+  }
+
+  .primary-nav-list {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    white-space: nowrap;
+  }
+
+  .nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 0;
+    color: var(--foreground-soft);
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.5;
+    transition-property: color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 2px;
+    width: 16px;
+    height: 1.5px;
+    border-radius: var(--radius-full);
+    background-color: var(--accent);
+    transform: translateX(-50%) scaleX(0);
+    transform-origin: center;
+    transition-property: transform;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .nav-link.is-active {
+    color: var(--foreground);
+  }
+
+  .nav-link.is-active::after {
+    transform: translateX(-50%) scaleX(1);
+  }
+
+  .nav-link:hover {
+    color: var(--accent);
+  }
+
+  .header-theme-slot {
+    display: none;
+  }
+
+  .menu-bars {
+    display: grid;
+    width: 20px;
+  }
+
+  .menu-bar {
+    grid-area: 1 / 1;
+    width: 18px;
+    height: 1.5px;
+    margin: auto;
+    border-radius: var(--radius-full);
+    background-color: currentColor;
+    transform-origin: center;
+    transition-property: transform, opacity;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .menu-bar-top {
+    transform: translateY(-6px);
+  }
+
+  .menu-bar-bottom {
+    transform: translateY(6px);
+  }
+
+  .menu-toggle.is-open .menu-bar-top {
+    transform: translateY(0) rotate(45deg);
+  }
+
+  .menu-toggle.is-open .menu-bar-mid {
+    opacity: 0;
+    transform: scaleX(0.4);
+  }
+
+  .menu-toggle.is-open .menu-bar-bottom {
+    transform: translateY(0) rotate(-45deg);
+  }
+
+  @media (min-width: 640px) {
+    .primary-nav {
+      display: block;
+    }
+
+    .header-theme-slot {
+      display: block;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .header-right {
+      gap: 24px;
+    }
+
+    .primary-nav-list {
+      gap: 28px;
+    }
+  }
+</style>
+
+<script>
+  import { onPageLoad } from "../../scripts/client/lifecycle";
+  import { lockScroll, unlockScroll } from "../../scripts/client/scroll-lock";
+
+  onPageLoad("site-header", (ctx) => {
+    const header = document.querySelector<HTMLElement>("[data-header]");
+    const toggle =
+      document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+    const panel = document.querySelector<HTMLElement>("[data-mobile-menu]");
+    const backdrop = document.querySelector<HTMLElement>(
+      "[data-menu-backdrop]",
+    );
+    if (!header || !toggle || !panel || !backdrop) return;
+
+    let menuOpen = false;
+    let menuLocked = false;
+
+    const syncScrollClass = (): void => {
+      header.classList.toggle("is-scrolled", window.scrollY > 16);
+    };
+
+    const closeMenu = (restoreFocus: boolean): void => {
+      if (!menuOpen) return;
+      menuOpen = false;
+      toggle.classList.remove("is-open");
+      panel.classList.remove("is-open");
+      backdrop.classList.remove("is-open");
+      panel.inert = true;
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-label", "打开导航菜单");
+      if (menuLocked) {
+        unlockScroll();
+        menuLocked = false;
+      }
+      if (restoreFocus && toggle.isConnected)
+        toggle.focus({ preventScroll: true });
+    };
+
+    const openMenu = (): void => {
+      if (menuOpen) return;
+      menuOpen = true;
+      panel.inert = false;
+      toggle.classList.add("is-open");
+      panel.classList.add("is-open");
+      backdrop.classList.add("is-open");
+      toggle.setAttribute("aria-expanded", "true");
+      toggle.setAttribute("aria-label", "关闭导航菜单");
+      if (!menuLocked) {
+        lockScroll();
+        menuLocked = true;
+      }
+    };
+
+    syncScrollClass();
+
+    toggle.addEventListener(
+      "click",
+      () => {
+        if (menuOpen) closeMenu(false);
+        else openMenu();
+      },
+      { signal: ctx.signal },
+    );
+
+    backdrop.addEventListener("click", () => closeMenu(false), {
+      signal: ctx.signal,
+    });
+
+    panel.querySelectorAll<HTMLElement>("[data-menu-link]").forEach((link) => {
+      link.addEventListener("click", () => closeMenu(true), {
+        signal: ctx.signal,
+      });
+    });
+
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key !== "Escape" || !menuOpen) return;
+        if (document.querySelector("dialog[open]")) return;
+        event.preventDefault();
+        closeMenu(true);
+      },
+      { signal: ctx.signal },
+    );
+
+    window.addEventListener(
+      "margin:close-mobile-menu",
+      () => closeMenu(false),
+      { signal: ctx.signal },
+    );
+
+    const desktopMedia = window.matchMedia("(min-width: 640px)");
+    desktopMedia.addEventListener(
+      "change",
+      (event) => {
+        if (event.matches) closeMenu(false);
+      },
+      { signal: ctx.signal },
+    );
+
+    window.addEventListener("scroll", syncScrollClass, {
+      passive: true,
+      signal: ctx.signal,
+    });
+
+    return () => {
+      closeMenu(false);
+    };
+  });
+</script>

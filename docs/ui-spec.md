@@ -6,7 +6,7 @@
 ## 1. 设计原则
 
 1. **纸是底，墨是字，朱红是批注。** 90% 的画面只有纸色、墨色与灰阶；朱红只出现在链接下划线、选中态、当前项、标签强调和极小面积印章点，不做大面积色块背景。
-2. **版心是主角，页边放注记。** 正文与标题构成「版心」，日期、标签、阅读时长、目录等元信息住进「页边栏」，用等宽小字排版，与正文形成层级差。
+2. **版心是主角，页边放注记。** 正文与标题构成「版心」，日期、标签、阅读时长、目录等元信息住进「页边栏」，用更小字号与次级灰排版，与正文拉开层级。
 3. **高级感来自留白与比例，不来自装饰层。** 没有光球、没有旋转渐变边框、没有噪点、没有全屏网格、没有流光渐变文字。
 4. **深浅同源。** 深色不是「反相的黑」，而是暖咖啡底 + 米白纸墨 + 珊瑚朱红；两套 token 语义一一对应。
 
@@ -70,55 +70,61 @@
 
 ## 3. 字体与排版 Tokens
 
-| Token          | 主字体与中文回落                                      | 用途                                                |
-| -------------- | ----------------------------------------------------- | --------------------------------------------------- |
-| `--font-sans`  | `Inter` → 系统无衬线 → `PingFang SC` / `Noto Sans SC` | 正文、按钮、表单、卡片描述（`body` 默认）           |
-| `--font-serif` | `Palatino` 系 → 中文 `Noto Serif SC` / `Songti SC`    | 标题 h1–h6、引用块、数值展示                        |
-| `--font-mono`  | `Maple Mono CN` → 系统等宽字体                        | 日期、标签、eyebrow / kicker 小标签、快捷键、代码块 |
+全局字体统一使用 **Maple Mono CN**（正文、标题、按钮、导航、元信息、代码与数值），保留三个语义 token 名作为组件引用入口，取值完全一致：
+
+| Token          | 主字体与回落栈                           | 用途                                        |
+| -------------- | ---------------------------------------- | ------------------------------------------- |
+| `--font-sans`  | `Maple Mono CN` → 系统等宽与中文字体回退 | 正文、按钮、表单、卡片描述（`body` 默认）   |
+| `--font-serif` | `Maple Mono CN` → 同上回退栈             | 标题 h1–h6、引用块、数值展示                |
+| `--font-mono`  | `Maple Mono CN` → 同上回退栈             | 日期、标签、eyebrow / kicker 小标签、代码块 |
 
 完整字体栈原值（写入 `src/styles/tokens.css`，顺序即回落优先级）：
 
 ```css
 --font-sans:
-  "Inter", system-ui, -apple-system, "Segoe UI", "PingFang SC",
-  "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  "Maple Mono CN", ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas,
+  "PingFang SC", "Microsoft YaHei", monospace;
 --font-serif:
-  "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia,
-  "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", serif;
+  "Maple Mono CN", ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas,
+  "PingFang SC", "Microsoft YaHei", monospace;
 --font-mono:
   "Maple Mono CN", ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas,
-  monospace;
+  "PingFang SC", "Microsoft YaHei", monospace;
 ```
 
-- 字重分工：标题 `h1` 默认 `font-weight: 300`（系统宋体只有常规字重时回落 `400`），`h2`/`h3` 用 `400` 或 `500`；正文 `400`；按钮与强调 `500`–`600`。**禁止使用 `700+` 粗黑标题**。
-- 标题统一在 `@layer base` 设置 `font-family: var(--font-serif); text-wrap: balance;`，组件只调字号与字重。
-- 元信息等宽小标签（kicker）：`font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent);`。
+- **加载方式**：自托管子集放 `public/fonts/maple-mono-cn/`（`maple-mono-cn.css` + 229 片 `.woff2` + `OFL.txt`，SIL OFL 1.1），`Layout.astro` 用 `<link rel="stylesheet">` 引入并预加载两片可打印 ASCII 分片（`2f04d0609cf5de6e65c92a1db9b41dee.woff2` 与 `4eee787d900af2eff915fa460dcc0904.woff2`，共约 34KB，`crossorigin="anonymous"`）；中文按 `unicode-range` 按需分片加载，声明自带 `font-display: swap`。目录独立于 `/giscus/`，禁止改为全量 CJK 单文件，也不依赖访客系统预装字体。
+- **字重分工**：自托管 `Maple Mono CN` 子集只声明 `font-weight: 400`，全站标题 `h1`–`h6`、正文、按钮、导航与标签统一用原生 `400`；层级由字号、字间距与颜色承担。**不写 `300` 细字或 `700+` 粗字**，避免浏览器合成细体/假粗体破坏圆角笔画；`<em>` 强调只改 `--accent` 颜色并保持 `font-style: normal`。
+- **回退与 CLS**：回退栈中等宽 Latin 字宽（约 `0.6em`）与系统 CJK 全角字宽（约 `1em`）接近 Maple 对应字形宽度，`font-display: swap` 期间首屏 CLS ≤ `0.02`。
+- 标题统一在 `@layer base` 设置 `font-family: var(--font-serif); font-weight: 400; text-wrap: balance;`，组件只调字号。
+- 元信息小标签（kicker）：`font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent);`。
 
 ### 3.1 字阶（Type Scale）
 
-| 角色                 | 尺寸（桌面）                    | 移动（`<640px`）    | 行高   | 字间距                      |
-| -------------------- | ------------------------------- | ------------------- | ------ | --------------------------- |
-| Hero 主标题          | `clamp(2.75rem, 5vw, 4.5rem)`   | `2.5rem`            | `1.15` | `-0.02em`                   |
-| 文章页 h1            | `clamp(2rem, 3.4vw, 2.625rem)`  | `1.85rem`           | `1.28` | `-0.015em`                  |
-| 区块 h2              | `clamp(1.75rem, 2.8vw, 2.5rem)` | `1.65rem`           | `1.15` | `-0.015em`                  |
-| 卡片标题 h3          | `1.25rem`                       | `1.2rem`            | `1.35` | `-0.01em`                   |
-| 正文 prose           | `1.0625rem`（17px）             | `1rem`（16px）      | `1.9`  | `0`                         |
-| 正文小标题 h2 / h3   | `1.5rem` / `1.25rem`            | `1.4rem` / `1.2rem` | `1.35` | `-0.01em`                   |
-| 描述 / 导语          | `1rem`–`1.0625rem`              | `0.95rem`           | `1.8`  | `0`                         |
-| 元信息 / 标签 / 页脚 | `0.75rem`–`0.8125rem`           | `0.75rem`           | `1.5`  | `0.02em`（等宽时 `0.04em`） |
+| 角色                 | 尺寸（桌面）                    | 移动（`<640px`）              | 行高   | 字间距                      |
+| -------------------- | ------------------------------- | ----------------------------- | ------ | --------------------------- |
+| Hero 主标题          | `clamp(2.5rem, 4.6vw, 4rem)`    | `clamp(2rem, 8.8vw, 2.25rem)` | `1.15` | `-0.02em`                   |
+| 文章页 h1            | `clamp(2rem, 3.4vw, 2.625rem)`  | `1.85rem`                     | `1.28` | `-0.015em`                  |
+| 区块 h2              | `clamp(1.75rem, 2.8vw, 2.5rem)` | `1.65rem`                     | `1.15` | `-0.015em`                  |
+| 卡片标题 h3          | `1.25rem`                       | `1.2rem`                      | `1.35` | `-0.01em`                   |
+| 正文 prose           | `1.0625rem`（17px）             | `1rem`（16px）                | `1.9`  | `0`                         |
+| 正文小标题 h2 / h3   | `1.5rem` / `1.25rem`            | `1.4rem` / `1.2rem`           | `1.35` | `-0.01em`                   |
+| 描述 / 导语          | `1rem`–`1.0625rem`              | `0.95rem`                     | `1.8`  | `0`                         |
+| 元信息 / 标签 / 页脚 | `0.75rem`–`0.8125rem`           | `0.75rem`                     | `1.5`  | `0.02em`（等宽时 `0.04em`） |
+
+> 移动端 Hero 字号依据：Maple Mono CN 的 CJK 步进宽度实测为 `1.2em`（ASCII `0.6em`），后半句「留给代码与思考。」8 个全角字符加 `-0.02em` 字距约 `9.44em`，且句号 `。` 受避头尾约束不能单独折到下一行；移动端 `clamp(2rem, 8.8vw, 2.25rem)` 保证 360px 与 390px 视口下后半句都完整落在单行内。
 
 ## 4. 间距、圆角、阴影与布局
 
 - **间距基数**：`4px`，只允许使用 Tailwind 默认 spacing scale 的 4px 倍数（`1`=4px, `2`=8px, `3`=12px, `4`=16px, `5`=20px, `6`=24px, `8`=32px, `10`=40px, `12`=48px, `16`=64px, `20`=80px）。
 - **圆角**：
 
-| Token           | 值       | 用途                                |
-| --------------- | -------- | ----------------------------------- |
-| `--radius-sm`   | `8px`    | 小按钮、代码内联块、标签内小元素    |
-| `--radius-md`   | `12px`   | 主按钮、输入框、上一篇 / 下一篇卡   |
-| `--radius-lg`   | `18px`   | 标准卡片、入口卡                    |
-| `--radius-xl`   | `22px`   | 首屏右侧速览 / 最新一篇卡、弹层容器 |
-| `--radius-full` | `9999px` | 胶囊徽章、头像、图标圆钮、分页圆钮  |
+| Token           | 值       | 用途                               |
+| --------------- | -------- | ---------------------------------- |
+| `--radius-sm`   | `8px`    | 小按钮、代码内联块、标签内小元素   |
+| `--radius-md`   | `12px`   | 主按钮、输入框、上一篇 / 下一篇卡  |
+| `--radius-lg`   | `18px`   | 标准卡片、入口卡                   |
+| `--radius-xl`   | `22px`   | 首屏作者名片卡、弹层容器           |
+| `--radius-full` | `9999px` | 胶囊徽章、头像、图标圆钮、分页圆钮 |
 
 - **阴影**（只用以下两档，颜色用暖墨而非纯黑）：
 
@@ -143,41 +149,45 @@
 
 下列组件是全站视觉与行为的**基准实现**，新增页面必须优先复用它们，不得为单页重造一套长相：
 
-| 组件                            | 核心规格速览                                                                 |
-| ------------------------------- | ---------------------------------------------------------------------------- |
-| `Header.astro`                  | 吸顶 `top: 0`（z-40）、高恒 `72px`；未滚动透明，滚动 `>16px` 加 `blur(16px)` |
-| `Footer.astro`                  | 纸面实底无毛玻璃、顶部 `1px` 发丝线；上排 Logo 社交、下排版权备案            |
-| `Card.astro`                    | `--radius-lg`（`18px`）圆角、`1px` 边框；宋体 `500` 标题两行截断             |
-| 文章条目（首页最新 / 纯列表态） | 无外框、`1px` 下边框分隔；左 `140px` 日期列 + 右标题描述标签                 |
-| `Pagination.astro`              | 居中 `44px` 左右圆钮 + 页码胶囊；悬停朱红、按下 `scale(0.97)`                |
-| `Breadcrumb.astro`              | `12px` 等宽小字无框；返回钮 + 路径，当前页墨色不加底框                       |
-| `SearchModal.astro`             | `min(94vw, 680px)` 纸面卡、`--radius-xl`、零 `backdrop-filter`               |
-| `Lightbox.astro`                | 全屏 `<dialog>` 实底；`40px` 工具圆钮组、不加 `backdrop-filter`              |
-| `Comments.astro`                | 懒加载 Giscus，最小高 `200px` 防 CLS；随主题 `postMessage` 换肤              |
-| `BackToTopButton.astro`         | 右下 `24px` 固定 `44px` 圆钮；滚过 `1.5` 屏出现、SVG 进度环                  |
-| `EmptyState.astro`              | 朱红 `40%` 线性图标 + `1.25rem` 宋体标题；禁止上下浮动                       |
+| 组件                            | 核心规格速览                                                                                                         |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `Header.astro`                  | 吸顶 `top: 0`（z-40）、高恒 `72px`；未滚动透明，滚动 `>16px` 加 `blur(16px)`                                         |
+| `Footer.astro`                  | 纸面实底无毛玻璃、顶部 `1px` 发丝线；仅单行底栏（版权 / 社交圆钮 + 备案），无 `.footer-top` 与快捷键按钮             |
+| 作者名片卡（Hero 右侧）         | `22px` 圆角、`--surface` 实底、`--shadow-sm`；头像 + 姓名副行 + 三栏统计 + 两行元信息 + 底部社交按钮（无「关于我」） |
+| `Card.astro`                    | `--radius-lg`（`18px`）圆角、`1px` 边框；标题 `400` 两行截断                                                         |
+| 文章条目（首页最新 / 纯列表态） | 无外框、`1px` 下边框分隔；左 `140px` 日期/阅读时长列 + 右徽标/标题/描述/标签                                         |
+| `Pagination.astro`              | 居中 `44px` 左右圆钮 + 页码胶囊；悬停朱红、按下 `scale(0.97)`                                                        |
+| `Breadcrumb.astro`              | `12px` 等宽小字无框；返回钮 + 路径，当前页墨色不加底框                                                               |
+| `SearchModal.astro`             | `min(94vw, 680px)` 纸面卡、`--radius-xl`、零 `backdrop-filter`                                                       |
+| `Lightbox.astro`                | 全屏 `<dialog>` 实底；`40px` 工具圆钮组、不加 `backdrop-filter`                                                      |
+| `Comments.astro`                | 懒加载 Giscus，最小高 `200px` 防 CLS；随主题 `postMessage` 换肤                                                      |
+| `BackToTopButton.astro`         | 右下 `24px` 固定 `44px` 圆钮；滚过 `1.5` 屏出现、SVG 进度环                                                          |
+| `EmptyState.astro`              | 朱红 `40%` 线性图标 + `1.25rem` 标题；禁止上下浮动                                                                   |
 
 各组件完整基准（与上表对应，补充全部状态、间距与条件细则）：
 
+- **图标统一入口 `Icon.astro`**：一律 `<Icon name="..." size={...} />` 由组件在构建期输出内联 SVG，禁止在各组件里各自 `?raw` 导入通用图标或内联手写重复路径。通用线性图标来自本地 `@iconify-json/lucide` 数据包，品牌与特殊 SVG 放 `src/assets/icons/`（`24×24` viewBox、`stroke 1.6` `currentColor`）并按同名 `name` 优先命中；`name` 类型为两者键名联合，未知名在构建期直接报错。装饰性图标容器 `aria-hidden="true"`，纯图标按钮必带中文 `aria-label`。常用尺寸：圆钮 `20px`、按钮内 `14–16px`、卡片芯片内 `18px`、元信息行内 `12–14px`，与文字间距 `8px`（胶囊钮内 `6px`）。图标动效仅限文字按钮/链接内的 `arrow-right` 在 `@media (hover: hover)` 下随悬停 `translateX(2px)`。
+
 - **`Header.astro`**：吸顶 `top: 0`（z-40）。
-  - 左侧 Logo lockup（符号 + `Margin` 宋体字标 + 等宽小字 `边白`）；右侧一级导航（默认 `Posts` / `Projects` / `Galleries` / `About`，从 `PRIMARY_NAV` 读取；删减模块后随配置只保留剩余项，顺序与间距 token 不变）+ 搜索圆钮 + 主题圆钮（搜索模块删减后去掉搜索圆钮）；`<640px` 折叠为 Logo + 搜索钮（若有）+ 汉堡钮。
+  - 左侧 Logo lockup（方案 A 的 M 折线 + 底部朱红光标块符号，桌面 `36px`、移动 `32px`，`currentColor` 墨色描边配 `--accent` 光标块，内联自 `src/assets/logo/mark.svg`；右侧 `Margin` 字标 + 小字 `边白`）；右侧一级导航（默认 `文章` / `项目` / `画廊` / `关于`，从 `PRIMARY_NAV` 读取，每项在文字左侧带 `15px` 对应图标 `file-text` / `folder-git-2` / `images` / `user-round`、图标与文字间距 `6px`；删减模块后随配置只保留剩余项，顺序与间距 token 不变）+ 搜索圆钮 + 主题圆钮（搜索模块删减后去掉搜索圆钮）；`<640px` 折叠为 Logo + 搜索钮（若有）+ 汉堡钮。移动菜单一级与次级链接同步使用中文标签（一级「文章 / 项目 / 画廊 / 关于」、次级「标签 / 归档 / 友链 / 瞬间」），文字左侧分别放 `18px` / `16px` 对应图标，当前项仍保留右侧 `1.5px` 朱红短线。
   - 未滚动时透明底，滚动 > `16px` 后加一层 `blur(16px)` 与底部 `1px` 发丝线（`--border`）。导航高度恒定 `72px`（滚动时**不改 padding 高度**，避免重排抖动）。当前项：墨色文字 + 底部 `1.5px` 朱红短线；悬停仅变 `--accent`。
   - `640px–1023px` 中等宽度下收紧导航间距（`gap` 从 `28px` 降为 `14px`），不隐藏文字也不换行；若实际链接总宽超宽，允许在 `<768px` 提前切汉堡菜单（断点以实测为准，写进组件）。
-- **`Footer.astro`**：纸面实底（无 `backdrop-filter`），顶部 `1px` 发丝线 `--border`。上排：左 Logo lockup + 一句简介，右社交图标圆钮（`32px`、`1px` 发丝线圆）+ `Shortcuts` 胶囊小钮。下排：`© 年份 白雾茫茫丶` 与 ICP / 公安备案链接（图标 + 等宽小字）。社交钮悬停只改边框与图标色，不位移。
-- **`Card.astro`（文章 / 画廊通用）**：默认圆角 `--radius-lg`（`18px`）、`1px` `--border`、`--background` 或 `--surface` 底。标题宋体 `500`，最多 `2` 行省略显示，悬停标题变 `--accent`。元信息行：等宽小字日期 + 阅读时长。描述 `--foreground-soft`，`2` 行 `line-clamp`。
-  - 标签行：标签文字直接排布（不加 `#` 符号，或用 `0.6rem` 圆点前缀），胶囊小字 `--surface-subtle` 底，悬停变朱红字。精选卡：左侧 `3px` 内嵌朱批竖线（`box-shadow: inset 3px 0 0 var(--accent)`）+ 极淡 `--accent-soft` 底，不做外发光阴影。
-  - 画廊卡（仅画廊模块保留时）：`--olive` 细描边与画廊小图标；删减画廊后 `Card` 只渲染文章卡，样式不变。
-- **文章条目（首页最新 / 纯列表态）**：用于首页最新文章或归档：无卡片外框，`1px` 下边框分隔。桌面两列网格：左 `140px` 日期列（等宽 `0.8rem`，`--muted-foreground`），右标题 + 描述 + 标签。悬停整行底色变为 `color-mix(in srgb, var(--surface) 80%, transparent)`，标题变 `--accent`。
+- **`Footer.astro`**：纸面实底（无 `backdrop-filter`），顶部 `1px` 发丝线 `--border`。**不设 `.footer-top` 上排模块**，只有一行 `.footer-bottom`（内部不再加边框）：左侧排 `© 年份 白雾茫茫丶 · Margin` 版权小字、社交图标圆钮（`32px`、`1px` 发丝线圆，随 `SOCIAL_LINKS` 条件渲染）；右侧排 ICP / 公安备案链接（真实图标 + `0.75rem` 字）。行内 `padding: 20px 0 28px`，窄屏自然换行成上下两组并留 `12px` 间距。社交钮悬停只改边框与图标色，不位移。页脚不放快捷键按钮，全局不挂载 `ShortcutsPanel`；`favicon.svg` 与页头 `mark.svg` 同为 M 折线 + 光标块图案（favicon 内烤深浅色 hex）。位图 `logo.png`（256×256、暖纸底 `#f4f0e7` + 墨 `#241f19` + 朱红 `#c64a30`）与 `apple-touch-icon.png`（512×512、不透明深底 `#1c1814` + 浅墨 `#f0e9dd` + 珊瑚 `#e8785e`，带 iOS 圆角安全边距）也由同一图案光栅化导出。
+- **作者名片卡（首页 Hero 右栏）**：`--radius-xl`（`22px`）、`1px` `--border`、`--surface` 实底、`--shadow-sm`；内边距 `24px`（`≥640px` `28px`），整卡不做悬停上浮。顶部 `72px` 圆头像；姓名 `1.3rem` `400`、下方 `@handle · 域名` 等宽副行 `0.75rem` `--muted-foreground`；三栏统计 `<dl>` 上下用发丝线分隔、列间竖向发丝线（列宽按实际统计栏数 `--author-stat-count` 均分，`<dt>` 图标 `12px` + 大写标签 `0.625rem`，`<dd>` `1.6rem` 带 `tabular-nums`）；「最近更新 / 写作至今」两行左侧 `13px` 图标 + 次级文字、右侧数值，行距 `12px`；底部社交按钮行（仅 `SOCIAL_LINKS` 非空时出现，上方 `1px` 发丝线分隔）排布带边框圆角社交按钮（`36px` 高、`--radius-md` 圆角、`1px --border` 描边、内边距 `0 12px`、左品牌图标 `15px` + 短标签 `0.8125rem`、按钮内间距 `6px`、按钮间 `10px` 可换行），字色默认 `--foreground-soft`、悬停改 `--accent` 描边与文字及浅底色；**不放「关于我」按钮**。无社交配置时整个底部区块不输出，卡片收在元信息行。
+- **`Card.astro`（文章 / 画廊通用）**：默认圆角 `--radius-lg`（`18px`）、`1px` `--border`、`--background` 或 `--surface` 底。标题 `400`，最多 `2` 行省略显示，悬停标题变 `--accent`。元信息行：日期 + 阅读时长。描述 `--foreground-soft`，`2` 行 `line-clamp`。
+  - 标签行：标签文字直接排布（不加 `#` 符号，或用 `0.6rem` 圆点前缀），胶囊小字 `--surface-subtle` 底，悬停变朱红字。
+  - 首页入口卡：区块头只保留 `h2`「四处走走」，右侧不放导语 Tip；卡名统一中文（默认「文章 / 画廊 / 项目 / 关于」），标题行左为 `34px` 图标芯片（`--radius-md` 圆角、`--accent-soft` 与 `--surface` 混合浅底、`--accent` 色 `18px` 图标）+ 中文卡名（`1.2rem` / `1.25rem`），中文描述字号统一 `0.875rem`（`line-height: 1.75`），底部发丝线下左「进入」文案 + 右 `arrow-right` 图标；画廊卡（仅画廊模块保留时）使用 `--olive` 细描边与画廊小图标。
+- **文章条目（首页最新 / 纯列表态）**：用于首页最新文章或归档：无卡片外框，`1px` 下边框分隔。桌面两列网格：左 `140px` 日期与阅读时长列（`0.8rem` 与 `0.75rem` `--muted-foreground`，阅读时长带 `clock` `12px` 图标），右可选 `FEATURED` 徽标（`--accent-soft` 底、`--accent` 字、`0.625rem` 大写胶囊，仅 `featured: true` 显示）+ 标题 + 描述 + 标签。窄屏日期与阅读时长横向并排置于标题上方。悬停整行底色变为 `color-mix(in srgb, var(--surface) 80%, transparent)`，标题变 `--accent`。
 - **`Pagination.astro`**：居中一行：左 `44px` 圆钮（箭头）、中间等宽小字 `1 / 8`（`--surface-subtle` 胶囊）、右 `44px` 圆钮。无玻璃模糊；悬停朱红描边与文字；按下 `scale(0.97)`（`--dur-instant`）。禁用态 `opacity: 0.4` 且无悬停态。
 - **`Breadcrumb.astro`**：页顶一行等宽小字（`12px`），无胶囊框：`‹ 返回`（可选，左）与 `首页 / Posts / …`（分隔符 `/` 用 `--accent` 透明度 `0.5`）。当前页用墨色不加底框。窄屏只保留返回钮与当前页。
 - **`SearchModal.astro`**：纸面索引卡：宽 `min(94vw, 680px)`，`--radius-xl`（`22px`），`--surface` 底，`1px` `--border-strong` 描边，`--shadow-md`，**零装饰背景层、零 `backdrop-filter`**。
   - 顶栏：搜索图标 + `Search` 标题 + `⌘K · esc` 小键帽 + 关闭圆钮；主体为自绘搜索界面（底层调 Pagefind JS API：输入框 `56px` 高、`--radius-md`、聚焦时朱红细描边 + `3px` `--accent-soft` 外环；结果卡 `1px` `--border` 边框）；底栏快捷键提示等宽小字。
   - 遮罩为 `color-mix(in srgb, var(--background) 72%, transparent)`（非黑遮罩）。
 - **`Lightbox.astro`**：全屏 `<dialog>` 实底 `--background`。顶栏：左计数（等宽）+ 右工具钮组（缩小、放大、重置、旋转、关闭）+ 左右切图圆钮；按钮全部 `40px` 圆钮、`--surface` 实底、`1px` `--border` 描边，**不加 `backdrop-filter`**。切图方向滑动动画时长 `--dur-base`、位移 `24px`。
-- **`Comments.astro`**：懒加载 Giscus iframe；加载前显示发丝线边框占位框（最小高度 `200px`，防 CLS）；主题切换时通过 `postMessage` 把 `data-theme` 同步给 Giscus，使用 `/giscus/giscus-light.css` 与 `/giscus/giscus-dark.css`（色值镜像本文件 token，正文无衬线字体栈）。
+- **`Comments.astro`**：懒加载 Giscus iframe；加载前显示发丝线边框占位框（最小高度 `200px`，防 CLS）；主题切换时通过 `postMessage` 把 `data-theme` 同步给 Giscus，使用 `/giscus/giscus-light.css` 与 `/giscus/giscus-dark.css`（色值镜像本文件 token，正文使用 `--font-sans` 全局 Maple Mono CN 字体栈）。
 - **`BackToTopButton.astro`**：固定右下（距右 `24px`、距底 `24px`），`44px` 圆钮，`--surface` 底、`1px` `--border` 描边；滚动超过 `1.5` 屏时出现（`opacity` + `translateY(8px)`）。
   - 进度环用 `conic-gradient` 静态遮罩或 SVG `stroke-dashoffset`（优先 SVG 属性，避免每帧改 `background-image` 重绘）。
-- **`EmptyState.astro`**：静态放大镜 / 纸张线性图标（`--accent` `40%` 不透明度），标题宋体 `1.25rem`，说明文字 `--foreground-soft`。**禁止上下浮动动画**。
+- **`EmptyState.astro`**：静态放大镜 / 纸张线性图标（`--accent` `40%` 不透明度），标题 `1.25rem`，说明文字 `--foreground-soft`。**禁止上下浮动动画**。
 
 ## 6. 页面基准状态
 
@@ -219,7 +229,7 @@
 2. **禁止的属性动画**（代码审查与 ESLint/脚本检查项）：`width`、`height`、`top`、`left`、`right`、`bottom`、`margin`、`padding`、`box-shadow`、`filter`、`backdrop-filter`、`text-shadow`、`background-size`、`background-position`，以及任何 `transition: all`。
 3. **方向对称、节奏不对称**：进入用 `--ease-out` + 对应时长，退出用 `--ease-in` 且时长比进入短约 `20%`（例：弹层进入 `--dur-base` `--ease-out`，退出 `calc(var(--dur-base) * 0.8)` `--ease-in`）。透明度与位移同步开始和结束，不分先后。
 4. **可打断、跟手**：所有交互动画用 CSS transition（不从第 0 帧重播 keyframe）。JS 驱动动画（数字 tween、手势拖拽）每帧以当前值为起点插值；拖拽过程中关闭 transition，松手后开启 transition 到目标值。
-5. **位移幅度克制**：微交互位移 `2px`；**全站卡片悬停上浮统一为 `translateY(-2px)`**；下拉与菜单面板 `translateY(-8px)` 以内；弹层 `scale(0.98) → 1`；绝不做跨屏飞入。精选卡左侧已有的 `inset 3px` 朱批竖线放在卡片元素本身的 `box-shadow` 上，悬停 `::after` 外阴影层用 `z-index: -1` 铺在卡片底层，不会遮挡竖线，且朱批竖线本身不做过渡。
+5. **位移幅度克制**：微交互位移 `2px`；**全站卡片悬停上浮统一为 `translateY(-2px)`**；下拉与菜单面板 `translateY(-8px)` 以内；弹层 `scale(0.98) → 1`；绝不做跨屏飞入。卡片外阴影悬停层统一用 `::after`（`z-index: -1` 铺在卡片底层）并以 `opacity` 过渡，不对 `box-shadow` 做插值。
 6. **交错（stagger）**：只允许用于一组元素**首次**进入视口（非每次悬停），最多前 `5` 项参与，间隔 `30ms`，总延迟封顶 `120ms`（第 6 项起延迟为 `0` 或统一 `120ms`）；减少动态效果时全部 `0` 延迟。
 7. **阴影过渡技巧**：卡片需要「悬停阴影加深」时，不直接过渡 `box-shadow`（重绘）；在卡片内放一个 `pointer-events: none` 的 `::after` 绝对定位阴影层（初始 `opacity: 0`），悬停时只过渡该层 `opacity`。
 8. **悬停只在 `(hover: hover)` 生效**：所有 `:hover` 引起的位移、缩放、阴影出现必须包在 `@media (hover: hover)` 内；触屏点击不得留下悬停位移残留。颜色类悬停可以保留。
@@ -249,7 +259,7 @@
 
 - **出现（卡片列表、提示条）**：语义：内容落位到纸面。曲线与时长：进入 `--ease-out` / `--dur-base`；`opacity: 0→1` + `translateY(8px→0)`。实现：同一列表首屏最多交错 `5` 项；路由切换后的新列表统一交错一次，不要每次筛选都交错。减少动态：仅 `opacity`（`var(--dur-base) / 2`，即 `120ms`）或直接显示。
 - **消失（条目移除、提示关闭）**：语义：退场让位。曲线与时长：退出 `--ease-in` / `--dur-fast`（`160ms`）；`opacity→0` + `translateY(0→4px)`。实现：退出完成前保留布局占位或配合 `grid` 容器动画，防止邻近元素瞬跳。减少动态：直接移除或 `120ms` 淡隐。
-- **浮层出现（搜索弹窗、快捷键面板）**：语义：从纸面抬起的索引卡。曲线与时长：容器 `scale(0.98)→1` + `translateY(-8px→0)` + `opacity: 0→1`，`--ease-out` / `--dur-base`；遮罩 `opacity` `--dur-base`。
+- **浮层出现（搜索弹窗、灯箱）**：语义：从纸面抬起的索引卡。曲线与时长：容器 `scale(0.98)→1` + `translateY(-8px→0)` + `opacity: 0→1`，`--ease-out` / `--dur-base`；遮罩 `opacity` `--dur-base`。
   - 实现：容器 `transform-origin: 50% 0`（搜索弹窗顶部偏中）；焦点同步进入输入框（延迟 `≤100ms`）。减少动态：直接显示（`opacity` 可保留 `120ms`）。
 - **浮层消失**：语义：收回纸面。曲线与时长：`calc(var(--dur-base) * 0.8)` `--ease-in`，`scale→0.98` + `translateY(0→-4px)` + `opacity→0`；遮罩同步淡出。实现：关闭后焦点归还触发按钮；滚动锁用引用计数保证只释放一次（见 §7.5）。
   - 减少动态：瞬时关闭（直接 `close()`，不等 `transitionend`）。
@@ -309,7 +319,7 @@
   ```
   开启减少动态后**所有过渡（包括颜色过渡）与动画都是 `0.01ms` 瞬时完成**（表格「减少动态」列里的「仅 `opacity`（120ms）」等仅作为无 JS 兜底 CSS 时的语义说明，实际由上述全局规则统一压为瞬时，组件不再另写覆盖——这样保证零歧义）。交互代码里若用 `transitionend` 驱动收尾（弹窗关闭、滚动锁释放），**不得依赖 `transitionend` 唯一触发**：`dialog.ts` 在减少动态模式下直接同步执行 `dialog.close()`，非减少动态模式下用「`transitionend` + 兜底 `setTimeout(时长 + 50ms)`」双保险（先触发者生效并清除另一方，通过 `signal` 清理）。
 - **平滑滚动**：**禁止全局 `html { scroll-behavior: smooth }`**。仅返回顶部按钮、目录点击跳转、搜索结果定位使用 `element.scrollIntoView({ behavior })`，其中 `behavior` 由运行时 `matchMedia('(prefers-reduced-motion: reduce)')` 决定（`reduce` → `'auto'`，否则 `'smooth'`）。
-- **滚动锁统一入口**：全站只用一个文件 `src/scripts/client/scroll-lock.ts`，导出 `lockScroll(): void` 与 `unlockScroll(): void`（引用计数：每次 `lockScroll()` 计数 +1，只有对应的 `unlockScroll()` 把计数减到 `0` 时才移除 `.is-scroll-locked` 类，类挂在 `document.documentElement` 上即 `.is-scroll-locked { overflow: hidden; }`）。调用方必须用本地布尔变量（如 `let locked = false`）保证自己的 `lock` 与 `unlock` 严格一一配对，杜绝重复 Esc 导致多减计数。搜索弹窗、移动菜单、灯箱、快捷键面板都必须调用它，并在 `astro:before-swap` 强制释放。
+- **滚动锁统一入口**：全站只用一个文件 `src/scripts/client/scroll-lock.ts`，导出 `lockScroll(): void` 与 `unlockScroll(): void`（引用计数：每次 `lockScroll()` 计数 +1，只有对应的 `unlockScroll()` 把计数减到 `0` 时才移除 `.is-scroll-locked` 类，类挂在 `document.documentElement` 上即 `.is-scroll-locked { overflow: hidden; }`）。调用方必须用本地布尔变量（如 `let locked = false`）保证自己的 `lock` 与 `unlock` 严格一一配对，杜绝重复 Esc 导致多减计数。搜索弹窗、移动菜单、灯箱都必须调用它，并在 `astro:before-swap` 强制释放。
 - **View Transitions 生命周期**：客户端脚本默认在 `astro:page-load` 初始化 + 模块级 `AbortController` 清理 + `signal` 绑定所有监听器（禁止 `cloneNode` 重绑按钮这种丢焦点做法）。确需在换入 DOM 上先同步状态的脚本挂 `astro:before-swap`；画廊灯箱等需在换入后挂载的脚本挂 `astro:after-swap` 时，必须在 `ui-spec.md` 或组件注释里写明原因，且同样使用 `AbortController` 防止重复绑定。
 
 ## 8. 可访问性（a11y）与性能预算

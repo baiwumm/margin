@@ -17,11 +17,12 @@
   5. 不改写已推送的提交历史。进入代码阶段配置好 `core.hooksPath` 后，可选运行 `node "$SKILL_DIR/scripts/normalize.mjs" hook --install --strict --require-assisted-by` 安装 `commit-msg` 钩子加固（它只写钩子文件，不覆盖非本工具生成的钩子）；内置 `.agents/skills/ai-commit-trailer/` 升级时从可信上游同步 `SKILL.md`、`references/`、`scripts/normalize.mjs` 与 `LICENSE`。
 - **提交前门禁按阶段执行**：
   - **纯文档阶段**（仓库尚无 `package.json`）：不跑 `pnpm verify`、不创建 `package.json`、不安装依赖；改为执行 Markdown 格式检查（环境有 Prettier 时跑 `prettier --check`，自动遵循 `.prettierignore` 排除内置 `.agents/` 第三方技能资产）、文档相对链接存在性检查与 `git diff --cached --check`。
-  - **代码实现阶段**：本地 commit 前跑 `pnpm verify`（仅改文档可跑 `pnpm lint && pnpm format:check`）。已配置 pre-commit 钩子时，钩子对暂存图片执行 `pnpm images` 压缩，压缩改动了文件需重新 `git add`。
+  - **首页 UI 预览阶段**（规则见 `docs/requirements.md` §3.1）：本地 commit 前跑 `pnpm check && pnpm lint && pnpm format:check && pnpm test && pnpm build`，并确认双主题双视口截图走查通过；本阶段不得把未实现的 `test:dist` / `verify` 写成通过。已配置 pre-commit 钩子时，钩子对暂存图片执行 `pnpm images` 压缩，压缩改动了文件需重新 `git add`。
+  - **完整代码阶段**：本地 commit 前跑 `pnpm verify`（仅改文档可跑 `pnpm lint && pnpm format:check`）。
 
 ## 2. 分支与推送纪律（最重要的一节）
 
-- **分支形态**：本重构分支固定为 `refactor/design`，是从零创建的孤儿分支（首个根提交没有父提交，与 `main` 无共同祖先）。不得 merge / rebase `main` 到 `refactor/design`，也不得把 `main` 的旧 `src/` 或构建配置直接复制进来。
+- **分支形态**：本重构分支固定为 `refactor/design`，是从零创建的孤儿分支（首个根提交没有父提交，与 `main` 无共同祖先）。不得 merge / rebase / cherry-pick `main`，也不得把 `main` 的旧 `.astro` 页面、组件、布局、样式实现或构建配置直接复制进来；经用户明确授权后，可按新 schema 与事实规则迁移 Markdown 正文、本地图片和公开事实数据（备案号、仓库名等），但首页 UI 预览阶段按 `requirements.md` §3.1 使用合成数据、暂不迁移内容。
 - **允许提交与推送本分支**：`refactor/design` 用于后续开发、提交和推送到远端同名分支。允许执行 `git push origin refactor/design`（用户当次明确说「只本地提交、不推送」时服从当次指令）；禁止为「试一下」推空提交或推与文档/代码无关的临时垃圾文件。
 - **推送本分支不等于上线**：推送 `refactor/design` 不触发生产部署。CI 的 `deploy-edgeone` 必须同时满足 `github.event_name == 'push' && github.ref == 'refs/heads/main'`，并且非 `main` 分支的构建环境绝不注入 `MAKERS_API_TOKEN`。
 - **禁止擅自触碰 `main`**：

@@ -1,0 +1,16 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "noEmit": true
+  },
+  "include": [
+    ".astro/types.d.ts",
+    "src/**/*",
+    "tests/**/*.ts",
+    "astro.config.ts",
+    "eslint.config.js",
+    ".prettierrc.mjs"
+  ],
+  "exclude": ["node_modules", "dist", "bohrium"]
+}

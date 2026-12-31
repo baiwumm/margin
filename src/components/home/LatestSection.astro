@@ -1,0 +1,125 @@
+---
+import PostRow from "../post/PostRow.astro";
+import EmptyState from "../ui/EmptyState.astro";
+import Icon from "../ui/Icon.astro";
+import type { BlogPostLike } from "../../lib/content/posts.ts";
+
+interface Props {
+  posts: readonly BlogPostLike[];
+}
+
+const { posts } = Astro.props;
+---
+
+<section class="latest-section" aria-labelledby="latest-title">
+  <div class="latest-head">
+    <h2 id="latest-title" class="latest-title">
+      最新文章
+    </h2>
+  </div>
+
+  {posts.length > 0 ? (
+    <>
+      <div class="post-list">
+        {posts.map((post) => (
+          <PostRow post={post} />
+        ))}
+      </div>
+      <div class="latest-more">
+        {/* 首页 UI 预览阶段 /posts 未建，省略 href；接线时指向 /posts/。 */}
+        <a class="latest-more-link">
+          <span>全部文章</span>
+          <Icon name="arrow-right" size={16} class="icon-arrow" />
+        </a>
+      </div>
+    </>
+  ) : (
+    <EmptyState
+      title="这里还没有文章"
+      description="作者还没有发布文章，过一段时间再来看看吧。"
+    />
+  )}
+</section>
+
+<style>
+  .latest-section {
+    padding-top: 64px;
+  }
+
+  .latest-head {
+    margin-bottom: 32px;
+  }
+
+  .latest-title {
+    color: var(--foreground);
+    font-size: 1.65rem;
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+
+  .post-list {
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .latest-more {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 32px;
+  }
+
+  .latest-more-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 4px;
+    color: var(--accent);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+    transition-property: color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .latest-more-link::after {
+    content: "";
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    left: 4px;
+    height: 1.5px;
+    background-color: currentColor;
+    opacity: 0.35;
+    transition-property: opacity;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .latest-more-link :global(.icon-arrow) {
+    transition-property: transform;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .latest-more-link:hover {
+    color: var(--accent-hover);
+  }
+
+  .latest-more-link:hover::after {
+    opacity: 1;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .latest-more-link:hover :global(.icon-arrow) {
+      transform: translateX(2px);
+    }
+  }
+
+  @media (min-width: 640px) {
+    .latest-title {
+      font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+    }
+  }
+</style>

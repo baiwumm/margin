@@ -26,8 +26,9 @@
 各层完整选型、版本约束与使用边界（与上表一一对应）：
 
 - **框架**：选型：**Astro**（纯 SSG 静态构建）；版本：`^7.5.5`。约束：使用 Content Layer API（`glob` loader）、`astro:transitions` 的 `ClientRouter`、`astro:assets` 本地 `<Image>`。
-- **UI 组件**：选型：**Astro Component**（`.astro`）；版本：—。约束：站点 `src/` 下只有 `.astro` 与纯 TS DOM 脚本；不使用 React / Vue / Svelte 组件，不引入 UI 库与图标库。
-- **样式**：选型：**Tailwind CSS 4**（CSS-first）；版本：`^4.3.5`（配 `@tailwindcss/vite` 与 `@tailwindcss/typography`）。约束：设计 token 集中在 `src/styles/tokens.css`，Tailwind 通过 `@theme inline` 映射；组件不写裸 hex。
+- **UI 组件**：选型：**Astro Component**（`.astro`）；版本：—。约束：站点 `src/` 下只有 `.astro` 与纯 TS DOM 脚本；不使用 React / Vue / Svelte 组件，不引入 UI 组件库或带运行时图标包；图标统一由 `components/ui/Icon.astro` 在构建期渲染为内联 SVG（客户端零图标 JS）。
+- **样式**：选型：**Tailwind CSS 4**（CSS-first）；版本：`^4.3.5`（配 `@tailwindcss/vite` 与 `@tailwindcss/typography`）。约束：设计 token 集中在 `src/styles/tokens.css`，Tailwind 通过 `@theme inline` 映射；组件不写裸 hex。界面字体全局统一 Maple Mono CN（`public/fonts/maple-mono-cn/` 自托管子集，`maple-mono-cn.css` 声明 `font-display: swap` 与 `unicode-range` 分片；独立于 `public/giscus/`，删减评论模块不删除该字体目录）。
+- **图标**：选型：`@iconify-json/lucide`（本地图标 JSON，仅构建期读取）+ `@iconify/utils`（`getIconData` / `iconToSVG`）+ `src/assets/icons/` 品牌自定义 SVG；版本：lockfile 锁定。约束：`Icon.astro` 用 `import.meta.glob` 预读本地自定义 SVG 并按同名优先命中，其余从 Lucide JSON 生成 `<svg>` 字符串；输出进静态 HTML，不下载图标包到浏览器。`name` 类型为自定义名与 Lucide 键联合，未知名字构建期抛错。
 - **内容**：选型：`astro:content` + `zod`；版本：随 Astro。约束：默认三个集合：`blog`、`galleries`、`moments`（删减集合时按 `requirements.md` §6.2 同步清理）；MDX 用 `@astrojs/mdx`（`^8.2`）。
 - **Markdown 处理**：选型：`markdown.processor: unified({...})`（来自 `@astrojs/markdown-remark`）；版本：`^7.4`。约束：插件注册统一通过 `markdown.processor: unified(...)`，插件文件放 `src/lib/markdown/`。
 - **代码高亮**：选型：Shiki（Astro 内置双主题）+ `@shikijs/transformers`；版本：`^4.8`。约束：`defaultColor: false`，深浅色由 CSS 变量控制，底色对齐暖纸。
@@ -51,9 +52,10 @@ margin/
 ├─ public/                        # 原样拷贝到 dist 根目录的静态资源
 │  ├─ avatar.png                  # 作者头像（固定路径 /avatar.png）
 │  ├─ favicon.svg                 # 静态 favicon（SVG 内 prefers-color-scheme 双主题烤色）
-│  ├─ apple-touch-icon.png        # iOS 主屏图标（不透明深底）
-│  ├─ logo.png                    # 仅 JSON-LD publisher.logo 使用
+│  ├─ apple-touch-icon.png        # iOS 主屏图标（512×512 不透明深底，同 M 折线 + 光标图案）
+│  ├─ logo.png                    # 品牌标位图（256×256 暖纸底，JSON-LD publisher.logo 使用）
 │  ├─ icp.png / gongan.png        # 页脚备案图标
+│  ├─ fonts/maple-mono-cn/        # Maple Mono CN 229 片 woff2 + maple-mono-cn.css + OFL.txt（独立于评论模块）
 │  ├─ rss.xsl                     # RSS 美化样式（色值镜像 tokens.css）
 │  ├─ giscus/                     # Giscus 自定义主题 CSS（giscus-light.css / giscus-dark.css）
 │  ├─ audio/ / videos/            # 正文音乐卡 / ::video 引用的本地媒体（视频按 <语义短名>/out.mp4 + .jpg 放子目录）
@@ -78,7 +80,7 @@ margin/
 │  ├─ config/                     # 站点配置唯一真源
 │  │  ├─ site.ts                  # SITE 对象：站名、描述、域名、局部展示开关（如 showCoverImages / copyNotice）、时区、备案、分页数、定时提前量
 │  │  ├─ env.ts                   # PUBLIC_* 环境变量读取封装
-│  │  ├─ navigation.ts            # PRIMARY_NAV、SECONDARY_NAV、FOOTER_NAV、HOME_PORTALS 唯一数据表（只列实际存在的路由）
+│  │  ├─ navigation.ts            # PRIMARY_NAV、SECONDARY_NAV、HOME_PORTALS（含 icon 字段）唯一数据表（只列实际存在的路由）
 │  │  ├─ friends.ts               # 友链分组数据（友链模块专属）
 │  │  └─ projects.ts              # 开源项目配置（GitHub 仓库名、featured、手动 npmUrl；项目模块专属）
 │  │
@@ -89,8 +91,8 @@ margin/
 │  │  └─ AboutLayout.astro        # 包 MainLayout（默认 wrapMain=true）的 About 样式薄封装
 │  │
 │  ├─ components/                 # 全部按领域分目录，Astro Component
-│  │  ├─ layout/                  # Header.astro、Footer.astro、MobileMenu.astro、BackToTopButton.astro、ShortcutsPanel.astro
-│  │  ├─ ui/                      # LinkButton.astro、IconButton.astro、Badge.astro、EmptyState.astro、ThemeToggle.astro
+│  │  ├─ layout/                  # Header.astro、Footer.astro、MobileMenu.astro、BackToTopButton.astro
+│  │  ├─ ui/                      # Icon.astro（统一图标入口）、LinkButton.astro、IconButton.astro、Badge.astro、EmptyState.astro、ThemeToggle.astro
 │  │  ├─ post/                    # Card.astro（文章通用卡，ui-spec §5 基准）、PostRow.astro、Pagination.astro、Breadcrumb.astro、TableOfContents.astro、RelatedPosts.astro、SeriesNav.astro、ShareLinks.astro、Datetime.astro、ReadMode.astro
 │  │  ├─ search/                  # SearchModal.astro（网页 Pagefind 搜索模块专属）
 │  │  ├─ media/                   # Lightbox.astro（共用）、GalleryCard.astro、GalleryEmbed.astro、MusicCard.astro、VideoCard.astro
@@ -134,7 +136,7 @@ margin/
 │  │     └─ media.ts              # 全站音乐卡与视频卡互斥播放协调器
 │  │
 │  └─ assets/
-│     ├─ icons/                   # 全部界面 SVG 图标（线性 stroke 1.5–1.8，24×24 viewBox）
+│     ├─ icons/                   # 品牌/特殊自定义 SVG（stroke 1.6、24×24，Icon.astro 同名优先命中；通用图标用 Lucide 数据包）
 │     ├─ logo/                    # 品牌符号与字标 SVG（内联 import 以支持 currentColor）
 │     └─ fonts/og/                # OG 图专用字体（Noto Serif SC TTF + Inter TTF，SIL OFL 许可，构建期只读）
 │
@@ -155,7 +157,7 @@ margin/
 
 ```
 Layout.astro（唯一输出 <html>/<head>/<body> 与 <slot /> 的根布局：SEO、OG、JSON-LD、FOUC 主题脚本、ClientRouter、skip-link；只被 MainLayout 直接 import）
-  └─ MainLayout.astro（所有页面的唯一外壳：Header + 可选 Breadcrumb + Footer + SearchModal + 快捷键面板 + BackToTopButton）
+  └─ MainLayout.astro（所有页面的唯一外壳：Header + 可选 Breadcrumb + Footer + SearchModal + BackToTopButton）
        ├─ wrapMain=true（默认）：包 <main id="main-content"> → 用于列表页、标签页、归档页、画廊、瞬间、友链、项目、搜索、免责声明、404、About（经 AboutLayout）
        ├─ AboutLayout.astro：薄封装，内部渲染 <MainLayout>（默认 wrapMain=true），只调 About 正文容器样式
        └─ PostLayout.astro：薄封装，内部渲染 <MainLayout wrapMain={false}>（因此文章页的 <main id="main-content"> 由 PostLayout 自己输出一次，绝不嵌套两层 <main>）
@@ -163,12 +165,13 @@ Layout.astro（唯一输出 <html>/<head>/<body> 与 <slot /> 的根布局：SEO
 
 - `src/pages/` 下的页面**禁止**直接 import 或渲染 `Layout` / `<Header />` / `<Footer />`，必须经 `MainLayout`、`PostLayout` 或 `AboutLayout`。代码审查时检查：除 `MainLayout.astro` 外没有文件直接 import `Layout.astro`；除 `src/layouts/` 内上述布局文件外不应出现 `import Header` / `import Footer`。删减某个布局（如废弃 About 专用样式后直接用 `MainLayout`）时同步改引用并更新本节。
 - `PostLayout` 与 `MainLayout` 是**包含关系而非平级**：`PostLayout` 不自行 import Header/Footer/SearchModal，只渲染 `<MainLayout wrapMain={false}>` 并在默认 slot 里放 `<main id="main-content">`（页边栏 + 版心 + 系列/相关/上下篇 + Comments）。若删减评论模块，则从 `PostLayout` 移除 `Comments` 引用。
-- 全局只挂载一次的 UI（`SearchModal`、`BackToTopButton`、快捷键面板）在 `MainLayout.astro` 中声明一次（`MobileMenu` 由 `Header.astro` 内部声明；删减搜索模块后移除 `SearchModal` 与快捷键面板中的搜索条目）。**`transition:persist` 只用在 `Layout.astro` 里的 `<body>` 背景装饰容器上**：`Header` 与 `SearchModal` 等 `<dialog>` 弹层都不做 `transition:persist`——弹层每次换页随新 DOM 重建、由 `astro:before-swap` 清理状态，从根本上避免跨页残留。
+- 全局只挂载一次的 UI（`SearchModal`、`BackToTopButton`）在 `MainLayout.astro` 中声明一次（`MobileMenu` 由 `Header.astro` 内部声明；删减搜索模块后移除 `SearchModal`；全局不挂载快捷键说明面板 `ShortcutsPanel`）。**`transition:persist` 只用在 `Layout.astro` 里的 `<body>` 背景装饰容器上**：`Header` 与 `SearchModal` 等 `<dialog>` 弹层都不做 `transition:persist`——弹层每次换页随新 DOM 重建、由 `astro:before-swap` 清理状态，从根本上避免跨页残留。
 
 ## 4. 配置与导航单一事实源
 
 - 站点元信息与局部展示开关（如 `showCoverImages`、`copyNotice`）、分页大小、备案号、时区集中在 `src/config/site.ts` 的 `SITE` 常量；页面级功能模块**不**设常驻 `enabled` 布尔开关把死代码留在仓库里，确定去掉某模块时按 `requirements.md` §6.2 直接删除文件与引用。社交链接与编辑 URL 从 `src/config/env.ts` 读取 `PUBLIC_SOCIAL_GITHUB`、`PUBLIC_SOCIAL_X`、`PUBLIC_SOCIAL_LINKEDIN`、`PUBLIC_SOCIAL_EMAIL` 等，**禁止在 `.astro` 或 `.md` 中硬编码个人社交 URL**（正文内提到项目地址除外）。
-- 主导航数组 `PRIMARY_NAV`、次级导航 `SECONDARY_NAV`、页脚导航 `FOOTER_NAV`、首页入口卡 `HOME_PORTALS` 都定义在 `src/config/navigation.ts`；`Header` 桌面导航从 `PRIMARY_NAV` 渲染，`MobileMenu` 渲染 `PRIMARY_NAV` + `SECONDARY_NAV`（默认 Tags / Archives / Friends / Moments），`Footer` 链接列从 `FOOTER_NAV` 渲染，首页「四处走走」卡片区从 `HOME_PORTALS` 渲染。四者都在 `navigation.ts` 这一个文件中定义且**只包含当前存在的路由**；调整入口归属或删减模块只改这一个文件（并同步清理硬编码在非导航组件里的个别链接）。
+- 主导航数组 `PRIMARY_NAV`、次级导航 `SECONDARY_NAV`、首页入口卡 `HOME_PORTALS` 都定义在 `src/config/navigation.ts`；`NavItem` 含 `label`（中文）、`path` 与 `icon`（Lucide 图标键名），`Header` 桌面导航从 `PRIMARY_NAV` 渲染（文字左 `15px` 图标），`MobileMenu` 渲染 `PRIMARY_NAV` + `SECONDARY_NAV`（默认中文「标签 / 归档 / 友链 / 瞬间」，文字左 `16px` 图标），首页「四处走走」卡片区从 `HOME_PORTALS`（中文 `label`）渲染，`Footer` 不设导航链接列与快捷键按钮（只保留单行版权、社交圆钮与备案）。三者在 `navigation.ts` 这一个文件中定义；进入多页面代码阶段后三者**只包含当前存在的路由**，调整入口归属或删减模块只改这一个文件（并同步清理硬编码在非导航组件里的个别链接）。`HOME_PORTALS` 项带 `key`（`posts` / `galleries` / `projects` / `about`）、图标名 `icon` 与路径字段，统计数字由页面数据组装层计算而非写死在配置中，Hero 作者名片统计栏也从同一份计数对象取数并随 `HOME_PORTALS` 中对应项删减。**首页 UI 预览阶段例外**：为验收完整首页默认版式，数组保留默认 `path` 字段供后续接线，但组件对未建目标路由不输出 `href`（Logo 除外）；不写运行时布尔开关，多页面接线时直接把 `<a>` 的 `href` 绑回 `path`。
+- 首页 UI 预览阶段的 `SearchModal` 仅对传入的合成预览条目做本地过滤（弹层内明示未接入 Pagefind）；全局不提供快捷键说明面板与 `Shortcuts` 按钮，仅保留 `Ctrl/⌘K` 打开搜索、`Esc` 关闭弹窗等已生效的键盘交互本身；多页面搜索里程碑接入 Pagefind JS API 后替换本地过滤并恢复 `/search` 路由与 `SearchAction`。
 - 环境变量 schema 在 `astro.config.ts` 的 `env.schema` 中声明为 `optional: true`（未配置时不注入、不报错，对应社交按钮自动隐藏）。
 
 ## 5. 客户端脚本与生命周期规范（核心机制）
@@ -204,11 +207,11 @@ Layout.astro（唯一输出 <html>/<head>/<body> 与 <slot /> 的根布局：SEO
 
 ### 5.3 模态浮层统一用原生 `<dialog>`（`src/scripts/client/dialog.ts`）
 
-- 搜索弹窗、灯箱、快捷键面板统一用 `<dialog>` 元素 + `.showModal()` / `.close()`，配合 `dialog.ts` 的 `openDialog(dialog, trigger?)` 与 `closeDialog(dialog)`：
+- 搜索弹窗、灯箱等弹层统一用 `<dialog>` 元素 + `.showModal()` / `.close()`，配合 `dialog.ts` 的 `openDialog(dialog, trigger?)` 与 `closeDialog(dialog)`：
   - 打开：记录 `trigger = document.activeElement` → `dialog.showModal()` → `lockScroll()` → 添加 `.is-open` 类播进入过渡（原生 `<dialog>` 自带焦点圈定，**不另外手写 Tab 陷阱代码**，只用 Tab 键在顶层 dialog 内自然循环）。
   - 关闭（拦截 `cancel` 事件，`e.preventDefault()`，统一走 `closeDialog`）：若 `dialog` 已有 `.is-closing` 类则**幂等忽略（直接 return）**——连续按两次 Esc 不会叠加计时、不会重复解锁；否则加 `.is-closing` → 非减少动态时等待 `transitionend` **或** 兜底计时器 `setTimeout(时长 + 50ms)`（任一先触发即清掉另一方）→ 调用 `dialog.close()`。若用户中途又点了触发按钮重新打开，移除 `.is-closing`、清除计时器即可打断退出。
   - 对称收尾：所有滚动锁释放只放在 `dialog` 的 `close` 事件监听器里（并配 `locked` 布尔守卫确保只 `unlockScroll()` 一次）——无论是 `closeDialog` 走完动画、脚本直接调用 `dialog.close()` 还是异常关闭，都会走到同一处释放。关闭后若 `trigger?.isConnected` 则 `trigger.focus()`。
-  - **不做全局键盘劫持**：快捷键面板 / 搜索弹窗的快捷键监听挂在 `document` 上时先检查 `document.querySelector('dialog[open]')` 栈顶——如果最顶层打开的 dialog 不是自己，不响应快捷键（例如搜索弹窗开着时按 `r` 不触发阅读模式）。嵌套场景（如灯箱压在搜索弹窗之上）原生 top-layer 保证 Esc 只关闭最顶层的 dialog（原生 `cancel` 只发给 topmost modal dialog），我们的 `closeDialog` 也只处理收到 `cancel` 的那一个实例。
+  - **不做全局键盘劫持**：全局快捷键（如搜索、阅读模式）监听挂在 `document` 上时先检查 `document.querySelector('dialog[open]')` 栈顶——如果最顶层打开的 dialog 不是自己，不响应快捷键（例如搜索弹窗开着时按 `r` 不触发阅读模式）。嵌套场景（如灯箱压在搜索弹窗之上）原生 top-layer 保证 Esc 只关闭最顶层的 dialog（原生 `cancel` 只发给 topmost modal dialog），我们的 `closeDialog` 也只处理收到 `cancel` 的那一个实例。
 - 滚动锁统一调用 `scroll-lock.ts` 的引用计数 `lockScroll()` / `unlockScroll()`，任何组件不得直接改写 `document.body.style.overflow`。
 
 ### 5.4 按需加载媒体脚本

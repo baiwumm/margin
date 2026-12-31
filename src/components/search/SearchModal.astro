@@ -1,0 +1,445 @@
+---
+import Icon from "../ui/Icon.astro";
+import EmptyState from "../ui/EmptyState.astro";
+
+interface SearchItem {
+  title: string;
+  description: string;
+  tags: string[];
+}
+
+interface Props {
+  items?: readonly SearchItem[];
+}
+
+const { items = [] } = Astro.props;
+---
+
+<dialog
+  class="paper-dialog search-dialog"
+  data-search-modal
+  aria-labelledby="search-modal-title"
+>
+  <div class="search-head">
+    <span class="search-head-icon" aria-hidden="true">
+      <Icon name="search" size={20} />
+    </span>
+    <h2 id="search-modal-title" class="search-title">
+      Search
+    </h2>
+    <kbd class="keycap search-keycap">⌘K · esc</kbd>
+    <button
+      type="button"
+      class="icon-circle search-close"
+      data-close-search
+      aria-label="关闭搜索"
+    >
+      <Icon name="close" size={20} />
+    </button>
+  </div>
+
+  <div class="search-body">
+    <label for="search-preview-input" class="sr-only">
+      搜索预览文章标题或标签
+    </label>
+    <input
+      id="search-preview-input"
+      class="search-input"
+      data-search-input
+      type="search"
+      placeholder="输入标题或标签…"
+      autocomplete="off"
+    />
+    <p class="search-notice">
+      <span class="search-notice-dot" aria-hidden="true"></span>
+      <span>UI 预览 · 仅过滤合成示例数据（未接入 Pagefind 索引）</span>
+    </p>
+
+    <div class="search-region">
+      <ul class="search-results" data-search-results aria-label="搜索结果">
+        {items.map((item, index) => (
+          <li
+            class="search-result-item"
+            data-result-row
+            data-title={item.title.toLowerCase()}
+            data-tags={item.tags.join(" ").toLowerCase()}
+          >
+            {/* 预览阶段文章详情路由未建，结果卡省略 href。 */}
+            <a
+              class:list={["search-result-card", { "is-active": index === 0 }]}
+            >
+              <span class="search-result-top">
+                <h3 class="search-result-title">{item.title}</h3>
+                <span class="search-result-tags">{item.tags.join(" · ")}</span>
+              </span>
+              <span class="search-result-desc">{item.description}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <div class="search-empty" data-search-empty hidden={true}>
+        <EmptyState
+          title="没有找到匹配的文章"
+          description="换个关键词试试，或清空搜索框查看全部预览条目。"
+        />
+      </div>
+    </div>
+  </div>
+
+  <div class="search-foot">
+    <span data-search-count>共 {items.length} 篇预览条目</span>
+    <span>↑↓ 选择 · Esc 关闭</span>
+  </div>
+</dialog>
+
+<style>
+  .search-dialog {
+    width: min(94vw, 680px);
+  }
+
+  .search-head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .search-head-icon {
+    display: inline-flex;
+    color: var(--accent);
+  }
+
+  .search-title {
+    font-size: 1.25rem;
+    font-weight: 400;
+    line-height: 1.35;
+  }
+
+  .search-keycap {
+    margin-left: auto;
+  }
+
+  .search-close {
+    flex: none;
+  }
+
+  .search-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 20px 24px 16px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  .search-input {
+    display: block;
+    width: 100%;
+    height: 56px;
+    padding: 0 16px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-subtle);
+    color: var(--foreground);
+    font-size: 1rem;
+    line-height: 1.5;
+    appearance: none;
+    transition-property: border-color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+  }
+
+  .search-input:focus {
+    border-color: var(--accent);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .search-input::placeholder {
+    color: var(--muted-foreground);
+  }
+
+  .search-notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    color: var(--foreground-soft);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+  }
+
+  .search-notice-dot {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: var(--radius-full);
+    background-color: var(--accent);
+  }
+
+  .search-region {
+    margin-top: 16px;
+  }
+
+  .search-results {
+    display: grid;
+    gap: 8px;
+  }
+
+  .search-result-card {
+    display: block;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+    transition-property: border-color, background-color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .search-result-card.is-active {
+    border-color: var(--accent);
+    background-color: color-mix(
+      in srgb,
+      var(--accent-soft) 45%,
+      var(--surface)
+    );
+  }
+
+  .search-result-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .search-result-title {
+    min-width: 0;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--foreground);
+  }
+
+  .search-result-card.is-active .search-result-title {
+    color: var(--accent);
+  }
+
+  .search-result-tags {
+    flex: none;
+    max-width: 40%;
+    overflow: hidden;
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .search-result-desc {
+    display: -webkit-box;
+    margin-top: 4px;
+    overflow: hidden;
+    color: var(--foreground-soft);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .search-foot {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding: 12px 24px;
+    border-top: 1px solid var(--border);
+    color: var(--foreground-soft);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 639px) {
+    .search-head,
+    .search-foot {
+      padding-inline: 16px;
+    }
+
+    .search-body {
+      padding: 16px 16px 12px;
+    }
+
+    .search-result-tags {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { onPageLoad } from "../../scripts/client/lifecycle";
+  import { closeDialog, openDialog } from "../../scripts/client/dialog";
+  import { getScrollBehavior } from "../../scripts/client/scroll";
+
+  onPageLoad("search-modal", (ctx) => {
+    const dialog = document.querySelector<HTMLDialogElement>(
+      "[data-search-modal]",
+    );
+    if (!dialog) return;
+    const input = dialog.querySelector<HTMLInputElement>("[data-search-input]");
+    const list = dialog.querySelector<HTMLElement>("[data-search-results]");
+    const empty = dialog.querySelector<HTMLElement>("[data-search-empty]");
+    const count = dialog.querySelector<HTMLElement>("[data-search-count]");
+    if (!input || !list || !empty || !count) return;
+
+    const rows = Array.from(
+      list.querySelectorAll<HTMLLIElement>("[data-result-row]"),
+    );
+    const cards = rows.map((row) =>
+      row.querySelector<HTMLElement>(".search-result-card"),
+    );
+    let visibleIndices = rows.map((_, index) => index);
+    let activePos = 0;
+
+    const syncActive = (): void => {
+      cards.forEach((card, rowIndex) => {
+        card?.classList.toggle(
+          "is-active",
+          visibleIndices[activePos] === rowIndex,
+        );
+      });
+      const activeCard = cards[visibleIndices[activePos]];
+      activeCard?.scrollIntoView({
+        block: "nearest",
+        behavior: getScrollBehavior(),
+      });
+    };
+
+    const applyFilter = (): void => {
+      const query = input.value.trim().toLowerCase();
+      visibleIndices = [];
+      rows.forEach((row, index) => {
+        const haystack = `${row.dataset.title ?? ""} ${row.dataset.tags ?? ""}`;
+        const match = !query || haystack.includes(query);
+        row.hidden = !match;
+        if (match) visibleIndices.push(index);
+      });
+      activePos = 0;
+      count.textContent = `共 ${visibleIndices.length} 篇预览条目`;
+      list.hidden = visibleIndices.length === 0;
+      empty.hidden = visibleIndices.length !== 0;
+      syncActive();
+    };
+
+    const openSearch = (trigger: HTMLElement | null): void => {
+      window.dispatchEvent(new CustomEvent("margin:close-mobile-menu"));
+      openDialog(dialog, trigger, ctx.signal);
+      input.value = "";
+      applyFilter();
+      input.focus({ preventScroll: true });
+      input.select();
+    };
+
+    const isMac = /Mac|iPhone|iPad/.test(navigator.userAgent);
+    dialog.querySelectorAll<HTMLElement>(".search-keycap").forEach((kbd) => {
+      if (isMac) kbd.textContent = "⌘K · esc";
+      else kbd.textContent = "Ctrl+K · esc";
+    });
+
+    input.addEventListener("input", applyFilter, { signal: ctx.signal });
+
+    input.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+        if (visibleIndices.length === 0) return;
+        event.preventDefault();
+        if (event.key === "ArrowDown") {
+          activePos = (activePos + 1) % visibleIndices.length;
+        } else {
+          activePos =
+            (activePos - 1 + visibleIndices.length) % visibleIndices.length;
+        }
+        syncActive();
+      },
+      { signal: ctx.signal },
+    );
+
+    document.addEventListener(
+      "click",
+      (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        const opener = target?.closest<HTMLElement>("[data-open-search]");
+        if (opener) {
+          event.preventDefault();
+          openSearch(opener);
+          return;
+        }
+        if (target?.closest("[data-close-search]")) {
+          closeDialog(dialog);
+        }
+      },
+      { signal: ctx.signal },
+    );
+
+    dialog.addEventListener(
+      "click",
+      (event) => {
+        if (event.target !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        const inside =
+          event.clientX >= rect.left &&
+          event.clientX <= rect.right &&
+          event.clientY >= rect.top &&
+          event.clientY <= rect.bottom;
+        if (!inside) closeDialog(dialog);
+      },
+      { signal: ctx.signal },
+    );
+
+    window.addEventListener(
+      "keydown",
+      (event) => {
+        if (
+          !(event.metaKey || event.ctrlKey) ||
+          event.key.toLowerCase() !== "k"
+        )
+          return;
+        const openDialogs = Array.from(
+          document.querySelectorAll<HTMLDialogElement>("dialog[open]"),
+        );
+        const topDialog = openDialogs[openDialogs.length - 1];
+        if (topDialog && topDialog !== dialog) return;
+        event.preventDefault();
+        if (dialog.open) {
+          closeDialog(dialog);
+        } else {
+          const active = document.activeElement;
+          const fallbackTrigger =
+            active instanceof HTMLElement &&
+            active.closest("[data-open-search]")
+              ? active
+              : document.querySelector<HTMLElement>("[data-open-search]");
+          openSearch(fallbackTrigger);
+        }
+      },
+      { signal: ctx.signal },
+    );
+
+    return () => {
+      if (dialog.open) dialog.close();
+    };
+  });
+</script>
