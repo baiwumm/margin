@@ -53,18 +53,39 @@ const readingMinutes = getReadingStats(post.body).readingTime;
 
 <style>
   .post-row {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     row-gap: 12px;
-    padding: 20px 16px;
+    padding: 20px 16px 20px 20px;
     border-bottom: 1px solid var(--border);
     transition-property: background-color;
     transition-duration: var(--dur-fast);
     transition-timing-function: var(--ease-out);
   }
 
+  .post-row::before {
+    content: "";
+    position: absolute;
+    top: 18px;
+    bottom: 18px;
+    left: 0;
+    width: 2px;
+    border-radius: var(--radius-full);
+    background-color: var(--accent);
+    transform: scaleY(0);
+    transform-origin: center;
+    transition-property: transform;
+    transition-duration: var(--dur-base);
+    transition-timing-function: var(--ease-out);
+  }
+
   .post-row:hover {
     background-color: color-mix(in srgb, var(--surface) 80%, transparent);
+  }
+
+  .post-row:hover::before {
+    transform: scaleY(1);
   }
 
   .post-date-col {

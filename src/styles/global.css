@@ -162,6 +162,46 @@ html.is-scroll-locked {
   transition-timing-function: var(--ease-in-out);
 }
 
+html.theme-wipe-active::view-transition-old(root),
+html.theme-wipe-active::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+html.theme-wipe-active::view-transition-old(root) {
+  z-index: 1;
+}
+
+html.theme-wipe-active::view-transition-new(root) {
+  z-index: 2;
+}
+
+.margin-ruler {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 60;
+  height: 2px;
+  pointer-events: none;
+}
+
+.margin-ruler-bar {
+  width: 100%;
+  height: 100%;
+  background-color: var(--accent);
+  opacity: 0.9;
+  transform: scaleX(var(--scroll-progress, 0));
+  transform-origin: left center;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .margin-ruler {
+    display: none;
+  }
+}
+
 .icon-circle {
   display: inline-flex;
   flex: none;

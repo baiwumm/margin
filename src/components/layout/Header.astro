@@ -169,6 +169,13 @@ const currentPath = Astro.url.pathname;
     color: var(--accent);
   }
 
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .nav-link:not(.is-active):hover::after {
+      opacity: 0.55;
+      transform: translateX(-50%) scaleX(0.6);
+    }
+  }
+
   .header-theme-slot {
     display: none;
   }

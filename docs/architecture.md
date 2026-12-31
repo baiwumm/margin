@@ -86,7 +86,7 @@ margin/
 │  │
 │  ├─ layouts/                    # 布局分层（只有 MainLayout.astro 直接引用根 Layout.astro，见 §3）
 │  │  ├─ Layout.astro             # 唯一根布局：<html>/<head>/<body>、SEO、JSON-LD、FOUC 脚本、ClientRouter、<slot />
-│  │  ├─ MainLayout.astro         # 普通页面外壳：Header + 可选 Breadcrumb + Footer + SearchModal + BackToTopButton
+│  │  ├─ MainLayout.astro         # 普通页面外壳：页顶阅读进度线 + Header + 可选 Breadcrumb + Footer + SearchModal + BackToTopButton
 │  │  ├─ PostLayout.astro         # 包 MainLayout(wrapMain=false)：页边栏 + 版心（输出唯一 <main id="main-content">）
 │  │  └─ AboutLayout.astro        # 包 MainLayout（默认 wrapMain=true）的 About 样式薄封装
 │  │
@@ -157,7 +157,7 @@ margin/
 
 ```
 Layout.astro（唯一输出 <html>/<head>/<body> 与 <slot /> 的根布局：SEO、OG、JSON-LD、FOUC 主题脚本、ClientRouter、skip-link；只被 MainLayout 直接 import）
-  └─ MainLayout.astro（所有页面的唯一外壳：Header + 可选 Breadcrumb + Footer + SearchModal + BackToTopButton）
+  └─ MainLayout.astro（所有页面的唯一外壳：页顶阅读进度线 + Header + 可选 Breadcrumb + Footer + SearchModal + BackToTopButton）
        ├─ wrapMain=true（默认）：包 <main id="main-content"> → 用于列表页、标签页、归档页、画廊、瞬间、友链、项目、搜索、免责声明、404、About（经 AboutLayout）
        ├─ AboutLayout.astro：薄封装，内部渲染 <MainLayout>（默认 wrapMain=true），只调 About 正文容器样式
        └─ PostLayout.astro：薄封装，内部渲染 <MainLayout wrapMain={false}>（因此文章页的 <main id="main-content"> 由 PostLayout 自己输出一次，绝不嵌套两层 <main>）
@@ -170,7 +170,7 @@ Layout.astro（唯一输出 <html>/<head>/<body> 与 <slot /> 的根布局：SEO
 ## 4. 配置与导航单一事实源
 
 - 站点元信息与局部展示开关（如 `showCoverImages`、`copyNotice`）、分页大小、备案号、时区集中在 `src/config/site.ts` 的 `SITE` 常量；页面级功能模块**不**设常驻 `enabled` 布尔开关把死代码留在仓库里，确定去掉某模块时按 `requirements.md` §6.2 直接删除文件与引用。社交链接与编辑 URL 从 `src/config/env.ts` 读取 `PUBLIC_SOCIAL_GITHUB`、`PUBLIC_SOCIAL_X`、`PUBLIC_SOCIAL_LINKEDIN`、`PUBLIC_SOCIAL_EMAIL` 等，**禁止在 `.astro` 或 `.md` 中硬编码个人社交 URL**（正文内提到项目地址除外）。
-- 主导航数组 `PRIMARY_NAV`、次级导航 `SECONDARY_NAV`、首页入口卡 `HOME_PORTALS` 都定义在 `src/config/navigation.ts`；`NavItem` 含 `label`（中文）、`path` 与 `icon`（Lucide 图标键名），`Header` 桌面导航从 `PRIMARY_NAV` 渲染（文字左 `15px` 图标），`MobileMenu` 渲染 `PRIMARY_NAV` + `SECONDARY_NAV`（默认中文「标签 / 归档 / 友链 / 瞬间」，文字左 `16px` 图标），首页「四处走走」卡片区从 `HOME_PORTALS`（中文 `label`）渲染，`Footer` 不设导航链接列与快捷键按钮（只保留单行版权、社交圆钮与备案）。三者在 `navigation.ts` 这一个文件中定义；进入多页面代码阶段后三者**只包含当前存在的路由**，调整入口归属或删减模块只改这一个文件（并同步清理硬编码在非导航组件里的个别链接）。`HOME_PORTALS` 项带 `key`（`posts` / `galleries` / `projects` / `about`）、图标名 `icon` 与路径字段，统计数字由页面数据组装层计算而非写死在配置中，Hero 作者名片统计栏也从同一份计数对象取数并随 `HOME_PORTALS` 中对应项删减。**首页 UI 预览阶段例外**：为验收完整首页默认版式，数组保留默认 `path` 字段供后续接线，但组件对未建目标路由不输出 `href`（Logo 除外）；不写运行时布尔开关，多页面接线时直接把 `<a>` 的 `href` 绑回 `path`。
+- 主导航数组 `PRIMARY_NAV`、次级导航 `SECONDARY_NAV`、首页入口卡 `HOME_PORTALS` 都定义在 `src/config/navigation.ts`；`NavItem` 含 `label`（中文）、`path` 与 `icon`（Lucide 图标键名），`Header` 桌面导航从 `PRIMARY_NAV` 渲染（文字左 `15px` 图标），`MobileMenu` 渲染 `PRIMARY_NAV` + `SECONDARY_NAV`（默认中文「标签 / 归档 / 友链 / 瞬间」，文字左 `16px` 图标），首页「四处走走」卡片区从 `HOME_PORTALS`（中文 `label`）渲染，`Footer` 不设导航链接列与快捷键按钮（只保留单行版权、社交圆钮与备案）。三者在 `navigation.ts` 这一个文件中定义；进入多页面代码阶段后三者**只包含当前存在的路由**，调整入口归属或删减模块只改这一个文件（并同步清理硬编码在非导航组件里的个别链接）。`HOME_PORTALS` 项带 `key`（`posts` / `galleries` / `projects` / `about`）、图标名 `icon` 与路径字段，统计数字由页面数据组装层计算而非写死在配置中，并随 `HOME_PORTALS` 中对应项删减而同步调整。**首页 UI 预览阶段例外**：为验收完整首页默认版式，数组保留默认 `path` 字段供后续接线，但组件对未建目标路由不输出 `href`（Logo 除外）；不写运行时布尔开关，多页面接线时直接把 `<a>` 的 `href` 绑回 `path`。
 - 首页 UI 预览阶段的 `SearchModal` 仅对传入的合成预览条目做本地过滤（弹层内明示未接入 Pagefind）；全局不提供快捷键说明面板与 `Shortcuts` 按钮，仅保留 `Ctrl/⌘K` 打开搜索、`Esc` 关闭弹窗等已生效的键盘交互本身；多页面搜索里程碑接入 Pagefind JS API 后替换本地过滤并恢复 `/search` 路由与 `SearchAction`。
 - 环境变量 schema 在 `astro.config.ts` 的 `env.schema` 中声明为 `optional: true`（未配置时不注入、不报错，对应社交按钮自动隐藏）。
 

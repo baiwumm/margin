@@ -18,10 +18,20 @@ const { items, counts } = Astro.props;
       </h2>
     </div>
 
-    <div class="portal-grid" style={`--portal-count: ${items.length}`}>
+    <div
+      class="portal-grid"
+      style={`--portal-count: ${items.length}`}
+      data-portal-glide
+    >
+      <div
+        class="portal-glide-indicator"
+        data-portal-indicator
+        aria-hidden="true"
+      ></div>
+
       {items.map((item) => (
-        /* 首页 UI 预览阶段目标路由未建，入口卡省略 href；接线时绑回 item.path。 */
-        <a class="portal-card liftable">
+        /* 首页 UI 预览阶段目标路由未建，入口栏省略 href；接线时绑回 item.path。 */
+        <a class="portal-item" data-portal-item>
           <div class="portal-top">
             <span class="portal-kind">
               <span
@@ -53,11 +63,12 @@ const { items, counts } = Astro.props;
 
 <style>
   .portal-section {
-    padding-top: 16px;
+    padding-top: 48px;
+    scroll-margin-top: 88px;
   }
 
   .section-head {
-    margin-bottom: 32px;
+    margin-bottom: 28px;
   }
 
   .section-title {
@@ -69,38 +80,50 @@ const { items, counts } = Astro.props;
   }
 
   .portal-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-  }
-
-  .portal-card {
     position: relative;
     isolation: isolate;
-    display: flex;
-    flex-direction: column;
-    padding: 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border-top: 1px solid var(--border-strong);
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* 共享滑块高亮层：仅用 transform 与 opacity 跟随鼠标/键盘焦点 */
+  .portal-glide-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     background-color: var(--surface);
     box-shadow: var(--shadow-sm);
-    transition-property: transform, border-color;
-    transition-duration: var(--dur-fast);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(0, 0, 0);
+    transition-property: transform, opacity;
+    transition-duration: var(--dur-slow), var(--dur-fast);
     transition-timing-function: var(--ease-out);
   }
 
-  .portal-card::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    box-shadow: var(--shadow-md);
-    opacity: 0;
-    pointer-events: none;
-    transition-property: opacity;
-    transition-duration: var(--dur-fast);
+  .portal-item {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 28px 20px;
+    border-radius: var(--radius-lg);
+    transition-property: transform;
+    transition-duration: var(--dur-instant);
     transition-timing-function: var(--ease-out);
+  }
+
+  .portal-item + .portal-item {
+    border-top: 1px solid var(--border);
+  }
+
+  .portal-grid.is-gliding .portal-item + .portal-item {
+    border-top-color: color-mix(in srgb, var(--border) 40%, transparent);
   }
 
   .portal-top {
@@ -189,7 +212,7 @@ const { items, counts } = Astro.props;
   }
 
   .portal-desc {
-    margin-top: 10px;
+    margin-top: 12px;
     margin-bottom: 20px;
     color: var(--foreground-soft);
     font-size: 0.875rem;
@@ -201,8 +224,7 @@ const { items, counts } = Astro.props;
     align-items: center;
     justify-content: space-between;
     margin-top: auto;
-    padding-top: 12px;
-    border-top: 1px solid var(--border);
+    padding-top: 8px;
   }
 
   .portal-cta {
@@ -223,35 +245,53 @@ const { items, counts } = Astro.props;
     transition-timing-function: var(--ease-out);
   }
 
-  .portal-card:hover .portal-cta,
-  .portal-card:hover .portal-cta-arrow {
-    color: var(--accent);
-  }
-
-  .portal-card:hover .portal-title {
+  .portal-item:hover .portal-title,
+  .portal-item:hover .portal-cta,
+  .portal-item:hover .portal-cta-arrow,
+  .portal-item:focus-visible .portal-title,
+  .portal-item:focus-visible .portal-cta,
+  .portal-item:focus-visible .portal-cta-arrow {
     color: var(--accent);
   }
 
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .portal-card:hover .portal-cta-arrow {
+    .portal-item:hover .portal-cta-arrow {
       transform: translateX(2px);
     }
-  }
 
-  @media (hover: hover) {
-    .portal-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--border-strong);
-    }
-
-    .portal-card:hover::after {
-      opacity: 1;
+    .portal-item:active {
+      transform: scale(0.99);
     }
   }
 
   @media (min-width: 480px) {
     .portal-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .portal-item + .portal-item {
+      border-top: 0;
+    }
+
+    .portal-item:nth-child(n + 3) {
+      border-top: 1px solid var(--border);
+    }
+
+    .portal-item:nth-child(even)::before {
+      content: "";
+      position: absolute;
+      top: 24px;
+      bottom: 24px;
+      left: 0;
+      width: 1px;
+      background-color: var(--border);
+      transition-property: opacity;
+      transition-duration: var(--dur-fast);
+      transition-timing-function: var(--ease-out);
+    }
+
+    .portal-grid.is-gliding .portal-item:nth-child(even)::before {
+      opacity: 0.28;
     }
   }
 
@@ -269,5 +309,111 @@ const { items, counts } = Astro.props;
     .portal-grid {
       grid-template-columns: repeat(var(--portal-count), minmax(0, 1fr));
     }
+
+    .portal-item:nth-child(n + 3) {
+      border-top: 0;
+    }
+
+    .portal-item + .portal-item::before {
+      content: "";
+      position: absolute;
+      top: 24px;
+      bottom: 24px;
+      left: 0;
+      width: 1px;
+      background-color: var(--border);
+      transition-property: opacity;
+      transition-duration: var(--dur-fast);
+      transition-timing-function: var(--ease-out);
+    }
+
+    .portal-grid.is-gliding .portal-item + .portal-item::before {
+      opacity: 0.28;
+    }
   }
 </style>
+
+<script>
+  import { onPageLoad } from "../../scripts/client/lifecycle";
+
+  onPageLoad("portal-glide", (ctx) => {
+    const grid = document.querySelector<HTMLElement>("[data-portal-glide]");
+    const indicator = document.querySelector<HTMLElement>(
+      "[data-portal-indicator]",
+    );
+    if (!grid || !indicator) return;
+
+    const items = Array.from(
+      grid.querySelectorAll<HTMLElement>("[data-portal-item]"),
+    );
+    if (items.length === 0) return;
+
+    let activeItem: HTMLElement | null = null;
+    let hasShown = false;
+
+    const moveIndicatorTo = (item: HTMLElement): void => {
+      const gridRect = grid.getBoundingClientRect();
+      const itemRect = item.getBoundingClientRect();
+      const x = itemRect.left - gridRect.left;
+      const y = itemRect.top - gridRect.top;
+
+      indicator.style.width = `${itemRect.width}px`;
+      indicator.style.height = `${itemRect.height}px`;
+
+      if (!hasShown) {
+        // 首次出现先瞬移到目标列再淡入，避免滑块从左上角斜飞过来。
+        const prevTransition = indicator.style.transition;
+        indicator.style.transition = "opacity var(--dur-fast) var(--ease-out)";
+        indicator.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        void indicator.offsetWidth;
+        indicator.style.opacity = "1";
+        indicator.style.transition = prevTransition;
+        hasShown = true;
+      } else {
+        indicator.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        indicator.style.opacity = "1";
+      }
+
+      grid.classList.add("is-gliding");
+      activeItem = item;
+    };
+
+    const hideIndicator = (): void => {
+      indicator.style.opacity = "0";
+      grid.classList.remove("is-gliding");
+      activeItem = null;
+      hasShown = false;
+    };
+
+    for (const item of items) {
+      item.addEventListener("pointerenter", () => moveIndicatorTo(item), {
+        signal: ctx.signal,
+      });
+      item.addEventListener("focusin", () => moveIndicatorTo(item), {
+        signal: ctx.signal,
+      });
+    }
+
+    grid.addEventListener("pointerleave", hideIndicator, {
+      signal: ctx.signal,
+    });
+    grid.addEventListener(
+      "focusout",
+      (event) => {
+        const nextTarget = event.relatedTarget;
+        if (nextTarget instanceof Node && grid.contains(nextTarget)) return;
+        hideIndicator();
+      },
+      { signal: ctx.signal },
+    );
+
+    const resizeObserver = new ResizeObserver(() => {
+      if (activeItem) moveIndicatorTo(activeItem);
+    });
+    resizeObserver.observe(grid);
+
+    return () => {
+      resizeObserver.disconnect();
+    };
+  });
+</script>

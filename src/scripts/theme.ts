@@ -104,16 +104,76 @@ function updateToggleControls(
 
 function applyTheme(
   preference: ThemePreference,
-  options: { withTransition: boolean },
+  options: { withTransition: boolean; originEvent?: MouseEvent },
 ): void {
   const state = getThemeState();
   const reduceMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)",
   ).matches;
+  const previousResolved = document.documentElement.getAttribute("data-theme");
+  const nextResolved = resolveTheme(preference);
+  const changed = previousResolved !== nextResolved;
 
   if (state.transitionTimer !== null) {
     window.clearTimeout(state.transitionTimer);
     state.transitionTimer = null;
+  }
+
+  const canUseViewTransition =
+    options.withTransition &&
+    !reduceMotion &&
+    changed &&
+    typeof document.startViewTransition === "function";
+
+  if (canUseViewTransition) {
+    const target = options.originEvent?.currentTarget;
+    const rect =
+      target instanceof Element ? target.getBoundingClientRect() : null;
+    const x =
+      rect !== null
+        ? rect.left + rect.width / 2
+        : (options.originEvent?.clientX ?? window.innerWidth - 40);
+    const y =
+      rect !== null
+        ? rect.top + rect.height / 2
+        : (options.originEvent?.clientY ?? 36);
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+
+    document.documentElement.classList.remove("theme-transitioning");
+    document.documentElement.classList.add("theme-wipe-active");
+
+    const transition = document.startViewTransition(() => {
+      applyThemeToDocument(preference, document);
+      updateToggleControls(preference, document);
+    });
+
+    transition.ready
+      .then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${endRadius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 360,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          },
+        );
+      })
+      .catch(() => {
+        // View Transition 被中断时保持最终主题即可。
+      });
+
+    transition.finished.finally(() => {
+      document.documentElement.classList.remove("theme-wipe-active");
+    });
+    return;
   }
 
   if (options.withTransition && !reduceMotion) {
@@ -162,10 +222,10 @@ function ensureThemeController(): void {
       .forEach((button) => {
         button.addEventListener(
           "click",
-          () => {
+          (event) => {
             const next = nextPreference(readThemePreference());
             persistThemePreference(next);
-            applyTheme(next, { withTransition: true });
+            applyTheme(next, { withTransition: true, originEvent: event });
           },
           { signal: ctx.signal },
         );

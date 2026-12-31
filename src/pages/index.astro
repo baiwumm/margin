@@ -69,7 +69,7 @@ const pageTitle = `${SITE.name}（${SITE.subtitle}）· ${SITE.author}的个人�
 >
   <Fragment set:html="<!-- 合成预览数据（非真实文章）：来自 src/lib/content/homePreviewFixture.ts，仅用于首页 UI 预览。 -->" />
   <div class="app-layout" data-preview-fixture="synthetic">
-    <HeroSection counts={portalCounts} lastUpdated={lastUpdated} />
+    <HeroSection lastUpdated={lastUpdated} />
     <PortalSection items={HOME_PORTALS} counts={portalCounts} />
     <LatestSection posts={latestPosts} />
   </div>

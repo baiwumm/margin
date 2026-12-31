@@ -6,7 +6,7 @@
 
 ## 当前阶段与分支约定
 
-- 本仓库当前处于**纯文档阶段**：只维护需求、视觉与工程规范文档以及基础品牌资产（`public/avatar.png`）和仓库配置，**不含 `package.json`、`src/` 或构建产物，不进行代码开发**。
+- 本仓库当前处于**首页 UI 预览阶段**：已落地 `package.json`、`src/` 与构建产物目录 `dist/`（不入库），只实现首页视觉与页面外壳，首页数据为显式标注的合成预览 fixture；其余路由、内容集合、Pagefind 索引与导出契约按后续里程碑实现，阶段边界见 [docs/requirements.md](docs/requirements.md) §3.1。
 - 当前分支为 **`refactor/design`**，是从零开始的独立孤儿分支（无父提交、与 `main` 无共同提交历史，完全不基于 `main`）。
 - `refactor/design` 允许本地提交并推送到远端同名分支（`git push origin refactor/design`），用于远端备份与后续开发；推送该分支**不触发生产部署**。
 - 未经全部功能开发完成、验收通过和用户明确指令，**禁止合并或推送到 `main`**。合并或切换到 `main` 只在全部开发验收完成并由用户拍板后进行。
