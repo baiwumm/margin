@@ -28,7 +28,6 @@ const lastUpdated = newestPost ? effectivePostDate(newestPost) : null;
 
 const portalCounts: Record<PortalKey, string> = {
   posts: String(visiblePosts.length),
-  galleries: String(PREVIEW_PORTAL_METRICS.galleryPhotoCount),
   projects: String(PREVIEW_PORTAL_METRICS.projectCount),
   about: "01",
 };

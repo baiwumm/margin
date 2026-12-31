@@ -13,24 +13,25 @@
 - 作者：**白雾茫茫丶**；GitHub：`https://github.com/baiwumm/`；X：`https://x.com/baiwumm`；邮箱域名：`baiwumm.com`。
 - 头像：`public/avatar.png`（所有引用一律走 `/avatar.png` 或从 `public/` 导入）。
 - 定位文案（`SITE.desc`）：`边白 · 记录代码、思考与灵感`；首页主标语：「页边的白，留给代码与思考。」。
-- 语言：内容与界面文案、导航菜单文案统一用中文（主导航 `文章` / `项目` / `画廊` / `关于`，见 §5）；技术专名（如 `Maple Mono CN`、`Astro`）可保留原文。日期、时区（默认 `Asia/Shanghai`）一律中文格式。
+- 语言：内容与界面文案、导航菜单文案统一用中文（主导航 `文章` / `项目` / `关于`，见 §5）；技术专名（如 `Maple Mono CN`、`Astro`）可保留原文。日期、时区（默认 `Asia/Shanghai`）一律中文格式。
 
 ## 3. 已对齐的决策清单
 
-| #   | 决策点           | 已定结论                                                                                                         |
-| --- | ---------------- | ---------------------------------------------------------------------------------------------------------------- |
-| D1  | 视觉基调         | 暖纸修订版（纸底墨字、Maple Mono CN 全局字体、朱红强调，深色暖咖啡配珊瑚）；Margin 与朱批同源                    |
-| D2  | 强调色           | 全站单一朱红（浅 `#c64a30` / 深 `#e8785e`），不多强调色轮盘（确定、可复现）                                      |
-| D3  | 字体方案         | 全局（正文、标题、UI、元信息）统一 Maple Mono CN（自托管子集按 unicode-range 加载）；OG 图字体独立自托管（§6.1） |
-| D4  | 装饰层           | 无光球、流光、光标辉光、噪点背景；纸面暖色渐变 + 发丝线 + 柔影（保 60fps 余量）                                  |
-| D5  | 文章页版式       | 版心 + 页边栏：左页边栏放日期/时长/标签/目录，版心 ≤ `68ch`（Margin 落成版式）                                   |
-| D6  | 导航语言         | 一级导航、移动菜单与入口卡标题统一中文并配对应图标，技术专名保留原文                                             |
-| D7  | 动效标准         | 曲线时长走 token、只动 transform/opacity、进出对称可打断，守 reduced-motion 与 hover                             |
-| D8  | 评论             | 保留 Giscus：域名白名单、Comments、标题映射、邮件脚本四处一致（不丢历史评论）                                    |
-| D9  | 小程序内容契约   | 13 个 `/api/v1/*` 静态 JSON（§8.2），`schemaVersion` 恒为 `1`，字段只增不改                                      |
-| D10 | 部署             | EdgeOne Makers 经 Actions CLI 直传、平台零构建；`www.baiwumm.com`（裸域 301）                                    |
-| D11 | 密钥管理         | Infisical（`margin`/`prod`）为真源，本机不留 `.env`；本地构建 `pnpm build:secrets`                               |
-| D12 | 分支、仓库与版本 | 孤儿分支 `refactor/design` 重建、与 `main` 隔离；验收前禁碰 `main`；`0.1.0` 起、首发 `v1.0.0`                    |
+| #   | 决策点           | 已定结论                                                                                                                                                                |
+| --- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | 视觉基调         | 暖纸修订版（纸底墨字、Maple Mono CN 全局字体、朱红强调，深色暖咖啡配珊瑚）；Margin 与朱批同源                                                                           |
+| D2  | 强调色           | 全站单一朱红（浅 `#c64a30` / 深 `#e8785e`），不多强调色轮盘（确定、可复现）                                                                                             |
+| D3  | 字体方案         | 全局（正文、标题、UI、元信息）统一 Maple Mono CN（自托管子集按 unicode-range 加载）；OG 图字体独立自托管（§6.1）                                                        |
+| D4  | 装饰层           | 无光球、流光、光标辉光、噪点背景；纸面暖色渐变 + 发丝线 + 柔影（保 60fps 余量）                                                                                         |
+| D5  | 文章页版式       | 版心 + 页边栏：左页边栏放日期/时长/标签/目录，版心 ≤ `68ch`（Margin 落成版式）                                                                                          |
+| D6  | 导航语言         | 一级导航、移动菜单与入口卡标题统一中文并配对应图标，技术专名保留原文                                                                                                    |
+| D7  | 动效标准         | 曲线时长走 token、只动 transform/opacity、进出对称可打断，守 reduced-motion 与 hover                                                                                    |
+| D8  | 评论             | 保留 Giscus：域名白名单、Comments、标题映射、邮件脚本四处一致（不丢历史评论）                                                                                           |
+| D9  | 小程序内容契约   | 13 个 `/api/v1/*` 静态 JSON（§8.2），`schemaVersion` 恒为 `1`，字段只增不改                                                                                             |
+| D10 | 部署             | EdgeOne Makers 经 Actions CLI 直传、平台零构建；`www.baiwumm.com`（裸域 301）                                                                                           |
+| D11 | 密钥管理         | Infisical（`margin`/`prod`）为真源，本机不留 `.env`；本地构建 `pnpm build:secrets`                                                                                      |
+| D12 | 分支、仓库与版本 | 孤儿分支 `refactor/design` 重建、与 `main` 隔离；验收前禁碰 `main`；`0.1.0` 起、首发 `v1.0.0`                                                                           |
+| D13 | 模块范围（当前） | 去掉图片画廊与瞬间两个模块（页面、内容集合、导航与首页入口一并移除）；友链暂保留、后续视情况再决定；`weappApi` 契约保留，导出层实现排在博客核心功能全部完成后再讨论接入 |
 
 补充约束：D3 界面字体自托管 Maple Mono CN（`public/fonts/maple-mono-cn/` 子集分片 + `font-display: swap`，预加载 2 片 ASCII ≈34KB，中文按 unicode-range 按需下载，不打包全量 CJK 单文件；字体目录独立于 `/giscus/`，避免删减评论模块时误删字体）；D7 进入 `--ease-out` 退出 `--ease-in` 且退出更快，尊重 `prefers-reduced-motion` 与 `(hover: hover)`，细则全按 `ui-spec.md` §7；D12 分支、推送权限与发版工具链细则见下方 §3.1（采用 Conventional Commits + release-it，允许推送 `refactor/design` 到远端同名分支，历史独立保证线上 `main` 在验收前不受影响）。
 
@@ -40,8 +41,8 @@
 - **提交与推送**：本分支允许本地 `commit`，并允许 `git push origin refactor/design` 推送到远端同名分支用于备份和协作（若用户某次明确只让本地提交，以当次指令为准）。推送 `refactor/design` 不得触发生产部署（纯文档阶段本分支不含 `.github/workflows/`；进入代码阶段后 CI 的部署 job 必须限定 `github.event_name == 'push' && github.ref == 'refs/heads/main'`）。
 - **合并回 `main` 的前提**：必须同时满足「全部计划功能开发完成」「§9 验收标准全部通过（含用户删减后的最终功能集）」「收到用户明确指令合并或切换到 `main`」。在此之前禁止 `git push origin main`、禁止本地把 `refactor/design` merge 进 `main`、禁止未经批准发起或合入以 `main` 为目标的 PR。
 - **当前阶段边界（首页 UI 预览阶段）**：本分支当前只做首页 UI 视觉预览，允许创建最小 `package.json`、`pnpm-lock.yaml`、`src/` 与测试配置并执行依赖安装、检查、测试和构建；仍不创建 `.github/workflows/`、`.release-it.json`、发版 workflow 或任何部署步骤。
-  - 交付范围：只做 `src/pages/index.astro` 及其必需的 `Layout → MainLayout` 外壳与首页组件（Header、Footer、ThemeToggle、MobileMenu、搜索预览弹窗、返回顶部、空态）和纯函数阅读时长、首页选文与日期格式化；**不创建** `/posts`、`/about`、`/projects`、`/galleries`、`/tags`、`/archives`、`/friends`、`/moments`、`/search` 等目标路由，不做内容集合迁移、Pagefind 索引管线、13 个 `/api/v1/*` 端点、Satori OG 端点、评论与导出层。本阶段属于阶段性 UI 预览，**不是** §6.2 模块删减，§4 与默认功能基线保持不变。
-  - 假数据与链接：首页展示使用独立合成数据模块（10 篇虚构文章：含 2 篇 `featured` 标记用于展示 `FEATURED` 徽标；画廊照片数、项目数等「四处走走」入口统计均取自合成文章计数与合成数字），模块文件与页面 HTML 注释显式标注「合成预览数据」，不读取 `main` 的真实文章或个人介绍文案（作者名、域名、简介与起始年份读 `src/config/site.ts`）。导航、入口卡、文章行与卡片按钮保留完整视觉样式但暂不输出指向未建路由的 `href`（Logo 指向真实存在的 `/`），避免点击 404；进入多页面里程碑时必须恢复真实链接与真实内容数据。预览组件不写运行时开关来隐藏路由，恢复链接时直接改回链接属性与配置。
+  - 交付范围：只做 `src/pages/index.astro` 及其必需的 `Layout → MainLayout` 外壳与首页组件（Header、Footer、ThemeToggle、MobileMenu、搜索预览弹窗、返回顶部、空态）和纯函数阅读时长、首页选文与日期格式化；**不创建** `/posts`、`/about`、`/projects`、`/tags`、`/archives`、`/friends`、`/search` 等目标路由，不做内容集合迁移、Pagefind 索引管线、13 个 `/api/v1/*` 端点、Satori OG 端点、评论与导出层。本阶段属于阶段性 UI 预览；画廊与瞬间两个模块已按 §6.2 另行删减（见 D13 与 §4），其余 §4 边界与保留模块基线保持不变。
+  - 假数据与链接：首页展示使用独立合成数据模块（10 篇虚构文章：含 2 篇 `featured` 标记用于展示 `FEATURED` 徽标；项目数等「四处走走」入口统计均取自合成文章计数与合成数字），模块文件与页面 HTML 注释显式标注「合成预览数据」，不读取 `main` 的真实文章或个人介绍文案（作者名、域名、简介与起始年份读 `src/config/site.ts`）。导航、入口卡、文章行与卡片按钮保留完整视觉样式但暂不输出指向未建路由的 `href`（Logo 指向真实存在的 `/`），避免点击 404；进入多页面里程碑时必须恢复真实链接与真实内容数据。预览组件不写运行时开关来隐藏路由，恢复链接时直接改回链接属性与配置。
   - 本阶段搜索弹窗、SEO 与品牌标：搜索弹窗只做本地合成数据过滤并在弹层内明示「未接入 Pagefind」；`WebSite` JSON-LD 暂不输出 `SearchAction`，`og:image` 暂引用真实存在的 `/avatar.png`（避免声明不存在的 `/search` 与 `/og.png`）。品牌标采用方案 A（`A2-margin-paper.html`）的终端提示符造型「M 折线（`fill="none"`、`currentColor` 墨色描边）+ 底部 `--accent` 朱红圆角光标块」（`viewBox="0 0 256 256"`），同步用于页头内联 `src/assets/logo/mark.svg` 与 `public/favicon.svg`（内烤深浅色），位图 `public/logo.png`（`256×256`、不透明暖纸底 `#f4f0e7` + 墨描边 `#241f19` + 朱红光标 `#c64a30`，供 JSON-LD `publisher.logo`）与 `public/apple-touch-icon.png`（`512×512`、不透明深咖啡底 `#1c1814` + 浅墨描边 `#f0e9dd` + 珊瑚光标 `#e8785e`，内缩 iOS 圆角安全边距）也由同一几何图案光栅化导出，页头、标签页、JSON-LD 与 iOS 图标四处统一，不再保留旧方块圆点标；OG 字体 `.ttf` 推迟到 Satori OG 里程碑再入库，本阶段不引入未使用的字体二进制。
 
 ## 4. 明确不做（边界）
@@ -57,8 +58,10 @@
 7. 不在正文里硬编码个人社交链接或编辑 URL——一律读 `PUBLIC_*` 环境变量。
 8. 不为首页或文章列表自动拉取外站图片做封面；默认纯文字卡片。
 9. 不做快捷键说明面板（`ShortcutsPanel`）或页脚/菜单内的快捷键按钮；页面只保留已生效的键盘行为本身（`Ctrl/⌘K` 搜索、`Esc` 关闭）。
+10. 不做图片画廊模块：不建 `/galleries` 与 `/galleries/<slug>` 页面，不设 `galleries` 内容集合，不支持正文 `<GalleryEmbed>` 内嵌与画廊专属图片压缩规则，不保留主导航 / 首页入口中的画廊项。
+11. 不做瞬间模块：不建 `/moments` 页面，不设 `moments` 内容集合，不保留移动菜单中的瞬间入口。
 
-> 注：「不做首页流媒体音乐播放器」不等于删除正文里的音乐卡（`::music`）——正文与瞬间里的音乐卡属于内容与小程序契约的一部分，保留。
+> 注：「不做首页流媒体音乐播放器」不等于删除正文里的音乐卡（`::music`）——正文里的音乐卡属于内容与小程序契约的一部分，保留。
 
 ## 5. 信息架构与导航
 
@@ -66,18 +69,17 @@
 
 以下顺序为默认功能基线全部保留时的顺序；删减功能模块时（按 §6.2 执行）同步从 `PRIMARY_NAV` 移除对应项，剩余项相对顺序不变。每项 `label` 为中文、`icon` 为对应的 Lucide 线性图标名，桌面主导航与移动菜单一级分组共用同一项并在文字左侧渲染 `15px` / `18px` 图标：
 
-| 顺序 | 显示文字 | 路径         | 图标（`Icon name`） | 说明                                                               |
-| ---- | -------- | ------------ | ------------------- | ------------------------------------------------------------------ |
-| 1    | `文章`   | `/posts`     | `file-text`         | 全部文章（含分页；核心文章模块始终保留）                           |
-| 2    | `项目`   | `/projects`  | `folder-git-2`      | 开源项目（数据来自 `src/config/projects.ts` + 构建期 GitHub 信息） |
-| 3    | `画廊`   | `/galleries` | `images`            | 图片画廊                                                           |
-| 4    | `关于`   | `/about`     | `user-round`        | 关于作者                                                           |
+| 顺序 | 显示文字 | 路径        | 图标（`Icon name`） | 说明                                                               |
+| ---- | -------- | ----------- | ------------------- | ------------------------------------------------------------------ |
+| 1    | `文章`   | `/posts`    | `file-text`         | 全部文章（含分页；核心文章模块始终保留）                           |
+| 2    | `项目`   | `/projects` | `folder-git-2`      | 开源项目（数据来自 `src/config/projects.ts` + 构建期 GitHub 信息） |
+| 3    | `关于`   | `/about`    | `user-round`        | 关于作者                                                           |
 
 Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K` / `Ctrl+K`；删减网页搜索模块时一并去掉）、主题切换按钮（浅色 / 深色 / 跟随系统，核心能力始终保留）、移动端汉堡菜单按钮。
 不出现在一级导航的次级页面（只列当前保留的模块）入口：
 
 - 页内子导航文案同步中文化（未删减时显示「全部 / 标签 / 归档」），与主导航语言保持一致；
-- `标签`（`/tags`，图标 `tags`）/ `归档`（`/archives`，图标 `archive`）/ `友链`（`/friends`，图标 `users`）/ `瞬间`（`/moments`，图标 `coffee`）列入移动菜单次级分组（`SECONDARY_NAV`，文案为中文、文字左侧带 `16px` 图标，删减哪个模块就去掉哪个入口）。页脚不渲染次级链接列与快捷键按钮，只保留版权、社交圆钮与备案底栏；`友链` / `瞬间` 的桌面端补充入口在多页面里程碑放到 `/about` 对应区块。
+- `标签`（`/tags`，图标 `tags`）/ `归档`（`/archives`，图标 `archive`）/ `友链`（`/friends`，图标 `users`）列入移动菜单次级分组（`SECONDARY_NAV`，文案为中文、文字左侧带 `16px` 图标，删减哪个模块就去掉哪个入口）。页脚不渲染次级链接列与快捷键按钮，只保留版权、社交圆钮与备案底栏；`友链` 的桌面端补充入口在多页面里程碑放到 `/about` 对应区块。
 
 导航的当前项高亮规则：`isActive` 按路径首段匹配（例如 `/tags/`、`/archives/` 属于 `/posts` 之下的二级页面，高亮一级导航「文章」）。所有导航数组只准包含真实存在的页面路由，由 `test:dist` 死链检查兜底。
 
@@ -87,7 +89,7 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
    - 左栏：eyebrow（`8px` 朱红点 + `4px --accent-soft` 静态光晕 + `--foreground-soft` 文案 `白雾茫茫丶 · 个人博客`）、Maple Mono CN 主标语「页边的白，留给代码与思考。」（在逗号后固定两行断行，墨色正文 + 结尾句号 `。` 用 `--accent` 点睛，保持 `font-weight: 400`）、简介段落（等于 `SITE.desc`：`边白 · 记录代码、思考与灵感`）、带 `book-open` 前缀图标的实色朱红主按钮「开始阅读」（多页面阶段指向 `/posts`）与带 `user-round` 前缀、`arrow-right` 后缀图标且下划线从左展开的次链接「关于我」（多页面阶段指向 `/about`）。
    - 右栏：**暖纸手绘主视觉插画**（`src/assets/home/hero-mascot.webp`，无卡片边框与统计表）：马头套水豚噜噜朝奔跑小马挥手。浅色底色与 `#f4f0e7` 暖纸无缝融合（`mix-blend-mode: multiply` + 柔和径向羽化），深色下收进一块雅致的暖纸圆角藏书票画板中。支持悬停轻视差倾斜（仅 `(hover: hover)` 与非减少动态）与点击 Q 弹 + 飘出短句彩蛋。
    - 数据去重：`最近更新` 取可见文章最大 `modDatetime ?? pubDatetime` 按 `SITE.timezone` 格式化为 `YYYY.MM.DD`（无文章显示 `—`），`写作第 N 年` 的 `N` 取当前年份减 `SITE.sinceYear` 的最小 `1` 年值；各栏目数量只集中在下方「四处走走」出现一次。
-2. **四处走走（开放发丝线入口区）**：默认四张为「文章」（文章数）、「画廊」（照片总数）、「项目」（项目数）、「关于」（简介卡，数字位显示 `01`），数据来自 `src/config/navigation.ts` 的 `HOME_PORTALS`（独立数组，不复用主导航或次级导航数组，卡名 `label` 统一中文）。采用无厚白卡外框的开放画布排版：上下 `1px` 发丝线（顶部 `--border-strong`、底部 `--border`）与列间竖向发丝线构成秩序，配**共享悬停/聚焦滑块高亮层**（`--surface` 底 + `1px --border` + `--shadow-sm`，随指针与键盘焦点在各列间平滑滑移，只动 `transform` 与 `opacity`）。每栏顶行为「语义色点 + 中文类别名」（文章墨点 `全部文章`、画廊朱红点 `影像`、项目橄榄点 `开源`、关于暖灰点 `个人简介`）左置与 `2rem` 数字右置（字重 `400`、`tabular-nums`），中部为图标芯片（`34px` 圆角浅底 + `--accent` 色 `18px` 线性图标，图标名取自 `HOME_PORTALS.icon`）与中文卡名并排的行，下方为中文描述（`0.875rem`、`line-height: 1.75`、`--foreground-soft`）；底部左置「进入」文字（默认 `--foreground-soft`，悬停变 `--accent`）、右置 `arrow-right` 图标（悬停右移 `2px` 且变 `--accent`，位移只包在 `@media (hover: hover) and (prefers-reduced-motion: no-preference)` 内）。区块头只保留左置可见 `h2`「四处走走」，**不渲染右侧导语 Tip 文案**。删减模块时从 `HOME_PORTALS` 移除对应项（桌面列数等于实际项数，只剩 1 项时隐藏该区），窄屏 `2` 列、`<480px` `1` 列。
+2. **四处走走（开放发丝线入口区）**：默认三张为「文章」（文章数）、「项目」（项目数）、「关于」（简介卡，数字位显示 `01`），数据来自 `src/config/navigation.ts` 的 `HOME_PORTALS`（独立数组，不复用主导航或次级导航数组，卡名 `label` 统一中文）。采用无厚白卡外框的开放画布排版：上下 `1px` 发丝线（顶部 `--border-strong`、底部 `--border`）与列间竖向发丝线构成秩序，配**共享悬停/聚焦滑块高亮层**（`--surface` 底 + `1px --border` + `--shadow-sm`，随指针与键盘焦点在各列间平滑滑移，只动 `transform` 与 `opacity`）。每栏顶行为「语义色点 + 中文类别名」（文章墨点 `全部文章`、项目橄榄点 `开源`、关于暖灰点 `个人简介`）左置与 `2rem` 数字右置（字重 `400`、`tabular-nums`），中部为图标芯片（`34px` 圆角浅底 + `--accent` 色 `18px` 线性图标，图标名取自 `HOME_PORTALS.icon`）与中文卡名并排的行，下方为中文描述（`0.875rem`、`line-height: 1.75`、`--foreground-soft`）；底部左置「进入」文字（默认 `--foreground-soft`，悬停变 `--accent`）、右置 `arrow-right` 图标（悬停右移 `2px` 且变 `--accent`，位移只包在 `@media (hover: hover) and (prefers-reduced-motion: no-preference)` 内）。区块头只保留左置可见 `h2`「四处走走」，**不渲染右侧导语 Tip 文案**。删减模块时从 `HOME_PORTALS` 移除对应项（桌面列数等于实际项数，只剩 1 项时隐藏该区），窄屏 `2` 列、`<480px` `1` 列。
 3. **最新文章**：经 `filterPosts` 过滤后的可见文章按 `modDatetime ?? pubDatetime` 倒序取前 6 篇（不排除 `featured`），列表式条目（左日期与阅读时长列 + `featured: true` 时标题上方的 `FEATURED` 胶囊徽标 + 标题 + 摘要 + 标签），底部为带 `arrow-right` 图标的「全部文章」链接。日期列展示排序所用的有效日期 `modDatetime ?? pubDatetime`，按单篇 `timezone ?? SITE.timezone` 格式化为 `YYYY年MM月DD日`，同列/同行附 `clock` 小图标 + 阅读时长（公式见 §6.1）；标签渲染为无 `#` 的胶囊文本，多页面阶段在标签路由存在时链接 `/tags/<slug>/`，首页 UI 预览阶段按 §3.1 输出纯文本徽章。
 
 ## 6. 页面与功能清单
@@ -103,10 +105,7 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
 | `/tags/<tag>`         | `tags/[tag]/[...page].astro`  | `sitemap`               |
 | `/archives`           | `archives/index.astro`        | `sitemap`               |
 | `/projects`           | `projects.astro`              | `sitemap`               |
-| `/galleries`          | `galleries/index.astro`       | `sitemap`               |
-| `/galleries/<slug>`   | `galleries/[gallery].astro`   | `sitemap`               |
 | `/friends`            | `friends.astro`               | `sitemap`               |
-| `/moments`            | `moments/index.astro`         | `sitemap`               |
 | `/about`              | `about.mdx`                   | `sitemap` · ProfilePage |
 | `/search`             | `search.astro`                | `noindex, follow`       |
 | `/disclaimer`         | `disclaimer.astro`            | `sitemap`               |
@@ -123,10 +122,7 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
 - **/tags/<tag>**：文件：`src/pages/tags/[tag]/[...page].astro`。区块：标签云（带文章数）与单标签分页文章列表。SEO：入 sitemap。
 - **/archives**：文件：`src/pages/archives/index.astro`。区块：按年 / 月分组的时间线（桌面左轴点线）。SEO：入 sitemap。
 - **/projects**：文件：`src/pages/projects.astro`。区块：项目卡（名称、描述、语言色点、stars / forks、topics、GitHub 链接；`featured` 置顶）。SEO：入 sitemap。
-- **/galleries**：文件：`src/pages/galleries/index.astro`。区块：画廊封面卡网格；详情页图片网格 + 灯箱（缩放 / 旋转 / 键盘 / 手势）+ 上一组 / 下一组 + 评论。SEO：入 sitemap。
-- **/galleries/<slug>**：文件：`src/pages/galleries/[gallery].astro`。区块：画廊封面卡网格；详情页图片网格 + 灯箱（缩放 / 旋转 / 键盘 / 手势）+ 上一组 / 下一组 + 评论。SEO：入 sitemap。
 - **/friends**：文件：`src/pages/friends.astro`。区块：友链分组卡片（头像、名称、简介、主页链接）+ 友链申请说明（复制模板 + 跳评论区）。SEO：入 sitemap。
-- **/moments**：文件：`src/pages/moments/index.astro`。区块：瞬间流（文字、可选图片网格、音乐卡、视频卡、相对时间），**用 CSS 多列布局，禁止 JS 瀑布流搬移 DOM**。SEO：入 sitemap。
 - **/about**：文件：`src/pages/about.mdx`（套 `AboutLayout.astro`）。区块：作者简介与头像、正在做的事、技能与工具（静态分组列表，不做跑马灯）、经历时间线、联系方式与社交链接、友链入口。SEO：入 sitemap；`ProfilePage` JSON-LD。
 - **/search**：文件：`src/pages/search.astro`。区块：Pagefind 全文搜索页，支持 `?q=` 参数回填。SEO：`noindex, follow`，不入 sitemap。
 - **/disclaimer**：文件：`src/pages/disclaimer.astro`。区块：内容免责声明正文（与小程序免责声明页文案逐句对齐）。SEO：入 sitemap。
@@ -137,7 +133,7 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
 - **搜索**：全局搜索弹窗（`Cmd/Ctrl+K` 开关、`Esc` 关闭、原生 `<dialog>` 焦点圈定让 Tab 在弹层内循环、↑↓ 选择结果、关闭后焦点归还触发元素）与 `/search` 页共用 Pagefind 静态索引。Pagefind 只在构建后生成；开发模式未构建索引时显示明确提示，不抛未捕获异常。搜索弹窗背景不做光球动画，采用纸面索引卡样式（`ui-spec.md` §5）。
 - **主题**：`html[data-theme="light"|"dark"]` 控制，跟随系统为默认；`localStorage` 键为 `theme`，值 `light` / `dark`；未手动设置时跟随 `prefers-color-scheme`。首屏在 `<head>` 内联脚本中同步设置 `data-theme` 与 `meta[name="theme-color"]` 防闪烁（FOUC）；View Transitions 导航前后同步主题避免闪色。
 - **沉浸阅读模式**：在文章页页边栏操作区提供 `Read Mode` 切换按钮与快捷键 `r`（弹层打开时不响应）。开启后给 `<html>` 设置 `data-read-mode="true"`，隐藏页边栏、上下篇、相关阅读与评论区，正文宽度居中放大至 `44rem`（`70ch` 内）；提供字号缩放（`90%` / `100%` / `115%`）与 Maple Mono CN / 阅读衬线字体切换控件，字号偏好存 `localStorage` 键 `readScale`（默认 `1`）。切换到其它页面时自动退出阅读模式。
-- **正文图片与灯箱收集**：Markdown 正文图片由自定义 rehype 插件（或 Astro Markdown 组件映射）统一渲染为带显式 `width` / `height` 与 `aspect-ratio` 包装容器的外壳，加载完成淡入（`--dur-base`），点击打开 `Lightbox`；`PostLayout` 的客户端灯箱脚本在初始化时收集 `article .app-prose img`（排除徽章 / 图标）作为一个相册序列，支持左右切图。全站只维护一个 `<dialog>` 外壳组件 `src/components/media/Lightbox.astro`（文章正文图、画廊详情、画廊内嵌 `GalleryEmbed`、瞬间图片四处复用，各自页面初始化各自收集各自的图片集）；开合必须有过渡动画（用 `@starting-style` + `transition-behavior: allow-discrete` + `overlay`，禁止 `display:none` 与 `opacity` 同帧切换）。
+- **正文图片与灯箱收集**：Markdown 正文图片由自定义 rehype 插件（或 Astro Markdown 组件映射）统一渲染为带显式 `width` / `height` 与 `aspect-ratio` 包装容器的外壳，加载完成淡入（`--dur-base`），点击打开 `Lightbox`；`PostLayout` 的客户端灯箱脚本在初始化时收集 `article .app-prose img`（排除徽章 / 图标）作为一个相册序列，支持左右切图。全站只维护一个 `<dialog>` 外壳组件 `src/components/media/Lightbox.astro`（当前由文章正文图复用，各页面初始化时各自收集图片集）；开合必须有过渡动画（用 `@starting-style` + `transition-behavior: allow-discrete` + `overlay`，禁止 `display:none` 与 `opacity` 同帧切换）。
 - **相关阅读算法**：与当前文章共享标签的文章按「共同标签数」降序排序；同分按站点列表顺序（`modDatetime ?? pubDatetime` 降序）排；排除当前文章自身、草稿与定时未发布文章；不足 3 篇时不用无关文章补齐（有几篇显示几篇，0 篇则不渲染整个区块）。最多取 `3` 篇。
 - **上一篇 / 下一篇**：取全部已发布文章按站点顺序（`modDatetime ?? pubDatetime` 降序）排成的一维列表，当前文章的「上一篇」= 列表中紧跟其后的那篇（更早的），「下一篇」= 排在它前面的那篇（更新的）。
 - **阅读时长与字数**：纯函数集中在 `src/lib/content/readingTime.ts`：先剔除围栏代码块、行内代码、HTML 标签与注释、指令行及 URL，图片标记不计字数，普通 Markdown 链接与引用式链接只保留锚文本；`wordCount = 汉字数 + 拉丁词数`（汉字按 Unicode Han 字符计，拉丁词按连续字母/数字词计，词内撇号、连字符与小数点不拆词），`readingTime = max(1, ceil(汉字数 / 400 + 拉丁词数 / 200))` 分钟，界面显示「X 分钟阅读」；导出层的 `readingTime` 与 `wordCount` 必须调用同一纯函数。
@@ -148,7 +144,7 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
 
 ### 6.2 模块删减清单（后续按需去掉部分功能时执行）
 
-你可以按个人需要去掉下列任一可选模块。删减原则是**直接删干净文件、配置与引用，不用常驻布尔开关把关闭态死代码留在仓库里**。固定执行顺序：
+画廊（Galleries）与瞬间（Moments）两个模块已按本清单从站内移除（见 §4）；下列为当前仍保留、后续可按个人需要去掉的可选模块。删减原则是**直接删干净文件、配置与引用，不用常驻布尔开关把关闭态死代码留在仓库里**。固定执行顺序：
 
 1. **先回写本文件**：把被删模块从 §5 导航与首页、§6 页面清单、§6.1 行为要求和 §9 验收标准中移除或改写，并在 §4「明确不做」补上被砍掉的功能名，防止后续开发又加回来。
 2. **按下面清单删代码与文档**：逐条执行「删文件与入口」「改配置与共用件」「契约与测试」「清理专题文档」四步；每条标注的**保留项**不要误删。
@@ -156,7 +152,7 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
 4. **旧链接处理**：若被删路由在旧站线上已存在且你不希望外部旧链接 404，在 `edgeone.json` 加一条 301 到语义最近的现存页（如 `/posts/`）；从未上线过的新路由不需要背 301 历史包袱，直接返回 404 即可。
 5. **纯文档阶段删减**：如果删减发生在代码实现之前（只改文档），跳过第 3 步的构建命令，只做文档格式检查、文档相对链接检查，并确认各文档之间不再引用已删文件路径或已删小节。
 
-**全站共用底座（不随单个模块删减而删除）**：根布局 `Layout` 与 `MainLayout` / `PostLayout`、浅/深主题切换与防闪脚本、`blog` 内容集合与 `/`、`/posts`、`/posts/<slug>` 核心文章页、`filterPosts.ts`、基础 SEO（canonical / OG / sitemap / RSS）；以及被多处复用的基础件——`Lightbox.astro`（只要文章正文图或瞬间图片仍在用就保留）、`--olive` 色彩 token（复制成功态也在用，只清理其画廊专用样式分支）、`src/scripts/client/copy.ts` 与 `1600ms` 常量（代码块与分享复制也在用）。
+**全站共用底座（不随单个模块删减而删除）**：根布局 `Layout` 与 `MainLayout` / `PostLayout`、浅/深主题切换与防闪脚本、`blog` 内容集合与 `/`、`/posts`、`/posts/<slug>` 核心文章页、`filterPosts.ts`、基础 SEO（canonical / OG / sitemap / RSS）；以及被多处复用的基础件——`Lightbox.astro`（只要文章正文图仍在用就保留）、`--olive` 色彩 token（复制成功态与首页项目入口色点仍在用）、`src/scripts/client/copy.ts` 与 `1600ms` 常量（代码块与分享复制也在用）。
 
 1. **Projects（开源项目）**
    - 删文件与入口：`src/pages/projects.astro`、`src/config/projects.ts`、`src/lib/content/github.ts`；`PRIMARY_NAV` 的 `Projects` 项、`HOME_PORTALS` 的 `Projects` 栏与移动菜单 `Projects` 项。
@@ -164,82 +160,65 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
    - 契约与测试：若 `weappApi` 契约保留，`/api/v1/projects.json` **保留文件并输出 `data: []`**，不再发起 GitHub API 请求，删除对应非空/拉取断言；若 `weappApi` 整组废弃则随导出层删除。
    - 清理专题文档：`ui-spec.md` §6 Error 中的 GitHub stars 例子改写通用错误降级规则、`development.md` §5 Projects 条目与 §2 `GITHUB_TOKEN` 行、`architecture.md` §2 树与 §4 中 `projects.ts`/`github.ts` 描述、`launch-runbook.md` §5 路由循环中的 `/projects/`。
 
-2. **Galleries（图片画廊）**
-   - 删文件与入口：`src/pages/galleries/`、`src/content/galleries/`、`GalleryCard.astro`、`GalleryEmbed.astro`、`src/lib/content/` 中画廊专用查询/封面函数；`PRIMARY_NAV` 的 `Galleries`、首页 `HOME_PORTALS` 画廊栏及移动菜单对应项。
-   - 改配置与共用件：从 `content.config.ts` 删除 `galleries` 集合；从 MDX 全局注入组件中移除 `<GalleryEmbed>`；**保留** `Lightbox.astro`（只删画廊页面/画廊卡对它的调用）和 `--olive` token。
-   - 契约与测试：若 `weappApi` 保留，`galleries/index.json` 保持存在并输出 `data: []`，不再产生 `galleries/<slug>.json`；`tags/index.json` 只聚合仍存在的集合（字段结构不变）；`stats.json` 的 `galleryCount` 与 `manifest.counts.galleries` 为 `0`，`manifest.resources` 与实际产出的静态 JSON 文件保持一致；删除画廊页面测试，改写导出测试中对非空画廊的假设。
-   - 清理专题文档：`content.md` §2.2 整节、§1 目录树 `galleries` 行与 §3 画廊专属说明（600KB 通用上限与文章图压缩规则保留）、`development.md` §6 `<GalleryEmbed>` 行、`api-contract.md` §3 `tags/index.json` 聚合范围说明（JSON interface 字段不删）、`architecture.md` §2 树、`launch-runbook.md` §5。
-
-3. **Moments（瞬间）**
-   - 删文件与入口：`src/pages/moments/`、`src/content/moments/`、`src/lib/content/` 中瞬间专用查询；移动端菜单的 `Moments` 入口。
-   - 改配置与共用件：从 `content.config.ts` 删除 `moments` 集合。正文里的 `::music` / `::video` 若 blog 文章仍在用则**保留**（要一起去掉按第 5 条 `mediaEmbeds` 执行）。
-   - 契约与测试：若 `weappApi` 保留，`/api/v1/moments/index.json` 输出 `data: []`，`manifest.counts.moments` 与 `stats.momentCount` 为 `0`；删除瞬间 schema 与页面断言。
-   - 清理专题文档：`content.md` §2.3 整节与 §1 `moments` 目录/命名规则、`architecture.md` §2 树与 §6 `IMAGE_GLOB_EXT` 中的瞬间引用说明（`IMAGE_GLOB_EXT` 本身保留）、`launch-runbook.md` §5。
-
-4. **Friends（友链）**
+2. **Friends（友链）**
    - 删文件与入口：`src/pages/friends.astro`、`src/config/friends.ts`；移动菜单以及 `/about` 页面上的友链入口与友链申请复制模板。
    - 改配置与共用件：清理 `friends.ts` 全部 import；保留通用复制工具 `copy.ts`。
    - 契约与测试：若 `weappApi` 保留，`/api/v1/friends.json` 保持存在并输出 `data: []`（符合 `FriendGroup[]` 类型）；删除友链相关断言。
    - 清理专题文档：`requirements.md` §5.1 与 §6 对应行、`architecture.md` §2 树、`development.md` §5 友链头像条目、`launch-runbook.md` §5。
 
-5. **mediaEmbeds（正文扩展卡片指令：`::music` / `::video` / `::link-card`，可单独或组合删减）**
+3. **mediaEmbeds（正文扩展卡片指令：`::music` / `::video` / `::link-card`，可单独或组合删减）**
    - 删文件与入口：按勾选删除 `src/lib/markdown/` 下对应的 `remarkMusic.ts` / `remarkVideo.ts` / `remarkLinkCard.ts`、`src/components/media/` 下对应的卡片组件，以及 `astro.config.ts` `markdown.processor` 里的插件注册和 MDX 组件映射。三项中音乐与视频全删时才删 `src/styles/media.css`、`src/scripts/client/media.ts` 与 `scripts/fetch-media-cache.mjs`；`link-tdk-cache.json` 只在链接卡也删除时才删。
    - 改配置与共用件：音乐卡删除后把 `ui-spec.md` §7.4 的黑胶旋转从常驻动画白名单移除（音乐卡也删光时白名单为空、常驻动画清零）；若仍有任一音视频卡，保留媒体互斥协调器剩余部分并同步清理无引用函数；代码块 `[!code ...]` 行高亮是核心代码块能力，**不属于本模块，保留**。
    - 契约与测试：删除被砍指令对应的 `parse*` 单元测试与页面组件断言；`weappApi` 保留时 `api-contract.md` §4 的 `Block` 联合类型属于冻结结构，**类型成员保留不删**，只是导出结果不再产生对应类型的 block（Block 解析改为调用仍在的解析器）。代码块 tokens 中不得残留 `[!code` 的导出测试保留。
    - 清理专题文档：`development.md` §6 表格对应行、解析器共用段落与缓存表对应行，`content.md` §3 第 3 条（仅在视频卡也删除时改写视频处理规则），`ui-spec.md` §5 `media` 相关卡片与 §7.4 白名单，`architecture.md` §2 树与 §5.4 按需加载媒体脚本段落。
 
-6. **Comments（Giscus 评论）**
-   - 删文件与入口：`src/components/comments/Comments.astro`、`src/lib/comments/giscus.ts`、`public/giscus/`、`src/pages/comment-titles.json.ts`、根目录 `giscus.json`、`scripts/giscus-notify/`、`.github/workflows/giscus-comment-notification.yml`；删除所有页面（文章页、画廊详情页等）对 `<Comments />` 的引用。
+4. **Comments（Giscus 评论）**
+   - 删文件与入口：`src/components/comments/Comments.astro`、`src/lib/comments/giscus.ts`、`public/giscus/`、`src/pages/comment-titles.json.ts`、根目录 `giscus.json`、`scripts/giscus-notify/`、`.github/workflows/giscus-comment-notification.yml`；删除所有保留页面（文章页等）对 `<Comments />` 的引用。
    - 改配置与共用件：从 `astro.config.ts` `env.schema`、`.env.example`、Infisical 与 `scripts/check-env.mjs` 必需项中同步移除 `PUBLIC_GISCUS_REPO`、`PUBLIC_GISCUS_REPO_ID`、`PUBLIC_GISCUS_CATEGORY`、`PUBLIC_GISCUS_CATEGORY_ID` 四项；从 `edgeone.json` 移除 `/giscus/*` 的 CORS 响应头规则。
    - 契约与测试：13 个 `/api/v1/*` 端点**不包含评论数据**，删除 Giscus 不影响 `weappApi` JSON 契约；删除 `giscus.ts` 单测、本文件 §9 第 7 条以及 `test:dist` 的 `comment-titles.json` 断言。
    - 清理专题文档：`requirements.md` D8、§6、§8.1、§9，`architecture.md` §2 树、§3、§7 整节、§8 评论条目，`ui-spec.md` `Comments.astro` 基准与 §6 Giscus Loading，`development.md` §2 密钥表与必需项说明，`testing.md` §1.2 CI 说明/§2/§4，`launch-runbook.md` §2/§4/§5/§6/§7。
 
-7. **Search（网页 Pagefind 全文搜索；不等于小程序检索 JSON）**
+5. **Search（网页 Pagefind 全文搜索；不等于小程序检索 JSON）**
    - 删文件与入口：`src/pages/search.astro`、`src/components/search/SearchModal.astro`、`src/lib/search/pagefind.ts`、`scripts/clean-search.mjs`；`MainLayout` 里的 `SearchModal` 挂载、Header 搜索圆钮及 `⌘K` / `Ctrl+K` 全局快捷键。`/posts` 页内即时筛选输入框是纯 DOM 过滤、不依赖 Pagefind，默认可继续保留。
    - 改配置与共用件：从 `package.json` `build` 移除 `clean-search.mjs`、Pagefind CLI 与拷回 `public/pagefind` 步骤，删除本地 `public/pagefind/`；从 `src/lib/seo/jsonLd.ts` 的 `WebSite` JSON-LD 移除 `SearchAction`（否则会向搜索引擎声明一个已不存在的 `/search`）；清理 `astro.config.ts` sitemap filter 中的 `/search` 排除项。
    - 契约与测试：`/api/v1/search/titles.json` 与 `/api/v1/search/terms.json` 属于小程序 `weappApi` 冻结契约，**不随网页 Pagefind 删除**；`weappApi` 保留时它们照常生成。删除 `test:dist` 中 Pagefind 索引存在断言和搜索页 `noindex` 断言，保留首页 JS 预算与死链断言。
    - 清理专题文档：`requirements.md` §5.1、§6、§6.1 搜索两条、§8.1、§9，`architecture.md` §1 搜索行、§2 树、§3、§8（把 Pagefind 拷回从「勿推翻」行移除，`prune-assets` 保留），`development.md` §3 构建管线，`testing.md` §1.2、§3、§4，`ui-spec.md` `SearchModal.astro` 基准、§6 Loading 搜索项与 §8 性能预算中的 Pagefind 例外说明。
 
-8. **标签页面（`/tags`、`/tags/<tag>`；注意与文章 `tags` 字段区分）**
+6. **标签页面（`/tags`、`/tags/<tag>`；注意与文章 `tags` 字段区分）**
    - 删文件与入口：`src/pages/tags/`（含标签 OG 端点）与 `src/lib/content/tags.ts`（若其它模块不引用；`tags` 字段聚合函数若被相关阅读/SEO 使用则保留仍被引用的纯函数）；移动菜单「标签」入口与 `/posts` 子导航中的 `Tags` 项。
    - 改配置与共用件：`blog` frontmatter 的 `tags` 字段**保留**（相关阅读、文章标签展示、JSON 的 `tags` 字段都依赖它）；如果只想隐藏标签跳转链接，把文章标签渲染改为纯文本徽章而不带 `/tags/...` 链接。
    - 契约与测试：若 `weappApi` 保留，`/api/v1/tags/index.json` **继续正常输出**（数据来自 frontmatter `tags` 聚合，不依赖网页标签页），`Tag.slug` 仍用统一 slug 函数；删除标签页路由与标签 OG 断言，保留 `tags` 字段相关测试。
    - 清理专题文档：`requirements.md` §5.1、§6、§8.1 标签 OG 条目，`architecture.md` §2 树与 `tags` OG 相关行，`testing.md` §4，`launch-runbook.md` §5。
 
-9. **Archives（归档页 `/archives`）**
+7. **Archives（归档页 `/archives`）**
    - 删文件与入口：`src/pages/archives/index.astro`、`src/lib/content/archives.ts`（若无其它调用方）；移动菜单 `Archives` 入口与 `/posts` 子导航中的 `Archives` 项。
    - 改配置与共用件：清理 `archives.ts` import；文章 `pubDatetime` 字段与日期格式化工具保留。
    - 契约与测试：`weappApi` 13 个端点没有独立归档端点（时间聚合在 `stats.json` 内由 `pubDatetime` 直接计算，不依赖归档页文件），删归档页不影响 JSON 契约；删除归档路由断言并保留 `stats` 测试。
    - 清理专题文档：`requirements.md` §5.1、§6，`architecture.md` §2 树与 `lib/content` 清单，`launch-runbook.md` §5。
 
-10. **Read Mode（沉浸阅读模式）**
-    - 删文件与入口：`src/components/post/ReadMode.astro` 及 `PostLayout` 中的挂载点、快捷键 `r` 监听。
-    - 改配置与共用件：删除 `data-read-mode` 属性相关 CSS、`localStorage` 的 `readScale` 读写逻辑；代码复制、灯箱、TOC 等常规阅读功能保留。
-    - 契约与测试：纯客户端显示模式，不影响任何 JSON 契约；删除阅读模式切换走查项与单测（若有）。
-    - 清理专题文档：本文件 §4 第 5 条改写为「不做全文语音朗读（Web Speech TTS），也不做沉浸阅读模式（Read Mode）」并同步删 §6 与 §6.1 对应条目，`ui-spec.md` 阅读模式相关样式状态，`architecture.md` §2 树中 `ReadMode.astro`。
+8. **Read Mode（沉浸阅读模式）**
+   - 删文件与入口：`src/components/post/ReadMode.astro` 及 `PostLayout` 中的挂载点、快捷键 `r` 监听。
+   - 改配置与共用件：删除 `data-read-mode` 属性相关 CSS、`localStorage` 的 `readScale` 读写逻辑；代码复制、灯箱、TOC 等常规阅读功能保留。
+   - 契约与测试：纯客户端显示模式，不影响任何 JSON 契约；删除阅读模式切换走查项与单测（若有）。
+   - 清理专题文档：本文件 §4 第 5 条改写为「不做全文语音朗读（Web Speech TTS），也不做沉浸阅读模式（Read Mode）」并同步删 §6 与 §6.1 对应条目，`ui-spec.md` 阅读模式相关样式状态，`architecture.md` §2 树中 `ReadMode.astro`。
 
-11. **weappApi（小程序静态 JSON 契约：13 个 `/api/v1/*` 端点）**
-    - 删文件与入口：只有当你明确确认**不再需要服务既有微信小程序客户端**时才整体执行。删除 `src/pages/api/v1/`、`src/lib/export/`、`docs/api-contract.md`；保留的缓存文件已放在 `src/lib/markdown/cache/`，不受删除 `export/` 影响。
-    - 改配置与共用件：从 `package.json` / `test:dist` / `testing.md` 中移除全部导出契约断言与体积预算中的 JSON 专项；从 `astro.config.ts` 与图片配置中清理仅为导出 `TIERS` 服务的约束说明（`image.breakpoints` 本身若网页 `<Image>` 还用就保留）；`pinyin-pro` 若只为导出检索使用则从依赖中移除；`launch-runbook.md` 冒烟第 5 组删除；`stats` / 检索缓存相关说明同步清理。
-    - 契约与测试（强制红线）：**禁止只删 13 个端点中的一部分却让其余端点和 `manifest.json` 继续声称 `schemaVersion: 1` 冻结契约可用**。旧小程序若仍请求该域名，`/api/v1/*` 消失会导致对应页面白屏/报错；废弃前必须先让旧客户端版本停止访问旧路径（升级客户端改源或确认旧客户端已停用），再整组下线。`docs/api-contract.md` 整份移除后，同步删掉其它文档里指向它的相对链接（本仓库要求文档相对链接零失效）。
-    - 清理专题文档：本文件 §1 小程序半句、D9、§6 `/disclaimer` 的小程序文案对齐说明（`/disclaimer` 页面本身可保留为站内声明）、§8.2 整节、§9 第 3/4 条中的导出项；`architecture.md` §1 `pinyin-pro` 行、§2 树 `api/v1/` 与 `lib/export/`、§6 `image.breakpoints` 导出联动、§8 导出契约行；`development.md` §3 与 §6 导出共用说明；`testing.md` §2 第 3 项与 §3 JSON 契约断言；`README.md` 特性中的静态 JSON 条目与文档导航 `api-contract.md` 行。
+9. **weappApi（小程序静态 JSON 契约：13 个 `/api/v1/*` 端点；当前仅保留契约，导出层实现排在博客核心功能全部完成后再讨论接入）**
+   - 删文件与入口：只有当你明确确认**不再需要服务既有微信小程序客户端**时才整体执行。删除 `src/pages/api/v1/`、`src/lib/export/`、`docs/api-contract.md`；保留的缓存文件已放在 `src/lib/markdown/cache/`，不受删除 `export/` 影响。
+   - 改配置与共用件：从 `package.json` / `test:dist` / `testing.md` 中移除全部导出契约断言与体积预算中的 JSON 专项；从 `astro.config.ts` 与图片配置中清理仅为导出 `TIERS` 服务的约束说明（`image.breakpoints` 本身若网页 `<Image>` 还用就保留）；`pinyin-pro` 若只为导出检索使用则从依赖中移除；`launch-runbook.md` 冒烟第 5 组删除；`stats` / 检索缓存相关说明同步清理。
+   - 契约与测试（强制红线）：**禁止只删 13 个端点中的一部分却让其余端点和 `manifest.json` 继续声称 `schemaVersion: 1` 冻结契约可用**。旧小程序若仍请求该域名，`/api/v1/*` 消失会导致对应页面白屏/报错；废弃前必须先让旧客户端版本停止访问旧路径（升级客户端改源或确认旧客户端已停用），再整组下线。`docs/api-contract.md` 整份移除后，同步删掉其它文档里指向它的相对链接（本仓库要求文档相对链接零失效）。
+   - 清理专题文档：本文件 §1 小程序半句、D9、§6 `/disclaimer` 的小程序文案对齐说明（`/disclaimer` 页面本身可保留为站内声明）、§8.2 整节、§9 第 3/4 条中的导出项；`architecture.md` §1 `pinyin-pro` 行、§2 树 `api/v1/` 与 `lib/export/`、§6 `image.breakpoints` 导出联动、§8 导出契约行；`development.md` §3 与 §6 导出共用说明；`testing.md` §2 第 3 项与 §3 JSON 契约断言；`README.md` 特性中的静态 JSON 条目与文档导航 `api-contract.md` 行。
 
 ## 7. 内容模型
 
-默认三个内容集合（`src/content.config.ts` 用 `zod` schema 校验；删减画廊或瞬间模块时移除对应行与 schema）：
+内容集合仅保留 `blog`（`src/content.config.ts` 用 `zod` schema 校验；画廊与瞬间已按 §6.2 删减）：
 
-| 集合        | 内容目录                        | 必填字段                              |
-| ----------- | ------------------------------- | ------------------------------------- |
-| `blog`      | `src/content/blog/`             | `title`、`description`、`pubDatetime` |
-| `galleries` | `src/content/galleries/<slug>/` | `title`、`description`、`pubDatetime` |
-| `moments`   | `src/content/moments/`          | `pubDatetime`、`text`                 |
+| 集合   | 内容目录            | 必填字段                              |
+| ------ | ------------------- | ------------------------------------- |
+| `blog` | `src/content/blog/` | `title`、`description`、`pubDatetime` |
 
-目录布局与全部可选字段（与上表对应）：
+目录布局与全部可选字段：
 
 - **blog**：目录约定：`src/content/blog/`（`xxx.md` / `xxx.mdx` 或 `<slug>/index.md`）。可选字段：`modDatetime`、`tags`（默认 `["others"]`）、`featured`、`draft`、`series`、`ogImage`、`coverImage`、`canonicalURL`、`timezone`。
-- **galleries**：目录约定：`src/content/galleries/<slug>/index.md` + 图片。可选字段：`coverImage`、`tags`、`images`（`{ file, alt? }[]`）。
-- **moments**：目录约定：`src/content/moments/`（`<id>.md` 或 `<id>/index.md` + 本地图片）。
-  - 可选字段：`images`（本地图片相对路径数组，未写为 `[]`）、`tags`（未写为 `[]`）、`music`（`platform` 限 `netease` / `qq`，含 `id` / `audio`）、`video`（`id` 或 `src` + `poster` 等）。
 
 过滤口径：草稿（`draft: true`）一律不发布、不导出；定时发布按「提前 `SITE.scheduledPostMargin`（默认 15 分钟）可见」处理，即 `pubDatetime > now + 15min` 时才隐藏，等价于 `now > pubDatetime - 15min` 时可见。dev 模式下（`import.meta.env.DEV`）只豁免时间判断以便预览定时稿，但 `draft: true` 在 dev 与生产构建都隐藏。所有过滤只在 `src/lib/content/filterPosts.ts` 实现一次。
 
@@ -255,21 +234,23 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
 
 ### 8.2 小程序 JSON 契约（冻结面）
 
-以下 13 个静态 JSON 端点路径与结构**默认保留**（契约独立冻结），供仓库外部的已发布微信小程序客户端消费（本仓只产出静态 JSON，不内嵌小程序源码）。若后续整体废弃 `weappApi` 契约，按 §6.2 第 11 条与 [api-contract.md](api-contract.md) §1 执行整组下线，不允许单独删其中几个端点：
+以下 13 个静态 JSON 端点路径与结构**保留**（契约独立冻结；当前仅保留契约，导出层实现排在博客核心功能全部完成后再讨论接入），供仓库外部的已发布微信小程序客户端消费（本仓只产出静态 JSON，不内嵌小程序源码）。若后续整体废弃 `weappApi` 契约，按 §6.2 第 9 条与 [api-contract.md](api-contract.md) §1 执行整组下线，不允许单独删其中几个端点：
 
 1. `/api/v1/manifest.json`
 2. `/api/v1/site.json`
 3. `/api/v1/posts/index.json`
 4. `/api/v1/posts/<slug>.json`
-5. `/api/v1/galleries/index.json`
-6. `/api/v1/galleries/<slug>.json`
-7. `/api/v1/moments/index.json`
+5. `/api/v1/galleries/index.json`（画廊模块已删：保留文件并输出 `data: []`）
+6. `/api/v1/galleries/<slug>.json`（不再产生新文件）
+7. `/api/v1/moments/index.json`（瞬间模块已删：输出 `data: []`）
 8. `/api/v1/tags/index.json`
 9. `/api/v1/friends.json`
 10. `/api/v1/projects.json`
 11. `/api/v1/stats.json`
 12. `/api/v1/search/titles.json`
 13. `/api/v1/search/terms.json`
+
+当前站内已按 §6.2 删减画廊与瞬间模块：`galleries/index.json` 与 `moments/index.json` 保留文件并输出合法空数组 `[]`，`galleries/<slug>.json` 不再产生新文件；`tags/index.json` 只聚合 `blog`；`stats.json` 的 `galleryCount` / `momentCount` 与 `manifest.json` 的 `counts.galleries` / `counts.moments` 均为 `0`，`manifest.resources` 与实际产出的静态 JSON 文件一致。
 
 各端点 `data` 载荷的**逐字段类型定义**（`PostMeta`、`PostDetail`、`Block` AST、`AssetRef`、`Manifest`、`TitleIndex`、`TermIndex` 等）以 [api-contract.md](api-contract.md) 为准——该文件为小程序端唯一契约对齐源，字段名、嵌套与类型必须与线上客户端完全一致。
 
@@ -297,14 +278,14 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
 
 - `pnpm check`、`pnpm lint`、`pnpm format:check`、`pnpm test`（已实现纯函数的单测）与 `pnpm build`（`astro check && astro build`）退出码均为 `0`。本阶段**不定义也不宣称通过** `pnpm test:dist` 与 `pnpm verify`；二者在入口页面、导出契约与 Pagefind 管线接入后恢复为强制门禁。
 - 首页保留 §5.2 三个区块并使用显式标注的合成预览数据；除 Logo 指向 `/` 与真实社交/备案外链外，指向未建路由的 `<a>` 不输出 `href`，`dist/` 只生成首页路由 HTML（不生成任何虚构文章详情或其它业务页面），`WebSite` JSON-LD 不含指向未建 `/search` 的 `SearchAction`，`sitemap` 只包含 `/`。
-- 视觉与行为走查（Chrome 实测）：`light` / `dark` × `1440px` / `390px` 截图通过，无横向溢出；Hero 左右黄金分栏、标题固定两行断行且末尾句号朱红、主视觉插画无卡片外框（浅色 `multiply` 融底、深色暖纸藏书票画板）、底部「往下滑」平滑滚至「四处走走」并避开吸顶 Header、入口卡默认四列与 `<480px` 一列、共享悬停滑块高亮对齐所指栏位、列表左 `140px` 日期列与发丝线符合规范；全局计算 `font-family` 首位为 `Maple Mono CN` 且所需字体分片请求成功（无 404）、首屏 CLS ≤ `0.02`，页脚无 `.footer-top` 且无快捷键按钮、不挂载 `ShortcutsPanel`；桌面导航与移动菜单为中文标签且每项图标已渲染；入口卡标题为中文、无右侧导语 Tip、描述字号 `0.875rem`；强调色为朱红、卡片无 `backdrop-filter`；`prefers-reduced-motion: reduce` 下无位移/缩放残留、页顶阅读进度线隐藏，触屏模拟点击后无悬停位移残留；搜索弹窗可用 `Esc` 幂等关闭、焦点归还触发按钮、滚动锁成对释放；主题三态循环、`localStorage` 键 `theme` 与 FOUC 防闪脚本行为正确；首页首屏客户端 JS gzip ≤ `40KB`。
+- 视觉与行为走查（Chrome 实测）：`light` / `dark` × `1440px` / `390px` 截图通过，无横向溢出；Hero 左右黄金分栏、标题固定两行断行且末尾句号朱红、主视觉插画无卡片外框（浅色 `multiply` 融底、深色暖纸藏书票画板）、底部「往下滑」平滑滚至「四处走走」并避开吸顶 Header、入口卡默认三列（文章 / 项目 / 关于）与 `<480px` 一列、共享悬停滑块高亮对齐所指栏位、列表左 `140px` 日期列与发丝线符合规范；全局计算 `font-family` 首位为 `Maple Mono CN` 且所需字体分片请求成功（无 404）、首屏 CLS ≤ `0.02`，页脚无 `.footer-top` 且无快捷键按钮、不挂载 `ShortcutsPanel`；桌面导航与移动菜单为中文标签且每项图标已渲染；入口卡标题为中文、无右侧导语 Tip、描述字号 `0.875rem`；强调色为朱红、卡片无 `backdrop-filter`；`prefers-reduced-motion: reduce` 下无位移/缩放残留、页顶阅读进度线隐藏，触屏模拟点击后无悬停位移残留；搜索弹窗可用 `Esc` 幂等关闭、焦点归还触发按钮、滚动锁成对释放；主题三态循环、`localStorage` 键 `theme` 与 FOUC 防闪脚本行为正确；首页首屏客户端 JS gzip ≤ `40KB`。
 
 **代码实现阶段验收**（进入多页面与全量功能开发后按声明的累计里程碑推进；已按 §6.2 删减的模块只验收保留部分，并确认被删路由不再生成；**合并回 `main` 前本节 1–8 项必须全部满足**）：
 
 1. `pnpm run check`（= `astro check` 类型检查）退出码 0，`0 errors`。
 2. `pnpm run lint` 与 `pnpm run format:check` 退出码 0。
 3. `pnpm run test`（纯逻辑单元测试：slug、阅读时长、TOC，以及保留模块对应的导出层字段、色彩解析等）全部通过。
-4. `pnpm run build`（需要密钥时用 `pnpm build:secrets`）退出码 0，且 `pnpm run test:dist` 退出码 0——巡检范围与当前保留模块一致：保留 `weappApi` 契约时断言 13 个端点全部存在（删减的子模块对应集合端点返回合法空数组）、Envelope `schemaVersion=1`、无裸域 / `//_astro/`、体积预算达标；保留网页 Pagefind 搜索时断言索引生成；所有保留页面的 `canonical` 与站内链接正确、无死链。
+4. `pnpm run build`（需要密钥时用 `pnpm build:secrets`）退出码 0，且 `pnpm run test:dist` 退出码 0——巡检范围与当前保留模块一致：保留 `weappApi` 契约时断言导出契约与当前保留模块一致（画廊 / 瞬间对应的集合端点返回合法空数组、`galleries/<slug>.json` 不产生详情文件，其余端点按契约产出）、Envelope `schemaVersion=1`、无裸域 / `//_astro/`、体积预算达标；保留网页 Pagefind 搜索时断言索引生成；所有保留页面的 `canonical` 与站内链接正确、无死链。
 5. 视觉验收：首页、文章详情、列表页在 `light` / `dark` 双主题、`1440px` / `390px` 两种视口下截图走查通过——无横向溢出、正文宽度不超过 `68ch`、强调色为朱红、卡片无玻璃模糊层。
 6. 动效验收：在 DevTools 开启「减少动态效果」（`prefers-reduced-motion: reduce`）后，全站无位移 / 缩放动画、无平滑滚动、无跑马灯；在触屏模拟（`pointer: coarse` / `hover: none`）下点击卡片后无悬停位移残留。
 7. 评论链路四处口径一致（仅保留评论模块时验收）：`Comments.astro`（页面 URL 带尾斜杠）、`comment-titles.json.ts`（键名无前导/尾斜杠）、`send-email.js`（剥掉首尾斜杠查表）、根目录 `giscus.json`（白名单域名）。

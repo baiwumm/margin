@@ -119,7 +119,6 @@ node scripts/clean-search.mjs        # 先删除旧的 public/pagefind（防止�
 | 链接卡       | `::link-card[https://example.com]` | 链接卡（读本地 TDK 缓存）      |
 | 音乐卡       | `::music{platform, id}`            | 音乐卡（构建期查缓存）         |
 | 视频卡       | `::video{src, poster}` 或 `{id}`   | 本地视频卡或 B 站 facade       |
-| 画廊内嵌     | `<GalleryEmbed slug="..." />`      | 指定画廊网格（点击进灯箱）     |
 
 完整指令格式与缓存/删减边界：
 
@@ -129,7 +128,6 @@ node scripts/clean-search.mjs        # 先删除旧的 public/pagefind（防止�
 - **链接卡**：原写法示例：`::link-card[https://example.com]`。完整行为：链接卡片组件（优先读本地 TDK 缓存；未命中时网页构建期可联网补全并写回缓存，见下方缓存表；小程序导出层始终只读缓存不联网）。
 - **音乐卡**：原写法示例：`::music{platform="netease" id="..."}`。完整行为：音乐卡（曲名与封面构建期查缓存）。
 - **视频卡**：原写法示例：`::video{src="/videos/x.mp4" poster="/videos/x.jpg"}` 或 `::video{id="BV..."}`。完整行为：本地 `<video>` 卡片或 B 站点击后再注入 iframe 的 facade（防自动播放与隐私追踪）。
-- **画廊内嵌（MDX）**：原写法示例：`<GalleryEmbed slug="..." cols={3} limit={6} />`。完整行为：引用指定画廊的图片网格，点击进灯箱；`slug` 与目录名逐字一致。
 
 `remarkMusic` / `remarkVideo` / `remarkLinkCard` 的解析函数同时被页面渲染层和 `src/lib/export/`（小程序 Block AST 生成，`weappApi` 契约保留时）引用——**解析逻辑只写一份**，保证网页与小程序对同一指令拿到相同参数（但呈现形态不同：网页是 HTML 卡片，小程序是 Block AST 块）。导出层引用 `src/lib/markdown/` 的解析器与缓存读取器，反向依赖（网页插件依赖 `src/lib/export/`）一律禁止，保证废弃导出层时网页正文渲染不受影响。
 
@@ -155,4 +153,4 @@ node scripts/clean-search.mjs        # 先删除旧的 public/pagefind（防止�
 
 网页端读到缓存未命中的音乐 / 视频卡时先显示指令自带参数与占位封面，不阻塞页面渲染；`public/videos/` 下的 mp4 只放经压缩（CRF 26、≤1200 宽、单个尽量 <8MB）的短录屏，超大演示视频托管在外部视频平台用 B 站卡片引用，避免仓库与上传产物膨胀。
 
-> 模块删减联动：删减画廊模块时移除上表 `<GalleryEmbed>` 行及 `remark` 注册中的画廊内嵌组件；删减小程序 `weappApi` 契约时，本节涉及 `src/lib/export/` 的共用说明改为「仅网页层」并清理对应导出测试，网页端指令本身只要还在用就继续保留。完整清单见 [requirements.md](requirements.md) §6.2。
+> 模块删减联动：删减小程序 `weappApi` 契约时，本节涉及 `src/lib/export/` 的共用说明改为「仅网页层」并清理对应导出测试，网页端指令本身只要还在用就继续保留。完整清单见 [requirements.md](requirements.md) §6.2。

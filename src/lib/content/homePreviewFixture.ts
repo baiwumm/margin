@@ -1,5 +1,5 @@
 // 合成预览数据（非真实文章、非真实统计）：仅服务 requirements.md §3.1 的首页 UI 预览阶段。
-// 接入 blog 集合与真实画廊/项目数据源时删除本文件，并改由 src/lib/content/posts.ts 与集合查询供数。
+// 接入 blog 集合与真实项目数据源时删除本文件，并改由 src/lib/content/posts.ts 与集合查询供数。
 import type { BlogPostLike } from "./posts.ts";
 
 function buildPreviewBody(topic: string, repeats: number): string {
@@ -133,8 +133,7 @@ export const PREVIEW_HOME_POSTS: readonly BlogPostLike[] = [
   },
 ];
 
-// 这两个计数同样是合成预览数字，刻意取与线上真实数据无关的整数以便一眼辨认。
+// 这个计数同样是合成预览数字，刻意取与线上真实数据无关的整数以便一眼辨认。
 export const PREVIEW_PORTAL_METRICS = {
-  galleryPhotoCount: 48,
   projectCount: 6,
 } as const;

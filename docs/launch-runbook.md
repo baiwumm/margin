@@ -73,7 +73,7 @@
 curl -sI https://baiwumm.com/ | head -5
 
 # 2. 首页与保留页面路由返回 200（下行为默认基线；删减模块后删去对应项）
-for p in / /posts/ /about/ /projects/ /galleries/ /friends/ /moments/ /tags/ /archives/; do
+for p in / /posts/ /about/ /projects/ /friends/ /tags/ /archives/; do
   code=$(curl -s -o /dev/null -w "%{http_code}" "https://www.baiwumm.com$p")
   echo "$p -> $code"
 done
@@ -97,7 +97,7 @@ curl -sI https://www.baiwumm.com/giscus/giscus-light.css | grep -i access-contro
 
 浏览器人工确认：
 
-- 首页、任意文章页、画廊页在浅色 / 深色下排版正常，切换主题刷新无闪烁；评论能加载、能登录发表评论（发一条测试评论确认邮件通知 Action 也收到且能正确查到文章标题）。
+- 首页、任意文章页在浅色 / 深色下排版正常，切换主题刷新无闪烁；评论能加载、能登录发表评论（发一条测试评论确认邮件通知 Action 也收到且能正确查到文章标题）。
 - 手机或浏览器移动模拟下打开汉堡菜单、搜索弹窗，灯箱能开能关且关闭后背景可正常滚动。
 
 ## 6. 回滚步骤

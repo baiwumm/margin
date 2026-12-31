@@ -13,7 +13,7 @@
    - `/api/v1/**` 持续产出，直到依赖它的旧版客户端占比降到约定阈值以下，经用户明确批准后方可下线。
 3. 给 `api-contract.md` 与 `types.ts` 加可选字段时，必须同步补一条单元测试验证「有值时写出、无值时不带键」。
 4. **站内模块删减与冻结契约的关系**（与 `requirements.md` §6.2 联动）：
-   - **只删站内页面、保留小程序契约**：13 个 `/api/v1/*` 端点路径一个都不能变成 404。被删减模块对应的集合类端点（如 `galleries/index.json`、`moments/index.json`、`friends.json`、`projects.json`）继续产出合法空数组 `[]`；对应详情端点不再产生新文件；`tags/index.json` 只聚合仍存在的集合；`stats.json` 对应计数与 `manifest.json` 的 `counts` / `resources` 同步反映真实输出。客户端读到空集合应正常显示空态。
+   - **只删站内页面、保留小程序契约**：13 个 `/api/v1/*` 端点路径一个都不能变成 404。被删减模块对应的集合类端点（如 `galleries/index.json`、`moments/index.json`、`friends.json`、`projects.json`）继续产出合法空数组 `[]`；对应详情端点不再产生新文件；`tags/index.json` 只聚合仍存在的集合；`stats.json` 对应计数与 `manifest.json` 的 `counts` / `resources` 同步反映真实输出。客户端读到空集合应正常显示空态。当前站内已删减画廊与瞬间模块：`galleries/index.json` 与 `moments/index.json` 输出 `[]`，`galleries/<slug>.json` 不再产生文件，`stats.json` 的 `galleryCount` / `momentCount` 与 `manifest.json` 的 `counts.galleries` / `counts.moments` 为 `0`。
    - **整体废弃小程序阅读端**：只有用户明确确认不再需要服务既有小程序客户端时才执行；必须先下线或切换旧客户端的域名 / 数据源指向，再整组移除 13 个端点、`src/lib/export/`、`src/pages/api/v1/` 与本文档，不允许只删其中一部分端点而让 `manifest.json` 指向失效资源。
 
 ## 2. 公共约定
@@ -37,21 +37,21 @@ interface ApiEnvelope<T> {
 
 所有端点在构建期由 `src/pages/api/v1/**` 调用 `src/lib/export/builders.ts` 落盘为静态 JSON。
 
-| 端点                    | `data` 类型        | 说明                                                                      | 体积预算 |
-| ----------------------- | ------------------ | ------------------------------------------------------------------------- | -------- |
-| `manifest.json`         | `Manifest`         | 资源清单、计数、`codeColors` 代码配色表                                   | ≤ 24 KB  |
-| `site.json`             | `SitePayload`      | 站点配置、社交、导航、主题强调色                                          | ≤ 6 KB   |
-| `posts/index.json`      | `PostMeta[]`       | 全量文章元数据（**无正文**），**按 `pubDatetime` 降序**                   | ≤ 80 KB  |
-| `posts/<slug>.json`     | `PostDetail`       | 单篇文章详情（Block AST + 目录 + 图片资产表）                             | ≤ 200 KB |
-| `galleries/index.json`  | `Gallery[]`        | 画廊列表（`photos` 仍全量给出，端上按 `photoCount` 展示）                 | ≤ 4 KB   |
-| `galleries/<slug>.json` | `Gallery`          | 单个画廊详情（结构与列表项相同，`photos` 全量一份）                       | ≤ 200 KB |
-| `moments/index.json`    | `Moment[]`         | 瞬间全量，`pubDatetime` 降序                                              | ≤ 60 KB  |
-| `tags/index.json`       | `Tag[]`            | 标签聚合（默认 blog + galleries；删减集合后只统计仍存在的集合，字段不变） | ≤ 12 KB  |
-| `friends.json`          | `FriendGroup[]`    | 友链分组                                                                  | ≤ 16 KB  |
-| `projects.json`         | `ProjectPayload[]` | 项目列表（构建期刷新 stars/forks）                                        | ≤ 8 KB   |
-| `stats.json`            | `Stats`            | 数据看板（按 `pubDatetime` 聚合）                                         | ≤ 16 KB  |
-| `search/titles.json`    | `TitleIndex`       | 检索一层：标题/标签/摘要/小标题/拼音                                      | ≤ 64 KB  |
-| `search/terms.json`     | `TermIndex`        | 检索二层：bigram 倒排                                                     | ≤ 400 KB |
+| 端点                    | `data` 类型        | 说明                                                                  | 体积预算 |
+| ----------------------- | ------------------ | --------------------------------------------------------------------- | -------- |
+| `manifest.json`         | `Manifest`         | 资源清单、计数、`codeColors` 代码配色表                               | ≤ 24 KB  |
+| `site.json`             | `SitePayload`      | 站点配置、社交、导航、主题强调色                                      | ≤ 6 KB   |
+| `posts/index.json`      | `PostMeta[]`       | 全量文章元数据（**无正文**），**按 `pubDatetime` 降序**               | ≤ 80 KB  |
+| `posts/<slug>.json`     | `PostDetail`       | 单篇文章详情（Block AST + 目录 + 图片资产表）                         | ≤ 200 KB |
+| `galleries/index.json`  | `Gallery[]`        | 画廊模块已删：保留文件并输出空数组 `[]`                               | ≤ 4 KB   |
+| `galleries/<slug>.json` | `Gallery`          | 画廊模块已删：不再产生新文件                                          | ≤ 200 KB |
+| `moments/index.json`    | `Moment[]`         | 瞬间模块已删：保留文件并输出空数组 `[]`                               | ≤ 60 KB  |
+| `tags/index.json`       | `Tag[]`            | 标签聚合（当前仅统计 `blog`；删减集合后只统计仍存在的集合，字段不变） | ≤ 12 KB  |
+| `friends.json`          | `FriendGroup[]`    | 友链分组                                                              | ≤ 16 KB  |
+| `projects.json`         | `ProjectPayload[]` | 项目列表（构建期刷新 stars/forks）                                    | ≤ 8 KB   |
+| `stats.json`            | `Stats`            | 数据看板（按 `pubDatetime` 聚合）                                     | ≤ 16 KB  |
+| `search/titles.json`    | `TitleIndex`       | 检索一层：标题/标签/摘要/小标题/拼音                                  | ≤ 64 KB  |
+| `search/terms.json`     | `TermIndex`        | 检索二层：bigram 倒排                                                 | ≤ 400 KB |
 
 ### 3.1 文章与详情
 
@@ -112,6 +112,8 @@ interface AssetRef {
   所有变体统一转 `webp`，`srcWidth` / `mdWidth` / `thumbWidth` 必须是所选变体文件的**真实像素宽度**（不是目标期望值）。
 
 ### 3.2 画廊、瞬间、标签、友链、项目
+
+> 画廊与瞬间模块已从站内删减（见 `requirements.md` §4），下方 `Gallery` / `Moment` interface 仍属冻结契约类型，保留不删；导出结果不再产生对应数据（集合端点输出 `[]`、详情端点不生成文件）。
 
 ```ts
 interface Gallery {
@@ -299,7 +301,7 @@ interface CodeToken {
 1. **指令同源**：`::link-card` / `::music` / `::video` 三个 remark 插件导出纯函数 `parseLinkCard(node)` / `parseMusicCard(node)` / `parseVideoCard(node)`。页面渲染插件与导出层 `blocks.ts` **都调用这三个解析函数**，保证网页与小程序拿到完全相同的指令参数。
 2. **代码块清理 transformer 标记**：导出层读取的是 rehype 节点或 Shiki 高亮结果。`file=` 提取进 `code.file`；`// [!code highlight]`、`// [!code ++]`、`// [!code --]`、`// [!code word:...]` 行内标记**必须在导出前剥离干净**，绝不能残留在小程序 `tokens` 的 `v` 文本里（Shiki transformer 已在 HTML 阶段移除这些注释，因此导出层应对**已经过 transformer 处理的行文本**生成 tokens；若从原始 mdast 取值则必须先调用同一个剥离函数）。行高亮通过 `codeColors` 的背景行样式或直接包含在行文本之外的块级信息呈现——若行背景色需要区分，在 `tokens` 行内用第一个 token 的 `c` 不足以表达行底色时，**不新增 `lines` 之外结构**，保持 Shiki 前景色高亮即可。
 3. **外链图片**：远程 URL 的 `img` 不进 `assets` 下标体系时统一落 `{ t: "unknown", raw: 图片地址 }`（或先将远程图纳入本地优化 AssetRef，但默认只允许本地内容图进 `assets`；构建日志统计告警）。
-4. **MDX JSX / 自定义 HTML 包裹标签**：非指令、非标准 Markdown 的组件节点（如手写 `<div class="grid">`、`GalleryEmbed`）输出 `{ t: "unknown", raw }`（GalleryEmbed 的 `raw` 写为可读提示文本「内嵌画廊：<slug>」），构建期汇总 unknown 计数并打印警告，不阻断构建。
+4. **MDX JSX / 自定义 HTML 包裹标签**：非指令、非标准 Markdown 的组件节点（如手写 `<div class="grid">`）输出 `{ t: "unknown", raw }`，构建期汇总 unknown 计数并打印警告，不阻断构建。
 5. **链接卡 TDK 禁联网**：导出层生成 `linkcard` 时**禁止**调用会发 HTTP 请求的 `fetchTdk()`。标题/描述优先取指令参数里的作者手写标题/备注，其次查本地缓存 `src/lib/markdown/cache/link-tdk-cache.json`，再降级为 URL 的 hostname 作标题。
 
 ## 5. 检索索引规则
