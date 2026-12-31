@@ -363,6 +363,12 @@ const { items = [] } = Astro.props;
     input.addEventListener(
       "keydown",
       (event) => {
+        // 原生 search 输入框非空时 Esc 会先清空内容，这里显式关闭以保持「Esc 关闭弹窗」一致。
+        if (event.key === "Escape" && !event.isComposing) {
+          event.preventDefault();
+          closeDialog(dialog);
+          return;
+        }
         if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
         if (visibleIndices.length === 0) return;
         event.preventDefault();
