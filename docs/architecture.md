@@ -146,7 +146,8 @@ margin/
 │  └─ helpers/                    # 测试夹具
 ├─ astro.config.ts                # site、trailingSlash:"always"、prefetch、mdx、sitemap filter、markdown.processor、shiki、image.breakpoints=[640,800,1200,1600]、env.schema、fonts
 ├─ eslint.config.js / .prettierrc.mjs / .prettierignore / tsconfig.json
-├─ .agents/skills/ai-commit-trailer/ # 项目内置 ai-commit-trailer 技能（SKILL.md、LICENSE、references/、scripts/normalize.mjs，零 npm 依赖）
+├─ .agents/skills/                # 内置技能：ai-commit-trailer（提交 trailer 校验）、astro-best-practices（第三方 Astro 通用规范）、astro-margin-conventions（本项目 Astro 规范）
+├─ skills-lock.json               # skills CLI 锁文件：记录 astro-best-practices 的来源与文件哈希
 ├─ .release-it.json
 ├─ edgeone.json                   # EdgeOne Makers 边缘规则（CORS、重定向）
 ├─ giscus.json                    # Giscus 配置（defaultCommentOrder、origins）

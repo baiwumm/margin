@@ -8,17 +8,18 @@
 
 ## 任务路由（动手前必读）
 
-| 任务场景                                       | 必读文档                                                           |
-| ---------------------------------------------- | ------------------------------------------------------------------ |
-| 代码、UI、配置改动                             | `docs/requirements.md` + `docs/architecture.md` 对应章节           |
-| 删减功能、调整需求边界                         | `docs/requirements.md`（§4「明确不做」+ §6.2 删减清单）            |
-| 颜色、字号、圆角、阴影、间距、外观、动效       | `docs/ui-spec.md`                                                  |
-| 新建/修改内容、生成元数据、图片命名            | `docs/content.md`                                                  |
-| 新建页面、改布局、客户端脚本                   | `docs/architecture.md` §3–§6                                       |
-| 导出端点、`src/lib/export/`、`api-contract.md` | `docs/api-contract.md` + `docs/architecture.md` §8                 |
-| 测试、构建门禁、排查 CI 失败                   | `docs/testing.md` + `docs/development.md`                          |
-| 写提交信息                                     | `.agents/skills/ai-commit-trailer/SKILL.md` + `docs/release.md` §1 |
-| 发版、部署、回滚、评论、`edgeone.json`         | `docs/release.md` + `docs/launch-runbook.md`                       |
+| 任务场景                                       | 必读文档                                                                                            |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| 代码、UI、配置改动                             | `docs/requirements.md` + `docs/architecture.md` 对应章节                                            |
+| Astro 页面 / 组件 / 脚本 / 样式改动            | `.agents/skills/astro-margin-conventions/SKILL.md` + `.agents/skills/astro-best-practices/SKILL.md` |
+| 删减功能、调整需求边界                         | `docs/requirements.md`（§4「明确不做」+ §6.2 删减清单）                                             |
+| 颜色、字号、圆角、阴影、间距、外观、动效       | `docs/ui-spec.md`                                                                                   |
+| 新建/修改内容、生成元数据、图片命名            | `docs/content.md`                                                                                   |
+| 新建页面、改布局、客户端脚本                   | `docs/architecture.md` §3–§6                                                                        |
+| 导出端点、`src/lib/export/`、`api-contract.md` | `docs/api-contract.md` + `docs/architecture.md` §8                                                  |
+| 测试、构建门禁、排查 CI 失败                   | `docs/testing.md` + `docs/development.md`                                                           |
+| 写提交信息                                     | `.agents/skills/ai-commit-trailer/SKILL.md` + `docs/release.md` §1                                  |
+| 发版、部署、回滚、评论、`edgeone.json`         | `docs/release.md` + `docs/launch-runbook.md`                                                        |
 
 ## 命令
 
@@ -41,6 +42,7 @@
 
 ## 硬规则
 
+- 所有 Astro 代码（页面、组件、布局、客户端脚本与样式）的生成与修改，必须遵循项目内技能 [astro-margin-conventions](.agents/skills/astro-margin-conventions/SKILL.md)（本项目规范）与 [astro-best-practices](.agents/skills/astro-best-practices/SKILL.md)（Astro 通用最佳实践）；与需求或文档冲突时，以 `docs/requirements.md`、本文件与 `docs/` 专题文档为准。
 - 需求变更先回写 `docs/requirements.md` 再改代码，同步核对 §4「明确不做」。
 - 组件用 `.astro`；样式 token 用 CSS 变量 + `color-mix()`；图标统一用 `<Icon name>` 构建期内联渲染（Lucide 本地数据包 + `src/assets/icons/` 品牌自定义 SVG）；全局字体统一 Maple Mono CN（`public/fonts/maple-mono-cn/` 子集），不擅自改回宋体/无衬线。
 - 过渡显式列属性并引用 `--dur-*` / `--ease-*`；悬停位移包在 `@media (hover: hover)` 内。

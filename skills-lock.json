@@ -1,0 +1,13 @@
+{
+  "skills": {
+    "astro-best-practices": {
+      "commit": "4b4355ecea8ef4f68c9025f3de5a73c27df59310",
+      "computedHash": "c1985bff9075848cd7670e72f49e72f06a53a24881580c6e2bf9b010b30527a7",
+      "installMode": "copy",
+      "skillPath": "skills/astro-best-practices/SKILL.md",
+      "source": "incluud/astro-agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

@@ -65,7 +65,7 @@ pnpm preview        # 本地预览生产构建产物
 | [docs/release.md](docs/release.md)               | 提交规范、AI trailer、分支与推送纪律、一键发版与本地应急发版                  |
 | [docs/launch-runbook.md](docs/launch-runbook.md) | EdgeOne 部署、凭证清单、冒烟验证、回滚与评论数据连续性                        |
 
-仓库还在 `.agents/skills/ai-commit-trailer/` 内置了 `ai-commit-trailer` 第三方技能（[SKILL.md](.agents/skills/ai-commit-trailer/SKILL.md)，含注册表与 `normalize.mjs` 校验脚本，随仓分发、零 npm 依赖，不依赖全局安装）。所有提交必须遵循它的 trailer 规则并通过其 `--strict` 校验，细则见 [AGENTS.md](AGENTS.md)「提交与分支红线」与 [docs/release.md](docs/release.md) §1。
+仓库还在 `.agents/skills/` 内置了 `ai-commit-trailer` 第三方技能（[SKILL.md](.agents/skills/ai-commit-trailer/SKILL.md)，含注册表与 `normalize.mjs` 校验脚本，随仓分发、零 npm 依赖，不依赖全局安装）与两个 Astro 技能：`astro-best-practices`（第三方 Astro 通用最佳实践，来源与哈希记录在 [skills-lock.json](skills-lock.json)）和 `astro-margin-conventions`（[SKILL.md](.agents/skills/astro-margin-conventions/SKILL.md)，本项目 Astro 代码规范）。所有 Astro 代码生成与修改都必须遵循这两个 Astro 技能，所有提交必须遵循 `ai-commit-trailer` 的 trailer 规则并通过其 `--strict` 校验，细则见 [AGENTS.md](AGENTS.md)「硬规则」与 [docs/release.md](docs/release.md) §1。
 
 ## License
 
