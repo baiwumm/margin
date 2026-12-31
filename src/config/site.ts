@@ -9,6 +9,7 @@ export const SITE = {
   locale: "zh-CN",
   timezone: "Asia/Shanghai",
   scheduledPostMargin: 15,
+  postsPerPage: 12,
   beian: {
     icp: "粤ICP备2023007649号-2",
     police: "粤公网安备44030402006402号",

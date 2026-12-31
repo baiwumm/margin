@@ -8,6 +8,7 @@ export interface BlogPostLike {
   body: string;
   featured?: boolean;
   draft?: boolean;
+  series?: string;
   timezone?: string;
 }
 

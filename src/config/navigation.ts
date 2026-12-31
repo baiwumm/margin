@@ -69,3 +69,18 @@ export function isNavActive(currentPath: string, targetPath: string): boolean {
   const targetSegment = targetPath.split("/").filter(Boolean)[0] ?? "";
   return segment === targetSegment;
 }
+
+/** 当前已实现的路由集合；未建路由的导航与入口卡不输出 href。 */
+const BUILT_ROUTE_PATHS = new Set<string>(["/posts"]);
+
+export function isRouteBuilt(path: string): boolean {
+  const clean = path.replace(/\/+$/, "");
+  return BUILT_ROUTE_PATHS.has(clean === "" ? "/" : clean);
+}
+
+/** 已建路由统一输出带尾斜杠的 href，未建路由返回 undefined（不输出 href）。 */
+export function routeHref(path: string): string | undefined {
+  if (!isRouteBuilt(path)) return undefined;
+  const clean = path.replace(/\/+$/, "");
+  return clean === "" ? "/" : `${clean}/`;
+}

@@ -1,6 +1,10 @@
 ---
 import Icon from "../ui/Icon.astro";
-import type { HomePortalItem, PortalKey } from "../../config/navigation.ts";
+import {
+  routeHref,
+  type HomePortalItem,
+  type PortalKey,
+} from "../../config/navigation.ts";
 
 interface Props {
   items: readonly HomePortalItem[];
@@ -30,8 +34,7 @@ const { items, counts } = Astro.props;
       ></div>
 
       {items.map((item) => (
-        /* 首页 UI 预览阶段目标路由未建，入口栏省略 href；接线时绑回 item.path。 */
-        <a class="portal-item" data-portal-item>
+        <a class="portal-item" data-portal-item href={routeHref(item.path)}>
           <div class="portal-top">
             <span class="portal-kind">
               <span

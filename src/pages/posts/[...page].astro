@@ -1,0 +1,275 @@
+---
+import type { Page, PaginateFunction } from "astro";
+import MainLayout from "../../layouts/MainLayout.astro";
+import PostRow from "../../components/post/PostRow.astro";
+import EmptyState from "../../components/ui/EmptyState.astro";
+import { SITE } from "../../config/site.ts";
+import { getVisibleBlogPosts } from "../../lib/content/blog.ts";
+import type { BlogPostLike } from "../../lib/content/posts.ts";
+
+export async function getStaticPaths({
+  paginate,
+}: {
+  paginate: PaginateFunction;
+}) {
+  const { sortedPosts } = await getVisibleBlogPosts();
+  return paginate(sortedPosts, { pageSize: SITE.postsPerPage });
+}
+
+const page = Astro.props.page as Page<BlogPostLike>;
+
+const pageTitle = `文章 · ${SITE.name}（${SITE.subtitle}）`;
+---
+
+<MainLayout title={pageTitle} description={SITE.desc}>
+  <div class="app-layout posts-page">
+    <header class="posts-head">
+      <p class="posts-kicker">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        <span>Archive</span>
+      </p>
+      <h1 class="posts-title">文章</h1>
+      <p class="posts-desc">共 {page.total} 篇 · 记录代码、思考与灵感</p>
+      <div class="posts-toolbar">
+        <label class="sr-only" for="post-filter">
+          筛选当前页文章
+        </label>
+        <input
+          id="post-filter"
+          class="posts-filter"
+          data-post-filter
+          type="search"
+          placeholder="筛选当前页标题或标签…"
+          autocomplete="off"
+        />
+        <span class="posts-filter-count" data-post-filter-count>
+          共 {page.data.length} 篇
+        </span>
+      </div>
+    </header>
+
+    <div class="post-list" data-post-list>
+      {page.data.map((post) => (
+        <PostRow post={post} />
+      ))}
+    </div>
+
+    <div class="posts-empty" data-post-filter-empty hidden={true}>
+      <EmptyState
+        title="没有找到匹配的文章"
+        description="换个关键词试试，或清空筛选框查看全部文章。"
+      />
+    </div>
+
+    {page.lastPage > 1 && (
+      <nav class="posts-pagination" aria-label="文章分页">
+        {page.url.prev ? (
+          <a class="page-link" href={page.url.prev}>
+            ‹ 上一页
+          </a>
+        ) : (
+          <span class="page-link is-disabled" aria-hidden="true">
+            ‹ 上一页
+          </span>
+        )}
+        <span class="page-count">
+          {page.currentPage} / {page.lastPage}
+        </span>
+        {page.url.next ? (
+          <a class="page-link" href={page.url.next}>
+            下一页 ›
+          </a>
+        ) : (
+          <span class="page-link is-disabled" aria-hidden="true">
+            下一页 ›
+          </span>
+        )}
+      </nav>
+    )}
+  </div>
+</MainLayout>
+
+<style>
+  .posts-page {
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+
+  .posts-head {
+    margin-bottom: 32px;
+  }
+
+  .posts-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.5;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .eyebrow-dot {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: var(--radius-full);
+    background-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+
+  .posts-title {
+    margin-top: 14px;
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+
+  .posts-desc {
+    margin-top: 12px;
+    color: var(--foreground-soft);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .posts-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 22px;
+  }
+
+  .posts-filter {
+    width: min(100%, 320px);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+    color: var(--foreground);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    padding: 10px 14px;
+    transition-property: border-color, box-shadow;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .posts-filter:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .posts-filter-count {
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .post-list {
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .posts-empty {
+    border-top: 1px solid var(--border-strong);
+    padding: 32px 0;
+  }
+
+  .posts-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 36px;
+  }
+
+  .page-link {
+    color: var(--foreground-soft);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    padding: 8px 12px;
+    border-radius: var(--radius-full);
+    transition-property: color, background-color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  a.page-link:hover {
+    color: var(--accent);
+    background-color: var(--accent-soft);
+  }
+
+  .page-link.is-disabled {
+    opacity: 0.4;
+  }
+
+  .page-count {
+    color: var(--foreground-soft);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    padding: 8px 12px;
+  }
+
+  @media (max-width: 639px) {
+    .posts-page {
+      padding-top: 24px;
+      padding-bottom: 28px;
+    }
+
+    .posts-toolbar {
+      flex-wrap: wrap;
+    }
+
+    .posts-filter {
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+  import { onPageLoad } from "../../scripts/client/lifecycle";
+
+  // 列表页内即时筛选：纯 DOM 过滤，不依赖 Pagefind。
+  onPageLoad("post-list-filter", (ctx) => {
+    const input =
+      document.querySelector<HTMLInputElement>("[data-post-filter]");
+    const list = document.querySelector<HTMLElement>("[data-post-list]");
+    const count = document.querySelector<HTMLElement>(
+      "[data-post-filter-count]",
+    );
+    const empty = document.querySelector<HTMLElement>(
+      "[data-post-filter-empty]",
+    );
+    if (!input || !list || !count || !empty) return;
+
+    const rows = Array.from(list.querySelectorAll<HTMLElement>(".post-row"));
+    if (rows.length === 0) return;
+
+    const applyFilter = (): void => {
+      const query = input.value.trim().toLowerCase();
+      let visible = 0;
+      rows.forEach((row) => {
+        const haystack = (row.textContent ?? "").toLowerCase();
+        const match = !query || haystack.includes(query);
+        row.hidden = !match;
+        if (match) visible += 1;
+      });
+      count.textContent = `共 ${visible} 篇`;
+      list.hidden = visible === 0;
+      empty.hidden = visible !== 0;
+    };
+
+    input.addEventListener("input", applyFilter, { signal: ctx.signal });
+  });
+</script>

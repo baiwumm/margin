@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./motion.css";
+@import "./prose.css";
 
 @theme inline {
   --color-background: var(--background);

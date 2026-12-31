@@ -1,0 +1,235 @@
+---
+import Icon from "../ui/Icon.astro";
+---
+
+<dialog
+  class="paper-dialog lightbox-dialog"
+  data-lightbox
+  aria-label="图片预览"
+>
+  <div class="lightbox-head">
+    <span class="lightbox-count" data-lightbox-count>
+      1 / 1
+    </span>
+    <div class="lightbox-tools">
+      <button
+        type="button"
+        class="icon-circle lightbox-tool"
+        data-lightbox-prev
+        aria-label="上一张图片"
+      >
+        <Icon name="arrow-left" size={18} />
+      </button>
+      <button
+        type="button"
+        class="icon-circle lightbox-tool"
+        data-lightbox-next
+        aria-label="下一张图片"
+      >
+        <Icon name="arrow-right" size={18} />
+      </button>
+      <button
+        type="button"
+        class="icon-circle lightbox-tool"
+        data-lightbox-close
+        aria-label="关闭图片预览"
+      >
+        <Icon name="close" size={18} />
+      </button>
+    </div>
+  </div>
+  <figure class="lightbox-body">
+    <!-- 不写 src：空 src 会让浏览器对当前页面发起一次无效图片请求；打开时由脚本写入。 -->
+    <img class="lightbox-img" data-lightbox-img alt="" />
+    <figcaption class="lightbox-caption" data-lightbox-caption></figcaption>
+  </figure>
+</dialog>
+
+<style>
+  .lightbox-dialog {
+    width: min(94vw, 1080px);
+    max-height: min(92vh, 860px);
+    background-color: var(--background);
+  }
+
+  .lightbox-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+  }
+
+  .lightbox-count {
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lightbox-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .lightbox-tool:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .lightbox-body {
+    display: grid;
+    place-items: center;
+    gap: 14px;
+    margin: 0;
+    padding: 20px;
+    overflow: auto;
+  }
+
+  .lightbox-img {
+    max-width: 100%;
+    max-height: min(62vh, 620px);
+    object-fit: contain;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background-color: var(--surface-subtle);
+  }
+
+  .lightbox-caption {
+    max-width: 68ch;
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.6;
+    text-align: center;
+  }
+
+  .lightbox-caption:empty {
+    display: none;
+  }
+</style>
+
+<script>
+  import { onPageLoad } from "../../scripts/client/lifecycle";
+  import { closeDialog, openDialog } from "../../scripts/client/dialog";
+
+  onPageLoad("article-lightbox", (ctx) => {
+    const dialog = document.querySelector<HTMLDialogElement>("[data-lightbox]");
+    if (!dialog) return;
+    const images = Array.from(
+      document.querySelectorAll<HTMLImageElement>(".app-prose img"),
+    );
+    if (images.length === 0) return;
+
+    const imgEl = dialog.querySelector<HTMLImageElement>("[data-lightbox-img]");
+    const captionEl = dialog.querySelector<HTMLElement>(
+      "[data-lightbox-caption]",
+    );
+    const countEl = dialog.querySelector<HTMLElement>("[data-lightbox-count]");
+    const prevBtn = dialog.querySelector<HTMLButtonElement>(
+      "[data-lightbox-prev]",
+    );
+    const nextBtn = dialog.querySelector<HTMLButtonElement>(
+      "[data-lightbox-next]",
+    );
+    const closeBtn = dialog.querySelector<HTMLButtonElement>(
+      "[data-lightbox-close]",
+    );
+    if (!imgEl || !captionEl || !countEl || !prevBtn || !nextBtn || !closeBtn)
+      return;
+
+    let index = 0;
+
+    const sync = (): void => {
+      const image = images[index];
+      if (!image) return;
+      imgEl.src = image.currentSrc || image.src;
+      imgEl.alt = image.alt;
+      captionEl.textContent = image.alt;
+      countEl.textContent = `${index + 1} / ${images.length}`;
+      prevBtn.disabled = index === 0;
+      nextBtn.disabled = index === images.length - 1;
+    };
+
+    const openAt = (image: HTMLImageElement): void => {
+      const next = images.indexOf(image);
+      if (next < 0) return;
+      index = next;
+      sync();
+      openDialog(dialog, image, ctx.signal);
+    };
+
+    const move = (step: number): void => {
+      const next = index + step;
+      if (next < 0 || next >= images.length) return;
+      index = next;
+      sync();
+    };
+
+    images.forEach((image) => {
+      image.addEventListener("click", () => openAt(image), {
+        signal: ctx.signal,
+      });
+    });
+
+    prevBtn.addEventListener(
+      "click",
+      () => {
+        move(-1);
+      },
+      { signal: ctx.signal },
+    );
+    nextBtn.addEventListener(
+      "click",
+      () => {
+        move(1);
+      },
+      { signal: ctx.signal },
+    );
+    closeBtn.addEventListener(
+      "click",
+      () => {
+        closeDialog(dialog);
+      },
+      { signal: ctx.signal },
+    );
+
+    dialog.addEventListener(
+      "click",
+      (event) => {
+        if (event.target !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        const inside =
+          event.clientX >= rect.left &&
+          event.clientX <= rect.right &&
+          event.clientY >= rect.top &&
+          event.clientY <= rect.bottom;
+        if (!inside) closeDialog(dialog);
+      },
+      { signal: ctx.signal },
+    );
+
+    window.addEventListener(
+      "keydown",
+      (event) => {
+        if (!dialog.open) return;
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        const openDialogs = Array.from(
+          document.querySelectorAll<HTMLDialogElement>("dialog[open]"),
+        );
+        const topDialog = openDialogs[openDialogs.length - 1];
+        if (topDialog !== dialog) return;
+        event.preventDefault();
+        move(event.key === "ArrowLeft" ? -1 : 1);
+      },
+      { signal: ctx.signal },
+    );
+
+    return () => {
+      if (dialog.open) dialog.close();
+    };
+  });
+</script>

@@ -1,7 +1,11 @@
 ---
 import Icon from "../ui/Icon.astro";
 import ThemeToggle from "../ui/ThemeToggle.astro";
-import { isNavActive, type NavItem } from "../../config/navigation.ts";
+import {
+  isNavActive,
+  routeHref,
+  type NavItem,
+} from "../../config/navigation.ts";
 
 interface Props {
   primaryItems: readonly NavItem[];
@@ -21,10 +25,10 @@ const currentPath = Astro.url.pathname;
         const active = isNavActive(currentPath, item.path);
         return (
           <li class="mobile-nav-item" style={`--item-index: ${index}`}>
-            {/* 首页 UI 预览阶段：/posts 等目标路由未建，省略 href 避免 404；接线时绑回 item.path。 */}
             <a
               class:list={["mobile-link", { "is-active": active }]}
               data-menu-link
+              href={routeHref(item.path)}
             >
               <span class="mobile-link-label">
                 <Icon name={item.icon} size={18} />

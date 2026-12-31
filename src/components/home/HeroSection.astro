@@ -3,6 +3,7 @@ import { Image } from "astro:assets";
 import heroMascot from "../../assets/home/hero-mascot.webp";
 import Icon from "../ui/Icon.astro";
 import { SITE } from "../../config/site.ts";
+import { routeHref } from "../../config/navigation.ts";
 import { formatDottedDate } from "../../lib/content/datetime.ts";
 
 interface Props {
@@ -62,8 +63,7 @@ const lastUpdatedLabel = lastUpdated
       </p>
 
       <div class="hero-actions hero-enter-fade" style="--hero-delay: 360ms">
-        {/* 首页 UI 预览阶段 /posts 与 /about 未建，省略 href；多页面接线时分别绑回对应路径。 */}
-        <a class="hero-primary pressable">
+        <a class="hero-primary pressable" href={routeHref("/posts")}>
           <Icon name="book-open" size={16} />
           <span>开始阅读</span>
           <Icon name="arrow-right" size={15} class="icon-arrow" />

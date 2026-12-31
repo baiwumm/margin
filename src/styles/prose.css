@@ -1,0 +1,340 @@
+/* 正文排版（.app-prose）：由文章 / 需要正文容器的页面引用；样式只使用 token。 */
+
+.app-prose {
+  color: var(--foreground);
+  font-size: 1.0625rem;
+  line-height: 1.9;
+}
+
+.app-prose > *:first-child {
+  margin-top: 0;
+}
+
+.app-prose > *:last-child {
+  margin-bottom: 0;
+}
+
+.app-prose p {
+  margin: 0 0 1.45em;
+}
+
+.app-prose h2,
+.app-prose h3,
+.app-prose h4 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  color: var(--foreground);
+  font-family: var(--font-serif);
+  font-weight: 400;
+  scroll-margin-top: 104px;
+}
+
+.app-prose h2 {
+  margin: 2.3em 0 0.85em;
+  font-size: 1.5rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.app-prose h3 {
+  margin: 1.9em 0 0.7em;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.app-prose h4 {
+  margin: 1.7em 0 0.6em;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.app-prose h2::before {
+  content: "";
+  width: 3px;
+  height: 1.05em;
+  flex: none;
+  border-radius: var(--radius-full);
+  background-color: var(--accent);
+  opacity: 0.85;
+  transform: translateY(0.1em);
+}
+
+.app-prose a:not(.link-card) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition-property: color, text-decoration-color;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+.app-prose a:not(.link-card):hover {
+  color: var(--accent-hover);
+  text-decoration-color: currentColor;
+}
+
+.app-prose strong {
+  font-weight: 400;
+  color: var(--foreground);
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--accent) 14%, transparent) 42%,
+    transparent 42%
+  );
+  padding: 0 1px;
+}
+
+.app-prose code:not(pre code) {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: var(--surface-subtle);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  padding: 1px 5px;
+}
+
+.app-prose blockquote {
+  margin: 1.8em 0;
+  border-left: 2px solid var(--accent);
+  padding: 4px 0 4px 20px;
+  color: var(--foreground-soft);
+  font-size: 1.0625rem;
+  line-height: 1.85;
+}
+
+.app-prose ul,
+.app-prose ol {
+  margin: 0 0 1.45em;
+  padding-left: 1.35em;
+}
+
+.app-prose ul {
+  list-style: none;
+  display: grid;
+  /* 显式 minmax(0, 1fr)：否则 auto 轨道会被列表项里的代码块撑破版心，窄屏出现横向滚动。 */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.app-prose ul li {
+  position: relative;
+  min-width: 0;
+  padding-left: 8px;
+}
+
+.app-prose ul li::before {
+  content: "";
+  position: absolute;
+  top: 0.78em;
+  left: -12px;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-full);
+  background-color: var(--accent);
+  opacity: 0.75;
+}
+
+.app-prose ol {
+  list-style: decimal;
+}
+
+.app-prose ol li::marker {
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
+
+.app-prose li + li {
+  margin-top: 8px;
+}
+
+.app-prose ol li + li {
+  margin-top: 6px;
+}
+
+.app-prose img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 1.9em 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-subtle);
+  box-shadow: var(--shadow-sm);
+  cursor: zoom-in;
+}
+
+.app-prose hr {
+  margin: 2.4em 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.app-prose .table-wrap {
+  margin: 1.9em 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.app-prose .table-wrap > table,
+.app-prose > table {
+  width: 100%;
+  /* 窄屏不再压缩到单字换行：低于该宽度时改为在 .table-wrap 内横向滚动。 */
+  min-width: 30rem;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+
+.app-prose .table-wrap > table {
+  margin: 0;
+}
+
+.app-prose th {
+  padding: 0 12px 10px 0;
+  border-bottom: 1px solid var(--border-strong);
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.app-prose td {
+  padding: 12px 12px 12px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--foreground-soft);
+  vertical-align: top;
+}
+
+/* Shiki 双主题：底色对齐暖纸 surface，文字色由 Shiki 变量切换 */
+.app-prose pre.astro-code {
+  margin: 1.9em 0;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface) !important;
+  box-shadow: var(--shadow-sm);
+  padding: 18px 18px 20px;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.75;
+  tab-size: 2;
+}
+
+.app-prose pre.astro-code code {
+  font-family: inherit;
+}
+
+.app-prose pre.astro-code span {
+  color: var(--shiki-light);
+  font-style: var(--shiki-light-font-style, normal);
+  font-weight: var(--shiki-light-font-weight, normal);
+  text-decoration: var(--shiki-light-text-decoration, none);
+}
+
+html[data-theme="dark"] .app-prose pre.astro-code span {
+  color: var(--shiki-dark);
+  font-style: var(--shiki-dark-font-style, normal);
+  font-weight: var(--shiki-dark-font-weight, normal);
+  text-decoration: var(--shiki-dark-text-decoration, none);
+}
+
+/* 代码块标题栏（客户端脚本包裹 .code-frame 后生效） */
+.app-prose .code-frame {
+  margin: 1.9em 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.app-prose .code-frame pre.astro-code {
+  margin: 0;
+  border: 0;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  box-shadow: none;
+}
+
+.app-prose .code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  background-color: color-mix(
+    in srgb,
+    var(--surface-subtle) 55%,
+    var(--surface)
+  );
+  padding: 9px 12px 9px 16px;
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.app-prose .code-head-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-prose .code-lang {
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.app-prose .copy-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background-color: transparent;
+  color: var(--foreground-soft);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1;
+  padding: 6px 8px;
+  transition-property: color, border-color, background-color;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+.app-prose .copy-btn:hover {
+  border-color: var(--border);
+  background-color: var(--surface);
+  color: var(--accent);
+}
+
+.app-prose .copy-btn.is-copied {
+  color: var(--olive);
+}
+
+@media (max-width: 639px) {
+  .app-prose {
+    font-size: 1rem;
+    line-height: 1.85;
+  }
+
+  .app-prose h2 {
+    font-size: 1.4rem;
+  }
+
+  .app-prose pre.astro-code {
+    font-size: 0.75rem;
+    padding: 14px 14px 16px;
+  }
+}

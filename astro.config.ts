@@ -1,12 +1,42 @@
 import { defineConfig, envField } from "astro/config";
 import sitemap from "@astrojs/sitemap";
+import { unified } from "@astrojs/markdown-remark";
+import {
+  transformerNotationDiff,
+  transformerNotationHighlight,
+  transformerNotationWordHighlight,
+} from "@shikijs/transformers";
 import tailwindcss from "@tailwindcss/vite";
+import { rehypeExternalLinks } from "./src/lib/markdown/rehypeExternalLinks.ts";
+import { rehypeTableWrap } from "./src/lib/markdown/rehypeTableWrap.ts";
+import { remarkRemoveTocMarker } from "./src/lib/markdown/remarkRemoveTocMarker.ts";
+import { transformerFileName } from "./src/lib/markdown/transformerFileName.ts";
 
 export default defineConfig({
   site: "https://www.baiwumm.com",
   trailingSlash: "always",
   prefetch: false,
   integrations: [sitemap()],
+  markdown: {
+    processor: unified({
+      remarkPlugins: [remarkRemoveTocMarker],
+      rehypePlugins: [rehypeExternalLinks, rehypeTableWrap],
+    }),
+    shikiConfig: {
+      themes: { light: "one-light", dark: "one-dark-pro" },
+      defaultColor: false,
+      wrap: false,
+      transformers: [
+        transformerFileName(),
+        transformerNotationHighlight(),
+        transformerNotationWordHighlight(),
+        transformerNotationDiff({ matchAlgorithm: "v3" }),
+      ],
+    },
+  },
+  image: {
+    breakpoints: [640, 800, 1200, 1600],
+  },
   vite: {
     plugins: [tailwindcss()],
   },

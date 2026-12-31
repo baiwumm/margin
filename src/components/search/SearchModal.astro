@@ -6,6 +6,7 @@ interface SearchItem {
   title: string;
   description: string;
   tags: string[];
+  href?: string;
 }
 
 interface Props {
@@ -52,7 +53,7 @@ const { items = [] } = Astro.props;
     />
     <p class="search-notice">
       <span class="search-notice-dot" aria-hidden="true"></span>
-      <span>UI 预览 · 仅过滤合成示例数据（未接入 Pagefind 索引）</span>
+      <span>仅过滤本地已迁移文章（未接入 Pagefind 索引）</span>
     </p>
 
     <div class="search-region">
@@ -64,9 +65,9 @@ const { items = [] } = Astro.props;
             data-title={item.title.toLowerCase()}
             data-tags={item.tags.join(" ").toLowerCase()}
           >
-            {/* 预览阶段文章详情路由未建，结果卡省略 href。 */}
             <a
               class:list={["search-result-card", { "is-active": index === 0 }]}
+              href={item.href}
             >
               <span class="search-result-top">
                 <h3 class="search-result-title">{item.title}</h3>
@@ -81,14 +82,14 @@ const { items = [] } = Astro.props;
       <div class="search-empty" data-search-empty hidden={true}>
         <EmptyState
           title="没有找到匹配的文章"
-          description="换个关键词试试，或清空搜索框查看全部预览条目。"
+          description="换个关键词试试，或清空搜索框查看全部文章。"
         />
       </div>
     </div>
   </div>
 
   <div class="search-foot">
-    <span data-search-count>共 {items.length} 篇预览条目</span>
+    <span data-search-count>共 {items.length} 篇文章</span>
     <span>↑↓ 选择 · Esc 关闭</span>
   </div>
 </dialog>
@@ -337,7 +338,7 @@ const { items = [] } = Astro.props;
         if (match) visibleIndices.push(index);
       });
       activePos = 0;
-      count.textContent = `共 ${visibleIndices.length} 篇预览条目`;
+      count.textContent = `共 ${visibleIndices.length} 篇文章`;
       list.hidden = visibleIndices.length === 0;
       empty.hidden = visibleIndices.length !== 0;
       syncActive();
@@ -379,6 +380,20 @@ const { items = [] } = Astro.props;
             (activePos - 1 + visibleIndices.length) % visibleIndices.length;
         }
         syncActive();
+      },
+      { signal: ctx.signal },
+    );
+
+    input.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key !== "Enter" || event.isComposing) return;
+        const card = cards[visibleIndices[activePos]];
+        if (!(card instanceof HTMLAnchorElement) || !card.getAttribute("href"))
+          return;
+        event.preventDefault();
+        closeDialog(dialog);
+        card.click();
       },
       { signal: ctx.signal },
     );

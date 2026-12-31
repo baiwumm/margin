@@ -5,6 +5,7 @@ import { effectivePostDate } from "../../lib/content/posts.ts";
 import { getReadingStats } from "../../lib/content/readingTime.ts";
 import { formatChineseDate } from "../../lib/content/datetime.ts";
 import { SITE } from "../../config/site.ts";
+import { postPath } from "../../lib/content/paths.ts";
 
 interface Props {
   post: BlogPostLike;
@@ -37,8 +38,9 @@ const readingMinutes = getReadingStats(post.body).readingTime;
       </span>
     )}
     <h3 class="post-title">
-      {/* 首页 UI 预览阶段文章详情未建，标题链接省略 href；接线时指向 post slug 路径。 */}
-      <a class="post-title-link">{post.title}</a>
+      <a class="post-title-link" href={postPath(post.slug)}>
+        {post.title}
+      </a>
     </h3>
     <p class="post-desc">{post.description}</p>
     <ul class="post-tags" aria-label="文章标签">
