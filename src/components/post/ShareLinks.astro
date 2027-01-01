@@ -10,7 +10,7 @@ const { title, url } = Astro.props;
 const xShareUrl = `https://x.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`;
 ---
 
-<section class="share" aria-labelledby="share-title">
+<section class="share" aria-labelledby="share-title" data-pagefind-ignore>
   <div class="share-head">
     <h2 class="share-title" id="share-title">
       <span class="kicker">Share</span>

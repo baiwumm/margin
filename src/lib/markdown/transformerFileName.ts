@@ -9,6 +9,8 @@ type ShikiTransformer = NonNullable<ShikiConfig["transformers"]>[number];
 export function transformerFileName(): ShikiTransformer {
   return {
     pre(node) {
+      // 代码块不进入 Pagefind 索引（与 --exclude-selectors 中的 pre 双保险）。
+      node.properties["data-pagefind-ignore"] = "";
       const lang = this.options.lang;
       if (lang) {
         node.properties["data-lang"] = lang;

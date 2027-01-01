@@ -2,26 +2,18 @@
 import MainLayout from "./MainLayout.astro";
 import Lightbox from "../components/media/Lightbox.astro";
 
-interface SearchItem {
-  title: string;
-  description: string;
-  tags: string[];
-  href?: string;
-}
-
 interface Props {
   title: string;
   description?: string;
   canonical?: string;
   ogImage?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
-  searchItems?: readonly SearchItem[];
 }
 
-const { searchItems = [], ...layoutProps } = Astro.props;
+const layoutProps = Astro.props;
 ---
 
-<MainLayout {...layoutProps} wrapMain={false} searchItems={searchItems}>
+<MainLayout {...layoutProps} wrapMain={false}>
   <main id="main-content">
     <slot />
   </main>

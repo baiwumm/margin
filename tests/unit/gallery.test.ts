@@ -189,7 +189,7 @@ describe("remarkGallery", () => {
     assert.equal(tree.children[0].type, "html");
     assert.match(
       tree.children[0].value ?? "",
-      /^<div class="prose-gallery prose-gallery--grid" data-gallery data-gallery-layout="grid" data-gallery-cols="3">$/,
+      /^<div class="prose-gallery prose-gallery--grid" data-gallery data-gallery-layout="grid" data-gallery-cols="3" data-pagefind-ignore>$/,
     );
     const first = tree.children[1];
     assert.equal(first.type, "image");
@@ -330,7 +330,7 @@ describe("renderGalleryHtml", () => {
     });
     assert.match(
       html,
-      /^<div class="prose-gallery prose-gallery--grid" data-gallery data-gallery-layout="grid" data-gallery-cols="2">/,
+      /^<div class="prose-gallery prose-gallery--grid" data-gallery data-gallery-layout="grid" data-gallery-cols="2" data-pagefind-ignore>/,
     );
     assert.match(
       html,

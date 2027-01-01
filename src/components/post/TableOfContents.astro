@@ -14,7 +14,7 @@ const { headings, variant } = Astro.props;
 
 {headings.length > 0 &&
   (variant === "aside" ? (
-    <nav class="toc" aria-label="文章目录">
+    <nav class="toc" aria-label="文章目录" data-pagefind-ignore>
       <p class="toc-label">目录</p>
       <ol class="toc-list">
         {headings.map((heading) => (
@@ -27,7 +27,7 @@ const { headings, variant } = Astro.props;
       </ol>
     </nav>
   ) : (
-    <details class="mobile-toc">
+    <details class="mobile-toc" data-pagefind-ignore>
       <summary>目录</summary>
       <ol class="toc-list">
         {headings.map((heading) => (

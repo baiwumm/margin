@@ -6,13 +6,6 @@ import SearchModal from "../components/search/SearchModal.astro";
 
 import BackToTopButton from "../components/layout/BackToTopButton.astro";
 
-interface SearchItem {
-  title: string;
-  description: string;
-  tags: string[];
-  href?: string;
-}
-
 interface Props {
   title: string;
   description?: string;
@@ -20,10 +13,9 @@ interface Props {
   ogImage?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   wrapMain?: boolean;
-  searchItems?: readonly SearchItem[];
 }
 
-const { wrapMain = true, searchItems = [], ...layoutProps } = Astro.props;
+const { wrapMain = true, ...layoutProps } = Astro.props;
 ---
 
 <Layout {...layoutProps}>
@@ -39,7 +31,7 @@ const { wrapMain = true, searchItems = [], ...layoutProps } = Astro.props;
     <slot />
   )}
   <Footer />
-  <SearchModal items={searchItems} />
+  <SearchModal />
 
   <BackToTopButton />
 </Layout>

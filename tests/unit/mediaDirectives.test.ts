@@ -295,7 +295,7 @@ describe("指令插件渲染", () => {
     });
     assert.match(
       internalTree.children[0].value ?? "",
-      /<span class="link-card-title">Nest\.js 实战 \(一\)：使用过滤器优雅地统一处理响应体<\/span>/,
+      /<span class="link-card-title" data-pagefind-ignore>Nest\.js 实战 \(一\)：使用过滤器优雅地统一处理响应体<\/span>/,
     );
 
     const legacyTree = {
@@ -306,7 +306,7 @@ describe("指令插件渲染", () => {
     });
     assert.match(
       legacyTree.children[0].value ?? "",
-      /<span class="link-card-title">\/posts\/nestjs-filter\/<\/span>/,
+      /<span class="link-card-title" data-pagefind-ignore>\/posts\/nestjs-filter\/<\/span>/,
     );
   });
 });

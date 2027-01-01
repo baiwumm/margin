@@ -6,7 +6,6 @@ import LatestSection from "../components/home/LatestSection.astro";
 import { SITE } from "../config/site.ts";
 import { HOME_PORTALS, type PortalKey } from "../config/navigation.ts";
 import { PROJECTS } from "../config/projects.ts";
-import { postPath } from "../lib/content/paths.ts";
 import {
   effectivePostDate,
   getVisibleBlogPosts,
@@ -23,13 +22,6 @@ const portalCounts: Record<PortalKey, string> = {
   projects: String(PROJECTS.length),
   about: "01",
 };
-
-const searchPreviewItems = visiblePosts.map((post) => ({
-  title: post.title,
-  description: post.description,
-  tags: [...post.tags],
-  href: postPath(post.slug),
-}));
 
 // /search 未建时不输出 SearchAction，避免向爬虫声明不存在的搜索端点。
 const websiteJsonLd = {
@@ -53,12 +45,7 @@ const websiteJsonLd = {
 const pageTitle = `${SITE.name}（${SITE.subtitle}）· ${SITE.author}的个人博客`;
 ---
 
-<MainLayout
-  title={pageTitle}
-  description={SITE.desc}
-  jsonLd={websiteJsonLd}
-  searchItems={searchPreviewItems}
->
+<MainLayout title={pageTitle} description={SITE.desc} jsonLd={websiteJsonLd}>
   <div class="app-layout">
     <HeroSection lastUpdated={lastUpdated} />
     <PortalSection items={HOME_PORTALS} counts={portalCounts} />

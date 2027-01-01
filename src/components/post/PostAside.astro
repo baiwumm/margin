@@ -25,7 +25,7 @@ const timeZone = post.timezone ?? SITE.timezone;
 ---
 
 {variant === "aside" ? (
-  <aside class="article-aside" aria-label="文章信息与目录">
+  <aside class="article-aside" aria-label="文章信息与目录" data-pagefind-ignore>
     <div class="aside-sticky">
       <a class="back-link" href={POSTS_LIST_PATH}>
         <Icon name="arrow-left" size={12} />
@@ -95,7 +95,7 @@ const timeZone = post.timezone ?? SITE.timezone;
     </div>
   </aside>
 ) : (
-  <div class="mobile-meta">
+  <div class="mobile-meta" data-pagefind-ignore>
     <a class="back-link" href={POSTS_LIST_PATH}>
       <Icon name="arrow-left" size={12} />
       <span>全部文章</span>

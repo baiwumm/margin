@@ -66,13 +66,6 @@ const kickerLabel = post.series
   : (post.tags[0] ?? "文章");
 
 const canonical = `${SITE.domain}${postPath(post.slug)}`;
-const searchItems = sortedPosts.map((item) => ({
-  title: item.title,
-  description: item.description,
-  tags: [...item.tags],
-  href: postPath(item.slug),
-}));
-
 const jsonLd = [
   {
     "@context": "https://schema.org",
@@ -140,13 +133,12 @@ const asideProps = {
   description={post.description}
   canonical={canonical}
   jsonLd={jsonLd}
-  searchItems={searchItems}
 >
   <div class="app-layout article-page">
     <div class="article-layout">
       <PostAside variant="aside" {...asideProps} />
 
-      <article class="post">
+      <article class="post" data-pagefind-body>
         <PostHeader
           kicker={kickerLabel}
           title={post.title}

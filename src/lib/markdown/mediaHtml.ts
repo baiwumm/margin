@@ -78,7 +78,7 @@ export function renderLinkCardHtml(view: LinkCardView): string {
     `<a class="link-card liftable" href="${escapeHtml(view.href)}"${linkAttrs}>`,
     `<span class="link-card-chip" aria-hidden="true">${chip}</span>`,
     `<span class="link-card-main">`,
-    `<span class="link-card-title">${escapeHtml(view.title)}</span>`,
+    `<span class="link-card-title" data-pagefind-ignore>${escapeHtml(view.title)}</span>`,
     description,
     `<span class="link-card-host"><span class="link-card-host-text">${escapeHtml(displayHost(view.href))}</span>${externalIcon}</span>`,
     `</span>`,
@@ -111,7 +111,7 @@ export function renderMusicCardHtml(view: MusicCardView): string {
     `<figure class="music-card" data-music-player data-platform="${escapeHtml(view.platform)}" data-id="${escapeHtml(view.id)}">`,
     `<span class="music-cover" aria-hidden="true">${cover}<span class="music-cover-hole"></span></span>`,
     `<span class="music-meta">`,
-    `<span class="music-title">${escapeHtml(view.title)}</span>`,
+    `<span class="music-title" data-pagefind-ignore>${escapeHtml(view.title)}</span>`,
     `<span class="music-artist">${escapeHtml(view.artist)}</span>`,
     `<span class="music-platform">${escapeHtml(view.platform)}</span>`,
     `</span>`,
@@ -138,7 +138,7 @@ export function renderVideoCardHtml(view: VideoCardView): string {
     ? `<img class="video-poster" src="${escapeHtml(view.poster)}" alt="" width="1280" height="720" loading="lazy" decoding="async">`
     : "";
   const title = view.title
-    ? `<span class="video-title">${escapeHtml(view.title)}</span>`
+    ? `<span class="video-title" data-pagefind-ignore>${escapeHtml(view.title)}</span>`
     : "";
   return [
     `<figure class="video-card" data-video-player data-video-kind="bilibili" data-video-id="${escapeHtml(view.id ?? "")}">`,
@@ -273,7 +273,7 @@ export function buildGalleryParts(view: GalleryView): GalleryPart[] {
 
   if (layout === "grid") {
     pushHtml(
-      `<div class="prose-gallery prose-gallery--grid" data-gallery data-gallery-layout="grid" data-gallery-cols="${cols}">`,
+      `<div class="prose-gallery prose-gallery--grid" data-gallery data-gallery-layout="grid" data-gallery-cols="${cols}" data-pagefind-ignore>`,
     );
     images.forEach((_, index) => pushImage(index));
     pushHtml("</div>");
@@ -282,7 +282,7 @@ export function buildGalleryParts(view: GalleryView): GalleryPart[] {
 
   if (layout === "compare") {
     pushHtml(
-      '<div class="prose-gallery prose-gallery--compare" data-gallery data-gallery-layout="compare">',
+      '<div class="prose-gallery prose-gallery--compare" data-gallery data-gallery-layout="compare" data-pagefind-ignore>',
     );
     images.forEach((image, index) => {
       pushHtml('<figure class="gallery-figure">');
@@ -296,7 +296,7 @@ export function buildGalleryParts(view: GalleryView): GalleryPart[] {
   }
 
   pushHtml(
-    '<div class="prose-gallery prose-gallery--carousel" data-gallery data-gallery-layout="carousel" tabindex="0" role="group" aria-label="图集，使用左右方向键翻页">',
+    '<div class="prose-gallery prose-gallery--carousel" data-gallery data-gallery-layout="carousel" tabindex="0" role="group" aria-label="图集，使用左右方向键翻页" data-pagefind-ignore>',
   );
   pushHtml('<div class="gallery-viewport">');
   pushHtml('<div class="gallery-track" data-gallery-track>');
