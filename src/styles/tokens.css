@@ -40,14 +40,17 @@
   --radius-full: 9999px;
 
   --font-sans:
-    "Maple Mono CN", ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas,
-    "PingFang SC", "Microsoft YaHei", monospace;
+    "Maple Mono CN", "Maple Fallback Cascadia", "Maple Fallback Consolas",
+    "Maple Fallback CJK", ui-monospace, "SFMono-Regular", "Cascadia Code",
+    Consolas, "PingFang SC", "Microsoft YaHei", monospace;
   --font-serif:
-    "Maple Mono CN", ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas,
-    "PingFang SC", "Microsoft YaHei", monospace;
+    "Maple Mono CN", "Maple Fallback Cascadia", "Maple Fallback Consolas",
+    "Maple Fallback CJK", ui-monospace, "SFMono-Regular", "Cascadia Code",
+    Consolas, "PingFang SC", "Microsoft YaHei", monospace;
   --font-mono:
-    "Maple Mono CN", ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas,
-    "PingFang SC", "Microsoft YaHei", monospace;
+    "Maple Mono CN", "Maple Fallback Cascadia", "Maple Fallback Consolas",
+    "Maple Fallback CJK", ui-monospace, "SFMono-Regular", "Cascadia Code",
+    Consolas, "PingFang SC", "Microsoft YaHei", monospace;
 
   color-scheme: light;
 }

@@ -72,29 +72,33 @@
 
 全局字体统一使用 **Maple Mono CN**（正文、标题、按钮、导航、元信息、代码与数值），保留三个语义 token 名作为组件引用入口，取值完全一致：
 
-| Token          | 主字体与回落栈                           | 用途                                        |
-| -------------- | ---------------------------------------- | ------------------------------------------- |
-| `--font-sans`  | `Maple Mono CN` → 系统等宽与中文字体回退 | 正文、按钮、表单、卡片描述（`body` 默认）   |
-| `--font-serif` | `Maple Mono CN` → 同上回退栈             | 标题 h1–h6、引用块、数值展示                |
-| `--font-mono`  | `Maple Mono CN` → 同上回退栈             | 日期、标签、eyebrow / kicker 小标签、代码块 |
+| Token          | 主字体与回落栈                                                            | 用途                                        |
+| -------------- | ------------------------------------------------------------------------- | ------------------------------------------- |
+| `--font-sans`  | `Maple Mono CN` → 校准回退族（Cascadia / Consolas / CJK）→ 原始系统回退栈 | 正文、按钮、表单、卡片描述（`body` 默认）   |
+| `--font-serif` | `Maple Mono CN` → 同上回退栈                                              | 标题 h1–h6、引用块、数值展示                |
+| `--font-mono`  | `Maple Mono CN` → 同上回退栈                                              | 日期、标签、eyebrow / kicker 小标签、代码块 |
 
-完整字体栈原值（写入 `src/styles/tokens.css`，顺序即回落优先级）：
+完整字体栈原值（写入 `src/styles/tokens.css`，顺序即回落优先级；校准回退族由 `src/styles/font-fallbacks.css` 声明）：
 
 ```css
 --font-sans:
-  "Maple Mono CN", ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas,
-  "PingFang SC", "Microsoft YaHei", monospace;
+  "Maple Mono CN", "Maple Fallback Cascadia", "Maple Fallback Consolas",
+  "Maple Fallback CJK", ui-monospace, "SFMono-Regular", "Cascadia Code",
+  Consolas, "PingFang SC", "Microsoft YaHei", monospace;
 --font-serif:
-  "Maple Mono CN", ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas,
-  "PingFang SC", "Microsoft YaHei", monospace;
+  "Maple Mono CN", "Maple Fallback Cascadia", "Maple Fallback Consolas",
+  "Maple Fallback CJK", ui-monospace, "SFMono-Regular", "Cascadia Code",
+  Consolas, "PingFang SC", "Microsoft YaHei", monospace;
 --font-mono:
-  "Maple Mono CN", ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas,
-  "PingFang SC", "Microsoft YaHei", monospace;
+  "Maple Mono CN", "Maple Fallback Cascadia", "Maple Fallback Consolas",
+  "Maple Fallback CJK", ui-monospace, "SFMono-Regular", "Cascadia Code",
+  Consolas, "PingFang SC", "Microsoft YaHei", monospace;
 ```
 
-- **加载方式**：自托管子集放 `public/fonts/maple-mono-cn/`（`maple-mono-cn.css` + 229 片 `.woff2` + `OFL.txt`，SIL OFL 1.1），`Layout.astro` 用 `<link rel="stylesheet">` 引入并预加载两片可打印 ASCII 分片（`2f04d0609cf5de6e65c92a1db9b41dee.woff2` 与 `4eee787d900af2eff915fa460dcc0904.woff2`，共约 34KB，`crossorigin="anonymous"`）；中文按 `unicode-range` 按需分片加载，声明自带 `font-display: swap`。目录独立于 `/giscus/`，禁止改为全量 CJK 单文件，也不依赖访客系统预装字体。
+- **加载方式**：自托管子集放 `public/fonts/maple-mono-cn/`（`maple-mono-cn.css` + 229 片 `.woff2` + `OFL.txt`，SIL OFL 1.1），`Layout.astro` 用 `<link rel="stylesheet">` 引入并预加载两片可打印 ASCII 分片（`2f04d0609cf5de6e65c92a1db9b41dee.woff2` 与 `4eee787d900af2eff915fa460dcc0904.woff2`，共约 34KB，`crossorigin="anonymous"`）；中文按 `unicode-range` 按需分片加载，声明自带 `font-display: swap`。目录独立于 `/giscus/`，禁止改为全量 CJK 单文件，也不依赖访客系统预装字体。**不改** `public/fonts/maple-mono-cn/` 下 cn-font-split 生成的文件，也**不用 `font-display: optional`**（229 片按 `unicode-range` 切分，会出现同页部分字用 Maple、部分用回退的混排）。
+- **回退度量匹配（`src/styles/font-fallbacks.css`，由 `global.css` `@import` 承载）**：为字体栈里的系统回退字体声明本地 `@font-face`（`src: local(...)`，只引用系统已有字体，不新增字体文件），按 Maple 的步进（CJK `1.2em` / Latin `0.6em`）折算 `size-adjust` 并把校准后的族名放在 `Maple Mono CN` 之后、原始系统名之前：CJK 面 `Maple Fallback CJK`（`PingFang SC` / `Microsoft YaHei` / `Noto Sans CJK SC` / `Source Han Sans SC` / `Noto Sans SC`，实测 `1em` → `120%`，`unicode-range` 收在 CJK 区间，避免在未装等宽字体的系统上抢走 Latin 字形）；Latin 等宽面 `Maple Fallback Cascadia`（`Cascadia Code` / `Cascadia Mono`，实测 `0.5859em` → `102.4%`）与 `Maple Fallback Consolas`（`Consolas`，实测 `0.5498em` → `109.1%`）。校准值以 Windows 常见字体实测，macOS / Linux 回退靠 `line-height` 锁行高兜底；`ch` 单位随之对齐，`68ch` 版心宽度换字前后不变。
 - **字重分工**：自托管 `Maple Mono CN` 子集只声明 `font-weight: 400`，全站标题 `h1`–`h6`、正文、按钮、导航与标签统一用原生 `400`；层级由字号、字间距与颜色承担。**不写 `300` 细字或 `700+` 粗字**，避免浏览器合成细体/假粗体破坏圆角笔画；`<em>` 强调只改 `--accent` 颜色并保持 `font-style: normal`。
-- **回退与 CLS**：回退栈中等宽 Latin 字宽（约 `0.6em`）与系统 CJK 全角字宽（约 `1em`）接近 Maple 对应字形宽度，`font-display: swap` 期间首屏 CLS ≤ `0.02`。
+- **回退与 CLS**：回退面按 Maple 步进折算后，`font-display: swap` 换字前后行数与 `68ch` 版心宽度一致，首屏 CLS ≤ `0.02`（不靠隐藏文字或 `font-display: optional` 规避换字）。
 - 标题统一在 `@layer base` 设置 `font-family: var(--font-serif); font-weight: 400; text-wrap: balance;`，组件只调字号。
 - 元信息小标签（kicker）：`font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent);`。文案约定：列表页与独立页的页头、各区块头的 kicker 用英文大写（如 `Tags`、`Archives`、`Keep reading`），紧随其后的 `h1` / `h2` 用中文；文章页头的 kicker 是内容本身（系列名或首个标签，中文）；导航、按钮、表单、提示等一切可操作文案一律中文（`requirements.md` D6）。。
 
@@ -468,4 +472,4 @@
   - 首页客户端 JS（不含按需动态 import 的 Pagefind）gzip 后 ≤ `40KB`。
   - OG 图 PNG 单张 ≤ `300KB`（站点 OG 与抽查文章）。
   - 每页同时生效的 `backdrop-filter` ≤ `1`（滚动吸顶 Header），移动菜单展开时 ≤ `2`。
-  - 正文容器首屏 CLS ≤ `0.02`（所有图片有宽高 / `aspect-ratio`，无字体巨幅 FOUT 引起的位移；自托管字体须带 `size-adjust` 与 `font-display: swap`）。
+  - 正文容器首屏 CLS ≤ `0.02`（所有图片有宽高 / `aspect-ratio`；字体回退按 §3 由 `src/styles/font-fallbacks.css` 用 `local()` + `size-adjust` 做度量匹配，自托管字体带 `font-display: swap`，不用 `font-display: optional`）。

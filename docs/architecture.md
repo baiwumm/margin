@@ -108,6 +108,7 @@ margin/
 │  │
 │  ├─ styles/                     # 样式分层（禁止一个大 global.css 塞所有组件样式）
 │  │  ├─ tokens.css               # 色彩 / 字体 / 圆角 / 阴影 token（含 light / dark 两套值）
+│  │  ├─ font-fallbacks.css       # 回退字体度量匹配：local() 系统字体 + size-adjust 校准（ui-spec.md §3）
 │  │  ├─ motion.css               # --dur-* / --ease-*、View Transitions 规则、减少动态兜底
 │  │  ├─ global.css               # Tailwind 入口、@import 上述文件、@theme inline 映射表、base 元素、纸面静态暖色晕
 │  │  ├─ prose.css                # .app-prose 正文排版、Shiki 双主题变量映射、代码窗口与复制按钮、details、表格
