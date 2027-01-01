@@ -130,6 +130,8 @@ node scripts/clean-search.mjs        # 先删除旧的 public/pagefind（防止�
 
 `remarkMusic` / `remarkVideo` / `remarkLinkCard` 的解析函数同时被页面渲染层和 `src/lib/export/`（小程序 Block AST 生成，`weappApi` 契约保留时）引用——**解析逻辑只写一份**，保证网页与小程序对同一指令拿到相同参数（但呈现形态不同：网页是 HTML 卡片，小程序是 Block AST 块）。导出层引用 `src/lib/markdown/` 的解析器与缓存读取器，反向依赖（网页插件依赖 `src/lib/export/`）一律禁止，保证废弃导出层时网页正文渲染不受影响。
 
+网页渲染按文件类型分两条路径：`.md` 的指令由插件直接输出 HTML 卡片字符串（remark 渲染不到 `.astro` 组件），`.mdx` 输出同名 JSX 组件节点，由文章页的 MDX 组件映射（`components={{ LinkCard, MusicCard, VideoCard }}`）交给 `src/components/media/` 的卡片组件；两条路径共用 `src/lib/markdown/mediaHtml.ts` 的同一份卡片 HTML 构建函数，卡片样式（`media.css`）与媒体互斥脚本随文章页加载，播放器模块只在页面出现 `[data-music-player]` / `[data-video-player]` 时才动态 import（见 [architecture.md](architecture.md) §5.4）。
+
 代码块同理：网页代码块由 Shiki 渲染为 HTML，小程序消费导出层的 `code` Block AST（字段见 [api-contract.md](api-contract.md) §4，含 `file` 文件名与预高亮 `tokens`）；`// [!code ...]` 注释标记在导出 tokens 中必须被剥离（导出层直接复用与 Shiki 相同的标记剥离工具函数，并以「导出文本中不得包含子串 `[!code`」写进单元测试；纯网页渲染的剥离由 Shiki transformer 负责）。
 
 ### 本地媒体 / TDK 缓存文件

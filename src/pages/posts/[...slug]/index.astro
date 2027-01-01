@@ -10,6 +10,9 @@ import RelatedPosts from "../../../components/post/RelatedPosts.astro";
 import ShareLinks from "../../../components/post/ShareLinks.astro";
 import ReadMode from "../../../components/post/ReadMode.astro";
 import Comments from "../../../components/comments/Comments.astro";
+import LinkCard from "../../../components/media/LinkCard.astro";
+import MusicCard from "../../../components/media/MusicCard.astro";
+import VideoCard from "../../../components/media/VideoCard.astro";
 import { SITE } from "../../../config/site.ts";
 import { postPath } from "../../../lib/content/paths.ts";
 import {
@@ -42,6 +45,9 @@ interface Props {
 const { post, entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const { sortedPosts } = await getVisibleBlogPosts();
+
+// MDX 正文里的 ::link-card / ::music / ::video 由 remark 插件转成同名 JSX 节点，在这里映射到卡片组件。
+const mdxComponents = { LinkCard, MusicCard, VideoCard };
 
 const toc = selectTocHeadings(headings);
 const relatedPosts = selectRelatedPosts(post, sortedPosts, 3);
@@ -148,7 +154,7 @@ const asideProps = {
         <PostAside variant="mobile" {...asideProps} />
 
         <div class="app-prose">
-          <Content />
+          <Content components={mdxComponents} />
         </div>
 
         <p class="post-end" aria-label="文章结束">
@@ -184,6 +190,11 @@ const asideProps = {
 
 <script>
   import "../../../scripts/client/code-copy";
+  // .md 正文的卡片是 HTML 字符串（无法渲染 .astro 组件），卡片组件的 script 不会随页面打包，
+  // 由文章页补一份同一 key 的媒体引导注册（与组件内注册幂等）。
+  import { registerMediaCards } from "../../../scripts/client/media";
+
+  registerMediaCards();
 </script>
 
 <style>

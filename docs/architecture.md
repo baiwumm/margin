@@ -117,11 +117,12 @@ margin/
 │  │  └─ media.css                # 链接卡 / 音乐卡 / 视频卡样式（由媒体组件按需 import，不进全站首屏 CSS；媒体指令模块专属）
 │  │
 │  ├─ lib/                        # 纯逻辑与构建期代码（不直接操作 DOM，可在 Node 下单测）
+│  │  ├─ icons.ts                 # Lucide 内联 SVG 渲染 helper：Icon.astro 与 Markdown 媒体卡共用同一份图标输出
 │  │  ├─ content/                 # posts.ts（类型与站点排序）、blog.ts（可见文章读取封装）、filterPosts.ts（草稿 / 定时过滤的唯一实现）、tags.ts、archives.ts、slug.ts、paths.ts、datetime.ts（日期格式化 helper）、readingTime.ts、toc.ts、series.ts、related.ts、images.ts（IMAGE_GLOB_EXT）、github.ts、homePreviewFixture.ts（首页项目计数占位，M4 删除）
 │  │  ├─ seo/                     # canonical.ts、jsonLd.ts、og/（Satori 模板与字体缓存）、rss.ts
 │  │  ├─ comments/                # giscus.ts（normalizePathname / toTitleKey；评论模块专属）
 │  │  ├─ search/                  # pagefind.ts（客户端 Pagefind 加载器与类型封装；网页搜索模块专属）
-│  │  ├─ markdown/                # remarkMusic.ts、remarkVideo.ts、remarkLinkCard.ts、remarkRemoveTocMarker.ts、rehypeExternalLinks.ts、rehypeFigure.ts（正文图 → figure + 画板 + 图注）、rehypeTableWrap.ts（表格 → 可横向滚动容器）、transformerFileName.ts
+│  │  ├─ markdown/                # remarkMusic.ts、remarkVideo.ts、remarkLinkCard.ts（parse* 纯函数 + 指令插件）、directiveSyntax.ts（指令文本 / 属性解析共用）、mediaHtml.ts（三张卡的 HTML 构建，指令插件与卡片组件共用）、remarkRemoveTocMarker.ts、rehypeExternalLinks.ts、rehypeFigure.ts（正文图 → figure + 画板 + 图注）、rehypeTableWrap.ts（表格 → 可横向滚动容器）、transformerFileName.ts
 │  │  │  └─ cache/                # link-tdk-cache.json、music-cache.json、video-cache.json 及 mediaCache.ts 读取器（网页与导出共用，入 git）
 │  │  └─ export/                  # 小程序导出层（整组归属 weappApi 契约）：builders.ts、blocks.ts、assets.ts、search.ts、tags.ts、stats.ts、theme.ts、assert.ts、types.ts
 │  │
@@ -137,7 +138,9 @@ margin/
 │  │     ├─ reveal.ts             # 列表条目首次进入视口的一次性入场（IntersectionObserver）
 │  │     ├─ shared-title.ts       # 列表 → 详情标题共享元素过渡（点击时挂 view-transition-name）
 │  │     ├─ prose-images.ts       # 正文图片加载完成淡入 / 失败隐藏破图
-│  │     └─ media.ts              # 全站音乐卡与视频卡互斥播放协调器
+│  │     ├─ media.ts              # 全站音乐卡与视频卡互斥播放协调器 + registerMediaCards() 按需加载引导
+│  │     ├─ music-player.ts       # 音乐卡播放器（按需动态 import）
+│  │     └─ video-player.ts       # 本地视频与 B 站门面播放器（按需动态 import）
 │  │
 │  └─ assets/
 │     ├─ icons/                   # 品牌/特殊自定义 SVG（stroke 1.6、24×24，Icon.astro 同名优先命中；通用图标用 Lucide 数据包）
@@ -222,7 +225,7 @@ Layout.astro（唯一输出 <html>/<head>/<body> 与 <slot /> 的根布局：SEO
 
 ### 5.4 按需加载媒体脚本
 
-音乐卡与视频卡的播放逻辑**不在 Layout 全局加载**。`MusicCard.astro` / `VideoCard.astro` 各自的 `<script>` 中调用 `onPageLoad` 时先检查 `document.querySelector('[data-music-player]')` / `'[data-video-player]'` 是否存在，存在才动态 `import()` 对应播放器模块。页面没有媒体卡时，产物首屏 JS 不包含播放器代码。
+音乐卡与视频卡的播放逻辑**不在 Layout 全局加载**。`src/scripts/client/media.ts` 的 `registerMediaCards()` 在 `onPageLoad` 里先检查 `document.querySelector('[data-music-player]')` / `'[data-video-player]'` 是否存在，存在才动态 `import()` 对应播放器模块（`music-player.ts` / `video-player.ts`）。`MusicCard.astro` / `VideoCard.astro` 的 `<script>` 与文章页 `posts/[...slug]/index.astro` 的 `<script>` 都调用它，共用同一个 onPageLoad key（重复注册只保留一份）：`.md` 正文里的卡片是 remark 插件输出的 HTML 字符串，渲染不到 `.astro` 组件，卡片组件的 `<script>` 不会随 `.md` 文章页打包，必须由文章页补一份注册；`.mdx` 走文章页的 MDX 组件映射渲染卡片组件，同样由文章页的注册覆盖。页面没有媒体卡时，产物首屏 JS 不包含播放器代码。
 
 ## 6. 内容与路径契约
 

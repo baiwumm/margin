@@ -1,0 +1,14 @@
+---
+import "../../styles/media.css";
+import {
+  renderLinkCardHtml,
+  type LinkCardView,
+} from "../../lib/markdown/mediaHtml.ts";
+
+type Props = LinkCardView;
+
+// 卡片 HTML 与 remark 插件共用同一构建函数，保证 .md 指令与 .mdx 组件渲染一致。
+const html = renderLinkCardHtml(Astro.props);
+---
+
+<Fragment set:html={html} />

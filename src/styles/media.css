@@ -1,0 +1,399 @@
+/* 正文媒体卡（ui-spec §5.3）：由卡片组件按需 import，不进全站首屏 CSS。
+   卡内字号用 em，随 .app-prose 的阅读模式字号（--read-scale）缩放；
+   em 基准是正文 1.0625rem，数值由 ui-spec 的 rem 口径换算（1rem → 0.941em）。 */
+
+.app-prose .link-card,
+.app-prose .music-card,
+.app-prose .video-card {
+  margin: 1.5em 0;
+}
+
+/* 卡片 HTML 以字符串形态输出（.md 正文无法渲染 .astro 组件），拿不到 Icon.astro 的 scoped 样式，这里补同一配方。 */
+.link-card .icon-inline,
+.music-card .icon-inline,
+.video-card .icon-inline {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
+.link-card .icon-inline svg,
+.music-card .icon-inline svg,
+.video-card .icon-inline svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── 链接卡 ─────────────────────────────────────────── */
+
+.link-card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  min-height: 68px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: transparent;
+  color: var(--foreground);
+  text-decoration: none;
+  transition-property: border-color, background-color, transform;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+.link-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: var(--shadow-sm);
+  opacity: 0;
+  pointer-events: none;
+  transition-property: opacity;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+.link-card-chip {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  background-color: color-mix(in srgb, var(--accent-soft) 60%, var(--surface));
+  color: var(--accent);
+}
+
+.link-card-logo {
+  display: block;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.link-card-main {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.link-card-title {
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: 0.941em;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: anywhere;
+  transition-property: color;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+.link-card-desc {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--foreground-soft);
+  font-size: 0.765em;
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.link-card-host {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 0.647em;
+  line-height: 1.5;
+}
+
+.link-card-host-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link-card:hover {
+  border-color: var(--border-strong);
+  background-color: var(--surface);
+}
+
+.link-card:hover .link-card-title {
+  color: var(--accent);
+}
+
+.link-card:active {
+  transform: scale(0.97);
+  transition-duration: var(--dur-instant);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .link-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .link-card:hover::after {
+    opacity: 1;
+  }
+}
+
+/* ── 音乐卡 ─────────────────────────────────────────── */
+
+.music-card {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+}
+
+.music-cover {
+  position: relative;
+  display: block;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-subtle);
+}
+
+.music-cover-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.music-cover-hole {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background-color: var(--background);
+}
+
+/* 全站唯一常驻动画（ui-spec §7.4）：只在播放态挂载，暂停或播完移除类名即停。 */
+@keyframes music-disc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.music-card.is-playing .music-cover {
+  animation: music-disc-spin 20s linear infinite;
+}
+
+.music-meta {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.music-title {
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: 0.941em;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.music-artist {
+  overflow: hidden;
+  color: var(--foreground-soft);
+  font-size: 0.765em;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.music-platform {
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 0.588em;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.music-toggle {
+  display: inline-grid;
+  place-items: center;
+}
+
+.music-icon {
+  display: inline-flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  justify-content: center;
+  transition-property: opacity, transform;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+.music-icon--pause {
+  opacity: 0;
+  transform: scale(0.85);
+}
+
+.music-card.is-playing .music-icon--play {
+  opacity: 0;
+  transform: scale(0.85);
+}
+
+.music-card.is-playing .music-icon--pause {
+  opacity: 1;
+  transform: none;
+}
+
+.music-static {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted-foreground);
+}
+
+.music-progress {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.music-time {
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 0.647em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+.music-track {
+  display: block;
+  height: 2px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background-color: var(--border);
+}
+
+.music-track-fill {
+  display: block;
+  height: 100%;
+  background-color: var(--accent);
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left center;
+  transition-property: transform;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-card.is-playing .music-cover {
+    animation: none;
+  }
+}
+
+/* ── 视频卡 ─────────────────────────────────────────── */
+
+.video-plate {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-subtle);
+}
+
+.video-el,
+.video-frame,
+.video-facade,
+.video-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.video-el {
+  display: block;
+  object-fit: contain;
+  background-color: var(--surface-subtle);
+}
+
+.video-frame {
+  border: 0;
+}
+
+.video-facade {
+  display: block;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  color: var(--foreground);
+  transition-property: opacity;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+.video-facade.is-leaving {
+  opacity: 0;
+}
+
+.video-poster {
+  object-fit: cover;
+}
+
+.video-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: inline-flex;
+  width: 56px;
+  height: 56px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background-color: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--accent);
+  transform: translate(-50%, -50%);
+}
+
+.video-title {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  padding: 10px 14px;
+  background-color: color-mix(in srgb, var(--background) 72%, transparent);
+  color: var(--foreground);
+  font-size: 0.941em;
+  line-height: 1.5;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
