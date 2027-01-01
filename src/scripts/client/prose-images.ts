@@ -3,7 +3,9 @@ import { onPageLoad } from "./lifecycle";
 /** 正文图片：加载完成后加 `.is-loaded` 触发淡入，失败加 `.is-error` 隐藏破图。 */
 onPageLoad("prose-images", (ctx) => {
   const images = Array.from(
-    ctx.root.querySelectorAll<HTMLImageElement>(".app-prose img"),
+    ctx.root.querySelectorAll<HTMLImageElement>(
+      ".app-prose img:not(.link-card-logo):not(.music-cover-img):not(.video-poster)",
+    ),
   );
   if (images.length === 0) return;
 

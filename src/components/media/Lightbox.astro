@@ -215,7 +215,9 @@ import Icon from "../ui/Icon.astro";
     const dialog = document.querySelector<HTMLDialogElement>("[data-lightbox]");
     if (!dialog) return;
     const images = Array.from(
-      document.querySelectorAll<HTMLImageElement>(".app-prose img"),
+      document.querySelectorAll<HTMLImageElement>(
+        ".app-prose img:not(.link-card-logo):not(.music-cover-img):not(.video-poster)",
+      ),
     );
     if (images.length === 0) return;
 
