@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "astro dev",
     "dev:secrets": "infisical run --env prod --projectId e4fc7f27-9bcc-4e48-b0a2-bcc236c40ab3 -- pnpm dev",
-    "build": "node scripts/clean-search.mjs && astro check && astro build && node scripts/prune-assets.mjs && pagefind --site dist --exclude-selectors \"pre, script, style, nav, .post-toc-aside\" && node --input-type=module -e \"import { cpSync } from 'node:fs'; cpSync('dist/pagefind', 'public/pagefind', { recursive: true })\"",
+    "build": "node scripts/clean-search.mjs && astro check && astro build && node scripts/prune-assets.mjs && pagefind --site dist --exclude-selectors \"pre, script, style, nav\" && node --input-type=module -e \"import { cpSync } from 'node:fs'; cpSync('dist/pagefind', 'public/pagefind', { recursive: true })\"",
     "build:secrets": "infisical run --env prod --projectId e4fc7f27-9bcc-4e48-b0a2-bcc236c40ab3 -- pnpm build",
     "preview": "astro preview",
     "check": "astro check",

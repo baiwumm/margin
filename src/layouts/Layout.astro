@@ -2,6 +2,7 @@
 import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
 import { SITE } from "../config/site.ts";
+import { canonicalUrl } from "../lib/seo/canonical.ts";
 
 interface Props {
   title: string;
@@ -15,7 +16,7 @@ interface Props {
 const {
   title,
   description = SITE.desc,
-  canonical = new URL(Astro.url.pathname, SITE.domain).href,
+  canonical = canonicalUrl(Astro.url.pathname),
   ogImage = `${SITE.domain}/avatar.png`,
   jsonLd,
   noindex = false,

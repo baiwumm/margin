@@ -6,7 +6,7 @@ import LatestSection from "../components/home/LatestSection.astro";
 import { SITE } from "../config/site.ts";
 import { HOME_PORTALS, type PortalKey } from "../config/navigation.ts";
 import { PROJECTS } from "../config/projects.ts";
-import { SEARCH_PATH } from "../lib/content/paths.ts";
+import { websiteJsonLd } from "../lib/seo/jsonLd.ts";
 import {
   effectivePostDate,
   getVisibleBlogPosts,
@@ -24,33 +24,10 @@ const portalCounts: Record<PortalKey, string> = {
   about: "01",
 };
 
-const websiteJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: SITE.name,
-  alternateName: SITE.subtitle,
-  url: `${SITE.domain}/`,
-  description: SITE.desc,
-  inLanguage: "zh-CN",
-  publisher: {
-    "@type": "Organization",
-    name: SITE.name,
-    logo: {
-      "@type": "ImageObject",
-      url: `${SITE.domain}/logo.png`,
-    },
-  },
-  potentialAction: {
-    "@type": "SearchAction",
-    target: `${SITE.domain}${SEARCH_PATH}?q={search_term_string}`,
-    "query-input": "required name=search_term_string",
-  },
-};
-
 const pageTitle = `${SITE.name}（${SITE.subtitle}）· ${SITE.author}的个人博客`;
 ---
 
-<MainLayout title={pageTitle} description={SITE.desc} jsonLd={websiteJsonLd}>
+<MainLayout title={pageTitle} description={SITE.desc} jsonLd={websiteJsonLd()}>
   <div class="app-layout">
     <HeroSection lastUpdated={lastUpdated} />
     <PortalSection items={HOME_PORTALS} counts={portalCounts} />

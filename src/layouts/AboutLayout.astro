@@ -2,7 +2,7 @@
 import MainLayout from "./MainLayout.astro";
 import { SITE } from "../config/site.ts";
 import { SOCIAL_LINKS } from "../config/env.ts";
-import { ABOUT_PATH } from "../lib/content/paths.ts";
+import { profilePageJsonLd } from "../lib/seo/jsonLd.ts";
 
 interface Props {
   title?: string;
@@ -27,19 +27,7 @@ const sameAs = SOCIAL_LINKS.filter((item) => item.href.startsWith("http")).map(
   (item) => item.href,
 );
 
-const profileJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "ProfilePage",
-  name: SITE.author,
-  url: `${SITE.domain}${ABOUT_PATH}`,
-  description,
-  mainEntity: {
-    "@type": "Person",
-    name: SITE.author,
-    url: `${SITE.domain}/`,
-    ...(sameAs.length > 0 ? { sameAs } : {}),
-  },
-};
+const profileJsonLd = profilePageJsonLd({ description, sameAs });
 ---
 
 <MainLayout title={title} description={description} jsonLd={profileJsonLd}>
