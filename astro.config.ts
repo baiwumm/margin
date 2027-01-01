@@ -19,7 +19,12 @@ import { remarkVideo } from "./src/lib/markdown/remarkVideo.ts";
 import { transformerFileName } from "./src/lib/markdown/transformerFileName.ts";
 import { SEARCH_PATH } from "./src/lib/content/paths.ts";
 
-const SEARCH_PATHNAME = SEARCH_PATH.replace(/\/+$/, "");
+// /search 为 noindex、/404 为错误页，均不进入 sitemap。
+const SITEMAP_EXCLUDED_PATHS = new Set([
+  SEARCH_PATH.replace(/\/+$/, ""),
+  "/404",
+  "/404.html",
+]);
 
 export default defineConfig({
   site: "https://www.baiwumm.com",
@@ -29,7 +34,7 @@ export default defineConfig({
     mdx({ extendMarkdownConfig: true }),
     sitemap({
       filter: (page) =>
-        new URL(page).pathname.replace(/\/+$/, "") !== SEARCH_PATHNAME,
+        !SITEMAP_EXCLUDED_PATHS.has(new URL(page).pathname.replace(/\/+$/, "")),
     }),
   ],
   markdown: {

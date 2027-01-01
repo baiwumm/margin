@@ -2,7 +2,9 @@
 import lucideJson from "@iconify-json/lucide/icons.json";
 import { renderLucideSvg } from "../../lib/icons.ts";
 
-type LucideIconName = keyof typeof lucideJson.icons;
+// 别名（如 home → house）同样可解析，允许直接使用 Lucide 的别名键名。
+type LucideIconName =
+  keyof typeof lucideJson.icons | keyof typeof lucideJson.aliases;
 type CustomIconName =
   | "arrow-up"
   | "clock"

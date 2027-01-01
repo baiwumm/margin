@@ -49,6 +49,8 @@ function read(rel) {
 /** HTML 相对路径 → 页面 pathname（目录式 index.html 映射到带尾斜杠路径）。 */
 function pagePathnameFor(rel) {
   if (rel === "index.html") return "/";
+  // Astro 的 404 页落成 404.html，页面 canonical 按 trailingSlash: "always" 为 /404/。
+  if (rel === "404.html") return "/404/";
   if (rel.endsWith("/index.html")) return `/${rel.slice(0, -"/index.html".length)}/`;
   return `/${rel}`;
 }
@@ -196,6 +198,7 @@ check("站内 href / src 无死链", () => {
       return null;
     }
     if (pathname.includes("..")) return null;
+    if (pathname === "/404/" || pathname === "/404") return ["404.html"];
     const relative = pathname.replace(/^\/+/, "");
     const candidates = [];
     if (pathname.endsWith("/")) {

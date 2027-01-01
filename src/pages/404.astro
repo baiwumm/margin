@@ -1,0 +1,152 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import Icon from "../components/ui/Icon.astro";
+import { SITE } from "../config/site.ts";
+import { POSTS_LIST_PATH } from "../lib/content/paths.ts";
+
+const pageTitle = `页面未找到 · ${SITE.name}（${SITE.subtitle}）`;
+const description = "页面可能已经移动或删除。回首页，或者搜一下想找的内容。";
+---
+
+<MainLayout title={pageTitle} description={description} noindex>
+  <div class="app-layout not-found">
+    <div class="not-found-inner">
+      <p class="not-found-code" aria-hidden="true">
+        404<span class="not-found-dot"></span>
+      </p>
+      <h1 class="not-found-title">这一页走丢了</h1>
+      <p class="not-found-desc">{description}</p>
+      <div class="not-found-actions">
+        <a class="btn-primary" href="/">
+          <Icon name="home" size={14} />
+          <span>回首页</span>
+        </a>
+        <button type="button" class="ghost-btn" data-open-search>
+          <Icon name="search" size={12} />
+          <span>搜索</span>
+        </button>
+        <a class="ghost-btn" href={POSTS_LIST_PATH}>
+          全部文章
+        </a>
+      </div>
+    </div>
+  </div>
+</MainLayout>
+
+<style>
+  .not-found-inner {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 96px 0 128px;
+    text-align: center;
+  }
+
+  .not-found-code {
+    position: relative;
+    display: inline-block;
+    color: color-mix(in srgb, var(--foreground) 12%, transparent);
+    font-family: var(--font-serif);
+    font-size: clamp(4rem, 12vw, 7rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .not-found-dot {
+    position: absolute;
+    right: -12px;
+    bottom: 0.18em;
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-full);
+    background-color: var(--accent);
+  }
+
+  .not-found-title {
+    margin-top: 24px;
+    color: var(--foreground);
+    font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+
+  .not-found-desc {
+    margin-top: 12px;
+    color: var(--foreground-soft);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  .not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: var(--radius-md);
+    background-color: var(--accent);
+    color: var(--on-accent);
+    font-size: 0.95rem;
+    font-weight: 400;
+    line-height: 1.5;
+    transition-property: background-color, transform;
+    transition-duration: var(--dur-fast), var(--dur-instant);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .btn-primary:hover {
+    background-color: var(--accent-hover);
+  }
+
+  .btn-primary:active {
+    transform: scale(0.97);
+  }
+
+  .ghost-btn {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background-color: transparent;
+    color: var(--foreground-soft);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1;
+    transition-property: color, border-color, background-color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .ghost-btn:hover {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  @media (max-width: 639px) {
+    .not-found-inner {
+      padding: 64px 0 96px;
+    }
+  }
+
+  @media (max-width: 479px) {
+    .not-found-actions {
+      flex-direction: column;
+      align-items: center;
+    }
+  }
+</style>

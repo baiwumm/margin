@@ -1,0 +1,87 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import { SITE } from "../config/site.ts";
+import { formatChineseDate } from "../lib/content/datetime.ts";
+
+// 正文迁自旧站 origin/main src/pages/disclaimer.astro（用户审定终稿，逐句不改）；
+// 文案约束：全文不含「资讯 / 出版 / 博客 / 媒体」。最后更新取文案迁入新站的日期。
+const LAST_UPDATED_DATE = "2027-01-02";
+const lastUpdatedLabel = formatChineseDate(
+  new Date(`${LAST_UPDATED_DATE}T00:00:00+08:00`),
+  SITE.timezone,
+);
+
+const intro =
+  "本站是个人技术学习笔记的记录空间，内容由站长本人撰写、整理或摘录，不构成任何专业建议。";
+
+const sections: { title: string; paras: string[] }[] = [
+  {
+    title: "一、原创与转载",
+    paras: [
+      "默认情况下，本站内的文字与代码示例均为原创。",
+      "少数整理、摘录或转述他人的内容，会在该篇正文中注明来源与原文链接。",
+    ],
+  },
+  {
+    title: "二、图片与第三方素材",
+    paras: [
+      "文中图片包括站长自拍或截图、以及为说明技术概念而引用的公开素材。",
+      "第三方素材的版权仍归原权利人所有，仅用于说明与学习交流，不作商业用途。",
+      "若您认为某处内容侵犯了您的合法权益，请通过下方联系方式告知，核实后会第一时间署名、替换或下架。",
+    ],
+  },
+  {
+    title: "三、代码与操作步骤",
+    paras: [
+      "文章中的代码、配置与命令基于站长写作时的环境与版本整理，技术会随版本演进变化，不保证在所有环境下可直接运行。",
+      "生产环境使用前请自行验证。",
+    ],
+  },
+  {
+    title: "四、外部链接",
+    paras: [
+      "文中出现的第三方站点链接仅为方便读者查阅，站长对其内容的准确性与合法性不作担保，也不构成推荐。",
+    ],
+  },
+  {
+    title: "五、观点归属",
+    paras: [
+      "本站内的一切观点仅代表站长个人，与任何组织、雇主或提及的第三方产品无关。",
+    ],
+  },
+  {
+    title: "六、联系方式",
+    paras: ["如有关于内容授权、勘误或合作的询问，可通过「关于」页找到本人。"],
+  },
+];
+---
+
+<MainLayout
+  title={`内容声明 · ${SITE.name}（${SITE.subtitle}）`}
+  description="本站内容声明：原创与转载、图片与第三方素材、代码与操作步骤、外部链接、观点归属与联系方式。"
+>
+  <div class="app-layout page-shell">
+    <header class="page-head">
+      <p class="page-kicker">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        <span>Disclaimer</span>
+      </p>
+      <h1 class="page-title">内容声明</h1>
+      <p class="page-desc">
+        最后更新 <time datetime={LAST_UPDATED_DATE}>{lastUpdatedLabel}</time>
+      </p>
+    </header>
+
+    <article class="app-prose measure">
+      <p>{intro}</p>
+      {sections.map((section) => (
+        <>
+          <h2>{section.title}</h2>
+          {section.paras.map((para) => (
+            <p>{para}</p>
+          ))}
+        </>
+      ))}
+    </article>
+  </div>
+</MainLayout>
