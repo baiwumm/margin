@@ -12,19 +12,20 @@
 
 当前位置（验收通过后把「进行中」移到下一行）：
 
-| 里程碑 | 名称                   | 状态                         |
-| ------ | ---------------------- | ---------------------------- |
-| M0     | 文章闭环收口           | 已交付                       |
-| M1     | 文章页组件拆分         | **进行中**：组件拆分与回归中 |
-| M2     | 标签与归档             | 待开始                       |
-| M3     | 正文扩展与全量文章迁移 | 待开始                       |
-| M4     | 关于与项目             | 待开始                       |
-| M5     | 站内搜索与构建管线     | 待开始                       |
-| M6     | SEO、订阅与系统页      | 待开始                       |
-| M7     | 评论（Giscus）         | 待开始                       |
-| M8     | 工程、门禁与上线准备   | 待开始                       |
-| M9     | 小程序导出层（决策门） | 待用户决策                   |
-| M10    | 验收、合并与发版       | 仅凭用户指令                 |
+| 里程碑 | 名称                    | 状态                               |
+| ------ | ----------------------- | ---------------------------------- |
+| M0     | 文章闭环收口            | 已交付                             |
+| M1     | 文章页组件拆分          | 已交付                             |
+| 小任务 | 字体回退度量匹配（CLS） | **进行中**：度量匹配回退实现与复测 |
+| M2     | 标签与归档              | 待开始                             |
+| M3     | 正文扩展与全量文章迁移  | 待开始                             |
+| M4     | 关于与项目              | 待开始                             |
+| M5     | 站内搜索与构建管线      | 待开始                             |
+| M6     | SEO、订阅与系统页       | 待开始                             |
+| M7     | 评论（Giscus）          | 待开始                             |
+| M8     | 工程、门禁与上线准备    | 待开始                             |
+| M9     | 小程序导出层（决策门）  | 待用户决策                         |
+| M10    | 验收、合并与发版        | 仅凭用户指令                       |
 
 ## 2. 总览与依赖
 
@@ -49,27 +50,28 @@
 ### M0 文章闭环收口
 
 - **状态**：已交付。§9「多页面实现阶段验收」首页与文章详情走查已由用户验收通过；回归口径见 [requirements.md](requirements.md) §9 与 [testing.md](testing.md) §4（light / dark × 1440 / 390、减少动态与触屏模拟）。
-- **已交付**：清理旧站 `public/pagefind/` 残留；按 §6.2 删减友链（各文档与 `SECONDARY_NAV`）；`ui-spec.md` §5.1–§5.5 设计基准、§4 圆角口径（上下篇卡 `--radius-lg`）与 §5.1 次链接下划线口径成文；修复复制反馈节点选择（`data-copy-label`）、复制链接取 canonical、代码复制定时器重置、次链接悬停动效媒体条件与正文图片键盘灯箱 / 焦点归还；CLS 遗留登记见 §6。
-- **遗留**：字体回退未做度量匹配，文章页首屏 CLS 可达 `0.097`（§8 预算 `0.02`），作为独立小任务排在 M1 之后、M3 之前，方案待用户拍板（候选：本地回退字体面 + `size-adjust`）。
+- **已交付**：清理旧站 `public/pagefind/` 残留；按 §6.2 删减友链（各文档与 `SECONDARY_NAV`）；`ui-spec.md` §5.1–§5.5 设计基准、§4 圆角口径（上下篇卡 `--radius-lg`）与 §5.1 次链接下划线口径成文；修复复制反馈节点选择（`data-copy-label`）、复制链接取 canonical、代码复制定时器重置、次链接悬停动效媒体条件与正文图片键盘灯箱 / 焦点归还；CLS 遗留登记见 §3「字体回退度量匹配（CLS）」。
+- **遗留**：字体回退未做度量匹配（文章页首屏 CLS 可达 `0.097`，§8 预算 `0.02`），转入 §3 独立小任务「字体回退度量匹配（CLS）」，排在 M1 之后、M3 之前。
 - **后续拍板小项**（见 §6）：`/posts` 页头 kicker 由 `Archive` 改为 `Posts`（M2 执行）。
 
 ### M1 文章页组件拆分
 
-- **目标**：`src/pages/posts/[...slug]/index.astro` 回归「路由薄壳」（只做数据组装与组件组合），**零视觉、零行为变化**。
-- **依据**：[architecture.md](architecture.md) §2 目录树、§5；[ui-spec.md](ui-spec.md) §5.2（文章页组件基准 = 现状）。
-- **范围（允许）**：
-  - 新建 `src/components/post/`：`PostHeader.astro`、`PostAside.astro`（同时输出桌面页边栏与移动元信息块）、`TableOfContents.astro`（`variant: "aside" | "collapsible"`）、`ReadMode.astro`（底部工具条 + 阅读模式脚本，接管页面上所有 `[data-read-mode-toggle]`）、`SeriesNav.astro`、`PostNav.astro`、`RelatedPosts.astro`；`src/components/comments/Comments.astro`（占位形态，内部为现有「GISCUS · 待接入」框，M7 换实装）；`src/scripts/client/code-copy.ts`（代码块标题栏与复制按钮）。
-  - 「复制文章链接」的 `[data-copy-link]` 行为移入 `ShareLinks.astro` 的脚本（`ui-spec.md` §5 已规定共用）。
-  - `filterPosts` 从 `src/lib/content/posts.ts` 迁出到 `src/lib/content/filterPosts.ts`（`requirements.md` §7、`architecture.md` §2、[content.md](content.md) §2 的既定位置），同步 `blog.ts` 与 `tests/unit/posts.test.ts` 的 import。
-  - 修改 `src/pages/posts/[...slug]/index.astro`：只保留数据组装与组件组合。
-- **范围（禁止）**：改任何视觉数值、文案、DOM 顺序、ARIA 与 `onPageLoad` key 语义；新增功能；触碰首页与列表页（import 路径除外）。
+- **状态**：已交付。`src/pages/posts/[...slug]/index.astro` 为「路由薄壳」（只做数据组装与组件组合），**零视觉、零行为变化**；回归口径见 [requirements.md](requirements.md) §9 与 [testing.md](testing.md) §4（light / dark × 1440 / 390、减少动态与触屏模拟）。
+- **已交付**：新建 `src/components/post/`（`PostHeader.astro`、`PostAside.astro`、`TableOfContents.astro`、`ReadMode.astro`、`SeriesNav.astro`、`PostNav.astro`、`RelatedPosts.astro`）、`src/components/comments/Comments.astro`（占位形态，M7 换实装）、`src/scripts/client/code-copy.ts`；`[data-copy-link]` 行为移入 `ShareLinks.astro`；`filterPosts` 迁出到 `src/lib/content/filterPosts.ts` 并同步 `blog.ts` 与单测 import。
+- **回归口径**：详情页文件 ≤ `300` 行且只含数据组装与组件组合；`src/components/post/` 清单与 [architecture.md](architecture.md) §2 树一致；3 篇样例文章 × light / dark × 1440 / 1024 / 390 与拆分前截图逐张一致（只允许字体抗锯齿级噪声）；目录高亮与跳转、代码复制反馈 `1600ms`、阅读模式（`R`、工具条、换页自动退出）、复制链接反馈、灯箱开合、上下篇、相关阅读行为回归正常；系列导航因样例无系列文章只做类型与结构核对，M3 后走查；门禁 A 全绿，单测 28 条不减。
+
+### 字体回退度量匹配（CLS）
+
+- **状态**：进行中（排在 M1 之后、M3 之前的独立小任务，不占用里程碑编号）。
+- **依据**：[ui-spec.md](ui-spec.md) §3（字体与排版）、§8（性能预算）；[architecture.md](architecture.md) §2（`styles/` 目录树）。
+- **问题**：`public/fonts/maple-mono-cn/maple-mono-cn.css` 的 229 个 `@font-face` 全无 `size-adjust`；Maple 的 CJK 步进 `1.2em`、Latin `0.6em`，系统回退 CJK 为 `1em`，首屏字体换入后标题行数变化把正文推下，文章页首屏 CLS 实测 `0.097`（预算 `0.02`）。
+- **方案（度量匹配回退）**：新建 `src/styles/font-fallbacks.css`（由 `global.css` `@import`），为字体栈里的系统回退字体声明本地 `@font-face`（`src: local(...)`，只引用系统已有字体，不新增字体文件）：CJK 面 `size-adjust: 120%`（实测 `1em` → `1.2em`），Latin 等宽面按各自步进折算（`Cascadia Code` 实测 `0.5859em` → `102.4%`，`Consolas` 实测 `0.5498em` → `109.1%`），CJK 面的 `unicode-range` 收在 CJK 区间；`tokens.css` 三个字体 token 把校准后的回退族名放在 `Maple Mono CN` 之后、原始系统名之前。不改 `public/fonts/maple-mono-cn/` 下 cn-font-split 生成的文件；不用 `font-display: optional`（229 片按 `unicode-range` 切分，会出现同页部分字用 Maple、部分用回退的混排）。
 - **验收点**：
-  1. 详情页文件 ≤ `300` 行，只含数据组装与组件组合；
-  2. `src/components/post/` 清单与 `architecture.md` §2 树一致；
-  3. 3 篇样例文章 × light / dark × 1440 / 1024 / 390，拆分前后截图逐张比对无布局、间距、颜色差异（只允许字体抗锯齿级噪声）；
-  4. 行为回归全部正常：目录高亮与跳转、代码复制反馈 `1600ms`、阅读模式（`R`、工具条、换页自动退出）、复制链接反馈、灯箱开合、上下篇、相关阅读；系列导航因样例无系列文章只做类型与结构核对，M3 后走查；
-  5. 门禁 A 全绿，单测数量不减。
-- **提交切分**：`refactor(content): filterPosts 迁出到独立文件` → `refactor(post): 拆出文章页头、页边栏与目录组件` → `refactor(post): 拆出阅读模式、系列导航、上下篇、相关阅读与评论占位组件`。
+  1. 3 篇样例文章 × `1440px` 首屏 CLS 全部 ≤ `0.02`（Playwright 无头 Chromium，CPU `4x` 节流 + 限速网络；改前 / 改后数值与测量条件入汇报）；
+  2. 某面校准后仍超标时逐面微调 `size-adjust` 并记录每次数值与 CLS；校准值旁注释「以 Windows 常见字体实测，macOS / Linux 回退靠 line-height 锁行高兜底」；
+  3. `ui-spec.md` §3 字体加载条目与 §8 CLS 条目同步改写（回退族名、`size-adjust` 口径、由 `font-fallbacks.css` 承载），`architecture.md` §2 `styles/` 目录树加入该文件；
+  4. 门禁 A 全绿，单测 28 条不减。
+- **提交**：`fix(fonts): 回退字体度量匹配消除首屏 CLS`（代码 + 对应文档，含 `ui-spec.md` 校准口径）。
 
 ### M2 标签与归档
 
@@ -239,14 +241,13 @@
 
 ## 6. 需要用户提供或拍板的事项
 
-| 事项                                    | 所属里程碑    | 说明                                                                                                                                                 |
-| --------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 文章闭环视觉走查签字                    | M0            | `requirements.md` §9 多页面实现阶段验收的走查项                                                                                                      |
-| 字体回退度量匹配（CLS）                 | M1 后 / M3 前 | 文章页首屏 CLS 可达 `0.097`，超 `ui-spec.md` §8 预算 `0.02`；方案待拍板（候选：本地回退字体面 + `size-adjust`），作为独立小任务排在 M1 之后、M3 之前 |
-| 迁移范围确认                            | M3            | 以迁移时的 `origin/main` 为准；正文内容不改写                                                                                                        |
-| 关于页文案素材、项目清单                | M4            | 简介、正在做的事、技能与工具分组、经历时间线；仓库名、`featured`、`npmUrl`                                                                           |
-| 免责声明文案、OG 字体入库形态           | M6            | 文案须与小程序免责声明页逐句对齐；Noto Serif SC 完整 `.ttf` 或预裁子集                                                                               |
-| 四个 `PUBLIC_GISCUS_*` 与白名单域名     | M7            | 写入 Infisical `margin` / `prod`；`giscus.json` origins                                                                                              |
-| 旧路由 301 目标、EdgeOne / Actions 凭据 | M8            | `/galleries/*`、`/moments/*`、`/friends/*` 的跳转目标（建议画廊与瞬间指向 `/posts/`、友链指向 `/about/`）；`launch-runbook.md` §3 的 Secrets         |
-| 是否接入小程序导出层                    | M9            | 接入或整组废弃（废弃前先让旧客户端停止访问）                                                                                                         |
-| 合入 `main`、上线与发 `v1.0.0`          | M10           | 仅凭用户明确指令                                                                                                                                     |
+| 事项                                    | 所属里程碑 | 说明                                                                                                                                         |
+| --------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 文章闭环视觉走查签字                    | M0         | `requirements.md` §9 多页面实现阶段验收的走查项                                                                                              |
+| 迁移范围确认                            | M3         | 以迁移时的 `origin/main` 为准；正文内容不改写                                                                                                |
+| 关于页文案素材、项目清单                | M4         | 简介、正在做的事、技能与工具分组、经历时间线；仓库名、`featured`、`npmUrl`                                                                   |
+| 免责声明文案、OG 字体入库形态           | M6         | 文案须与小程序免责声明页逐句对齐；Noto Serif SC 完整 `.ttf` 或预裁子集                                                                       |
+| 四个 `PUBLIC_GISCUS_*` 与白名单域名     | M7         | 写入 Infisical `margin` / `prod`；`giscus.json` origins                                                                                      |
+| 旧路由 301 目标、EdgeOne / Actions 凭据 | M8         | `/galleries/*`、`/moments/*`、`/friends/*` 的跳转目标（建议画廊与瞬间指向 `/posts/`、友链指向 `/about/`）；`launch-runbook.md` §3 的 Secrets |
+| 是否接入小程序导出层                    | M9         | 接入或整组废弃（废弃前先让旧客户端停止访问）                                                                                                 |
+| 合入 `main`、上线与发 `v1.0.0`          | M10        | 仅凭用户明确指令                                                                                                                             |
