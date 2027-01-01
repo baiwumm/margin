@@ -80,7 +80,7 @@
 
 - **状态**：进行中。
 - **范围（允许）**：
-  - 依赖 `@astrojs/mdx`；`astro.config.ts` 注册 MDX、三个 remark 插件与组件映射。
+  - 依赖 `@astrojs/mdx`；`astro.config.ts` 注册 MDX 与三个 remark 插件，文章页做 MDX 组件映射（`components`）。
   - 管线：`src/lib/markdown/remarkLinkCard.ts`、`remarkVideo.ts`、`remarkMusic.ts`（`parseLinkCard` / `parseVideo` / `parseMusic` 为纯函数并有单测）。
   - 卡片与样式：`src/components/media/{LinkCard,MusicCard,VideoCard}.astro`、`src/styles/media.css`、`src/scripts/client/media.ts` 与按需加载的播放器模块。
   - 缓存与脚本：`src/lib/markdown/cache/`（`mediaCache.ts` 与三个缓存 JSON）、`scripts/fetch-media-cache.mjs`（`pnpm fetch-music` / `pnpm fetch-video`）。
@@ -99,7 +99,7 @@
 
 - **状态**：待开始（等 M3a 验收通过且用户勾选清单后开工）。
 - **开工顺序（清单勾选）**：只迁用户勾选项，未勾选的文章按「废弃」处理（不迁、不保留、不做重定向）；提交分批按勾选结果划分。
-- **迁移逐篇规则**（只迁内容，不迁实现）：可迁 = Markdown / MDX 正文、本地图片、公开事实数据；不可迁 = 任何 `.astro`、样式、脚本与配置实现。frontmatter 对齐 `content.md` §2.1，丢弃新 schema 没有的键（`author`、`hideEditPost`、显式 `draft: false`）；slug 按 [content.md](content.md) §1 的语义化规则从标题重命名（平铺 / 目录形态按有无本地图片决定），并生成「旧 slug → 新 slug」映射表留档（M7 迁移评论标题用），旧 slug 不做重定向；图片改名为「两位数字前缀 + 英文语义短名」后跑 `pnpm images`；`## Table of contents` 标记由 `remarkRemoveTocMarker` 处理，正文不改；MDX 里依赖旧组件的写法改写为等价 Markdown 或新指令；除此之外正文内容不做任何改写（错别字另案处理），保证「迁移 = 内容不变」可逐篇 diff。分批：按勾选结果分批（每批 ≤ 15 篇一个提交），顺序为先无图无指令篇 → 含 `::link-card` 篇 → 含视频 / 音乐篇 → `.mdx` 篇；每批迁完立即构建并抽查渲染。
+- **迁移逐篇规则**（只迁内容，不迁实现）：可迁 = Markdown / MDX 正文、本地图片、公开事实数据；不可迁 = 任何 `.astro`、样式、脚本与配置实现。frontmatter 对齐 `content.md` §2.1，丢弃新 schema 没有的键（`author`、`hideEditPost`、显式 `draft: false`）；slug 按 [content.md](content.md) §1 的语义化规则从标题重命名（平铺 / 目录形态按有无本地图片决定），并生成「旧 slug → 新 slug」映射表留档（M7 迁移评论标题用），旧 slug 不做重定向；图片改名为「两位数字前缀 + 英文语义短名」后跑 `pnpm images`；`## Table of contents` 标记由 `remarkRemoveTocMarker` 处理，正文不改；MDX 里依赖旧组件的写法改写为等价 Markdown、新指令（`.md`）或卡片组件标签（`.mdx` 的音乐 / 视频卡，`{...}` 会被 MDX 当 JS 表达式解析）；除此之外正文内容不做任何改写（错别字另案处理），保证「迁移 = 内容不变」可逐篇 diff。分批：按勾选结果分批（每批 ≤ 15 篇一个提交），顺序为先无图无指令篇 → 含 `::link-card` 篇 → 含视频 / 音乐篇 → `.mdx` 篇；每批迁完立即构建并抽查渲染。
 - **范围（禁止）**：OG / RSS / Pagefind / 评论 / 导出层；迁 `moments`、`galleries` 数据；改动 `main`。
 - **验收点**：
   1. `dist` 文章数 = 用户勾选数（逐篇对应勾选清单出现在 `dist/posts/<slug>/`；被 `filterPosts` 隐藏的 draft / 定时稿列出清单）；
