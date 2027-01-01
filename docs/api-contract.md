@@ -13,7 +13,7 @@
    - `/api/v1/**` 持续产出，直到依赖它的旧版客户端占比降到约定阈值以下，经用户明确批准后方可下线。
 3. 给 `api-contract.md` 与 `types.ts` 加可选字段时，必须同步补一条单元测试验证「有值时写出、无值时不带键」。
 4. **站内模块删减与冻结契约的关系**（与 `requirements.md` §6.2 联动）：
-   - **只删站内页面、保留小程序契约**：13 个 `/api/v1/*` 端点路径一个都不能变成 404。被删减模块对应的集合类端点（如 `galleries/index.json`、`moments/index.json`、`friends.json`、`projects.json`）继续产出合法空数组 `[]`；对应详情端点不再产生新文件；`tags/index.json` 只聚合仍存在的集合；`stats.json` 对应计数与 `manifest.json` 的 `counts` / `resources` 同步反映真实输出。客户端读到空集合应正常显示空态。当前站内已删减画廊与瞬间模块：`galleries/index.json` 与 `moments/index.json` 输出 `[]`，`galleries/<slug>.json` 不再产生文件，`stats.json` 的 `galleryCount` / `momentCount` 与 `manifest.json` 的 `counts.galleries` / `counts.moments` 为 `0`。
+   - **只删站内页面、保留小程序契约**：13 个 `/api/v1/*` 端点路径一个都不能变成 404。被删减模块对应的集合类端点（如 `galleries/index.json`、`moments/index.json`、`friends.json`、`projects.json`）继续产出合法空数组 `[]`；对应详情端点不再产生新文件；`tags/index.json` 只聚合仍存在的集合；`stats.json` 对应计数与 `manifest.json` 的 `counts` / `resources` 同步反映真实输出。客户端读到空集合应正常显示空态。当前站内已删减画廊、瞬间与友链模块：`galleries/index.json`、`moments/index.json` 与 `friends.json` 输出 `[]`，`galleries/<slug>.json` 不再产生文件，`stats.json` 的 `galleryCount` / `momentCount` 与 `manifest.json` 的 `counts.galleries` / `counts.moments` 为 `0`（`FriendGroup` 类型成员保留不删）。
    - **整体废弃小程序阅读端**：只有用户明确确认不再需要服务既有小程序客户端时才执行；必须先下线或切换旧客户端的域名 / 数据源指向，再整组移除 13 个端点、`src/lib/export/`、`src/pages/api/v1/` 与本文档，不允许只删其中一部分端点而让 `manifest.json` 指向失效资源。
 
 ## 2. 公共约定
@@ -47,7 +47,7 @@ interface ApiEnvelope<T> {
 | `galleries/<slug>.json` | `Gallery`          | 画廊模块已删：不再产生新文件                                          | ≤ 200 KB |
 | `moments/index.json`    | `Moment[]`         | 瞬间模块已删：保留文件并输出空数组 `[]`                               | ≤ 60 KB  |
 | `tags/index.json`       | `Tag[]`            | 标签聚合（当前仅统计 `blog`；删减集合后只统计仍存在的集合，字段不变） | ≤ 12 KB  |
-| `friends.json`          | `FriendGroup[]`    | 友链分组                                                              | ≤ 16 KB  |
+| `friends.json`          | `FriendGroup[]`    | 友链模块已删：保留文件并输出空数组 `[]`                               | ≤ 16 KB  |
 | `projects.json`         | `ProjectPayload[]` | 项目列表（构建期刷新 stars/forks）                                    | ≤ 8 KB   |
 | `stats.json`            | `Stats`            | 数据看板（按 `pubDatetime` 聚合）                                     | ≤ 16 KB  |
 | `search/titles.json`    | `TitleIndex`       | 检索一层：标题/标签/摘要/小标题/拼音                                  | ≤ 64 KB  |
@@ -113,7 +113,7 @@ interface AssetRef {
 
 ### 3.2 画廊、瞬间、标签、友链、项目
 
-> 画廊与瞬间模块已从站内删减（见 `requirements.md` §4），下方 `Gallery` / `Moment` interface 仍属冻结契约类型，保留不删；导出结果不再产生对应数据（集合端点输出 `[]`、详情端点不生成文件）。
+> 画廊、瞬间与友链模块已从站内删减（见 `requirements.md` §4），下方 `Gallery` / `Moment` / `FriendGroup` interface 仍属冻结契约类型，保留不删；导出结果不再产生对应数据（集合端点输出 `[]`、详情端点不生成文件）。
 
 ```ts
 interface Gallery {

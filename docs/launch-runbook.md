@@ -73,7 +73,7 @@
 curl -sI https://baiwumm.com/ | head -5
 
 # 2. 首页与保留页面路由返回 200（下行为默认基线；删减模块后删去对应项）
-for p in / /posts/ /about/ /projects/ /friends/ /tags/ /archives/; do
+for p in / /posts/ /tags/ /archives/ /about/ /projects/ /disclaimer/; do
   code=$(curl -s -o /dev/null -w "%{http_code}" "https://www.baiwumm.com$p")
   echo "$p -> $code"
 done

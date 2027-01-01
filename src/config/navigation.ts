@@ -1,5 +1,5 @@
 export type NavIconName =
-  "file-text" | "folder-git-2" | "user-round" | "tags" | "archive" | "users";
+  "file-text" | "folder-git-2" | "user-round" | "tags" | "archive";
 
 export interface NavItem {
   label: string;
@@ -28,7 +28,6 @@ export const PRIMARY_NAV: readonly NavItem[] = [
 export const SECONDARY_NAV: readonly NavItem[] = [
   { label: "标签", path: "/tags", icon: "tags" },
   { label: "归档", path: "/archives", icon: "archive" },
-  { label: "友链", path: "/friends", icon: "users" },
 ];
 
 export const HOME_PORTALS: readonly HomePortalItem[] = [

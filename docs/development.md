@@ -108,7 +108,6 @@ node scripts/clean-search.mjs        # 先删除旧的 public/pagefind（防止�
 所有外部数据都在**构建期**拉取，浏览器端不向 GitHub API 或自建服务发请求：
 
 - **Projects 页（及保留 `weappApi` 时的 `projects.json`）**：`src/lib/content/github.ts` 读 `GITHUB_TOKEN` 请求 GitHub REST / GraphQL，带超时（如 `8s`）与分页保护；失败时回退 `src/config/projects.ts` 中手写的描述与仓库 URL，不阻断构建。删减 Projects 模块时按 `requirements.md` §6.2 删除 `github.ts`，`projects.json` 若因契约保留则直接输出 `[]`、不再请求 GitHub API。
-- **友链头像**（保留友链模块时）：直接引用友链提供的外站头像 URL，构建期不下载（避免外链防盗链或超时拖慢构建）。
 
 ## 6. Markdown 扩展语法（渲染与导出共用解析）
 

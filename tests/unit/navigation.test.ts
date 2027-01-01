@@ -14,7 +14,7 @@ describe("导航与入口配置文案", () => {
     );
     assert.deepEqual(
       SECONDARY_NAV.map((item) => item.label),
-      ["标签", "归档", "友链"],
+      ["标签", "归档"],
     );
     for (const item of [...PRIMARY_NAV, ...SECONDARY_NAV]) {
       assert.ok(item.icon.length > 0);
