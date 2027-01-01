@@ -118,13 +118,13 @@
 - **间距基数**：`4px`，只允许使用 Tailwind 默认 spacing scale 的 4px 倍数（`1`=4px, `2`=8px, `3`=12px, `4`=16px, `5`=20px, `6`=24px, `8`=32px, `10`=40px, `12`=48px, `16`=64px, `20`=80px）。
 - **圆角**：
 
-| Token           | 值       | 用途                               |
-| --------------- | -------- | ---------------------------------- |
-| `--radius-sm`   | `8px`    | 小按钮、代码内联块、标签内小元素   |
-| `--radius-md`   | `12px`   | 主按钮、输入框、上一篇 / 下一篇卡  |
-| `--radius-lg`   | `18px`   | 标准卡片、入口卡                   |
-| `--radius-xl`   | `22px`   | 弹层容器、深色插画藏书票画板       |
-| `--radius-full` | `9999px` | 胶囊徽章、头像、图标圆钮、分页圆钮 |
+| Token           | 值       | 用途                                |
+| --------------- | -------- | ----------------------------------- |
+| `--radius-sm`   | `8px`    | 小按钮、代码内联块、标签内小元素    |
+| `--radius-md`   | `12px`   | 主按钮、输入框                      |
+| `--radius-lg`   | `18px`   | 标准卡片、入口卡、上一篇 / 下一篇卡 |
+| `--radius-xl`   | `22px`   | 弹层容器、深色插画藏书票画板        |
+| `--radius-full` | `9999px` | 胶囊徽章、头像、图标圆钮、分页圆钮  |
 
 - **阴影**（只用以下两档，颜色用暖墨而非纯黑）：
 
@@ -202,14 +202,14 @@
 
 - **`ShareLinks.astro`**：文末分享条，结构与文章底部其它区块一致（`1px` 发丝线区块头 + `14px` 上间距的胶囊钮行）。「复制链接」复用 `src/scripts/client/copy.ts` 的 `copyText` 与 `COPIED_DURATION`（`1600ms`），文案在「复制链接 / 已复制 / 复制失败」间切换；「分享到 X」为 `https://x.com/intent/post?text=<标题>&url=<canonical>` 外链，`target="_blank"` + `rel="noopener noreferrer"`。页边栏与移动端的「复制链接」与本组件共用同一 `[data-copy-link]` 行为。
 - **阅读模式工具条（`.read-toolbar`）**：只在 `html[data-read-mode="true"]` 时 `display: flex`（非阅读模式 `display: none`，不占焦点顺序）；`position: fixed` 底部居中（`bottom: 24px`，`<640px` 上移到 `76px` 避开返回顶部圆钮）、`--surface` 实底、`1px` `--border`、`--shadow-md`、无 `backdrop-filter`。内含两组胶囊分段钮（字号 `90% / 100% / 115%`、字体「等宽 / 衬线」，选中态 `--surface` 底 + `--accent` 字，`aria-pressed` 标记）与「退出阅读」胶囊钮；字号写入 `--read-scale`、字体写入 `html[data-read-font]`，仅在阅读模式下作用于 `.app-prose`。
-- **正文插图画板（`.prose-figure` / `.figure-plate`）**：独占一行的正文图片由 `rehypeFigure` 包成 `figure`；画板负责 `--radius-lg` 圆角、`1px` `--border` 与 `--surface-subtle` 衬底，深色下换为暖纸衬底 `--mascot-plate-bg` + `color-mix(in srgb, var(--foreground) 16%, transparent)` 描边 + `--shadow-md`，避免亮图直接压在深底上；图注为 `--font-mono` `0.6875rem` 居中 `--muted-foreground`（取图片 `alt`，`alt` 为空则不渲染）。画板内图片去掉自身边框 / 圆角 / 阴影，加载完成淡入 `--dur-base`，加载失败隐藏破图只留画板占位色块。
+- **正文插图画板（`.prose-figure` / `.figure-plate`）**：独占一行的正文图片由 `rehypeFigure` 包成 `figure`；画板负责 `--radius-lg` 圆角、`1px` `--border` 与 `--surface-subtle` 衬底，深色下换为暖纸衬底 `--mascot-plate-bg` + `color-mix(in srgb, var(--foreground) 16%, transparent)` 描边 + `--shadow-md`，避免亮图直接压在深底上；图注为 `--font-mono` `0.6875rem` 居中 `--muted-foreground`（取图片 `alt`，`alt` 为空则不渲染）。画板内图片去掉自身边框 / 圆角 / 阴影，加载完成淡入 `--dur-base`，加载失败隐藏破图只留画板占位色块。图片带 `role="button"`、`tabindex="0"` 与中文 `aria-label`，按 `Enter` / `Space` 打开灯箱，灯箱关闭后焦点归还该图片；`:focus-visible` 使用统一外环（`outline: 2px solid var(--accent); outline-offset: 3px`）。
 
 ### 5.1 基础控件与页面骨架
 
 全站复用的**配方**（类名固定，写在 `global.css` 或首个使用它的页面 / 组件 `<style>` 里，不单独建组件文件）；新页面一律复用，不得为单页另造一套长相。
 
 - **主按钮 `.btn-primary`**（Hero「开始阅读」已用）：`inline-flex; min-height: 48px; gap: 8px; padding: 12px 24px; border-radius: var(--radius-md)`，实色 `--accent` 底 + `--on-accent` 字，`0.95rem`；悬停底色 `--accent-hover`（颜色过渡 `--dur-fast`）；按下 `scale(0.97)`（`--dur-instant`）；前缀图标 `14–16px`。每页最多一个实色主按钮。
-- **次链接**（Hero「关于我」已用）：`min-height: 48px; padding: 12px 4px; color: var(--accent)`，`0.95rem`；下划线用伪元素 `1.5px` 自左 `scaleX(0→1)` 展开；前缀 / 后缀图标 `14px`，`arrow-right` 悬停 `translateX(2px)`（包在 `(hover: hover)` 内）。
+- **次链接**（Hero「关于我」已用）：`min-height: 48px; padding: 12px 4px; color: var(--accent)`，`0.95rem`；下划线用伪元素 `1.5px`，默认 `scaleX(0.32)` 露出短线，悬停在 `(hover: hover)` 且非减少动态时展开到 `scaleX(1)`；前缀 / 后缀图标 `14px`，`arrow-right` 悬停 `translateX(2px)`（包在 `(hover: hover)` 内）。
 - **幽灵按钮 `.ghost-btn`**（页边栏、移动端操作行、阅读工具条已用）：`inline-flex; gap: 6px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-full)`，透明底，`--foreground-soft` 等宽 `0.6875rem`；悬停与 `[aria-pressed="true"]` 同态：边框 `--accent`、底 `--accent-soft`、字 `--accent`；内嵌快捷键用紧凑键帽（`18px` 高、`5px` 圆角、`--surface-subtle` 底、`0.625rem`）。
 - **图标圆钮 `.icon-circle`**（Header、灯箱已用）：`40×40`、`1px --border-strong`、`--radius-full`、透明底、`--foreground-soft`；悬停边框 `--accent` + 底 `--accent-soft` + 图标 `--accent`；按下 `scale(0.97)`。尺寸变体只有三档：页脚社交钮 `32px`（`1px --border`）、Header / 灯箱工具钮 `40px`、分页 / 返回顶部 `44px`。
 - **键帽 `.keycap`**（搜索弹窗已用）：`min-height: 24px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm)`，`--surface-subtle` 底，`--foreground-soft` 等宽 `0.75rem`；只用于标示已生效的快捷键，不做快捷键说明面板。
