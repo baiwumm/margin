@@ -39,7 +39,7 @@
 | M3     | Markdown 管线补齐 MDX 与三类正文卡片，图片压缩落地，按勾选部分迁文 | `remark{LinkCard,Video,Music}`、媒体卡、`media.ts`、缓存、`pnpm images`、勾选文章                                   |
 | M4     | 主导航与首页入口全部接通，站点导航闭环                             | `/about`、`/projects`、`ProjectCard`、`about/*` 组件、删除占位 fixture 与未建路由脚手架                             |
 | M5     | Pagefind 全文搜索接入，构建脚本成链，`test:dist` / `verify` 恢复   | `lib/search/pagefind.ts`、`/search`、`clean-search` / `prune-assets`、`tests/dist/contract.mjs`                     |
-| M6     | 对外可见性补齐：RSS、robots、动态 OG、404、免责声明、version       | `lib/seo/*`、OG 端点与字体、`rss.xml.ts`、`404.astro`、`disclaimer.astro`、`rss.xsl`                                |
+| M6     | 对外可见性补齐：RSS、robots、动态 OG、404、内容声明、version       | `lib/seo/*`、OG 端点与字体、`rss.xml.ts`、`404.astro`、`disclaimer.astro`、`rss.xsl`                                |
 | M7     | 评论上线                                                           | `Comments.astro` 实装、`giscus.ts`、`/giscus/*.css`、`comment-titles.json.ts`、`giscus.json`                        |
 | M8     | CI、钩子、密钥自检、发版与边缘规则就位                             | `.github/workflows/*`、githooks、`check-env.mjs`、`.release-it.json`、`edgeone.json`                                |
 | M9     | 决定是否接入小程序导出层并执行                                     | 接入：`lib/export/*` + `pages/api/v1/*`；废弃：整组删除并清理文档                                                   |
