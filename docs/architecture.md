@@ -114,7 +114,7 @@ margin/
 │  │  ├─ motion.css               # --dur-* / --ease-*、View Transitions 规则、减少动态兜底
 │  │  ├─ global.css               # Tailwind 入口、@import 上述文件、@theme inline 映射表、base 元素、纸面静态暖色晕
 │  │  ├─ prose.css                # .app-prose 正文排版、Shiki 双主题变量映射、代码窗口与复制按钮、details、表格
-│  │  └─ media.css                # 链接卡 / 音乐卡 / 视频卡样式（由媒体组件按需 import，不进全站首屏 CSS；媒体指令模块专属）
+│  │  └─ media.css                # 链接卡 / 音乐卡 / 视频卡 / 图集三版式样式（由媒体组件与 Gallery 按需 import，不进全站首屏 CSS；媒体指令模块专属）
 │  │
 │  ├─ lib/                        # 纯逻辑与构建期代码（不直接操作 DOM，可在 Node 下单测）
 │  │  ├─ icons.ts                 # Lucide 内联 SVG 渲染 helper：Icon.astro 与 Markdown 媒体卡共用同一份图标输出
@@ -122,7 +122,7 @@ margin/
 │  │  ├─ seo/                     # canonical.ts、jsonLd.ts、og/（Satori 模板与字体缓存）、rss.ts
 │  │  ├─ comments/                # giscus.ts（normalizePathname / toTitleKey；评论模块专属）
 │  │  ├─ search/                  # pagefind.ts（客户端 Pagefind 加载器与类型封装；网页搜索模块专属）
-│  │  ├─ markdown/                # remarkMusic.ts、remarkVideo.ts、remarkLinkCard.ts、remarkGallery.ts（`::gallery` 图集指令；parse* 纯函数 + 指令插件）、directiveSyntax.ts（指令文本 / 属性解析共用）、mediaHtml.ts（三张卡的 HTML 构建，指令插件与卡片组件共用）、remarkRemoveTocMarker.ts、rehypeExternalLinks.ts、rehypeFigure.ts（正文图 → figure + 画板 + 图注）、rehypeTableWrap.ts（表格 → 可横向滚动容器）、transformerFileName.ts
+│  │  ├─ markdown/                # remarkMusic.ts、remarkVideo.ts、remarkLinkCard.ts、remarkGallery.ts（`::gallery` 图集指令；parse* 纯函数 + 指令插件）、directiveSyntax.ts（指令文本 / 属性解析共用）、mediaHtml.ts（三张卡与图集版式的 HTML 构建，指令插件与卡片组件共用）、remarkRemoveTocMarker.ts、rehypeExternalLinks.ts、rehypeFigure.ts（正文图 → figure + 画板 + 图注）、rehypeTableWrap.ts（表格 → 可横向滚动容器）、transformerFileName.ts
 │  │  │  └─ cache/                # link-tdk-cache.json、music-cache.json、video-cache.json 及 mediaCache.ts 读取器（网页与导出共用，入 git）
 │  │  └─ export/                  # 小程序导出层（整组归属 weappApi 契约）：builders.ts、blocks.ts、assets.ts、search.ts、tags.ts、stats.ts、theme.ts、assert.ts、types.ts
 │  │
@@ -140,7 +140,8 @@ margin/
 │  │     ├─ prose-images.ts       # 正文图片加载完成淡入 / 失败隐藏破图
 │  │     ├─ media.ts              # 全站音乐卡与视频卡互斥播放协调器 + registerMediaCards() 按需加载引导
 │  │     ├─ music-player.ts       # 音乐卡播放器（按需动态 import）
-│  │     └─ video-player.ts       # 本地视频与 B 站门面播放器（按需动态 import）
+│  │     ├─ video-player.ts       # 本地视频与 B 站门面播放器（按需动态 import）
+│  │     └─ gallery.ts            # 图集 carousel 翻页 / 计数 / ← → 键盘（scroll-behavior 按减少动态决定）
 │  │
 │  └─ assets/
 │     ├─ icons/                   # 品牌/特殊自定义 SVG（stroke 1.6、24×24，Icon.astro 同名优先命中；通用图标用 Lucide 数据包）

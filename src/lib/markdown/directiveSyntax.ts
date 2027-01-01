@@ -3,7 +3,15 @@ export type MdNode = {
   type?: string;
   name?: string;
   value?: string;
+  url?: string;
+  alt?: string | null;
+  title?: string | null;
   attributes?: unknown[];
+  data?: {
+    hName?: string;
+    hProperties?: Record<string, unknown>;
+    hChildren?: unknown[];
+  };
   children?: MdNode[];
 };
 

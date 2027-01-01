@@ -144,4 +144,26 @@ describe("rehypeFigure", () => {
     const li = tree.children?.[0]?.children?.[0];
     assert.equal(li?.children?.[0]?.tagName, "figure");
   });
+
+  it("跳过图集容器内的图片（版式与键盘语义由 remarkGallery 负责）", () => {
+    const galleryImage: Node = {
+      type: "element",
+      tagName: "img",
+      properties: {
+        alt: "图集图片",
+        className: ["gallery-img"],
+        role: "button",
+        tabindex: 0,
+      },
+      children: [],
+    };
+    const tree = element("root", [galleryImage]);
+    rehypeFigure()(tree);
+
+    assert.equal(tree.children?.[0]?.tagName, "img");
+    assert.deepEqual(tree.children?.[0]?.properties?.className, [
+      "gallery-img",
+    ]);
+    assert.equal(find(tree, "figure"), undefined);
+  });
 });

@@ -13,6 +13,7 @@ import Comments from "../../../components/comments/Comments.astro";
 import LinkCard from "../../../components/media/LinkCard.astro";
 import MusicCard from "../../../components/media/MusicCard.astro";
 import VideoCard from "../../../components/media/VideoCard.astro";
+import Gallery from "../../../components/media/Gallery.astro";
 import { SITE } from "../../../config/site.ts";
 import { postPath } from "../../../lib/content/paths.ts";
 import {
@@ -46,8 +47,9 @@ const { post, entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const { sortedPosts } = await getVisibleBlogPosts();
 
-// MDX 正文里的 ::link-card / ::music / ::video 由 remark 插件转成同名 JSX 节点，在这里映射到卡片组件。
-const mdxComponents = { LinkCard, MusicCard, VideoCard };
+// MDX 正文里的 ::link-card / ::music / ::video 由 remark 插件转成同名 JSX 节点，在这里映射到卡片组件；
+// 图集只用于 .md（::gallery），.mdx 直接写 <Gallery layout="…" images={[…]} /> 组件标签。
+const mdxComponents = { LinkCard, MusicCard, VideoCard, Gallery };
 
 const toc = selectTocHeadings(headings);
 const relatedPosts = selectRelatedPosts(post, sortedPosts, 3);
@@ -190,6 +192,7 @@ const asideProps = {
 
 <script>
   import "../../../scripts/client/code-copy";
+  import "../../../scripts/client/gallery";
   // .md 正文的卡片是 HTML 字符串（无法渲染 .astro 组件），卡片组件的 script 不会随页面打包，
   // 由文章页补一份同一 key 的媒体引导注册（与组件内注册幂等）。
   import { registerMediaCards } from "../../../scripts/client/media";

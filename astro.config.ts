@@ -11,6 +11,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { rehypeExternalLinks } from "./src/lib/markdown/rehypeExternalLinks.ts";
 import { rehypeFigure } from "./src/lib/markdown/rehypeFigure.ts";
 import { rehypeTableWrap } from "./src/lib/markdown/rehypeTableWrap.ts";
+import { remarkGallery } from "./src/lib/markdown/remarkGallery.ts";
 import { remarkLinkCard } from "./src/lib/markdown/remarkLinkCard.ts";
 import { remarkMusic } from "./src/lib/markdown/remarkMusic.ts";
 import { remarkRemoveTocMarker } from "./src/lib/markdown/remarkRemoveTocMarker.ts";
@@ -29,6 +30,7 @@ export default defineConfig({
         remarkLinkCard,
         remarkMusic,
         remarkVideo,
+        remarkGallery,
       ],
       rehypePlugins: [rehypeExternalLinks, rehypeFigure, rehypeTableWrap],
     }),

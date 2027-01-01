@@ -152,3 +152,177 @@ export function renderVideoCardHtml(view: VideoCardView): string {
     `</figure>`,
   ].join("");
 }
+
+/** 图集版式与列数（ui-spec §5.3 / development.md §6）。 */
+export type GalleryLayout = "grid" | "carousel" | "compare";
+export type GalleryCols = 2 | 3;
+
+export interface GalleryImageView {
+  src: string;
+  alt: string;
+  width?: number;
+  height?: number;
+  srcset?: string;
+  /** 透传属性（如 loading / decoding） */
+  attributes?: Record<string, string | number | undefined>;
+}
+
+export interface GalleryView {
+  layout: GalleryLayout;
+  cols: GalleryCols;
+  images: readonly GalleryImageView[];
+}
+
+/**
+ * 图集版式片段：HTML 字符串片段与图片占位交替。
+ * `.md` 路径把图片占位换成 mdast image 节点（保留给 astro:assets 的 rehypeImages 优化），
+ * `Gallery.astro` 用 renderGalleryHtml 把占位换成已解析的 `<img>` 字符串；两条路径共用同一份版式结构。
+ */
+export type GalleryPart =
+  { kind: "html"; value: string } | { kind: "image"; index: number };
+
+const GALLERY_LAYOUTS: readonly GalleryLayout[] = [
+  "grid",
+  "carousel",
+  "compare",
+];
+const GALLERY_DEFAULT_COLS: GalleryCols = 3;
+
+/** 校验并归一图集参数：layout 缺省 grid；cols 只对 grid 生效且限 2 或 3，其余版式忽略。 */
+export function normalizeGalleryOptions(
+  layout?: string,
+  cols?: string | number,
+):
+  | { ok: true; layout: GalleryLayout; cols: GalleryCols }
+  | { ok: false; message: string } {
+  const rawLayout = (layout ?? "").trim() || "grid";
+  if (!GALLERY_LAYOUTS.includes(rawLayout as GalleryLayout)) {
+    return {
+      ok: false,
+      message: `不支持的图集版式「${rawLayout}」，可选 grid / carousel / compare`,
+    };
+  }
+  const resolved = rawLayout as GalleryLayout;
+  if (resolved !== "grid") {
+    return { ok: true, layout: resolved, cols: GALLERY_DEFAULT_COLS };
+  }
+  const rawCols = cols === undefined ? "" : String(cols).trim();
+  if (rawCols === "") {
+    return { ok: true, layout: "grid", cols: GALLERY_DEFAULT_COLS };
+  }
+  if (rawCols !== "2" && rawCols !== "3") {
+    return {
+      ok: false,
+      message: `图集 cols 只支持 2 或 3（仅 grid 生效），收到「${rawCols}」`,
+    };
+  }
+  return { ok: true, layout: "grid", cols: Number(rawCols) as GalleryCols };
+}
+
+/** 图集图片的可访问性属性（与 rehypeFigure 同口径）；grid 额外用 title 作悬停提示。 */
+export function galleryImageA11y(
+  alt: string,
+  layout: GalleryLayout,
+): { role: "button"; tabindex: 0; "aria-label": string; title?: string } {
+  const altText = alt.trim();
+  return {
+    role: "button",
+    tabindex: 0,
+    "aria-label": altText ? `查看大图：${altText}` : "查看大图",
+    ...(layout === "grid" && altText ? { title: altText } : {}),
+  };
+}
+
+function renderGalleryImageHtml(
+  image: GalleryImageView,
+  layout: GalleryLayout,
+): string {
+  const a11y = galleryImageA11y(image.alt, layout);
+  const attrs: Array<[string, string | number | undefined]> = [
+    ["class", "gallery-img"],
+    ["src", image.src],
+    ["alt", image.alt],
+    ["role", a11y.role],
+    ["tabindex", a11y.tabindex],
+    ["aria-label", a11y["aria-label"]],
+  ];
+  if (a11y.title) attrs.push(["title", a11y.title]);
+  if (image.width !== undefined) attrs.push(["width", image.width]);
+  if (image.height !== undefined) attrs.push(["height", image.height]);
+  if (image.srcset) attrs.push(["srcset", image.srcset]);
+  for (const [key, value] of Object.entries(image.attributes ?? {})) {
+    if (value === undefined || value === "") continue;
+    attrs.push([key, value]);
+  }
+  const rendered = attrs
+    .map(([key, value]) => `${key}="${escapeHtml(String(value))}"`)
+    .join(" ");
+  return `<img ${rendered}>`;
+}
+
+/** 图集三版式的唯一 DOM 构建器（ui-spec §5.3）。 */
+export function buildGalleryParts(view: GalleryView): GalleryPart[] {
+  const parts: GalleryPart[] = [];
+  const pushHtml = (value: string): void => {
+    parts.push({ kind: "html", value });
+  };
+  const pushImage = (index: number): void => {
+    parts.push({ kind: "image", index });
+  };
+  const { layout, cols, images } = view;
+
+  if (layout === "grid") {
+    pushHtml(
+      `<div class="prose-gallery prose-gallery--grid" data-gallery data-gallery-layout="grid" data-gallery-cols="${cols}">`,
+    );
+    images.forEach((_, index) => pushImage(index));
+    pushHtml("</div>");
+    return parts;
+  }
+
+  if (layout === "compare") {
+    pushHtml(
+      '<div class="prose-gallery prose-gallery--compare" data-gallery data-gallery-layout="compare">',
+    );
+    images.forEach((image, index) => {
+      pushHtml('<figure class="gallery-figure">');
+      pushImage(index);
+      const alt = image.alt.trim();
+      if (alt) pushHtml(`<figcaption>${escapeHtml(alt)}</figcaption>`);
+      pushHtml("</figure>");
+    });
+    pushHtml("</div>");
+    return parts;
+  }
+
+  pushHtml(
+    '<div class="prose-gallery prose-gallery--carousel" data-gallery data-gallery-layout="carousel" tabindex="0" role="group" aria-label="图集，使用左右方向键翻页">',
+  );
+  pushHtml('<div class="gallery-viewport">');
+  pushHtml('<div class="gallery-track" data-gallery-track>');
+  images.forEach((_, index) => pushImage(index));
+  pushHtml("</div>");
+  pushHtml(
+    `<button type="button" class="icon-circle gallery-nav is-prev" data-gallery-prev aria-label="上一张图片">${renderIcon("arrow-left", 18)}</button>`,
+  );
+  pushHtml(
+    `<button type="button" class="icon-circle gallery-nav is-next" data-gallery-next aria-label="下一张图片">${renderIcon("arrow-right", 18)}</button>`,
+  );
+  pushHtml("</div>");
+  pushHtml(
+    `<span class="gallery-count" data-gallery-count aria-live="polite">1 / ${images.length}</span>`,
+  );
+  pushHtml("</div>");
+  return parts;
+}
+
+/** 图集完整 HTML（Gallery.astro / MDX 路径；图片属性由调用方经 getImage 解析）。 */
+export function renderGalleryHtml(view: GalleryView): string {
+  return buildGalleryParts(view)
+    .map((part) =>
+      part.kind === "html"
+        ? part.value
+        : renderGalleryImageHtml(view.images[part.index], view.layout),
+    )
+    .join("");
+}

@@ -1,0 +1,56 @@
+---
+import { getImage } from "astro:assets";
+import "../../styles/media.css";
+import {
+  normalizeGalleryOptions,
+  renderGalleryHtml,
+  type GalleryImageView,
+} from "../../lib/markdown/mediaHtml.ts";
+
+interface GalleryImageProp {
+  src: ImageMetadata | string;
+  alt: string;
+}
+
+interface Props {
+  layout?: string;
+  cols?: number | string;
+  images?: readonly GalleryImageProp[];
+}
+
+const { layout, cols, images = [] } = Astro.props;
+// .mdx 里直接写 <Gallery layout="grid" cols={3} images={[{ src: img, alt: "…" }]} />；
+// 与 ::gallery 指令共用 mediaHtml.ts 的同一份版式构建器，图片经 astro:assets 的 getImage 解析。
+const options = normalizeGalleryOptions(layout, cols);
+if (!options.ok) throw new Error(options.message);
+if (images.length === 0) {
+  throw new Error("Gallery 组件至少需要一张图片（images 属性）");
+}
+
+const views: GalleryImageView[] = [];
+for (const image of images) {
+  if (typeof image.src === "string") {
+    views.push({ src: image.src, alt: image.alt });
+    continue;
+  }
+  const optimized = await getImage({ src: image.src, alt: image.alt });
+  views.push({
+    src: optimized.src,
+    alt: image.alt,
+    width: Number(optimized.attributes.width),
+    height: Number(optimized.attributes.height),
+    srcset: optimized.srcSet.attribute || undefined,
+    attributes: {
+      loading: optimized.attributes.loading,
+      decoding: optimized.attributes.decoding,
+    },
+  });
+}
+const html = renderGalleryHtml({ ...options, images: views });
+---
+
+<Fragment set:html={html} />
+
+<script>
+  import "../../scripts/client/gallery";
+</script>

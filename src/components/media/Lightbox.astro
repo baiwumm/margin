@@ -214,12 +214,22 @@ import Icon from "../ui/Icon.astro";
   onPageLoad("article-lightbox", (ctx) => {
     const dialog = document.querySelector<HTMLDialogElement>("[data-lightbox]");
     if (!dialog) return;
-    const images = Array.from(
+    // 散图序列：排除图集容器内的图片（改由各 .prose-gallery 各自注册相册序列）。
+    const looseImages = Array.from(
       document.querySelectorAll<HTMLImageElement>(
         ".app-prose img:not(.link-card-logo):not(.music-cover-img):not(.video-poster)",
       ),
+    ).filter((image) => !image.closest(".prose-gallery"));
+    // 每个图集容器一个相册序列：grid / compare 按 DOM 顺序，carousel 的 slide 横向排列即视觉页顺序。
+    const galleryImages = Array.from(
+      document.querySelectorAll<HTMLElement>(".app-prose .prose-gallery"),
+    ).map((gallery) =>
+      Array.from(gallery.querySelectorAll<HTMLImageElement>("img")),
     );
-    if (images.length === 0) return;
+    const sequences = [looseImages, ...galleryImages].filter(
+      (sequence) => sequence.length > 0,
+    );
+    if (sequences.length === 0) return;
 
     const imgEl = dialog.querySelector<HTMLImageElement>("[data-lightbox-img]");
     const captionEl = dialog.querySelector<HTMLElement>(
@@ -262,6 +272,7 @@ import Icon from "../ui/Icon.astro";
       return;
     }
 
+    let currentImages: HTMLImageElement[] = [];
     let index = 0;
     let scale = 1;
     let rotation = 0;
@@ -293,14 +304,14 @@ import Icon from "../ui/Icon.astro";
     };
 
     const sync = (): void => {
-      const image = images[index];
+      const image = currentImages[index];
       if (!image) return;
       imgEl.src = image.currentSrc || image.src;
       imgEl.alt = image.alt;
       captionEl.textContent = image.alt;
-      countEl.textContent = `${index + 1} / ${images.length}`;
+      countEl.textContent = `${index + 1} / ${currentImages.length}`;
       prevBtn.disabled = index === 0;
-      nextBtn.disabled = index === images.length - 1;
+      nextBtn.disabled = index === currentImages.length - 1;
       zoomOutBtn.disabled = scale <= ZOOM_MIN;
       zoomInBtn.disabled = scale >= ZOOM_MAX;
       applyTransform();
@@ -319,9 +330,13 @@ import Icon from "../ui/Icon.astro";
       applyTransform();
     };
 
-    const openAt = (image: HTMLImageElement): void => {
-      const next = images.indexOf(image);
+    const openAt = (
+      sequence: HTMLImageElement[],
+      image: HTMLImageElement,
+    ): void => {
+      const next = sequence.indexOf(image);
       if (next < 0) return;
+      currentImages = sequence;
       index = next;
       resetView();
       sync();
@@ -330,8 +345,9 @@ import Icon from "../ui/Icon.astro";
 
     const move = (step: number): void => {
       const next = index + step;
-      if (next < 0 || next >= images.length) return;
-      const target = images[next];
+      if (next < 0 || next >= currentImages.length) return;
+      const target = currentImages[next];
+      if (!target) return;
       const src = target.currentSrc || target.src;
 
       const commit = (): void => {
@@ -358,19 +374,21 @@ import Icon from "../ui/Icon.astro";
       sync();
     };
 
-    images.forEach((image) => {
-      image.addEventListener("click", () => openAt(image), {
-        signal: ctx.signal,
+    sequences.forEach((sequence) => {
+      sequence.forEach((image) => {
+        image.addEventListener("click", () => openAt(sequence, image), {
+          signal: ctx.signal,
+        });
+        image.addEventListener(
+          "keydown",
+          (event) => {
+            if (event.key !== "Enter" && event.key !== " ") return;
+            event.preventDefault();
+            openAt(sequence, image);
+          },
+          { signal: ctx.signal },
+        );
       });
-      image.addEventListener(
-        "keydown",
-        (event) => {
-          if (event.key !== "Enter" && event.key !== " ") return;
-          event.preventDefault();
-          openAt(image);
-        },
-        { signal: ctx.signal },
-      );
     });
 
     prevBtn.addEventListener("click", () => move(-1), { signal: ctx.signal });

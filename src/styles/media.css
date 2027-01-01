@@ -23,7 +23,8 @@
 /* 卡片 HTML 以字符串形态输出（.md 正文无法渲染 .astro 组件），拿不到 Icon.astro 的 scoped 样式，这里补同一配方。 */
 .link-card .icon-inline,
 .music-card .icon-inline,
-.video-card .icon-inline {
+.video-card .icon-inline,
+.prose-gallery .icon-inline {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -33,7 +34,8 @@
 
 .link-card .icon-inline svg,
 .music-card .icon-inline svg,
-.video-card .icon-inline svg {
+.video-card .icon-inline svg,
+.prose-gallery .icon-inline svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -408,4 +410,189 @@
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* ── 图集（ui-spec §5.3） ───────────────────────────── */
+
+.app-prose .prose-gallery {
+  position: relative;
+  width: 100%;
+  margin: 1.5em 0;
+}
+
+/* 图集内图片不吃正文图片排版（边框 / 圆角 / 间距 / 阴影），版式由容器统一承载。 */
+.app-prose .prose-gallery img.gallery-img {
+  display: block;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--surface-subtle);
+  box-shadow: none;
+  object-fit: cover;
+}
+
+/* grid（默认）：列数由 data-gallery-cols 决定，窄屏固定 2 列 */
+.app-prose .prose-gallery--grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.app-prose .prose-gallery--grid[data-gallery-cols="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.app-prose .prose-gallery--grid img.gallery-img {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-md);
+}
+
+/* compare：两列并排，窄屏单列；每图保留 figcaption */
+.app-prose .prose-gallery--compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.app-prose .gallery-figure {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+}
+
+.app-prose .gallery-figure img.gallery-img {
+  height: auto;
+  aspect-ratio: auto;
+  border-radius: var(--radius-md);
+  object-fit: contain;
+}
+
+.app-prose .gallery-figure figcaption {
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 0.647em; /* 0.6875rem */
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* carousel：横向滚动 + scroll-snap，圆钮悬浮在两侧；scroll-behavior 由 JS 按减少动态决定 */
+.app-prose .gallery-viewport {
+  position: relative;
+}
+
+.app-prose .gallery-track {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.gallery-track::-webkit-scrollbar {
+  display: none;
+}
+
+.app-prose .gallery-track img.gallery-img {
+  flex: 0 0 min(100%, 640px);
+  width: auto;
+  /* 替换元素的自动最小尺寸会顶到固有宽度 / max-width，压掉 flex-basis 的 640px 上限。 */
+  min-width: 0;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-lg);
+  scroll-snap-align: start;
+}
+
+.app-prose .prose-gallery--carousel .gallery-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  background-color: var(--surface);
+  transform: translateY(-50%);
+}
+
+.app-prose .prose-gallery--carousel .gallery-nav.is-prev {
+  left: 12px;
+}
+
+.app-prose .prose-gallery--carousel .gallery-nav.is-next {
+  right: 12px;
+}
+
+.app-prose .prose-gallery--carousel .gallery-nav:active {
+  transform: translateY(-50%) scale(0.97);
+}
+
+.app-prose .prose-gallery--carousel .gallery-nav:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.app-prose .gallery-count {
+  display: block;
+  margin-top: 10px;
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 0.706em; /* 0.75rem */
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+@media (max-width: 639px) {
+  .app-prose .prose-gallery--grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .app-prose .prose-gallery--compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* 窄屏：圆钮移到容器下方一行，与计数同排 */
+  .app-prose .prose-gallery--carousel {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 10px;
+  }
+
+  .app-prose .gallery-viewport {
+    display: contents;
+  }
+
+  .app-prose .gallery-track {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .app-prose .prose-gallery--carousel .gallery-nav {
+    position: static;
+    transform: none;
+  }
+
+  .app-prose .prose-gallery--carousel .gallery-nav:active {
+    transform: scale(0.97);
+  }
+
+  .app-prose .prose-gallery--carousel .gallery-nav.is-prev {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+
+  .app-prose .prose-gallery--carousel .gallery-nav.is-next {
+    grid-column: 3;
+    grid-row: 2;
+    justify-self: end;
+  }
+
+  .app-prose .gallery-count {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: 0;
+  }
 }
