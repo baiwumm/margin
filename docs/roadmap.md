@@ -12,20 +12,20 @@
 
 当前位置（验收通过后把「进行中」移到下一行）：
 
-| 里程碑 | 名称                    | 状态                            |
-| ------ | ----------------------- | ------------------------------- |
-| M0     | 文章闭环收口            | 已交付                          |
-| M1     | 文章页组件拆分          | 已交付                          |
-| 小任务 | 字体回退度量匹配（CLS） | 已交付                          |
-| M2     | 标签与归档              | 已交付                          |
-| M3     | 正文扩展与文章迁移      | **进行中**：M3a 管线工程 + 清单 |
-| M4     | 关于与项目              | 待开始                          |
-| M5     | 站内搜索与构建管线      | 待开始                          |
-| M6     | SEO、订阅与系统页       | 待开始                          |
-| M7     | 评论（Giscus）          | 待开始                          |
-| M8     | 工程、门禁与上线准备    | 待开始                          |
-| M9     | 小程序导出层（决策门）  | 待用户决策                      |
-| M10    | 验收、合并与发版        | 仅凭用户指令                    |
+| 里程碑 | 名称                    | 状态                             |
+| ------ | ----------------------- | -------------------------------- |
+| M0     | 文章闭环收口            | 已交付                           |
+| M1     | 文章页组件拆分          | 已交付                           |
+| 小任务 | 字体回退度量匹配（CLS） | 已交付                           |
+| M2     | 标签与归档              | 已交付                           |
+| M3     | 正文扩展与文章迁移      | **进行中**：M3b-0 路径与规范前置 |
+| M4     | 关于与项目              | 待开始                           |
+| M5     | 站内搜索与构建管线      | 待开始                           |
+| M6     | SEO、订阅与系统页       | 待开始                           |
+| M7     | 评论（Giscus）          | 待开始                           |
+| M8     | 工程、门禁与上线准备    | 待开始                           |
+| M9     | 小程序导出层（决策门）  | 待用户决策                       |
+| M10    | 验收、合并与发版        | 仅凭用户指令                     |
 
 ## 2. 总览与依赖
 
@@ -54,7 +54,7 @@
 
 ### M1 文章页组件拆分
 
-- **状态**：已交付。`src/pages/posts/[...slug]/index.astro` 为「路由薄壳」（只做数据组装与组件组合），**零视觉、零行为变化**；回归口径见 [requirements.md](requirements.md) §9 与 [testing.md](testing.md) §4（light / dark × 1440 / 390、减少动态与触屏模拟）。
+- **状态**：已交付。`src/pages/p/[slug]/index.astro` 为「路由薄壳」（只做数据组装与组件组合），**零视觉、零行为变化**；回归口径见 [requirements.md](requirements.md) §9 与 [testing.md](testing.md) §4（light / dark × 1440 / 390、减少动态与触屏模拟）。
 - **已交付**：新建 `src/components/post/`（`PostHeader.astro`、`PostAside.astro`、`TableOfContents.astro`、`ReadMode.astro`、`SeriesNav.astro`、`PostNav.astro`、`RelatedPosts.astro`）、`src/components/comments/Comments.astro`（占位形态，M7 换实装）、`src/scripts/client/code-copy.ts`；`[data-copy-link]` 行为移入 `ShareLinks.astro`；`filterPosts` 迁出到 `src/lib/content/filterPosts.ts` 并同步 `blog.ts` 与单测 import。
 - **回归口径**：详情页文件 ≤ `300` 行且只含数据组装与组件组合；`src/components/post/` 清单与 [architecture.md](architecture.md) §2 树一致；3 篇样例文章 × light / dark × 1440 / 1024 / 390 与拆分前截图逐张一致（只允许字体抗锯齿级噪声）；目录高亮与跳转、代码复制反馈 `1600ms`、阅读模式（`R`、工具条、换页自动退出）、复制链接反馈、灯箱开合、上下篇、相关阅读行为回归正常；系列导航因样例无系列文章只做类型与结构核对，M3 后走查；门禁 A 全绿，单测 28 条不减。
 
@@ -73,46 +73,47 @@
 ### M3 正文扩展与文章迁移
 
 - **目标**：Markdown 管线补齐 MDX 与链接卡 / 音乐卡 / 视频卡，图片压缩管线落地，把用户勾选的 `main` 文章按新 schema **部分**迁入（其余废弃、不迁、不保留）。
-- **依据**：[development.md](development.md) §6（指令与缓存）；[content.md](content.md) §1–§3（命名、frontmatter、图片压缩）；[architecture.md](architecture.md) §1（MDX）、§2（markdown 插件、缓存、媒体组件、脚本）、§5.4（媒体脚本按需加载）；[ui-spec.md](ui-spec.md) §5.3；[requirements.md](requirements.md) §4 第 8 条、§7；[release.md](release.md) §2（迁移授权边界）。
-- **分段**：拆成 M3a（管线工程 + 迁移清单，先做）与 M3b（按勾选迁移，等用户勾选清单并下达指令后开工）。
+- **依据**：[development.md](development.md) §6（指令与缓存）；[content.md](content.md) §1–§4（命名、frontmatter、图片压缩、标签与图集文章）；[architecture.md](architecture.md) §1（MDX）、§2（markdown 插件、缓存、媒体组件、脚本）、§5.4（媒体脚本按需加载）；[ui-spec.md](ui-spec.md) §5.3；[requirements.md](requirements.md) §4 第 8 条、§7；[release.md](release.md) §2（迁移授权边界）。
+- **分段**：拆成 M3a（管线工程 + 迁移清单，已交付）、M3b-0（路径与规范前置，进行中）与 M3b-1（按勾选迁移 25 篇，待开始）。
 
 #### M3a 管线工程 + 清单
 
+- **状态**：已交付。三类指令在临时夹具文章渲染为卡片并经 light / dark × 1440 / 390 走查；迁移清单表已生成并交用户勾选（结果见 M3b-1）；`dist` 仍为 12 页、`src/content/blog/` 仍为 3 篇样例。
+- **已交付**：`@astrojs/mdx` 接入与 `astro.config.ts` 的 MDX / 三个 remark 插件注册、文章页 MDX 组件映射；`src/lib/markdown/remark{LinkCard,Video,Music}.ts`（`parse*` 纯函数与单测）；`src/components/media/{LinkCard,MusicCard,VideoCard}.astro`、`src/styles/media.css`、`src/scripts/client/media.ts` 与按需加载的 `music-player.ts` / `video-player.ts`；`src/lib/markdown/cache/`（`mediaCache.ts` + 三个缓存 JSON）与 `scripts/fetch-media-cache.mjs`（`pnpm fetch-music` / `pnpm fetch-video`）；`src/lib/content/images.ts`（`IMAGE_GLOB_EXT`）与 `scripts/compress-images.mjs`（`pnpm images`，`--check` 干跑）；资产 `public/audio/`、`public/videos/`、`public/brand-logos/`。
+- **回归口径**：`tagSlug` 修复保留语义符号（`C++` → `cplusplus`、`C#` → `csharp`，与 `C` 不碰撞）；三类指令渲染为卡片，媒体互斥（音乐卡互斥、激活 B 站 iframe 暂停音乐）、`astro:before-swap` 换页暂停、唱片仅在 `.is-playing` 旋转、减少动态下不旋转均生效；`pnpm images --check` 退出码 0；门禁 A 全绿，单测 77 条不减。
+
+#### M3b-0 路径与规范前置
+
 - **状态**：进行中。
-- **范围（允许）**：
-  - 依赖 `@astrojs/mdx`；`astro.config.ts` 注册 MDX 与三个 remark 插件，文章页做 MDX 组件映射（`components`）。
-  - 管线：`src/lib/markdown/remarkLinkCard.ts`、`remarkVideo.ts`、`remarkMusic.ts`（`parseLinkCard` / `parseVideo` / `parseMusic` 为纯函数并有单测）。
-  - 卡片与样式：`src/components/media/{LinkCard,MusicCard,VideoCard}.astro`、`src/styles/media.css`、`src/scripts/client/media.ts` 与按需加载的播放器模块。
-  - 缓存与脚本：`src/lib/markdown/cache/`（`mediaCache.ts` 与三个缓存 JSON）、`scripts/fetch-media-cache.mjs`（`pnpm fetch-music` / `pnpm fetch-video`）。
-  - 图片管线：`src/lib/content/images.ts`（`IMAGE_GLOB_EXT`）、`scripts/compress-images.mjs`（`pnpm images`，`--check` 干跑）。
-  - 资产：`public/audio/`、`public/videos/`、`public/brand-logos/` 所需文件。
-  - 清单：从 `origin/main` 的 `src/data/blog/` 只读生成全部文章的迁移清单表（标题 / 日期 / 标签 / 三类指令 / 是否 `.mdx` / 图片数 / 是否系列 / 建议新 slug），存到仓库外交用户勾选。
-- **范围（禁止）**：迁移任何文章（含 `moments`、`galleries` 数据）；OG / RSS / Pagefind / 评论 / 导出层；改动 `main`；开 M4。
+- **范围（允许）**：文章详情路径改为 `/p/[slug]`（列表保持 `/posts/`）与站内链接识别同步（路由目录迁移、`paths.ts`、`remarkLinkCard.ts`、`navigation.ts` 的 `isNavActive` 与单测）；标签两层规范、slug 生成规则、画廊文章规则与 `::gallery` 图集指令规格的文档回写（不写实现代码）。
+- **范围（禁止）**：迁移任何文章（含画廊内容）；实现 `::gallery` 插件、`Gallery.astro` 与 `.prose-gallery` 样式（M3b-1）；OG / RSS / Pagefind / 评论 / 导出层；改动 `main`；开 M4。
 - **验收点**：
-  1. 三类指令在临时夹具文章里渲染为卡片，light / dark × 1440 / 390 走查通过；媒体互斥（音乐卡互斥、激活 B 站 iframe 暂停音乐）、`astro:before-swap` 换页暂停、唱片仅在 `.is-playing` 旋转、减少动态下不旋转均生效；
-  2. `pnpm images --check` 退出码 0；
-  3. 迁移清单表生成并交用户勾选（含标签 / 指令 / 图片 / 系列的规划统计）；
-  4. `dist` 仍为 12 页、`src/content/blog/` 仍为 3 篇样例；门禁 A 全绿。
-- **提交切分**：`fix(content): 标签 slug 保留语义符号避免 C++/C#/C 碰撞` → `feat(markdown): 接入 MDX 与三类正文指令解析器` → `feat(media): 链接卡、音乐卡、视频卡与媒体协调器` → `build(images): 图片压缩脚本与格式清单常量`。
+  1. 门禁 A 全绿（`pnpm check && pnpm lint && pnpm format:check && pnpm test && pnpm build`），单测较 M3a 基线 77 条增加；
+  2. `dist/posts/` 列表页仍在，3 篇详情在 `dist/p/{nestjs-filter,deepseek-harness,vibe-coding}/index.html`，`dist/posts/` 下不再有详情目录；sitemap、canonical、首页最新文章、列表行、标签页、归档、上下篇、相关阅读、搜索弹窗 items 全部指向 `/p/<slug>/`，`dist` 内无 `/posts/<slug>/` 形态的详情链接残留（`/posts/` 列表与 `/posts/2/` 分页除外）且无死链；
+  3. 全仓 grep 源码与文档中不再有把 `/posts/<slug>/` 当详情路径的表述（roadmap / architecture 里作为「旧 → 新」说明存在的除外）；
+  4. 走查 light / dark × 1440 / 390 覆盖首页、`/posts/`、`/p/nestjs-filter/`、`/tags/`、`/archives/`，文章页「文章」导航项高亮正确；ClientRouter 从列表点进详情、上下篇、返回均正常；`pnpm exec astro build --force` 清一次内容层缓存；
+  5. 文档收口：architecture §2 树与实际文件一致，文档相对链接零失效，`git diff --check` 干净。
+- **提交切分**：`docs(roadmap): M3a 已交付并登记 M3b-0 路径与规范前置` → `feat(content): 文章详情路径改为 /p/[slug] 并同步站内链接识别` → `docs(content): 标签两层规范与图集文章规则`。
 
-#### M3b 按勾选迁移
+#### M3b-1 迁移 25 篇
 
-- **状态**：待开始（等 M3a 验收通过且用户勾选清单后开工）。
-- **开工顺序（清单勾选）**：只迁用户勾选项，未勾选的文章按「废弃」处理（不迁、不保留、不做重定向）；提交分批按勾选结果划分。
+- **状态**：待开始（等 M3b-0 验收通过且用户下达指令后开工）。
+- **勾选清单**：用户已勾选编号 1、2、4、5、7、8、10、12、17、21、22、23、24、25、27、28、30、32、33、76、80、81（22 篇），另加 3 篇画廊（以图集文章形式迁入），共 25 篇；只迁勾选项，未勾选的文章按「废弃」处理（不迁、不保留、不做重定向）；提交分批按勾选结果划分。
 - **迁移逐篇规则**（只迁内容，不迁实现）：可迁 = Markdown / MDX 正文、本地图片、公开事实数据；不可迁 = 任何 `.astro`、样式、脚本与配置实现。frontmatter 对齐 `content.md` §2.1，丢弃新 schema 没有的键（`author`、`hideEditPost`、显式 `draft: false`）；slug 按 [content.md](content.md) §1 的语义化规则从标题重命名（平铺 / 目录形态按有无本地图片决定），并生成「旧 slug → 新 slug」映射表留档（M7 迁移评论标题用），旧 slug 不做重定向；图片改名为「两位数字前缀 + 英文语义短名」后跑 `pnpm images`；`## Table of contents` 标记由 `remarkRemoveTocMarker` 处理，正文不改；MDX 里依赖旧组件的写法改写为等价 Markdown、新指令（`.md`）或卡片组件标签（`.mdx` 的音乐 / 视频卡，`{...}` 会被 MDX 当 JS 表达式解析）；除此之外正文内容不做任何改写（错别字另案处理），保证「迁移 = 内容不变」可逐篇 diff。分批：按勾选结果分批（每批 ≤ 15 篇一个提交），顺序为先无图无指令篇 → 含 `::link-card` 篇 → 含视频 / 音乐篇 → `.mdx` 篇；每批迁完立即构建并抽查渲染。
-- **范围（禁止）**：OG / RSS / Pagefind / 评论 / 导出层；迁 `moments`、`galleries` 数据；改动 `main`。
+- **范围（允许）**：勾选文章的正文、图片、公开事实数据与「旧 slug → 新 slug」映射表（画廊按 `content.md` §3 第 4 条以图集文章形式迁入）；`src/lib/markdown/remarkGallery.ts`、`src/components/media/Gallery.astro`、`media.css` 的 `.prose-gallery` 三版式样式、Lightbox 收集范围调整（`article .app-prose img` 排除 `.prose-gallery` 内图片，改由容器各自注册序列）。
+- **范围（禁止）**：OG / RSS / Pagefind / 评论 / 导出层；迁 `moments` 数据或设 `galleries` 集合与 `/galleries` 路由；改动 `main`。
 - **验收点**：
-  1. `dist` 文章数 = 用户勾选数（逐篇对应勾选清单出现在 `dist/posts/<slug>/`；被 `filterPosts` 隐藏的 draft / 定时稿列出清单）；
+  1. `dist` 文章数 = 用户勾选数（逐篇对应勾选清单出现在 `dist/p/<slug>/`；被 `filterPosts` 隐藏的 draft / 定时稿列出清单）；
   2. 扫描保留文章正文里的站内链接，指向被废弃文章的一律处理（改指 `/posts/` 或删链接），`dist` 内无死链；
-  3. `dist/**/*.html` 不残留字面量 `::link-card`、`::music`、`::video`、`[!code`、`GalleryEmbed`；
+  3. `dist/**/*.html` 不残留字面量 `::link-card`、`::music`、`::video`、`::gallery`、`[!code`、`GalleryEmbed`；
   4. 含图文章均经 `astro:assets` 输出 WebP 变体，无 404；
   5. `pnpm images --check` 退出码 0，无图片 > `600KB`；
-  6. 三类卡片 light / dark × 1440 / 390 走查通过，媒体互斥与 `astro:before-swap` 暂停生效；系列导航（此时已有系列文章）走查通过；
+  6. 三类卡片与图集三版式（`grid` / `carousel` / `compare`，含灯箱相册序列与键盘翻页）light / dark × 1440 / 390 走查通过，媒体互斥与 `astro:before-swap` 暂停生效；系列导航（此时已有系列文章）走查通过；
   7. 首页最新 6 篇、`/posts` 分页数与文章数一致；
   8. 记录构建耗时作为后续里程碑的对比基线；
   9. 门禁 A 全绿。
 - **风险**：外链 TDK 抓取超时（缓存优先、失败降级为主机名）；超大动图（按 `content.md` §3 转 mp4）；MDX 旧组件写法。
-- **提交切分**：多个 `feat(content): 迁移文章 第 N 批`（按勾选结果分批）。
+- **提交切分**：`feat(markdown): ::gallery 图集指令与三种版式` → 多个 `feat(content): 迁移文章 第 N 批`（按勾选结果分批）。
 
 ### M4 关于与项目
 
@@ -155,7 +156,7 @@
 
 - **目标**：站点对外可见性补齐——RSS、robots、Satori 动态 OG（站点 / 文章 / 标签）、404、免责声明、version。
 - **依据**：[requirements.md](requirements.md) §6（`/disclaimer`、`/404`）、§6.1（OG 字体）、§8.1；[architecture.md](architecture.md) §1（satori / resvg、rss）、§2（`lib/seo/*`、端点、字体目录）；[ui-spec.md](ui-spec.md) §5.4（404、免责声明）、§5.5（OG、RSS XSL）；[launch-runbook.md](launch-runbook.md) §5 第 3 步。
-- **范围（允许）**：依赖 `@astrojs/rss`、`satori`、`@resvg/resvg-js`；字体 `src/assets/fonts/og/`；`src/lib/seo/{canonical.ts,jsonLd.ts,rss.ts,og/}`（把散在 `Layout` 与页面里的 SEO 组装收敛到 lib，行为不变）；端点 `og.png.ts`、`posts/[...slug]/index.png.ts`、`tags/[tag]/og.png.ts`、`rss.xml.ts`、`robots.txt.ts`、`version.json.ts`；`public/rss.xsl`；页面 `404.astro`、`disclaimer.astro`；`og:image` 由 `/avatar.png` 切到真实 OG（`og:image:width/height` 随之改为 `1200×630`）；`env.schema` 增加可选 `PUBLIC_GOOGLE_SITE_VERIFICATION`。
+- **范围（允许）**：依赖 `@astrojs/rss`、`satori`、`@resvg/resvg-js`；字体 `src/assets/fonts/og/`；`src/lib/seo/{canonical.ts,jsonLd.ts,rss.ts,og/}`（把散在 `Layout` 与页面里的 SEO 组装收敛到 lib，行为不变）；端点 `og.png.ts`、`p/[slug]/index.png.ts`、`tags/[tag]/og.png.ts`、`rss.xml.ts`、`robots.txt.ts`、`version.json.ts`；`public/rss.xsl`；页面 `404.astro`、`disclaimer.astro`；`og:image` 由 `/avatar.png` 切到真实 OG（`og:image:width/height` 随之改为 `1200×630`）；`env.schema` 增加可选 `PUBLIC_GOOGLE_SITE_VERIFICATION`。
 - **验收点**：
   1. `/rss.xml`（含 xsl 引用）、`/robots.txt`、`/sitemap-index.xml`、`/og.png`、每篇可见文章的 `index.png`、每个标签的 `og.png`、`/version.json`、`/404.html`、`/disclaimer/` 均生成，`test:dist` 增加对应断言（含「每篇非 draft 文章 `index.png` 存在」）；
   2. OG 抽查（站点、最长标题文章、长标签名）文字不溢出、不截断；
@@ -172,13 +173,13 @@
 - **目标**：文章评论区上线，四处斜杠口径一致，主题跟随站点。
 - **依据**：[requirements.md](requirements.md) D8、§8.1（`comment-titles.json`）、§6.2 第 3 条；[architecture.md](architecture.md) §7；[ui-spec.md](ui-spec.md) §5（`Comments`）、§5.5（Giscus 主题）、§6（Loading）；[development.md](development.md) §2（四个 `PUBLIC_GISCUS_*`）；[launch-runbook.md](launch-runbook.md) §4 第 3 步、§7。
 - **范围（允许）**：`Comments.astro` 内部替换占位（无环境变量时不渲染任何占位）；`src/lib/comments/giscus.ts`（`normalizePathname` / `toTitleKey` 与单测）；`public/giscus/giscus-light.css`、`giscus-dark.css`；`src/pages/comment-titles.json.ts`；根目录 `giscus.json`；`env.schema` 与 `.env.example` 增加四个 `PUBLIC_GISCUS_*`。
-- **Discussion 标题迁移（一次性，接入 Giscus 后执行）**：用 M3 生成的「旧 slug → 新 slug」映射表，批量把保留文章的 Discussion 标题从 `/posts/<旧 slug>/` 改为 `/posts/<新 slug>/`（GitHub GraphQL 的 `updateDiscussion` 可脚本化）；执行前把映射表交用户确认；废弃文章的旧 Discussion 不动。
+- **Discussion 标题迁移（一次性，接入 Giscus 后执行）**：用 M3 生成的「旧 slug → 新 slug」映射表，批量把保留文章的 Discussion 标题从 `/posts/<旧 slug>/` 改为 `/p/<新 slug>/`（GitHub GraphQL 的 `updateDiscussion` 可脚本化）；执行前把映射表交用户确认；废弃文章的旧 Discussion 不动。
 - **验收点**：
-  1. `giscus.ts` 单测覆盖 `/`、`/posts/a`、`/posts/a/` 与多级路径的归一口径；
-  2. `/comment-titles.json` 键数等于可见文章数、键形如 `posts/<slug>`（无首尾斜杠），`test:dist` 断言；
+  1. `giscus.ts` 单测覆盖 `/`、`/p/a`、`/p/a/` 与多级路径的归一口径；
+  2. `/comment-titles.json` 键数等于可见文章数、键形如 `p/<slug>`（无首尾斜杠），`test:dist` 断言；
   3. 无环境变量构建通过且不渲染评论；配置后用 `pnpm dev:secrets` / `pnpm build:secrets` 预览：评论可加载、主题切换经 `postMessage` 换肤、阅读模式隐藏评论；
   4. 占位最小高 `200px` 防 CLS；
-  5. 保留文章的 Discussion 标题已按经用户确认的映射表改为 `/posts/<新 slug>/`，与页面 pathname 和 `comment-titles.json` 键一致；废弃文章的旧 Discussion 保持不动；
+  5. 保留文章的 Discussion 标题已按经用户确认的映射表改为 `/p/<新 slug>/`，与页面 pathname 和 `comment-titles.json` 键一致；废弃文章的旧 Discussion 保持不动；
   6. `pnpm verify` 退出码 0。
 - **需要用户提供**：在 Infisical `margin` / `prod` 配置四个 `PUBLIC_GISCUS_*`（评论仓库默认本仓库）；确认 `giscus.json` 白名单域名；确认「旧 slug → 新 slug」映射表（批量改 Discussion 标题前）。
 - **提交切分**：`feat(comments): Giscus 组件、主题 CSS 与标题映射纯函数` → `feat(comments): comment-titles 端点与 giscus 配置` → `chore(env): 评论公开变量 schema 与示例`。
@@ -238,14 +239,13 @@
 
 ## 6. 需要用户提供或拍板的事项
 
-| 事项                                | 所属里程碑 | 说明                                                                                                                                                          |
-| ----------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 文章闭环视觉走查签字                | M0         | `requirements.md` §9 多页面实现阶段验收的走查项                                                                                                               |
-| 文章迁移勾选清单                    | M3a        | 开工先生成 `origin/main` 全部文章清单表（标题 / 日期 / 标签 / 三类指令 / `.mdx` / 图片数 / 系列）交用户勾选；只迁勾选项，废弃文章不迁、不保留；正文内容不改写 |
-| 关于页文案素材、项目清单            | M4         | 简介、正在做的事、技能与工具分组、经历时间线；仓库名、`featured`、`npmUrl`                                                                                    |
-| 免责声明文案、OG 字体入库形态       | M6         | 文案须与小程序免责声明页逐句对齐；Noto Serif SC 完整 `.ttf` 或预裁子集                                                                                        |
-| 四个 `PUBLIC_GISCUS_*` 与白名单域名 | M7         | 写入 Infisical `margin` / `prod`；`giscus.json` origins                                                                                                       |
-| 评论标题迁移映射表                  | M7         | M3 生成的「旧 slug → 新 slug」映射表，确认后批量把保留文章的 Discussion 标题改为 `/posts/<新 slug>/`                                                          |
-| EdgeOne / Actions 凭据              | M8         | `launch-runbook.md` §3 的 Secrets                                                                                                                             |
-| 是否接入小程序导出层                | M9         | 接入或整组废弃（废弃前先让旧客户端停止访问）；决策时机为 Web 端全部完成并上线后                                                                               |
-| 合入 `main`、上线与发 `v1.0.0`      | M10        | 仅凭用户明确指令                                                                                                                                              |
+| 事项                                | 所属里程碑 | 说明                                                                                             |
+| ----------------------------------- | ---------- | ------------------------------------------------------------------------------------------------ |
+| 文章闭环视觉走查签字                | M0         | `requirements.md` §9 多页面实现阶段验收的走查项                                                  |
+| 关于页文案素材、项目清单            | M4         | 简介、正在做的事、技能与工具分组、经历时间线；仓库名、`featured`、`npmUrl`                       |
+| 免责声明文案、OG 字体入库形态       | M6         | 文案须与小程序免责声明页逐句对齐；Noto Serif SC 完整 `.ttf` 或预裁子集                           |
+| 四个 `PUBLIC_GISCUS_*` 与白名单域名 | M7         | 写入 Infisical `margin` / `prod`；`giscus.json` origins                                          |
+| 评论标题迁移映射表                  | M7         | M3 生成的「旧 slug → 新 slug」映射表，确认后批量把保留文章的 Discussion 标题改为 `/p/<新 slug>/` |
+| EdgeOne / Actions 凭据              | M8         | `launch-runbook.md` §3 的 Secrets                                                                |
+| 是否接入小程序导出层                | M9         | 接入或整组废弃（废弃前先让旧客户端停止访问）；决策时机为 Web 端全部完成并上线后                  |
+| 合入 `main`、上线与发 `v1.0.0`      | M10        | 仅凭用户明确指令                                                                                 |
