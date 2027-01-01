@@ -18,6 +18,7 @@ import { SITE } from "../../../config/site.ts";
 import { postPath } from "../../../lib/content/paths.ts";
 import { canonicalUrl } from "../../../lib/seo/canonical.ts";
 import { postJsonLd } from "../../../lib/seo/jsonLd.ts";
+import { postOgImageUrl } from "../../../lib/seo/og/index.ts";
 import {
   effectivePostDate,
   getVisibleBlogPosts,
@@ -68,6 +69,7 @@ const kickerLabel = post.series
   : (post.tags[0] ?? "文章");
 
 const canonical = canonicalUrl(postPath(post.slug));
+const ogImage = postOgImageUrl(post.slug, entry.data.ogImage);
 const jsonLd = postJsonLd({
   title: post.title,
   description: post.description,
@@ -89,6 +91,7 @@ const asideProps = {
   title={`${post.title} · ${SITE.name}（${SITE.subtitle}）`}
   description={post.description}
   canonical={canonical}
+  ogImage={ogImage}
   jsonLd={jsonLd}
 >
   <div class="app-layout article-page">

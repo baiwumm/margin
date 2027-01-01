@@ -3,6 +3,7 @@ import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
 import { SITE } from "../config/site.ts";
 import { canonicalUrl } from "../lib/seo/canonical.ts";
+import { siteOgImageUrl } from "../lib/seo/og/index.ts";
 
 interface Props {
   title: string;
@@ -17,7 +18,7 @@ const {
   title,
   description = SITE.desc,
   canonical = canonicalUrl(Astro.url.pathname),
-  ogImage = `${SITE.domain}/avatar.png`,
+  ogImage = siteOgImageUrl(),
   jsonLd,
   noindex = false,
 } = Astro.props;
@@ -43,11 +44,10 @@ const serializedJsonLd = jsonLd
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <!-- UI 预览阶段 OG 端点未建，临时引用真实存在的方形头像，卡片尺寸同步为 summary。 -->
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:width" content="512" />
-    <meta property="og:image:height" content="512" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="512x512" href="/apple-touch-icon.png" />

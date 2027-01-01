@@ -18,6 +18,7 @@ import {
   TAGS_LIST_PATH,
   tagPath,
 } from "../../../lib/content/paths.ts";
+import { tagOgImageUrl } from "../../../lib/seo/og/index.ts";
 import type { BlogPostLike } from "../../../lib/content/posts.ts";
 
 export async function getStaticPaths({
@@ -56,7 +57,11 @@ const encodeUrl = (url: string | undefined): string | undefined =>
   url ? encodeURI(url) : undefined;
 ---
 
-<MainLayout title={pageTitle} description={SITE.desc}>
+<MainLayout
+  title={pageTitle}
+  description={SITE.desc}
+  ogImage={tagOgImageUrl(tag.slug)}
+>
   <div class="app-layout page-shell">
     <header class="page-head">
       <div class="tags-breadcrumb">
