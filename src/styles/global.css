@@ -131,6 +131,120 @@
   color: var(--accent);
 }
 
+/* 页面页头配方（ui-spec §5.1）：/posts、/tags、/tags/<tag>、/archives 共用。 */
+.page-shell {
+  padding-top: 40px;
+  padding-bottom: 40px;
+}
+
+.page-head {
+  margin-bottom: 32px;
+}
+
+.page-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: var(--radius-full);
+  background-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.page-title {
+  margin-top: 14px;
+  color: var(--foreground);
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+.page-desc {
+  margin-top: 12px;
+  color: var(--foreground-soft);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 标签胶囊配方（ui-spec §5.1）：标准档用于列表行、标签云与首页，紧凑档用于页边栏、相关阅读与项目卡 topics。 */
+.tag-capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  background-color: var(--surface-subtle);
+  color: var(--foreground-soft);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+
+.tag-capsule--compact {
+  padding: 4px 9px;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+}
+
+a.tag-capsule {
+  transition-property: color, background-color;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+a.tag-capsule:hover {
+  color: var(--accent);
+  background-color: color-mix(in srgb, var(--accent-soft) 60%, transparent);
+}
+
+.tag-capsule[aria-current="page"] {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* 标签云（/tags 与单标签页折叠云共用）。 */
+.tag-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-top: 1px solid var(--border-strong);
+  padding-top: 24px;
+}
+
+.tag-cloud-count {
+  color: var(--muted-foreground);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 479px) {
+  .tag-cloud {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 639px) {
+  .page-shell {
+    padding-top: 24px;
+    padding-bottom: 28px;
+  }
+}
+
 .skip-link {
   position: fixed;
   top: 8px;

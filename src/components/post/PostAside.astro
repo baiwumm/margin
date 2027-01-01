@@ -56,7 +56,7 @@ const timeZone = post.timezone ?? SITE.timezone;
           <dt>标签</dt>
           <dd class="aside-tags">
             {post.tags.map((tag) => (
-              <span class="tag-capsule">{tag}</span>
+              <span class="tag-capsule tag-capsule--compact">{tag}</span>
             ))}
           </dd>
         </div>
@@ -104,7 +104,7 @@ const timeZone = post.timezone ?? SITE.timezone;
     </div>
     <div class="mobile-tags">
       {post.tags.map((tag) => (
-        <span class="tag-capsule">{tag}</span>
+        <span class="tag-capsule tag-capsule--compact">{tag}</span>
       ))}
     </div>
     <TableOfContents headings={headings} variant="collapsible" />
@@ -199,19 +199,6 @@ const timeZone = post.timezone ?? SITE.timezone;
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-  }
-
-  .tag-capsule {
-    display: inline-flex;
-    align-items: center;
-    border-radius: var(--radius-full);
-    background-color: var(--surface-subtle);
-    color: var(--foreground-soft);
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    line-height: 1.4;
-    letter-spacing: 0.02em;
-    padding: 4px 9px;
   }
 
   .aside-actions {

@@ -1,0 +1,170 @@
+---
+import type { Page, PaginateFunction } from "astro";
+import MainLayout from "../../../layouts/MainLayout.astro";
+import Breadcrumb from "../../../components/post/Breadcrumb.astro";
+import PostsSubnav from "../../../components/post/PostsSubnav.astro";
+import PostRow from "../../../components/post/PostRow.astro";
+import Pagination from "../../../components/post/Pagination.astro";
+import Icon from "../../../components/ui/Icon.astro";
+import { SITE } from "../../../config/site.ts";
+import { getVisibleBlogPosts } from "../../../lib/content/blog.ts";
+import {
+  collectTags,
+  selectPostsByTag,
+  type TagSummary,
+} from "../../../lib/content/tags.ts";
+import {
+  POSTS_LIST_PATH,
+  TAGS_LIST_PATH,
+  tagPath,
+} from "../../../lib/content/paths.ts";
+import type { BlogPostLike } from "../../../lib/content/posts.ts";
+
+export async function getStaticPaths({
+  paginate,
+}: {
+  paginate: PaginateFunction;
+}) {
+  const { sortedPosts } = await getVisibleBlogPosts();
+  const tags = collectTags(sortedPosts);
+  return tags.flatMap((tag) =>
+    paginate(selectPostsByTag(sortedPosts, tag.slug), {
+      pageSize: SITE.postsPerPage,
+      params: { tag: tag.slug },
+      props: { tag, tags },
+    }),
+  );
+}
+
+interface Props {
+  page: Page<BlogPostLike>;
+  tag: TagSummary;
+  tags: readonly TagSummary[];
+}
+
+const { page, tag, tags } = Astro.props;
+
+const pageTitle = `${tag.name} · 标签 · ${SITE.name}（${SITE.subtitle}）`;
+const breadcrumbItems = [
+  { label: "首页", href: "/" },
+  { label: "文章", href: POSTS_LIST_PATH },
+  { label: "标签", href: TAGS_LIST_PATH },
+  { label: tag.name },
+];
+// 分页 URL 由路由生成器按原始参数拼出，非 ASCII 标签需在这里补一次 URL 编码。
+const encodeUrl = (url: string | undefined): string | undefined =>
+  url ? encodeURI(url) : undefined;
+---
+
+<MainLayout title={pageTitle} description={SITE.desc}>
+  <div class="app-layout page-shell">
+    <header class="page-head">
+      <div class="tags-breadcrumb">
+        <Breadcrumb items={breadcrumbItems} />
+      </div>
+      <p class="page-kicker">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        <span>Tag</span>
+      </p>
+      <h1 class="page-title">{tag.name}</h1>
+      <p class="page-desc">共 {page.total} 篇文章 · 按最近更新排序</p>
+      <PostsSubnav current="tags" />
+    </header>
+
+    <details class="tag-fold">
+      <summary class="tag-fold-summary">
+        <span>全部标签（{tags.length}）</span>
+        <span class="tag-fold-icon tag-fold-icon-down">
+          <Icon name="chevron-down" size={14} />
+        </span>
+        <span class="tag-fold-icon tag-fold-icon-up">
+          <Icon name="chevron-up" size={14} />
+        </span>
+      </summary>
+      <ul class="tag-cloud tag-fold-cloud">
+        {tags.map((item) => (
+          <li>
+            <a
+              class="tag-capsule"
+              href={tagPath(item.slug)}
+              aria-label={`${item.name}，${item.count} 篇文章`}
+              aria-current={item.slug === tag.slug ? "page" : undefined}
+            >
+              <span>{item.name}</span>
+              <span class="tag-cloud-count">{item.count}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+
+    <div class="post-list">
+      {page.data.map((post, index) => (
+        <PostRow post={post} index={index} />
+      ))}
+    </div>
+
+    <Pagination
+      currentPage={page.currentPage}
+      lastPage={page.lastPage}
+      prevUrl={encodeUrl(page.url.prev)}
+      nextUrl={encodeUrl(page.url.next)}
+    />
+  </div>
+</MainLayout>
+
+<style>
+  .tags-breadcrumb {
+    margin-bottom: 20px;
+  }
+
+  .tag-fold {
+    margin-bottom: 28px;
+  }
+
+  .tag-fold-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 0;
+    color: var(--foreground-soft);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    list-style: none;
+    cursor: pointer;
+    transition-property: color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .tag-fold-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .tag-fold-summary:hover {
+    color: var(--accent);
+  }
+
+  .tag-fold-icon {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .tag-fold-icon-up,
+  .tag-fold[open] .tag-fold-icon-down {
+    display: none;
+  }
+
+  .tag-fold[open] .tag-fold-icon-up {
+    display: inline-flex;
+  }
+
+  .tag-fold-cloud {
+    margin-top: 12px;
+  }
+
+  .post-list {
+    border-top: 1px solid var(--border-strong);
+  }
+</style>
