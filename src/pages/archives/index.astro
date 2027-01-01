@@ -1,0 +1,316 @@
+---
+import MainLayout from "../../layouts/MainLayout.astro";
+import PostsSubnav from "../../components/post/PostsSubnav.astro";
+import Datetime from "../../components/post/Datetime.astro";
+import Icon from "../../components/ui/Icon.astro";
+import EmptyState from "../../components/ui/EmptyState.astro";
+import { SITE } from "../../config/site.ts";
+import { getVisibleBlogPosts } from "../../lib/content/blog.ts";
+import { groupPostsByArchive } from "../../lib/content/archives.ts";
+import { postPath } from "../../lib/content/paths.ts";
+
+const { sortedPosts } = await getVisibleBlogPosts();
+const archiveYears = groupPostsByArchive(sortedPosts, SITE.timezone);
+const newestYear = archiveYears[0]?.year;
+const oldestYear = archiveYears[archiveYears.length - 1]?.year;
+const yearRange = !newestYear
+  ? ""
+  : newestYear === oldestYear
+    ? newestYear
+    : `${newestYear}–${oldestYear}`;
+
+const pageTitle = `归档 · ${SITE.name}（${SITE.subtitle}）`;
+---
+
+<MainLayout title={pageTitle} description={SITE.desc}>
+  <div class="app-layout page-shell">
+    <header class="page-head">
+      <p class="page-kicker">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        <span>Archives</span>
+      </p>
+      <h1 class="page-title">归档</h1>
+      <p class="page-desc">
+        共 {sortedPosts.length} 篇{yearRange && ` · ${yearRange}`}
+      </p>
+      <PostsSubnav current="archives" />
+    </header>
+
+    {archiveYears.length > 0 ? (
+      <div class="archive-content">
+        {archiveYears.length > 1 && (
+          <nav class="archive-year-nav" aria-label="年份导航">
+            {archiveYears.map((year) => (
+              <a
+                class="archive-year-link"
+                href={`#year-${year.year}`}
+                data-archive-year-link
+              >
+                {year.year}
+              </a>
+            ))}
+          </nav>
+        )}
+
+        <div class="archive-timeline">
+          {archiveYears.map((year) => (
+            <section
+              class="archive-year"
+              id={`year-${year.year}`}
+              aria-labelledby={`year-${year.year}-label`}
+            >
+              <div class="archive-rail">
+                <h2 class="archive-year-label" id={`year-${year.year}-label`}>
+                  {year.year}
+                </h2>
+              </div>
+              <div class="archive-body">
+                {year.months.map((month) => (
+                  <div class="archive-month">
+                    <h3 class="archive-month-label">{month.month} 月</h3>
+                    <ul class="archive-rows">
+                      {month.posts.map((post) => (
+                        <li>
+                          <a class="archive-row" href={postPath(post.slug)}>
+                            <Datetime
+                              class="archive-date"
+                              value={post.pubDatetime}
+                              timeZone={post.timezone ?? SITE.timezone}
+                              format="monthDay"
+                            />
+                            <span class="archive-title">
+                              {post.featured && (
+                                <span class="archive-featured">
+                                  <Icon name="sparkles" size={12} />
+                                </span>
+                              )}
+                              <span class="archive-title-text">
+                                {post.title}
+                              </span>
+                            </span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      </div>
+    ) : (
+      <EmptyState
+        title="还没有文章"
+        description="作者还没有发布文章，归档会在文章发布后自动出现。"
+      />
+    )}
+  </div>
+</MainLayout>
+
+<style>
+  .archive-content {
+    border-top: 1px solid var(--border-strong);
+    padding-top: 24px;
+  }
+
+  .archive-year-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .archive-year-link {
+    color: var(--foreground-soft);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    transition-property: color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .archive-year-link:hover {
+    color: var(--accent);
+  }
+
+  .archive-year {
+    scroll-margin-top: 96px;
+  }
+
+  /* <768px：单列，年份作分隔行，不画轴与节点。 */
+  .archive-rail {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 32px 0 8px;
+  }
+
+  .archive-rail::after {
+    content: "";
+    height: 1px;
+    flex: 1;
+    background-color: var(--border);
+  }
+
+  .archive-year:first-child .archive-rail {
+    margin-top: 0;
+  }
+
+  .archive-year-label {
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .archive-month-label {
+    margin: 20px 0 6px;
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 0.06em;
+  }
+
+  .archive-month:first-child .archive-month-label {
+    margin-top: 0;
+  }
+
+  .archive-rows {
+    display: grid;
+  }
+
+  .archive-row {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 16px;
+    align-items: baseline;
+    border-bottom: 1px solid var(--border);
+    padding: 9px 8px 9px 4px;
+    transition-property: background-color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .archive-rows li:last-child .archive-row {
+    border-bottom: none;
+  }
+
+  .archive-row:hover {
+    background-color: color-mix(in srgb, var(--surface) 70%, transparent);
+  }
+
+  :global(.archive-date) {
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .archive-title {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .archive-featured {
+    display: inline-flex;
+    flex: none;
+    align-self: center;
+    color: var(--accent);
+  }
+
+  .archive-title-text {
+    overflow: hidden;
+    color: var(--foreground);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition-property: color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .archive-row:hover .archive-title-text {
+    color: var(--accent);
+  }
+
+  @media (min-width: 768px) {
+    .archive-year {
+      display: grid;
+      grid-template-columns: 140px minmax(0, 1fr);
+      column-gap: 32px;
+    }
+
+    .archive-year + .archive-year {
+      margin-top: 40px;
+    }
+
+    /* ≥768px：左年份列右缘为轴，轴顶一枚朱红节点。 */
+    .archive-rail {
+      position: relative;
+      display: block;
+      margin: 0;
+      border-right: 1px solid var(--border);
+      padding-right: 24px;
+      text-align: right;
+    }
+
+    .archive-rail::after {
+      position: absolute;
+      top: 10px;
+      right: -5px;
+      width: 9px;
+      height: 9px;
+      flex: none;
+      border-radius: var(--radius-full);
+      background-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--background);
+    }
+
+    .archive-year-label {
+      position: sticky;
+      top: 104px;
+      display: block;
+      font-size: clamp(1.5rem, 2.4vw, 2rem);
+      line-height: 1.15;
+    }
+
+    .archive-body {
+      padding-left: 32px;
+    }
+  }
+</style>
+
+<script>
+  import { onPageLoad } from "../../scripts/client/lifecycle";
+  import { scrollToElementRespectingMotion } from "../../scripts/client/scroll";
+
+  onPageLoad("archive-year-anchor", (ctx) => {
+    ctx.root
+      .querySelectorAll<HTMLAnchorElement>("[data-archive-year-link]")
+      .forEach((link) => {
+        link.addEventListener(
+          "click",
+          (event) => {
+            const id = link.getAttribute("href")?.slice(1);
+            const target = id ? document.getElementById(id) : null;
+            if (!id || !target) return;
+            event.preventDefault();
+            scrollToElementRespectingMotion(target);
+            history.replaceState(null, "", `#${id}`);
+          },
+          { signal: ctx.signal },
+        );
+      });
+  });
+</script>
