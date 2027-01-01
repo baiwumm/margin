@@ -3,9 +3,9 @@ node_modules/
 .pnpm-store/
 
 # build output & caches
-dist/
-.astro/
-.cache/
+/dist/
+/.astro/
+/.cache/
 
 # Pagefind 生成索引（构建时拷回 public/pagefind 供 dev 用，不入库）
 public/pagefind/
