@@ -6,7 +6,7 @@
 
 ## 当前阶段与分支约定
 
-- 本仓库当前处于**多页面实现阶段**（roadmap M0–M4）：首页已切到真实 `blog` 内容集合，已落地 `/posts/` 文章列表与 `/p/<slug>/` 文章详情（含 Markdown/Shiki、页边栏目录、代码复制、阅读模式、图片灯箱、上下篇与相关阅读）、`/tags/` 标签云、`/tags/<tag>/` 单标签分页页与 `/archives/` 归档时间线；样例文章先从 `main` 迁移少量验证，其余路由、Pagefind、OG、评论与导出契约按后续里程碑实现。开发顺序、各里程碑的范围边界、验收点与待拍板事项见 [docs/roadmap.md](docs/roadmap.md)，阶段边界见 [docs/requirements.md](docs/requirements.md) §3.1。
+- 本仓库当前处于**多页面实现阶段**（roadmap M0–M4）：首页已切到真实 `blog` 内容集合，已落地 `/posts/` 文章列表与 `/p/<slug>/` 文章详情（含 Markdown/Shiki、页边栏目录、代码复制、阅读模式、图片灯箱、上下篇与相关阅读）、`/tags/` 标签云、`/tags/<tag>/` 单标签分页页、`/archives/` 归档时间线、`/projects/` 项目页（构建期 GitHub 数据）与 `/about/` 关于页；全部导航与首页入口已接通，未建路由脚手架已删除；Pagefind、OG、评论与导出契约按后续里程碑实现。开发顺序、各里程碑的范围边界、验收点与待拍板事项见 [docs/roadmap.md](docs/roadmap.md)，阶段边界见 [docs/requirements.md](docs/requirements.md) §3.1。
 - 当前分支为 **`refactor/design`**，是从零开始的独立孤儿分支（无父提交、与 `main` 无共同提交历史，完全不基于 `main`）。
 - 模块范围：图片画廊、瞬间与友链已去掉；`weappApi` 小程序静态 JSON 契约保留，导出层是否接入由用户在 Web 端全部完成并上线后再讨论（roadmap M9）。
 - `refactor/design` 允许本地提交并推送到远端同名分支（`git push origin refactor/design`），用于远端备份与后续开发；推送该分支**不触发生产部署**。
@@ -30,7 +30,7 @@ Astro 7（SSG）· TypeScript（strict）· Tailwind CSS 4（CSS-first）· pnpm
 
 ## 快速开始（多页面实现阶段）
 
-需要 Node `24` LTS（`>=24`）与 pnpm（`package.json` 的 `packageManager` 固定精确版本）。首页与文章页读取 `src/content/blog/` 的真实 Markdown 内容（当前先迁移少量样例文章）；社交圆钮读取 Infisical `prod` 环境的 `PUBLIC_SOCIAL_*`（未配置时按规范隐藏），本机已登录 Infisical 可运行 `pnpm dev:secrets`（脚本显式带 `--env prod` 与非密钥项目 ID，不创建本地 `.env`）。
+需要 Node `24` LTS（`>=24`）与 pnpm（`package.json` 的 `packageManager` 固定精确版本）。首页与文章页读取 `src/content/blog/` 的真实 Markdown 内容；社交圆钮读取 Infisical `prod` 环境的 `PUBLIC_SOCIAL_*`（未配置时按规范隐藏），本机已登录 Infisical 可运行 `pnpm dev:secrets`（脚本显式带 `--env prod` 与非密钥项目 ID，不创建本地 `.env`）。
 
 ```bash
 pnpm install
@@ -45,7 +45,7 @@ pnpm check          # astro check 类型检查
 pnpm lint           # ESLint（含 no-console）
 pnpm format:check   # Prettier 检查
 pnpm test           # 阅读时长、选文、文章排序等纯函数单测
-pnpm build          # astro check + astro build（输出 dist/，含首页、文章列表与样例文章详情）
+pnpm build          # astro check + astro build（输出 dist/，含首页、文章、标签、归档、项目与关于页）
 pnpm preview        # 本地预览生产构建产物
 ```
 

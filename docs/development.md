@@ -27,20 +27,20 @@ pnpm secrets:check                                       # 校验必需密钥全
 
 `secrets:check` 脚本只把**当前保留功能模块的生产必备项**列为必需项（默认基线下为 `PUBLIC_SOCIAL_GITHUB`、`PUBLIC_SOCIAL_X`、`PUBLIC_SOCIAL_EMAIL`、`PUBLIC_GISCUS_REPO`、`PUBLIC_GISCUS_REPO_ID`、`PUBLIC_GISCUS_CATEGORY`、`PUBLIC_GISCUS_CATEGORY_ID`）——只要其中任何一项 unset 就以退出码 `1` 失败；表中标注「可选」的变量不参与 `secrets:check` 必需判定（CI 的 PR / 非 `main` 分支构建允许全部缺失，靠降级逻辑跑通构建）。删减评论、项目等模块时按 `requirements.md` §6.2 同步增减必需项清单、`.env.example` 与 `scripts/check-env.mjs`。
 
-| 变量                              | 类型           | 用途与缺失行为                                                                  |
-| --------------------------------- | -------------- | ------------------------------------------------------------------------------- |
-| `PUBLIC_SOCIAL_GITHUB`            | public         | GitHub 主页 URL（导航、页脚、关于页、导出 `site.json`）；缺失：对应社交入口隐藏 |
-| `PUBLIC_SOCIAL_X`                 | public         | X 主页 URL；缺失：对应社交入口隐藏                                              |
-| `PUBLIC_SOCIAL_LINKEDIN`          | public         | LinkedIn URL（可选）；缺失：隐藏                                                |
-| `PUBLIC_SOCIAL_EMAIL`             | public         | 邮箱（写 `mailto:` 或完整 URL，导出层处理）；缺失：对应入口隐藏                 |
-| `PUBLIC_GISCUS_REPO`              | public         | 评论所在仓库，形如 `baiwumm/margin`；缺失：`Comments` 不渲染                    |
-| `PUBLIC_GISCUS_REPO_ID`           | public         | Giscus 仓库 ID；缺失：`Comments` 不渲染                                         |
-| `PUBLIC_GISCUS_CATEGORY`          | public         | 分类名（`Announcements`）；缺失：`Comments` 不渲染                              |
-| `PUBLIC_GISCUS_CATEGORY_ID`       | public         | 分类 ID；缺失：`Comments` 不渲染                                                |
-| `PUBLIC_GOOGLE_SITE_VERIFICATION` | public（可选） | Google 站点验证 meta；缺失：不输出该 meta                                       |
-| `PUBLIC_EDIT_POST_URL`            | public（可选） | 编辑本文链接模板（受 `SITE.editPost` 控制）；缺失：编辑按钮隐藏                 |
-| `GITHUB_TOKEN`                    | 私有（可选）   | 构建期拉 stars/forks 防限流（可选）；缺失：降级静态项目卡、不阻断构建           |
-| `INFISICAL_TOKEN`                 | CI 注入        | CI 注入 Infisical 令牌（本地不需要）；缺失：本地开发不需要                      |
+| 变量                              | 类型           | 用途与缺失行为                                                                                   |
+| --------------------------------- | -------------- | ------------------------------------------------------------------------------------------------ |
+| `PUBLIC_SOCIAL_GITHUB`            | public         | GitHub 主页 URL（导航、页脚、关于页、导出 `site.json`）；缺失：对应社交入口隐藏                  |
+| `PUBLIC_SOCIAL_X`                 | public         | X 主页 URL；缺失：对应社交入口隐藏                                                               |
+| `PUBLIC_SOCIAL_LINKEDIN`          | public         | LinkedIn URL（可选）；缺失：隐藏                                                                 |
+| `PUBLIC_SOCIAL_EMAIL`             | public         | 邮箱（写 `mailto:` 或完整 URL，导出层处理）；缺失：对应入口隐藏                                  |
+| `PUBLIC_GISCUS_REPO`              | public         | 评论所在仓库，形如 `baiwumm/margin`；缺失：`Comments` 不渲染                                     |
+| `PUBLIC_GISCUS_REPO_ID`           | public         | Giscus 仓库 ID；缺失：`Comments` 不渲染                                                          |
+| `PUBLIC_GISCUS_CATEGORY`          | public         | 分类名（`Announcements`）；缺失：`Comments` 不渲染                                               |
+| `PUBLIC_GISCUS_CATEGORY_ID`       | public         | 分类 ID；缺失：`Comments` 不渲染                                                                 |
+| `PUBLIC_GOOGLE_SITE_VERIFICATION` | public（可选） | Google 站点验证 meta；缺失：不输出该 meta                                                        |
+| `PUBLIC_EDIT_POST_URL`            | public（可选） | 编辑本文链接模板（受 `SITE.editPost` 控制）；缺失：编辑按钮隐藏                                  |
+| `GITHUB_TOKEN`                    | 私有（可选）   | 构建期拉取项目描述 / 语言 / stars / forks / topics；缺失：降级为仅名称与链接的项目卡、不阻断构建 |
+| `INFISICAL_TOKEN`                 | CI 注入        | CI 注入 Infisical 令牌（本地不需要）；缺失：本地开发不需要                                       |
 
 - `GITHUB_TOKEN` 移除条件：删除 `projects` 模块且小程序 `projects.json` 不再拉取 GitHub 时，可从配置中移除（见 `requirements.md` §6.2）。
 - `INFISICAL_TOKEN` 名称映射：GitHub Secret 名叫 `INFISICAL_SERVICE_TOKEN`，workflow 里映射为 Infisical CLI 识别的 `INFISICAL_TOKEN`。
@@ -107,7 +107,7 @@ node scripts/clean-search.mjs        # 先删除旧的 public/pagefind（防止�
 
 所有外部数据都在**构建期**拉取，浏览器端不向 GitHub API 或自建服务发请求：
 
-- **Projects 页（及保留 `weappApi` 时的 `projects.json`）**：`src/lib/content/github.ts` 读 `GITHUB_TOKEN` 请求 GitHub REST / GraphQL，带超时（如 `8s`）与分页保护；失败时回退 `src/config/projects.ts` 中手写的描述与仓库 URL，不阻断构建。删减 Projects 模块时按 `requirements.md` §6.2 删除 `github.ts`，`projects.json` 若因契约保留则直接输出 `[]`、不再请求 GitHub API。
+- **Projects 页（及保留 `weappApi` 时的 `projects.json`）**：`src/lib/content/github.ts` 读 `GITHUB_TOKEN` 逐仓库请求 GitHub REST（描述 / 语言 / stars / forks / topics，`8s` 超时）；无 `GITHUB_TOKEN` 时不发请求，失败或超时时按降级处理：回退 `src/config/projects.ts` 手写的仓库 URL 与 npm 链接，不渲染描述 / 语言 / stars / forks / topics，不阻断构建。删减 Projects 模块时按 `requirements.md` §6.2 删除 `github.ts`，`projects.json` 若因契约保留则直接输出 `[]`、不再请求 GitHub API。
 
 ## 6. Markdown 扩展语法（渲染与导出共用解析）
 

@@ -268,17 +268,17 @@
 
 未建页面按本节实现；每页都走 `MainLayout` 默认 `wrapMain`，内容放在 `.app-layout` 内，页头用 §5.1 配方。各页文案与落地里程碑：
 
-| 页面          | kicker              | `h1`         | 说明行                             | 落地 |
-| ------------- | ------------------- | ------------ | ---------------------------------- | ---- |
-| `/posts`      | `Posts`             | 文章         | 共 N 篇 · 记录代码、思考与灵感     | M2   |
-| `/tags`       | `Tags`              | 标签         | 共 N 个标签 · M 篇文章             | M2   |
-| `/tags/<tag>` | `Tag`               | <标签名>     | 共 N 篇文章 · 按最近更新排序       | M2   |
-| `/archives`   | `Archives`          | 归档         | 共 N 篇 · YYYY–YYYY                | M2   |
-| `/projects`   | `Open source`       | 项目         | 共 N 个开源项目 · 数据于构建期更新 | M4   |
-| `/about`      | `About`（页头特例） | 白雾茫茫丶   | 一句简介（取 MDX 正文首段）        | M4   |
-| `/search`     | `Search`            | 搜索         | 输入关键词，在全站正文里找         | M5   |
-| `/disclaimer` | `Disclaimer`        | 免责声明     | 最后更新 YYYY年MM月DD日            | M6   |
-| `/404`        | —（居中构图）       | 这一页走丢了 | 页面可能已经移动或删除             | M6   |
+| 页面          | kicker              | `h1`         | 说明行                                 | 落地 |
+| ------------- | ------------------- | ------------ | -------------------------------------- | ---- |
+| `/posts`      | `Posts`             | 文章         | 共 N 篇 · 记录代码、思考与灵感         | M2   |
+| `/tags`       | `Tags`              | 标签         | 共 N 个标签 · M 篇文章                 | M2   |
+| `/tags/<tag>` | `Tag`               | <标签名>     | 共 N 篇文章 · 按最近更新排序           | M2   |
+| `/archives`   | `Archives`          | 归档         | 共 N 篇 · YYYY–YYYY                    | M2   |
+| `/projects`   | `Open source`       | 项目         | 共 N 个开源项目 · 数据于构建期更新     | M4   |
+| `/about`      | `About`（页头特例） | 白雾茫茫丶   | 一句简介（取 frontmatter description） | M4   |
+| `/search`     | `Search`            | 搜索         | 输入关键词，在全站正文里找             | M5   |
+| `/disclaimer` | `Disclaimer`        | 免责声明     | 最后更新 YYYY年MM月DD日                | M6   |
+| `/404`        | —（居中构图）       | 这一页走丢了 | 页面可能已经移动或删除                 | M6   |
 
 - **`/posts`**：页头 + 子导航 + 文章列表（`PostRow`）+ 分页；落地子导航时把页头 kicker 由 `Archive` 改为 `Posts`（避免与归档页混淆）。其余不变。
 - **`/tags`**：页头 → 子导航（当前「标签」）→ 标签云 `.tag-cloud`：`display: flex; flex-wrap: wrap; gap: 10px`（`<480px` `gap 8px`），顶部 `1px --border-strong` 发丝线，`padding-top: 24px`；胶囊用标准档，内容为标签名 + 计数（等宽 `0.6875rem` `--muted-foreground` `tabular-nums`，与文字间距 `6px`）；排序：文章数降序，同数按 `Intl.Collator("zh-Hans-CN")` 升序；`aria-label="<标签>，N 篇文章"`。无分页、无加载态；站内无文章时整页显示 `EmptyState`。
@@ -294,14 +294,14 @@
   - 名称（`h2`，`1.125rem`，`<640px` `1.0625rem`）为指向仓库的 `<a>`，后跟 `arrow-up-right` `14px` `--muted-foreground`；用该 `<a>::after { position: absolute; inset: 0 }` 把整卡拉成可点。
   - 描述（`0.9375rem` `--foreground-soft`、`line-height 1.7`，两行截断）→ topics（最多 4 个紧凑胶囊 + 「+N」，纯文本）→ 页脚行（有 `npmUrl` 才渲染：独立 `<a>`「`package` `13px` + 包名」等宽 `0.75rem` `--foreground-soft`，`position: relative; z-index: 1` 盖在拉伸层之上）。
   - 悬停：边框 `--border-strong`、底 `--surface`、名称 `--accent`（`--dur-fast`）；`(hover: hover)` 且非减少动态时 `translateY(-2px)` 并淡入 `::after` 阴影层（`--shadow-sm`，`z-index: -1`，与拉伸层分开两个伪元素或改用内层 `<span>` 承载阴影）。
-  - 数据在构建期拉取：失败或无 `GITHUB_TOKEN` 时不渲染 stars / forks / topics（语言仅当配置手写时显示），卡片靠 `min-height` 保持等高，不出现浏览器端加载态。
+  - 数据在构建期拉取：失败或无 `GITHUB_TOKEN` 时不渲染描述 / stars / forks / topics（语言仅当配置手写时显示），卡片靠 `min-height` 保持等高，不出现浏览器端加载态。
   - 排序：`featured` 优先，其余按 `src/config/projects.ts` 书写顺序。
 - **`/about`**（`about.mdx` 套 `AboutLayout`，区块由 `src/components/about/` 组件承载，数据写在组件 props）：
   - 页头 `.about-head`：`grid-template-columns: 96px minmax(0, 1fr); gap: 24px; align-items: center`（`<640px` 单列，头像 `72px`）；头像 `--radius-full` + `1px --border-strong` 描边；右侧 kicker `About`（无圆点）→ `h1`「白雾茫茫丶」（`clamp(1.75rem, 2.8vw, 2.5rem)`）→ 一句简介（`1.0625rem` `--foreground-soft`）→ 社交圆钮行（`32px`、`1px --border`，读 `SOCIAL_LINKS`，缺环境变量的钮不渲染，`aria-label` 用平台名）。
   - 区块自上而下，每块 = `.section-head`（英文 kicker + 中文 `h2`）+ 内容，`margin-top: 48px`，首块上方 `1px --border-strong` 发丝线：
     1. 「正在做的事」（`Now`）→ `NowList.astro`：每条一行，`6px` `--olive` 圆点 + 文字（`1rem`、`line-height 1.8`、`--foreground`），行距 `10px`，2–4 条。
     2. 「技能与工具」（`Toolbox`）→ `SkillGroups.astro`：`≥768px` 两列（`gap: 24px 40px`），每组 = 组名（等宽 `0.625rem`、`letter-spacing 0.12em`、大写、`--muted-foreground`）+ 紧凑胶囊换行（`gap 6px`）；静态，不做跑马灯。
-    3. 「经历」（`Journey`）→ `Timeline.astro`：行 `grid-template-columns: 96px minmax(0, 1fr)`（`<640px` 单列）= 时间段（等宽 `0.75rem` `--muted-foreground` `tabular-nums`）+ 标题（`0.9375rem`）+ 说明（`0.8125rem` `--foreground-soft`），行间 `1px --border`。
+    3. 「成长足迹」（`Journey`）→ `Timeline.astro`：行 `grid-template-columns: 96px minmax(0, 1fr)`（`<640px` 单列）= 时间段（等宽 `0.75rem` `--muted-foreground` `tabular-nums`）+ 标题（`0.9375rem`）+ 说明（`0.8125rem` `--foreground-soft`），行间 `1px --border`；`time` 为空时不渲染时间段列。
     4. 「联系」（`Contact`）：一句说明 + 幽灵按钮「发邮件」（`mail` `12px`，`mailto:` 读 `PUBLIC_SOCIAL_EMAIL`，缺失时整块不渲染）。
   - 不设友链区块；`ProfilePage` JSON-LD 的 `sameAs` 列出已配置的社交链接。
 - **`/search`**：页头 → 搜索表单（`<form role="search">`，输入框 `48px` 高、`min(100%, 560px)` 宽，`placeholder`「搜索文章、标签与正文…」，右侧键帽 `/`）→ 状态行（等宽 `0.75rem` `--muted-foreground`，`min-height: 20px`：「找到 N 条结果」/「正在加载索引…」/「未找到搜索索引：请先运行 pnpm build」）→ 结果列表（顶部 `1px --border-strong`；每条 `<a>` `display: grid; gap: 6px; padding: 16px 4px; border-bottom: 1px solid var(--border)`：标题 `1.0625rem`（悬停 `--accent`）+ 路径（等宽 `0.6875rem` `--muted-foreground`）+ 摘要（`0.9375rem` `--foreground-soft`、`line-height 1.75`，Pagefind 摘要里的 `<mark>` 用荧光笔样式：底 `color-mix(in srgb, var(--accent) 22%, transparent)`、字色不变、不加粗、`border-radius: 2px`、`padding: 0 1px`））；每页 8 条，底部幽灵按钮「加载更多结果」。

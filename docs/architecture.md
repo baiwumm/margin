@@ -118,7 +118,7 @@ margin/
 │  │
 │  ├─ lib/                        # 纯逻辑与构建期代码（不直接操作 DOM，可在 Node 下单测）
 │  │  ├─ icons.ts                 # Lucide 内联 SVG 渲染 helper：Icon.astro 与 Markdown 媒体卡共用同一份图标输出
-│  │  ├─ content/                 # posts.ts（类型与站点排序）、blog.ts（可见文章读取封装）、filterPosts.ts（草稿 / 定时过滤的唯一实现）、tags.ts、archives.ts、slug.ts、paths.ts、datetime.ts（日期格式化 helper）、readingTime.ts、toc.ts、series.ts、related.ts、images.ts（IMAGE_GLOB_EXT）、github.ts、homePreviewFixture.ts（首页项目计数占位，M4 删除）
+│  │  ├─ content/                 # posts.ts（类型与站点排序）、blog.ts（可见文章读取封装）、filterPosts.ts（草稿 / 定时过滤的唯一实现）、tags.ts、archives.ts、slug.ts、paths.ts、datetime.ts（日期格式化 helper）、readingTime.ts、toc.ts、series.ts、related.ts、images.ts（IMAGE_GLOB_EXT）、github.ts（构建期项目卡 GitHub 数据）
 │  │  ├─ seo/                     # canonical.ts、jsonLd.ts、og/（Satori 模板与字体缓存）、rss.ts
 │  │  ├─ comments/                # giscus.ts（normalizePathname / toTitleKey；评论模块专属）
 │  │  ├─ search/                  # pagefind.ts（客户端 Pagefind 加载器与类型封装；网页搜索模块专属）
@@ -169,7 +169,7 @@ margin/
 Layout.astro（唯一输出 <html>/<head>/<body> 与 <slot /> 的根布局：SEO、OG、JSON-LD、FOUC 主题脚本、ClientRouter、skip-link；只被 MainLayout 直接 import）
   └─ MainLayout.astro（所有页面的唯一外壳：页顶阅读进度线 + Header + 可选 Breadcrumb + Footer + SearchModal + BackToTopButton）
        ├─ wrapMain=true（默认）：包 <main id="main-content"> → 用于列表页、标签页、归档页、项目、搜索、免责声明、404、About（经 AboutLayout）
-       ├─ AboutLayout.astro：薄封装，内部渲染 <MainLayout>（默认 wrapMain=true），只调 About 正文容器样式
+       ├─ AboutLayout.astro：薄封装，内部渲染 <MainLayout>（默认 wrapMain=true），调 About 正文容器样式并输出 ProfilePage JSON-LD
        └─ PostLayout.astro：薄封装，内部渲染 <MainLayout wrapMain={false}>（因此文章页的 <main id="main-content"> 由 PostLayout 自己输出一次，绝不嵌套两层 <main>）
 ```
 
@@ -180,7 +180,7 @@ Layout.astro（唯一输出 <html>/<head>/<body> 与 <slot /> 的根布局：SEO
 ## 4. 配置与导航单一事实源
 
 - 站点元信息与局部展示开关（如 `showCoverImages`、`copyNotice`）、分页大小、备案号、时区集中在 `src/config/site.ts` 的 `SITE` 常量；页面级功能模块**不**设常驻 `enabled` 布尔开关把死代码留在仓库里，确定去掉某模块时按 `requirements.md` §6.2 直接删除文件与引用。社交链接与编辑 URL 从 `src/config/env.ts` 读取 `PUBLIC_SOCIAL_GITHUB`、`PUBLIC_SOCIAL_X`、`PUBLIC_SOCIAL_LINKEDIN`、`PUBLIC_SOCIAL_EMAIL` 等，**禁止在 `.astro` 或 `.md` 中硬编码个人社交 URL**（正文内提到项目地址除外）。
-- 主导航数组 `PRIMARY_NAV`、次级导航 `SECONDARY_NAV`、首页入口卡 `HOME_PORTALS` 都定义在 `src/config/navigation.ts`；`NavItem` 含 `label`（中文）、`path` 与 `icon`（Lucide 图标键名），`Header` 桌面导航从 `PRIMARY_NAV` 渲染（文字左 `15px` 图标），`MobileMenu` 渲染 `PRIMARY_NAV` + `SECONDARY_NAV`（默认中文「标签 / 归档」，文字左 `16px` 图标），首页「四处走走」卡片区从 `HOME_PORTALS`（中文 `label`）渲染，`Footer` 不设导航链接列与快捷键按钮（只保留单行版权、社交圆钮与备案）。三者在 `navigation.ts` 这一个文件中定义；进入多页面代码阶段后三者**只包含当前存在的路由**，调整入口归属或删减模块只改这一个文件（并同步清理硬编码在非导航组件里的个别链接）。`HOME_PORTALS` 项带 `key`（`posts` / `projects` / `about`）、图标名 `icon` 与路径字段，统计数字由页面数据组装层计算而非写死在配置中，并随 `HOME_PORTALS` 中对应项删减而同步调整。**当前阶段例外**：数组保留默认 `path` 字段供后续接线，但组件对未建目标路由不输出 `href`（Logo 与已建的 `/posts/` 除外）；不写运行时布尔开关，路由落地时直接把 `<a>` 的 `href` 绑回 `path`。全部导航路由接通（roadmap M4）后删除 `navigation.ts` 里的 `BUILT_ROUTE_PATHS` / `isRouteBuilt` / `routeHref` 脚手架，路径常量统一写成带尾斜杠形式。
+- 主导航数组 `PRIMARY_NAV`、次级导航 `SECONDARY_NAV`、首页入口卡 `HOME_PORTALS` 都定义在 `src/config/navigation.ts`；`NavItem` 含 `label`（中文）、`path` 与 `icon`（Lucide 图标键名），`Header` 桌面导航从 `PRIMARY_NAV` 渲染（文字左 `15px` 图标），`MobileMenu` 渲染 `PRIMARY_NAV` + `SECONDARY_NAV`（默认中文「标签 / 归档」，文字左 `16px` 图标），首页「四处走走」卡片区从 `HOME_PORTALS`（中文 `label`）渲染，`Footer` 不设导航链接列与快捷键按钮（只保留单行版权、社交圆钮与备案）。三者在 `navigation.ts` 这一个文件中定义；进入多页面代码阶段后三者**只包含当前存在的路由**，调整入口归属或删减模块只改这一个文件（并同步清理硬编码在非导航组件里的个别链接）。`HOME_PORTALS` 项带 `key`（`posts` / `projects` / `about`）、图标名 `icon` 与路径字段，统计数字由页面数据组装层计算而非写死在配置中，并随 `HOME_PORTALS` 中对应项删减而同步调整。导航路由已全部接通，未建路由脚手架（`BUILT_ROUTE_PATHS` / `isRouteBuilt` / `routeHref`）已删除；路径统一带尾斜杠，组件直接绑定 `href={item.path}`。
 - 当前阶段的 `SearchModal` 对传入的真实文章标题做本地过滤（弹层内明示未接入 Pagefind）；全局不提供快捷键说明面板与 `Shortcuts` 按钮，仅保留 `Ctrl/⌘K` 打开搜索、`Esc` 关闭弹窗等已生效的键盘交互本身；搜索里程碑接入 Pagefind JS API 后替换本地过滤并恢复 `/search` 路由与 `SearchAction`。
 - 环境变量 schema 在 `astro.config.ts` 的 `env.schema` 中声明为 `optional: true`（未配置时不注入、不报错，对应社交按钮自动隐藏）。
 
