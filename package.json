@@ -18,6 +18,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "node --test --experimental-strip-types \"tests/unit/**/*.test.ts\"",
+    "images": "node scripts/compress-images.mjs",
     "fetch-music": "node scripts/fetch-media-cache.mjs music",
     "fetch-video": "node scripts/fetch-media-cache.mjs video"
   },
