@@ -63,6 +63,29 @@ function sha256(buffer) {
   return createHash("sha256").update(buffer).digest("hex");
 }
 
+async function fetchBuffer(url, label) {
+  let lastError;
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    try {
+      const response = await fetch(url, {
+        signal: AbortSignal.timeout(120_000),
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      return Buffer.from(await response.arrayBuffer());
+    } catch (error) {
+      lastError = error;
+      if (attempt < 3) {
+        await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
+      }
+    }
+  }
+  throw new Error(
+    `下载失败：${label}（${lastError instanceof Error ? lastError.message : String(lastError)}）`,
+  );
+}
+
 async function ensureSource(entry) {
   await mkdir(SOURCE_DIR, { recursive: true });
   const target = path.join(SOURCE_DIR, entry.file);
@@ -70,11 +93,7 @@ async function ensureSource(entry) {
     const cached = await readFile(target);
     if (sha256(cached) === entry.sha256) return target;
   }
-  const response = await fetch(entry.url);
-  if (!response.ok) {
-    throw new Error(`下载源字体失败：${entry.url}（HTTP ${response.status}）`);
-  }
-  const buffer = Buffer.from(await response.arrayBuffer());
+  const buffer = await fetchBuffer(entry.url, entry.url);
   const actual = sha256(buffer);
   if (actual !== entry.sha256) {
     throw new Error(
@@ -92,11 +111,7 @@ async function ensureLicense(entry) {
   if (existsSync(cached)) {
     buffer = await readFile(cached);
   } else {
-    const response = await fetch(entry.licenseUrl);
-    if (!response.ok) {
-      throw new Error(`下载 OFL 文本失败：${entry.licenseUrl}`);
-    }
-    buffer = Buffer.from(await response.arrayBuffer());
+    buffer = await fetchBuffer(entry.licenseUrl, entry.licenseUrl);
     await writeFile(cached, buffer);
   }
   if (sha256(buffer) !== entry.licenseSha256) {
@@ -234,8 +249,14 @@ async function main() {
   await mkdir(OUT_DIR, { recursive: true });
   await mkdir(BUILD_DIR, { recursive: true });
 
-  const [noto, inter] = await Promise.all(SOURCES.map(ensureSource));
-  await Promise.all(SOURCES.map(ensureLicense));
+  const sources = [];
+  for (const entry of SOURCES) {
+    sources.push(await ensureSource(entry));
+  }
+  const [noto, inter] = sources;
+  for (const entry of SOURCES) {
+    await ensureLicense(entry);
+  }
 
   const charset = buildCharset();
   const textFile = path.join(BUILD_DIR, "charset.txt");
