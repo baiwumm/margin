@@ -34,7 +34,7 @@ Skill 本身是一个带 `SKILL.md` 的目录：Agent 根据 `description` 判�
 
 这篇讲的是横向的工具箱；如果你想要一条从 0 到 1 的纵向流程，可以看上一篇：
 
-::link-card[/posts/q8x4m2kv/]
+::link-card[/p/vibe-coding/]
 
 ## 它有什么功能：按处境分组，而不是背 27 个名字
 
