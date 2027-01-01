@@ -1,4 +1,5 @@
 import { defineConfig, envField } from "astro/config";
+import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import { unified } from "@astrojs/markdown-remark";
 import {
@@ -10,17 +11,25 @@ import tailwindcss from "@tailwindcss/vite";
 import { rehypeExternalLinks } from "./src/lib/markdown/rehypeExternalLinks.ts";
 import { rehypeFigure } from "./src/lib/markdown/rehypeFigure.ts";
 import { rehypeTableWrap } from "./src/lib/markdown/rehypeTableWrap.ts";
+import { remarkLinkCard } from "./src/lib/markdown/remarkLinkCard.ts";
+import { remarkMusic } from "./src/lib/markdown/remarkMusic.ts";
 import { remarkRemoveTocMarker } from "./src/lib/markdown/remarkRemoveTocMarker.ts";
+import { remarkVideo } from "./src/lib/markdown/remarkVideo.ts";
 import { transformerFileName } from "./src/lib/markdown/transformerFileName.ts";
 
 export default defineConfig({
   site: "https://www.baiwumm.com",
   trailingSlash: "always",
   prefetch: false,
-  integrations: [sitemap()],
+  integrations: [mdx({ extendMarkdownConfig: true }), sitemap()],
   markdown: {
     processor: unified({
-      remarkPlugins: [remarkRemoveTocMarker],
+      remarkPlugins: [
+        remarkRemoveTocMarker,
+        remarkLinkCard,
+        remarkMusic,
+        remarkVideo,
+      ],
       rehypePlugins: [rehypeExternalLinks, rehypeFigure, rehypeTableWrap],
     }),
     shikiConfig: {

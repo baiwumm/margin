@@ -1,6 +1,6 @@
 ---
-import { getIconData, iconToSVG } from "@iconify/utils";
 import lucideJson from "@iconify-json/lucide/icons.json";
+import { renderLucideSvg } from "../../lib/icons.ts";
 
 type LucideIconName = keyof typeof lucideJson.icons;
 type CustomIconName =
@@ -62,17 +62,13 @@ let svgMarkup: string;
 if (Object.prototype.hasOwnProperty.call(customIcons, name)) {
   svgMarkup = customIcons[name];
 } else {
-  const iconData = getIconData(lucideJson, name as string);
-  if (!iconData) {
+  try {
+    svgMarkup = renderLucideSvg(name, size);
+  } catch {
     throw new Error(
       `Icon.astro：未找到图标「${String(name)}」，请检查 Lucide 名称或补充 src/assets/icons/*.svg`,
     );
   }
-  const rendered = iconToSVG(iconData, { width: size, height: size });
-  const attrs = Object.entries(rendered.attributes)
-    .map(([key, value]) => `${key}="${value}"`)
-    .join(" ");
-  svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" ${attrs} aria-hidden="true" focusable="false">${rendered.body}</svg>`;
 }
 ---
 
