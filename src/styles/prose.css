@@ -63,6 +63,8 @@
 
 .app-prose a:not(.link-card) {
   color: var(--accent);
+  /* 长 URL 原文作链接文字时整段不可断，会把版心撑出横向滚动；允许在版心内断行。 */
+  overflow-wrap: break-word;
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
   text-decoration-thickness: 1px;
