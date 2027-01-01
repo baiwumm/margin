@@ -108,11 +108,11 @@ const { posts } = Astro.props;
     color: var(--accent-hover);
   }
 
-  .latest-more-link:hover::after {
-    transform: scaleX(1);
-  }
-
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .latest-more-link:hover::after {
+      transform: scaleX(1);
+    }
+
     .latest-more-link:hover :global(.icon-arrow) {
       transform: translateX(2px);
     }

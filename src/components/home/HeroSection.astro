@@ -293,10 +293,6 @@ const lastUpdatedLabel = lastUpdated
     color: var(--accent-hover);
   }
 
-  .hero-secondary:hover::after {
-    transform: scaleX(1);
-  }
-
   /* 右栏暖纸手绘主视觉 */
   .hero-visual {
     display: flex;
@@ -513,6 +509,10 @@ const lastUpdatedLabel = lastUpdated
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .hero-primary:hover {
       transform: translateY(-2px);
+    }
+
+    .hero-secondary:hover::after {
+      transform: scaleX(1);
     }
 
     .hero-primary:hover :global(.icon-arrow),
