@@ -18,7 +18,7 @@
 
 ### 1.2 机器门禁
 
-`pnpm verify` 是**完整代码实现阶段**的总门禁命令（CI 与提交前都跑这一条链路），在 `package.json` 尚未定义 `verify` / `test:dist` 的多页面实现阶段**不执行也不宣称通过**；当前阶段按 [requirements.md](requirements.md) §9 的文章闭环验收口径检查。**纯文档阶段**（仓库无 `package.json`）按 [release.md](release.md) §1 的文档格式与相对链接检查验收。
+`pnpm verify` 是**完整代码阶段**的总门禁命令（CI 与提交前都跑这一条链路），在 `package.json` 尚未定义 `verify` / `test:dist` 的多页面实现阶段**不执行也不宣称通过**；多页面实现阶段（roadmap M0–M4）按 [requirements.md](requirements.md) §9 的多页面实现阶段验收口径与 [roadmap.md](roadmap.md) 对应里程碑的验收点检查，完整代码阶段自 roadmap M5 起。**纯文档阶段**（仓库无 `package.json`）按 [release.md](release.md) §1 的文档格式与相对链接检查验收。
 
 | 顺序 | 命令                | 校验内容                                                                         | 失败即阻断 |
 | ---- | ------------------- | -------------------------------------------------------------------------------- | ---------- |
@@ -54,7 +54,7 @@ CI（`.github/workflows/ci.yml`）的 `verify` job（显示名 `Lint & Build`）
 
 `pnpm test` 固定为 `node --test --experimental-strip-types "tests/unit/**/*.test.ts"`，要求 Node `>=24`（原生 type stripping）。被测的 `src/lib/**` 文件只允许使用可被类型擦除的 TS 语法（interface / type / `as` 断言 / 泛型），**不使用 `enum` 或参数属性 `constructor(private x)`**（这类语法需要真正转译而非擦除）；相对 import 显式写 `.ts` 扩展名。
 
-本地提交前门禁按 [release.md](release.md) §1 分阶段执行：多页面实现阶段（当前）跑 `pnpm check && pnpm lint && pnpm format:check && pnpm test && pnpm build` 并做浏览器截图走查；完整代码阶段统一跑 `pnpm verify`（本机配好 Infisical 时也可用 `pnpm build:secrets` 验证带密钥构建）。
+本地提交前门禁按 [release.md](release.md) §1 分阶段执行：多页面实现阶段（roadmap M0–M4）跑 `pnpm check && pnpm lint && pnpm format:check && pnpm test && pnpm build` 并做浏览器截图走查；完整代码阶段（M5 起）统一跑 `pnpm verify`（本机配好 Infisical 时也可用 `pnpm build:secrets` 验证带密钥构建）。
 
 ## 2. 单元测试范围（`tests/unit/`）
 
@@ -79,7 +79,7 @@ CI（`.github/workflows/ci.yml`）的 `verify` job（显示名 `Lint & Build`）
 
 ## 3. 产物契约测试（`tests/dist/`）
 
-`pnpm test:dist` 直接读构建后的 `dist/` 目录（要求先跑 `pnpm build`），断言文件真实存在且内容符合契约。下列为默认全量基线的断言；删减模块时必须同步删除已失效断言、补上「被删路由 HTML 不存在」的断言（`requirements.md` §6.2 规则）：
+`pnpm test:dist` 直接读构建后的 `dist/` 目录（要求先跑 `pnpm build`），断言文件真实存在且内容符合契约。下列为默认全量基线的断言，按 [roadmap.md](roadmap.md) 的里程碑增量加入（M5 先落路由存在 / 死链 / canonical / sitemap / Pagefind / JS 预算，之后每个里程碑追加自己的产物断言）；删减模块时必须同步删除已失效断言、补上「被删路由 HTML 不存在」的断言（`requirements.md` §6.2 规则）：
 
 - **13 个 `/api/v1/*.json` 文件全部存在**（仅 `weappApi` 契约保留时；子模块删减但契约保留时，对应集合端点断言为合法空数组 `[]` 而非缺文件），外层 Envelope 结构与 `schemaVersion === 1` 正确，`buildId` 非空。
 - **体积预算**：每个导出 `.json` 文件大小 ≤ `400KB`（`search/titles.json` ≤ `64KB`）；逐篇读取详情检查 `JSON.stringify(data)` 字节数 ≤ `200KB`；超限即测试失败（`weappApi` 废弃时随整组导出断言移除）。

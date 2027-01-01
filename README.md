@@ -2,13 +2,13 @@
 
 > 页边的白，留给代码与思考。
 
-白雾茫茫丶的个人博客（`https://www.baiwumm.com`）。以长文阅读为中心的个人技术博客，当前功能范围包含文章、标签、归档、项目、友链与关于页（图片画廊与瞬间模块已按需求删减），采用「暖纸」视觉体系（纸底、Maple Mono CN 全局字体、朱红朱批强调色、版心 + 页边栏）。
+白雾茫茫丶的个人博客（`https://www.baiwumm.com`）。以长文阅读为中心的个人技术博客，当前功能范围包含文章、标签、归档、项目与关于页（图片画廊、瞬间与友链模块已按需求删减），采用「暖纸」视觉体系（纸底、Maple Mono CN 全局字体、朱红朱批强调色、版心 + 页边栏）。
 
 ## 当前阶段与分支约定
 
-- 本仓库当前处于**多页面实现阶段 · 文章闭环里程碑**：首页已切到真实 `blog` 内容集合，已落地 `/posts/` 文章列表与 `/posts/<slug>/` 文章详情（含 Markdown/Shiki、页边栏目录、代码复制、阅读模式、图片灯箱、上下篇与相关阅读）；样例文章先从 `main` 迁移少量验证，其余路由、Pagefind、OG、评论与导出契约按后续里程碑实现，阶段边界见 [docs/requirements.md](docs/requirements.md) §3.1。
+- 本仓库当前处于**多页面实现阶段**（roadmap M0–M4）：首页已切到真实 `blog` 内容集合，已落地 `/posts/` 文章列表与 `/posts/<slug>/` 文章详情（含 Markdown/Shiki、页边栏目录、代码复制、阅读模式、图片灯箱、上下篇与相关阅读）；样例文章先从 `main` 迁移少量验证，其余路由、Pagefind、OG、评论与导出契约按后续里程碑实现。开发顺序、各里程碑的范围边界、验收点与待拍板事项见 [docs/roadmap.md](docs/roadmap.md)，阶段边界见 [docs/requirements.md](docs/requirements.md) §3.1。
 - 当前分支为 **`refactor/design`**，是从零开始的独立孤儿分支（无父提交、与 `main` 无共同提交历史，完全不基于 `main`）。
-- 模块范围：图片画廊与瞬间已去掉；友链暂保留、后续视情况再定；`weappApi` 小程序静态 JSON 契约保留，导出层实现排在博客核心功能全部完成后再讨论接入。
+- 模块范围：图片画廊、瞬间与友链已去掉；`weappApi` 小程序静态 JSON 契约保留，导出层是否接入由用户在博客核心功能完成后决策（roadmap M9）。
 - `refactor/design` 允许本地提交并推送到远端同名分支（`git push origin refactor/design`），用于远端备份与后续开发；推送该分支**不触发生产部署**。
 - 未经全部功能开发完成、验收通过和用户明确指令，**禁止合并或推送到 `main`**。合并或切换到 `main` 只在全部开发验收完成并由用户拍板后进行。
 
@@ -49,7 +49,7 @@ pnpm build          # astro check + astro build（输出 dist/，含首页、文
 pnpm preview        # 本地预览生产构建产物
 ```
 
-本阶段按 [docs/requirements.md](docs/requirements.md) §9 **不定义也不宣称通过** `pnpm test:dist` 或 `pnpm verify`；待其余页面、导出契约与 Pagefind 管线落地后再恢复完整门禁。当前阶段不合并、不推送 `main`。
+本阶段按 [docs/requirements.md](docs/requirements.md) §9 **不定义也不宣称通过** `pnpm test:dist` 或 `pnpm verify`；自 roadmap M5（Pagefind 管线接入）起恢复为强制门禁 `pnpm verify`。当前阶段不合并、不推送 `main`。
 
 ## 文档导航
 
@@ -57,6 +57,7 @@ pnpm preview        # 本地预览生产构建产物
 | ------------------------------------------------ | ----------------------------------------------------------------------------- |
 | [AGENTS.md](AGENTS.md)                           | AI 协作者入口：优先级链、任务路由指针、命令与硬规则                           |
 | [docs/requirements.md](docs/requirements.md)     | 需求与范围唯一真源：定位、决策清单、页面清单、模块删减清单、契约与验收标准    |
+| [docs/roadmap.md](docs/roadmap.md)               | 开发顺序与里程碑：当前位置、各里程碑的范围边界、产出、验收点与待拍板事项      |
 | [docs/ui-spec.md](docs/ui-spec.md)               | 编码级 UI 与动效规范：色彩、字体、间距、组件基准、状态变化曲线与减少动态      |
 | [docs/architecture.md](docs/architecture.md)     | 技术栈、目录结构、布局与生命周期机制、契约与勿推翻设计                        |
 | [docs/api-contract.md](docs/api-contract.md)     | 小程序 JSON 逐字段类型契约、Block AST、AssetRef、检索索引与破坏性变更并存流程 |

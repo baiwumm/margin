@@ -96,7 +96,7 @@
 - **字重分工**：自托管 `Maple Mono CN` 子集只声明 `font-weight: 400`，全站标题 `h1`–`h6`、正文、按钮、导航与标签统一用原生 `400`；层级由字号、字间距与颜色承担。**不写 `300` 细字或 `700+` 粗字**，避免浏览器合成细体/假粗体破坏圆角笔画；`<em>` 强调只改 `--accent` 颜色并保持 `font-style: normal`。
 - **回退与 CLS**：回退栈中等宽 Latin 字宽（约 `0.6em`）与系统 CJK 全角字宽（约 `1em`）接近 Maple 对应字形宽度，`font-display: swap` 期间首屏 CLS ≤ `0.02`。
 - 标题统一在 `@layer base` 设置 `font-family: var(--font-serif); font-weight: 400; text-wrap: balance;`，组件只调字号。
-- 元信息小标签（kicker）：`font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent);`。
+- 元信息小标签（kicker）：`font-family: var(--font-mono); font-size: 0.6875rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent);`。文案约定：列表页与独立页的页头、各区块头的 kicker 用英文大写（如 `Tags`、`Archives`、`Keep reading`），紧随其后的 `h1` / `h2` 用中文；文章页头的 kicker 是内容本身（系列名或首个标签，中文）；导航、按钮、表单、提示等一切可操作文案一律中文（`requirements.md` D6）。。
 
 ### 3.1 字阶（Type Scale）
 
@@ -149,40 +149,48 @@
 
 下列组件是全站视觉与行为的**基准实现**，新增页面必须优先复用它们，不得为单页重造一套长相：
 
-| 组件                              | 核心规格速览                                                                                             |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `Header.astro`                    | 吸顶 `top: 0`（z-40）、高恒 `72px`；未滚动透明，滚动 `>16px` 加 `blur(16px)`                             |
-| `Footer.astro`                    | 纸面实底无毛玻璃、顶部 `1px` 发丝线；仅单行底栏（版权 / 社交圆钮 + 备案），无 `.footer-top` 与快捷键按钮 |
-| 首页主视觉插画（Hero 右侧）       | 无框暖纸插画（浅色 `multiply` + 径向羽化；深色暖纸圆角藏书票画板）；支持轻视差倾斜与点击 Q 弹            |
-| `Card.astro`                      | `--radius-lg`（`18px`）圆角、`1px` 边框；标题 `400` 两行截断                                             |
-| 文章条目（首页最新 / 纯列表态）   | 无外框、`1px` 下边框分隔；左 `140px` 日期/阅读时长列 + 右徽标/标题/描述/标签                             |
-| `Pagination.astro`                | 居中 `44px` 左右圆钮 + 页码胶囊；悬停朱红、按下 `scale(0.97)`                                            |
-| `Breadcrumb.astro`                | `12px` 等宽小字无框；返回钮 + 路径，当前页墨色不加底框                                                   |
-| `SearchModal.astro`               | `min(94vw, 680px)` 纸面卡、`--radius-xl`、零 `backdrop-filter`                                           |
-| `Lightbox.astro`                  | 全屏 `<dialog>` 实底；`40px` 工具圆钮组、不加 `backdrop-filter`                                          |
-| `Comments.astro`                  | 懒加载 Giscus，最小高 `200px` 防 CLS；随主题 `postMessage` 换肤                                          |
-| `BackToTopButton.astro`           | 右下 `24px` 固定 `44px` 圆钮；滚过 `1.5` 屏出现、SVG 进度环                                              |
-| `EmptyState.astro`                | 朱红 `40%` 线性图标 + `1.25rem` 标题；禁止上下浮动                                                       |
-| `ShareLinks.astro`                | 文末分享条：区块头（`Share` 眉标 + 「分享」）+ 胶囊钮「复制链接」「分享到 X」；复制反馈复用 `1600ms`     |
-| 阅读模式工具条（`.read-toolbar`） | 仅 `data-read-mode="true"` 显示；底部居中纸面胶囊，含字号三档、字体两档与「退出阅读」                    |
-| 正文插图画板（`.prose-figure`）   | `figure` + `.figure-plate`（`--radius-lg`、`1px` 边框；深色收进暖纸衬底）+ 等宽小字图注                  |
+| 组件                                                       | 核心规格速览                                                                                             |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `Header.astro`                                             | 吸顶 `top: 0`（z-40）、高恒 `72px`；未滚动透明，滚动 `>16px` 加 `blur(16px)`                             |
+| `Footer.astro`                                             | 纸面实底无毛玻璃、顶部 `1px` 发丝线；仅单行底栏（版权 / 社交圆钮 + 备案），无 `.footer-top` 与快捷键按钮 |
+| 首页主视觉插画（Hero 右侧）                                | 无框暖纸插画（浅色 `multiply` + 径向羽化；深色暖纸圆角藏书票画板）；支持轻视差倾斜与点击 Q 弹            |
+| 卡片基准（带框卡片通用）                                   | `--radius-lg`（`18px`）圆角、`1px` 边框；标题 `400` 两行截断；文章列表不用卡片，一律用条目               |
+| 文章条目（首页最新 / 纯列表态）                            | 无外框、`1px` 下边框分隔；左 `140px` 日期/阅读时长列 + 右徽标/标题/描述/标签                             |
+| `Pagination.astro`                                         | 居中 `44px` 左右圆钮 + 页码胶囊；悬停朱红、按下 `scale(0.97)`                                            |
+| `Breadcrumb.astro`                                         | `12px` 等宽小字无框；返回钮 + 路径，当前页墨色不加底框                                                   |
+| `SearchModal.astro`                                        | `min(94vw, 680px)` 纸面卡、`--radius-xl`、零 `backdrop-filter`                                           |
+| `Lightbox.astro`                                           | 全屏 `<dialog>` 实底；`40px` 工具圆钮组、不加 `backdrop-filter`                                          |
+| `Comments.astro`                                           | 懒加载 Giscus，最小高 `200px` 防 CLS；随主题 `postMessage` 换肤                                          |
+| `BackToTopButton.astro`                                    | 右下 `24px` 固定 `44px` 圆钮；滚过 `1.5` 屏出现、SVG 进度环                                              |
+| `EmptyState.astro`                                         | 朱红 `40%` 线性图标 + `1.25rem` 标题；禁止上下浮动                                                       |
+| `ShareLinks.astro`                                         | 文末分享条：区块头（`Share` 眉标 + 「分享」）+ 胶囊钮「复制链接」「分享到 X」；复制反馈复用 `1600ms`     |
+| 阅读模式工具条（`.read-toolbar`）                          | 仅 `data-read-mode="true"` 显示；底部居中纸面胶囊，含字号三档、字体两档与「退出阅读」                    |
+| 正文插图画板（`.prose-figure`）                            | `figure` + `.figure-plate`（`--radius-lg`、`1px` 边框；深色收进暖纸衬底）+ 等宽小字图注                  |
+| 页面页头 / 文章子导航                                      | kicker（朱红点 + 大写等宽小字）+ `h1` + 一行说明；「全部 / 标签 / 归档」文字 tab，当前项墨色 + 朱红底线  |
+| `TableOfContents.astro`                                    | 左 `1px` 发丝线竖线列表；当前小节竖线转朱红、文字转墨；移动端为 `<details>` 折叠目录                     |
+| `SeriesNav.astro` / `PostNav.astro` / `RelatedPosts.astro` | 发丝线卡（系列、上下篇）与发丝线分隔行（相关阅读）；当前项左侧 `2px` 朱红竖线                            |
+| 链接卡 / 音乐卡 / 视频卡                                   | 正文媒体卡：发丝线 + `--radius-lg` + `--surface` 底；只有音乐卡播放态才有唱片旋转                        |
+| 标签云 / 归档时间线                                        | 标签胶囊 + 计数；`≥768px` 左年份列 + 轴点，窄屏年份分隔行                                                |
+| `ProjectCard.astro` / 关于页                               | 发丝线项目卡（语言色点 + stars / forks，精选带 `FEATURED`）；关于页 = `96px` 圆头像页头 + 发丝线区块     |
+| `/search` / 404 / 免责声明                                 | `48px` 搜索框 + 发丝线结果行（`<mark>` 荧光笔）；404 居中构图水印数字；免责声明走 prose                  |
+| OG 图 / RSS XSL / Giscus 主题                              | `1200×630` 暖纸 OG（宋体标题 + 朱红印章点）；XSL 与 Giscus 主题 CSS 镜像 token 色值                      |
 
 各组件完整基准（与上表对应，补充全部状态、间距与条件细则）：
 
 - **图标统一入口 `Icon.astro`**：一律 `<Icon name="..." size={...} />` 由组件在构建期输出内联 SVG，禁止在各组件里各自 `?raw` 导入通用图标或内联手写重复路径。通用线性图标来自本地 `@iconify-json/lucide` 数据包，品牌与特殊 SVG 放 `src/assets/icons/`（`24×24` viewBox、`stroke 1.6` `currentColor`）并按同名 `name` 优先命中；`name` 类型为两者键名联合，未知名在构建期直接报错。装饰性图标容器 `aria-hidden="true"`，纯图标按钮必带中文 `aria-label`。常用尺寸：圆钮 `20px`、按钮内 `14–16px`、卡片芯片内 `18px`、元信息行内 `12–14px`，与文字间距 `8px`（胶囊钮内 `6px`）。图标动效仅限文字按钮/链接内的 `arrow-right` 在 `@media (hover: hover)` 下随悬停 `translateX(2px)`。
 
 - **`Header.astro`**：吸顶 `top: 0`（z-40）。
-  - 左侧 Logo lockup（方案 A 的 M 折线 + 底部朱红光标块符号，桌面 `36px`、移动 `32px`，`currentColor` 墨色描边配 `--accent` 光标块，内联自 `src/assets/logo/mark.svg`；右侧 `Margin` 字标 + 小字 `边白`）；右侧一级导航（默认 `文章` / `项目` / `关于`，从 `PRIMARY_NAV` 读取，每项在文字左侧带 `15px` 对应图标 `file-text` / `folder-git-2` / `user-round`、图标与文字间距 `6px`；删减模块后随配置只保留剩余项，顺序与间距 token 不变）+ 搜索圆钮 + 主题圆钮（搜索模块删减后去掉搜索圆钮）；`<640px` 折叠为 Logo + 搜索钮（若有）+ 汉堡钮。移动菜单一级与次级链接同步使用中文标签（一级「文章 / 项目 / 关于」、次级「标签 / 归档 / 友链」），文字左侧分别放 `18px` / `16px` 对应图标，当前项仍保留右侧 `1.5px` 朱红短线。
+  - 左侧 Logo lockup（方案 A 的 M 折线 + 底部朱红光标块符号，桌面 `36px`、移动 `32px`，`currentColor` 墨色描边配 `--accent` 光标块，内联自 `src/assets/logo/mark.svg`；右侧 `Margin` 字标 + 小字 `边白`）；右侧一级导航（默认 `文章` / `项目` / `关于`，从 `PRIMARY_NAV` 读取，每项在文字左侧带 `15px` 对应图标 `file-text` / `folder-git-2` / `user-round`、图标与文字间距 `6px`；删减模块后随配置只保留剩余项，顺序与间距 token 不变）+ 搜索圆钮 + 主题圆钮（搜索模块删减后去掉搜索圆钮）；`<640px` 折叠为 Logo + 搜索钮（若有）+ 汉堡钮。移动菜单一级与次级链接同步使用中文标签（一级「文章 / 项目 / 关于」、次级「标签 / 归档」），文字左侧分别放 `18px` / `16px` 对应图标，当前项仍保留右侧 `1.5px` 朱红短线。
   - 未滚动时透明底，滚动 > `16px` 后加一层 `blur(16px)` 与底部 `1px` 发丝线（`--border`）。导航高度恒定 `72px`（滚动时**不改 padding 高度**，避免重排抖动）。当前项：墨色文字 + 底部 `1.5px` 朱红短线；悬停仅变 `--accent`。
   - `640px–1023px` 中等宽度下收紧导航间距（`gap` 从 `28px` 降为 `14px`），不隐藏文字也不换行；若实际链接总宽超宽，允许在 `<768px` 提前切汉堡菜单（断点以实测为准，写进组件）。
 - **`Footer.astro`**：纸面实底（无 `backdrop-filter`），顶部 `1px` 发丝线 `--border`。**不设 `.footer-top` 上排模块**，只有一行 `.footer-bottom`（内部不再加边框）：左侧排 `© 年份 白雾茫茫丶 · Margin` 版权小字、社交图标圆钮（`32px`、`1px` 发丝线圆，随 `SOCIAL_LINKS` 条件渲染）；右侧排 ICP / 公安备案链接（真实图标 + `0.75rem` 字）。行内 `padding: 20px 0 28px`，窄屏自然换行成上下两组并留 `12px` 间距。社交钮悬停只改边框与图标色，不位移。页脚不放快捷键按钮，全局不挂载 `ShortcutsPanel`；`favicon.svg` 与页头 `mark.svg` 同为 M 折线 + 光标块图案（favicon 内烤深浅色 hex）。位图 `logo.png`（256×256、暖纸底 `#f4f0e7` + 墨 `#241f19` + 朱红 `#c64a30`）与 `apple-touch-icon.png`（512×512、不透明深底 `#1c1814` + 浅墨 `#f0e9dd` + 珊瑚 `#e8785e`，带 iOS 圆角安全边距）也由同一图案光栅化导出。
 - **首页主视觉插画（Hero 右栏）**：`src/assets/home/hero-mascot.webp`（`4:3`，显式 `width`/`height` 与 `loading="eager"`、`fetchpriority="high"`），浅色模式用 `mix-blend-mode: multiply` 与柔和径向羽化直接融入 `#f4f0e7` 暖纸底，无卡片外框；深色模式收进暖纸圆角藏书票画板（`#f4f0e7` 衬底、`1px` 浅墨细描边与 `--shadow-md`）。桌面悬停支持克制的 `±4°` 3D 视差倾斜，点击触发 Q 弹回弹与短暂飘起的短句彩蛋。Hero 底部一行极轻引导元信息栏左置「往下滑」锚点按钮、右置 `最近更新` 与 `写作第 N 年`。
-- **`Card.astro`（文章通用）**：默认圆角 `--radius-lg`（`18px`）、`1px` `--border`、`--background` 或 `--surface` 底。标题 `400`，最多 `2` 行省略显示，悬停标题变 `--accent`。元信息行：日期 + 阅读时长。描述 `--foreground-soft`，`2` 行 `line-clamp`。
+- **卡片基准（带框卡片通用，不单独建文件）**：默认圆角 `--radius-lg`（`18px`）、`1px` `--border`、`--background` 或 `--surface` 底。标题 `400`，最多 `2` 行省略显示，悬停标题变 `--accent`。元信息行：日期 + 阅读时长。描述 `--foreground-soft`，`2` 行 `line-clamp`。带框卡片（系列导航、上下篇、项目卡、媒体卡）都以此为准；文章列表一律用条目形态（见下一条），不用卡片。
   - 标签行：标签文字直接排布（不加 `#` 符号，或用 `0.6rem` 圆点前缀），胶囊小字 `--surface-subtle` 底，悬停变朱红字。
   - 首页「四处走走」入口区：区块头只保留 `h2`「四处走走」，右侧不放导语 Tip；去掉独立白卡外框，改为上下 `1px` 发丝线与列间竖向发丝线的开放排版，配一层共享悬停/聚焦滑块高亮（`--surface` 底、`1px --border`、`--shadow-sm`，随指针或焦点以 `transform: translate3d(...)` 平滑滑移）；卡名统一中文（默认「文章 / 项目 / 关于」），标题行左为 `34px` 图标芯片（`--radius-md` 圆角、`--accent-soft` 与 `--surface` 混合浅底、`--accent` 色 `18px` 图标）+ 中文卡名（`1.2rem` / `1.25rem`），中文描述字号统一 `0.875rem`（`line-height: 1.75`），底部左「进入」文案 + 右 `arrow-right` 图标。
 - **文章条目（首页最新 / 纯列表态）**：用于首页最新文章或归档：无卡片外框，`1px` 下边框分隔。悬停时左侧 `2px` 朱批竖线自中点展开（`transform: scaleY(0 → 1)`），整行底色变为 `color-mix(in srgb, var(--surface) 80%, transparent)`，标题变 `--accent`。桌面两列网格：左 `140px` 日期与阅读时长列（`0.8rem` 与 `0.75rem` `--muted-foreground`，阅读时长带 `clock` `12px` 图标），右可选 `FEATURED` 徽标（`--accent-soft` 底、`--accent` 字、`0.625rem` 大写胶囊，仅 `featured: true` 显示）+ 标题 + 描述 + 标签。窄屏日期与阅读时长横向并排置于标题上方。
 - **`Pagination.astro`**：居中一行：左 `44px` 圆钮（箭头）、中间等宽小字 `1 / 8`（`--surface-subtle` 胶囊）、右 `44px` 圆钮。无玻璃模糊；悬停朱红描边与文字；按下 `scale(0.97)`（`--dur-instant`）。禁用态 `opacity: 0.4` 且无悬停态。
-- **`Breadcrumb.astro`**：页顶一行等宽小字（`12px`），无胶囊框：`‹ 返回`（可选，左）与 `首页 / Posts / …`（分隔符 `/` 用 `--accent` 透明度 `0.5`）。当前页用墨色不加底框。窄屏只保留返回钮与当前页。
+- **`Breadcrumb.astro`**：页顶一行等宽小字（`12px`），无胶囊框：`首页 / 文章 / …`（分隔符 `/` 用 `--accent` 透明度 `0.5`），标签与动作一律中文。当前页用墨色不加底框。窄屏只保留「首页 / 当前页」。使用位置与完整规格见 §5.1。
 - **`SearchModal.astro`**：纸面索引卡：宽 `min(94vw, 680px)`，`--radius-xl`（`22px`），`--surface` 底，`1px` `--border-strong` 描边，`--shadow-md`，**零装饰背景层、零 `backdrop-filter`**。
   - 顶栏：搜索图标 + `Search` 标题 + `⌘K · esc` 小键帽 + 关闭圆钮；主体为自绘搜索界面（底层调 Pagefind JS API：输入框 `56px` 高、`--radius-md`、聚焦时朱红细描边 + `3px` `--accent-soft` 外环；结果卡 `1px` `--border` 边框）；底栏快捷键提示等宽小字。
   - 遮罩为 `color-mix(in srgb, var(--background) 72%, transparent)`（非黑遮罩）。
@@ -196,6 +204,126 @@
 - **阅读模式工具条（`.read-toolbar`）**：只在 `html[data-read-mode="true"]` 时 `display: flex`（非阅读模式 `display: none`，不占焦点顺序）；`position: fixed` 底部居中（`bottom: 24px`，`<640px` 上移到 `76px` 避开返回顶部圆钮）、`--surface` 实底、`1px` `--border`、`--shadow-md`、无 `backdrop-filter`。内含两组胶囊分段钮（字号 `90% / 100% / 115%`、字体「等宽 / 衬线」，选中态 `--surface` 底 + `--accent` 字，`aria-pressed` 标记）与「退出阅读」胶囊钮；字号写入 `--read-scale`、字体写入 `html[data-read-font]`，仅在阅读模式下作用于 `.app-prose`。
 - **正文插图画板（`.prose-figure` / `.figure-plate`）**：独占一行的正文图片由 `rehypeFigure` 包成 `figure`；画板负责 `--radius-lg` 圆角、`1px` `--border` 与 `--surface-subtle` 衬底，深色下换为暖纸衬底 `--mascot-plate-bg` + `color-mix(in srgb, var(--foreground) 16%, transparent)` 描边 + `--shadow-md`，避免亮图直接压在深底上；图注为 `--font-mono` `0.6875rem` 居中 `--muted-foreground`（取图片 `alt`，`alt` 为空则不渲染）。画板内图片去掉自身边框 / 圆角 / 阴影，加载完成淡入 `--dur-base`，加载失败隐藏破图只留画板占位色块。
 
+### 5.1 基础控件与页面骨架
+
+全站复用的**配方**（类名固定，写在 `global.css` 或首个使用它的页面 / 组件 `<style>` 里，不单独建组件文件）；新页面一律复用，不得为单页另造一套长相。
+
+- **主按钮 `.btn-primary`**（Hero「开始阅读」已用）：`inline-flex; min-height: 48px; gap: 8px; padding: 12px 24px; border-radius: var(--radius-md)`，实色 `--accent` 底 + `--on-accent` 字，`0.95rem`；悬停底色 `--accent-hover`（颜色过渡 `--dur-fast`）；按下 `scale(0.97)`（`--dur-instant`）；前缀图标 `14–16px`。每页最多一个实色主按钮。
+- **次链接**（Hero「关于我」已用）：`min-height: 48px; padding: 12px 4px; color: var(--accent)`，`0.95rem`；下划线用伪元素 `1.5px` 自左 `scaleX(0→1)` 展开；前缀 / 后缀图标 `14px`，`arrow-right` 悬停 `translateX(2px)`（包在 `(hover: hover)` 内）。
+- **幽灵按钮 `.ghost-btn`**（页边栏、移动端操作行、阅读工具条已用）：`inline-flex; gap: 6px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-full)`，透明底，`--foreground-soft` 等宽 `0.6875rem`；悬停与 `[aria-pressed="true"]` 同态：边框 `--accent`、底 `--accent-soft`、字 `--accent`；内嵌快捷键用紧凑键帽（`18px` 高、`5px` 圆角、`--surface-subtle` 底、`0.625rem`）。
+- **图标圆钮 `.icon-circle`**（Header、灯箱已用）：`40×40`、`1px --border-strong`、`--radius-full`、透明底、`--foreground-soft`；悬停边框 `--accent` + 底 `--accent-soft` + 图标 `--accent`；按下 `scale(0.97)`。尺寸变体只有三档：页脚社交钮 `32px`（`1px --border`）、Header / 灯箱工具钮 `40px`、分页 / 返回顶部 `44px`。
+- **键帽 `.keycap`**（搜索弹窗已用）：`min-height: 24px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm)`，`--surface-subtle` 底，`--foreground-soft` 等宽 `0.75rem`；只用于标示已生效的快捷键，不做快捷键说明面板。
+- **标签胶囊 `.tag-capsule`**：`--surface-subtle` 底、`--foreground-soft` 字、`--radius-full`、等宽；两档尺寸——标准档 `padding: 4px 12px` / `0.75rem`（列表行、标签云、首页），紧凑档 `padding: 4px 9px` / `0.6875rem`（页边栏、相关阅读、项目卡 topics）。作链接时：悬停字 `--accent` + 底 `color-mix(in srgb, var(--accent-soft) 60%, transparent)`；当前标签 `--accent-soft` 底 + `--accent` 字 + `aria-current="page"`；不可点击的胶囊保持纯文本样式、无指针光标。胶囊内不加 `#` 前缀（相关阅读的 `#标签` 是纯文本行，不是胶囊）。
+- **`FEATURED` 徽标**：`inline-flex; gap: 4px; padding: 3px 9px; border-radius: var(--radius-full)`，`--accent-soft` 底、`--accent` 字，等宽 `0.625rem`、`letter-spacing: 0.08em`，前置 `sparkles` `11px`；只用于列表行与项目卡，不进正文。
+- **输入框**（列表筛选已用；搜索弹窗、搜索页复用）：`1px --border-strong`、`--radius-md`、`--surface` 底、等宽 `0.8125rem`、`padding: 10px 14px`；聚焦：边框 `--accent` + 静态 `0 0 0 3px var(--accent-soft)` 外环（只过渡 `border-color`，不对 `box-shadow` 插值）；可内嵌左侧 `search` `16px` 图标（`--muted-foreground`，与文字间距 `8px`）。高度变体：列表筛选 `40px`、搜索页 `48px`、搜索弹窗 `56px`。
+- **区块头 `.section-head`**（文章底部区块已用；关于页、搜索页复用）：`display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border-strong)`；左侧 `.section-title`（`--font-serif` `1.25rem` / `line-height 1.3`）由英文 kicker（等宽 `0.625rem`、`letter-spacing: 0.1em`、大写、`--accent`）与中文标题组成（`gap 10px`）；右侧可选 `.section-more` 链接（等宽 `0.75rem`、`--foreground-soft`、`arrow-right` `13px`，悬停 `--accent`）。
+- **页面页头**（列表与独立页通用，`/posts` 已用）：页级上下留白 `40px`（`<640px` 上 `24px` 下 `28px`）。自上而下：kicker 行（`7px` 朱红圆点 + `4px` `--accent-soft` 静态光晕，`gap 10px`，等宽 `0.6875rem`、`letter-spacing: 0.1em`、大写、`--accent`）→ `h1`（`clamp(1.75rem, 2.8vw, 2.5rem)`、`line-height 1.15`、`letter-spacing: -0.015em`，`margin-top: 14px`）→ 说明行（`0.9375rem`、`line-height 1.7`、`--foreground-soft`、`tabular-nums`，`margin-top: 12px`，计数写「共 N 篇」）→ 可选工具行（`margin-top: 22px`、`gap 12px`）；页头 `margin-bottom: 32px`，其后内容以 `1px --border-strong` 顶部发丝线起头。面包屑（若有）位于 kicker 行上方 `20px`。各页文案见 §5.4 总表。
+- **文章子导航 `.posts-subnav`**（`/posts`、`/tags`、单标签页、`/archives` 共用）：`inline-flex; gap: 28px`（`<640px` `gap 20px`），`margin-top: 18px`；三项中文「全部 / 标签 / 归档」，等宽 `0.8125rem`、`padding: 8px 0`、`--foreground-soft`；指示线为 `::after`（高 `1.5px`、`--accent`、`transform: scaleX(0)`、`transform-origin: left`、`--dur-base --ease-out`）；当前项（`aria-current="page"`）字 `--foreground` 且指示线常显，非当前项悬停字 `--accent` + 指示线 `scaleX(1)`（位移类过渡包在 `@media (hover: hover) and (prefers-reduced-motion: no-preference)`）。`/posts` 的筛选输入框与计数与子导航同行、靠右（`justify-content: space-between`），`<640px` 子导航独占一行、工具行换行在下。四页各自渲染同一子导航，不做共享滑块（换页走 ClientRouter 过渡）。
+- **面包屑 `Breadcrumb.astro`**（用于 `/tags/<tag>`；文章详情页不用，页边栏已有「‹ 全部文章」返回链接）：页头 kicker 上方一行等宽 `12px` 小字，无胶囊框，`<nav aria-label="面包屑">` + `<ol>`；分隔符 `/` 用 `color-mix(in srgb, var(--accent) 50%, transparent)`；链接 `--muted-foreground`、悬停 `--accent`；当前页 `--foreground` 且 `aria-current="page"`、不加底框；`<640px` 只保留「首页 / 当前页」。不做入场动画。
+
+### 5.2 文章页组件基准
+
+下列数值是文章详情页**已实现**的样子，即拆分组件时的基准：把它们从页面文件拆成组件（roadmap M1）必须零视觉、零行为变化。
+
+- **文章页头 `PostHeader.astro`**：kicker 行同页面页头配方，文案取「系列 · <系列名>」，无系列取首个标签，都没有则「文章」；`h1`（`clamp(2rem, 3.4vw, 2.625rem)`、`line-height 1.28`、`letter-spacing: -0.015em`、`text-wrap: balance`，`margin-top: 16px`，常驻 `view-transition-name: vt-post-title`）；导语取 `description`（`max-width: 62ch`、`1.0625rem`、`line-height 1.85`、`--foreground-soft`、`margin-top: 18px`，`<640px` `1rem`）。页头 `margin-bottom: 34px; padding-bottom: 28px; border-bottom: 1px solid var(--border)`。
+- **页边栏 `PostAside.astro`**（同时输出桌面与移动两套 DOM，由断点决定显示哪套）：
+  - 桌面（`≥1024px`，`<aside aria-label="文章信息与目录">`）：`position: sticky; top: 104px; max-height: calc(100vh - 128px); overflow-y: auto; padding-right: 6px; scrollbar-width: thin`。自上而下：返回链接「‹ 全部文章」（`arrow-left` `12px` + 等宽 `0.75rem` `--muted-foreground`，悬停 `--accent`）；元信息 `<dl>`（`gap 14px; margin-top 24px; padding-top 20px; border-top 1px`；`dt` 等宽 `0.625rem`、`letter-spacing 0.12em`、大写、`--muted-foreground`；`dd` 等宽 `0.75rem`、`line-height 1.6`、`--foreground-soft`、`tabular-nums`；四项依次「发布于 / 更新于（有才显示）/ 阅读（约 N 分钟 · N 字）/ 标签（紧凑胶囊，链接 `/tags/<slug>/`）」）；操作行（`gap 8px; margin-top 20px; padding-top 18px; border-top 1px`）：幽灵按钮「阅读模式」（`book-open` `12px` + 紧凑键帽 `R`，`aria-pressed`）与「复制链接」（`link` `12px`）；目录。
+  - 移动（`<1024px`）：`display: grid; gap: 14px; margin-top: -14px; margin-bottom: 26px`：返回链接 → 元信息行（等宽 `0.75rem` `--muted-foreground`，「更新于 ?? 发布于 · 约 N 分钟 · N 字」，`gap 6px 14px`）→ 标签（紧凑胶囊）→ 折叠目录 → 操作行（同上，省略键帽）。
+- **目录 `TableOfContents.astro`**（props：`headings`、`variant: "aside" | "collapsible"`；收录 `h2`–`h4`，扁平不缩进）：
+  - 桌面：小标「目录」（等宽 `0.625rem`、`letter-spacing 0.12em`、大写、`--muted-foreground`）；列表 `gap 2px; margin-top 12px`；链接块级，左 `1px --border` 竖线，`0.8125rem`、`line-height 1.55`、`padding: 7px 0 7px 14px`、`--muted-foreground`；悬停字 `--foreground`；当前小节 `.is-active`：竖线 `--accent` + 字 `--foreground`。当前小节由滚动位置驱动（经 `onPageLoad` + `signal` 清理）；点击按 `href` 原始值（不用百分号编码的 `link.hash`）定位并经 `scroll.ts` 平滑滚动。
+  - 移动折叠态：`<details class="mobile-toc">`，`1px --border`、`--radius-md`、`color-mix(in srgb, var(--surface) 70%, transparent)` 底、`padding: 0 14px`；`summary`（等宽 `0.75rem`、`letter-spacing 0.06em`、`--foreground-soft`，`padding: 11px 0`）右侧 `+` / `−` 朱红符号切换；内部链接无竖线、`padding: 5px 0`，列表底部留 `10px`。
+- **文章结束符 `.post-end`**：`display: flex; align-items: center; gap: 14px; margin: 2.4em 0 0`，居中「完」（等宽 `0.6875rem`、`letter-spacing 0.16em`、`--muted-foreground`），两侧各一枚 `5px` 朱红圆点 + 延伸到两侧的 `1px --border` 发丝线；`aria-label="文章结束"`。
+- **系列导航 `SeriesNav.astro`**（系列文章 ≥ 2 篇才渲染）：容器 `1px --border`、`--radius-lg`、`--surface` 底、`--shadow-sm`、`padding: 18px 20px 12px`；头部 `flex; align-items: baseline; justify-content: space-between; padding-bottom: 10px`：左侧小标「系列」（等宽 `0.625rem`、`letter-spacing 0.12em`、大写、`--muted-foreground`）+ 系列名（`--font-serif` `1.0625rem`、`line-height 1.4`、`margin-top 4px`），右侧「当前序号 / 总数」（等宽 `0.6875rem` `tabular-nums`）；列表 `gap 2px`，每项 `flex; align-items: baseline; gap 12px; padding: 8px 10px`、`--radius-sm`、`0.875rem` `--foreground-soft`：两位数序号（等宽 `0.6875rem` `--muted-foreground`）+ 标题；悬停底 `--surface-subtle` + 字 `--accent`；当前项（`aria-current="page"`）底 `color-mix(in srgb, var(--accent-soft) 55%, transparent)`、字 `--foreground`、左侧 `2px` 朱红竖线（上下内缩 `10px`）。
+- **上一篇 / 下一篇 `PostNav.astro`**（`<nav aria-label="上一篇与下一篇">`）：`display: grid; gap: 12px; margin-top: 16px`，`≥640px` 两等列，缺一侧时渲染 `visibility: hidden` 占位保持对齐；卡片 `display: grid; gap: 6px; padding: 16px 18px`、`1px --border`、底 `color-mix(in srgb, var(--surface) 55%, transparent)`，圆角按 §4 圆角表「上一篇 / 下一篇卡」一行；下一篇右对齐；小标「← 上一篇」/「下一篇 →」（等宽 `0.625rem`、`letter-spacing 0.12em`、大写、`--muted-foreground`）+ 标题（`0.9375rem`、`line-height 1.55`）；悬停边框 `--border-strong`、底 `--surface`、标题 `--accent`。
+- **相关阅读 `RelatedPosts.astro`**（`<section aria-labelledby>`，最多 3 篇，0 篇不渲染）：区块头 kicker `Keep reading` + 「相关阅读」+ 右侧「全部文章」链接；每项 `grid-template-columns: 88px minmax(0, 1fr); gap 14px; align-items: baseline; padding: 17px 4px; border-bottom: 1px solid var(--border)`；左列点分日期（等宽 `0.6875rem` `--muted-foreground` `tabular-nums`）；右列标题（`0.9375rem`、`line-height 1.6`）+ `#标签` 行（等宽 `0.6875rem` `--muted-foreground`，`gap 6px`，`margin-top 7px`）；悬停行底 `color-mix(in srgb, var(--surface) 70%, transparent)`、标题 `--accent`。
+- **文章底部区块顺序与间距**：正文结束符 → `.post-footer`（`margin-top: 48px`）：系列导航 → 上一篇 / 下一篇（`margin-top: 16px`）→ 相关阅读（`margin-top: 48px`）→ `ShareLinks` → 评论（`margin-top: 48px`）。阅读模式（`html[data-read-mode="true"]`）隐藏页边栏、移动元信息块、上下篇、相关阅读与评论，版心放大到 `44rem` 居中。
+- **`Datetime.astro`**：统一输出 `<time datetime={ISO}>`，格式由 `src/lib/content/datetime.ts` 的 helper 决定（点分 `YYYY.MM.DD` 用于页边栏与相关阅读，中文 `YYYY年MM月DD日` 用于列表行），时区取 `post.timezone ?? SITE.timezone`；新页面出现日期一律经它输出，不在模板里手拼字符串。
+
+### 5.3 正文媒体卡
+
+样式集中在 `src/styles/media.css`，由卡片组件按需 `import`，不进全站首屏 CSS。三张卡只出现在 `.app-prose` 内：与段落上下间距同为 `1.5em`，满版心宽、不居中不缩进；卡内字号用 `em`，随 `--read-scale` 缩放；卡内文字不继承正文链接的下划线样式。脚本按 `architecture.md` §5.4：卡片 `<script>` 在 `onPageLoad` 里先查对应 `data-*` 容器存在，才动态 `import()` 播放器模块。
+
+- **链接卡 `LinkCard.astro`**（`::link-card[url]`，整卡一个 `<a>`）：`grid-template-columns: 34px minmax(0, 1fr); gap: 14px; align-items: center; padding: 14px 16px`，`1px --border`、`--radius-lg`、透明底（`min-height: 68px` 防缓存缺失时塌陷）。左：图标芯片（同首页入口卡配方：`34px`、`--radius-md`、`--accent-soft` 与 `--surface` 混合浅底、`--accent` 色 `18px` `link` 图标；`public/brand-logos/` 有该域名品牌 SVG 时改显品牌图 `20px`）；中：标题（`1rem` `--foreground` 单行截断，`overflow-wrap: anywhere`）→ 描述（`0.8125rem` `--foreground-soft`、`line-height 1.6`，两行截断）→ 主机行（等宽 `0.6875rem` `--muted-foreground` + `external-link` `12px`）。悬停：边框 `--border-strong`、底 `--surface`、标题 `--accent`（`--dur-fast`）；`(hover: hover)` 且非减少动态时 `translateY(-2px)` 并淡入 `::after` 阴影层（`--shadow-sm`）。外链 `target="_blank" rel="noopener noreferrer"`；站内链接（同 `SITE.domain`）正常跳转且不显示外链图标。TDK 缓存未命中：标题回退为去协议的主机名 + 路径，描述不渲染（`development.md` §6）。
+- **音乐卡 `MusicCard.astro`**（`::music{platform, id}`，`<figure data-music-player>`）：`grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 16px`，`1px --border`、`--radius-lg`、`--surface` 底、无阴影。左：封面 `56×56`、`--radius-md`、`object-fit: cover`、占位底 `--surface-subtle`，中心叠 `10px` `--background` 色圆孔 + `1px --border` 环（唱片意象）；仅 `.is-playing` 时整张封面旋转（§7.4 白名单：`rotate(360deg)` `linear infinite`，一圈 `20s`），暂停或播完移除类名即停。中：曲名（`1rem` 单行）→ 歌手（`0.8125rem` `--foreground-soft` 单行）→ 平台徽标（等宽 `0.625rem`、`letter-spacing 0.08em`、大写、`--muted-foreground`，取指令 `platform` 原值）。右：播放 / 暂停圆钮（`.icon-circle` 配方 `40px`，`play` / `pause` `16px`，`aria-label`「播放」「暂停」），缓存带 `audio` 才渲染，否则显示不可点的 `music` `16px` 静态图标。进度条（播放过后出现，`grid-column: 1 / -1`）：`2px` 轨道 `--border`，填充 `--accent` 以 `transform: scaleX(var(--progress))` 推进（`transform-origin: left`，不写 `width`），两侧 `mm:ss` 等宽 `0.6875rem` `tabular-nums`。`<audio>` 隐藏（无 `controls`、`preload="none"`）。缓存未命中：曲名显示 `platform · id`、歌手「未缓存歌曲信息」、不渲染播放钮。
+- **视频卡 `VideoCard.astro`**（`<figure data-video-player>`，两种形态共用画板）：画板 `aspect-ratio: 16 / 9`、`--radius-lg`、`1px --border`、占位底 `--surface-subtle`，宽度满版心。
+  - 本地视频（`::video{src, poster}`）：`<video controls preload="metadata" poster playsinline>`，用原生控件（零 JS；`color-scheme` 随主题）。
+  - B 站门面（`::video{id}`）：海报（缓存 `poster`，未命中用占位底）+ 居中 `56px` 播放圆钮（`--surface` `88%` 不透明底、`1px --border`、`play` `22px` `--accent`，`aria-label="播放视频"`）+ 底部标题条（`--background` `72%` 不透明、`1rem` `--foreground` 单行截断、`padding: 10px 14px`，取缓存 `title`，无则不渲染）；点击后门面 `opacity → 0`（`--dur-fast`）并替换为同比例 iframe（`border: 0`，`//player.bilibili.com/player.html?bvid=<id>&autoplay=1&danmaku=0`），激活前不加载任何第三方资源。
+- **媒体互斥**：全站音乐卡、本地视频与已激活的 B 站 iframe 共用一个协调器（`src/scripts/client/media.ts`）：任一开始播放即暂停其它；`astro:before-swap` 时统一暂停并让 iframe 停止（§7.4）。
+
+### 5.4 逐页版式基准
+
+未建页面按本节实现；每页都走 `MainLayout` 默认 `wrapMain`，内容放在 `.app-layout` 内，页头用 §5.1 配方。各页文案与落地里程碑：
+
+| 页面          | kicker              | `h1`         | 说明行                             | 落地 |
+| ------------- | ------------------- | ------------ | ---------------------------------- | ---- |
+| `/posts`      | `Posts`             | 文章         | 共 N 篇 · 记录代码、思考与灵感     | M2   |
+| `/tags`       | `Tags`              | 标签         | 共 N 个标签 · M 篇文章             | M2   |
+| `/tags/<tag>` | `Tag`               | <标签名>     | 共 N 篇文章 · 按最近更新排序       | M2   |
+| `/archives`   | `Archives`          | 归档         | 共 N 篇 · YYYY–YYYY                | M2   |
+| `/projects`   | `Open source`       | 项目         | 共 N 个开源项目 · 数据于构建期更新 | M4   |
+| `/about`      | `About`（页头特例） | 白雾茫茫丶   | 一句简介（取 MDX 正文首段）        | M4   |
+| `/search`     | `Search`            | 搜索         | 输入关键词，在全站正文里找         | M5   |
+| `/disclaimer` | `Disclaimer`        | 免责声明     | 最后更新 YYYY年MM月DD日            | M6   |
+| `/404`        | —（居中构图）       | 这一页走丢了 | 页面可能已经移动或删除             | M6   |
+
+- **`/posts`**：页头 + 子导航 + 文章列表（`PostRow`）+ 分页；落地子导航时把页头 kicker 由 `Archive` 改为 `Posts`（避免与归档页混淆）。其余不变。
+- **`/tags`**：页头 → 子导航（当前「标签」）→ 标签云 `.tag-cloud`：`display: flex; flex-wrap: wrap; gap: 10px`（`<480px` `gap 8px`），顶部 `1px --border-strong` 发丝线，`padding-top: 24px`；胶囊用标准档，内容为标签名 + 计数（等宽 `0.6875rem` `--muted-foreground` `tabular-nums`，与文字间距 `6px`）；排序：文章数降序，同数按 `Intl.Collator("zh-Hans-CN")` 升序；`aria-label="<标签>，N 篇文章"`。无分页、无加载态；站内无文章时整页显示 `EmptyState`。
+- **`/tags/<tag>`**：面包屑「首页 / 文章 / 标签 / <标签名>」→ 页头 → 子导航（当前「标签」）→ 可折叠标签云（`<details>` 默认收起：`summary`「全部标签（N）」等宽 `0.8125rem` `--foreground-soft` + `chevron-down` `14px`，展开换 `chevron-up`；展开后同 `/tags` 的云，当前标签高亮）→ 列表（`PostRow`，排序与顶部发丝线同 `/posts`）→ 分页（每页 12 篇）。不存在的标签不生成页面。
+- **`/archives`**：页头 → 子导航（当前「归档」）→ 年份锚点行（跨年 > 1 时显示：`2026` `2025` … 等宽 `0.75rem` 链接，`gap 16px`，`--foreground-soft` → 悬停 `--accent`，点击平滑滚到年份组）→ 时间线：
+  - `≥768px`：每年一组，`grid-template-columns: 140px minmax(0, 1fr); column-gap: 32px`；左列年份（`clamp(1.5rem, 2.4vw, 2rem)`、`--font-serif`、`tabular-nums`、右对齐、`padding-right: 24px`、`position: sticky; top: 104px`），左列右缘为轴（`border-right: 1px solid var(--border)`），轴顶 `9px` 朱红节点（`right: -5px`，`box-shadow: 0 0 0 3px var(--background)` 静态环）；右列 `padding-left: 32px`。
+  - 月份块：标签「03 月」（等宽 `0.75rem`、`letter-spacing: 0.06em`、`--muted-foreground`，`margin: 20px 0 6px`，每年首月 `margin-top: 0`）；文章行 `.archive-row`：`grid-template-columns: 56px minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 9px 8px 9px 4px; border-bottom: 1px solid var(--border)`（末行不画）；日期 `MM.DD`（等宽 `0.75rem` `--muted-foreground` `tabular-nums`）+ 标题（`0.9375rem` `--foreground` 单行截断）；`featured` 标题前 `sparkles` `12px` `--accent`；悬停行底 `color-mix(in srgb, var(--surface) 70%, transparent)`、标题 `--accent`（`--dur-fast`）。不显示摘要与标签。
+  - `<768px`：单列，年份作分隔行（`--font-serif` `1.5rem` + 右侧延伸发丝线，`margin: 32px 0 8px`），不画轴与节点；行布局不变。
+  - 口径：按 `pubDatetime`（`post.timezone ?? SITE.timezone`）分年月，年、月、月内均降序；空月不渲染；`draft` 与定时未发布不进入。无分页、无加载态。
+- **`/projects`**：页头 → 网格 `.project-grid`（`repeat(auto-fill, minmax(300px, 1fr)); gap: 16px`，`<640px` 单列 `gap 12px`；顶部 `1px --border-strong`，`padding-top: 24px`）→ 项目卡 `ProjectCard.astro`（`<article>`）：
+  - 容器 `position: relative`，`1px --border`、`--radius-lg`、透明底（悬停 `--surface`）、`padding: 18px 20px`、无阴影；`featured` 排在网格最前，并在名称行上方显示 `FEATURED` 徽标。
+  - 元信息行（等宽 `0.75rem` `--muted-foreground` `tabular-nums`，`min-height: 20px`）：左「`10px` 语言色点（GitHub 语言色，缺失 `--muted-foreground`）+ 语言名」，右「`star` `13px` + stars」「`git-fork` `13px` + forks」（`gap 14px`）。
+  - 名称（`h2`，`1.125rem`，`<640px` `1.0625rem`）为指向仓库的 `<a>`，后跟 `arrow-up-right` `14px` `--muted-foreground`；用该 `<a>::after { position: absolute; inset: 0 }` 把整卡拉成可点。
+  - 描述（`0.9375rem` `--foreground-soft`、`line-height 1.7`，两行截断）→ topics（最多 4 个紧凑胶囊 + 「+N」，纯文本）→ 页脚行（有 `npmUrl` 才渲染：独立 `<a>`「`package` `13px` + 包名」等宽 `0.75rem` `--foreground-soft`，`position: relative; z-index: 1` 盖在拉伸层之上）。
+  - 悬停：边框 `--border-strong`、底 `--surface`、名称 `--accent`（`--dur-fast`）；`(hover: hover)` 且非减少动态时 `translateY(-2px)` 并淡入 `::after` 阴影层（`--shadow-sm`，`z-index: -1`，与拉伸层分开两个伪元素或改用内层 `<span>` 承载阴影）。
+  - 数据在构建期拉取：失败或无 `GITHUB_TOKEN` 时不渲染 stars / forks / topics（语言仅当配置手写时显示），卡片靠 `min-height` 保持等高，不出现浏览器端加载态。
+  - 排序：`featured` 优先，其余按 `src/config/projects.ts` 书写顺序。
+- **`/about`**（`about.mdx` 套 `AboutLayout`，区块由 `src/components/about/` 组件承载，数据写在组件 props）：
+  - 页头 `.about-head`：`grid-template-columns: 96px minmax(0, 1fr); gap: 24px; align-items: center`（`<640px` 单列，头像 `72px`）；头像 `--radius-full` + `1px --border-strong` 描边；右侧 kicker `About`（无圆点）→ `h1`「白雾茫茫丶」（`clamp(1.75rem, 2.8vw, 2.5rem)`）→ 一句简介（`1.0625rem` `--foreground-soft`）→ 社交圆钮行（`32px`、`1px --border`，读 `SOCIAL_LINKS`，缺环境变量的钮不渲染，`aria-label` 用平台名）。
+  - 区块自上而下，每块 = `.section-head`（英文 kicker + 中文 `h2`）+ 内容，`margin-top: 48px`，首块上方 `1px --border-strong` 发丝线：
+    1. 「正在做的事」（`Now`）→ `NowList.astro`：每条一行，`6px` `--olive` 圆点 + 文字（`1rem`、`line-height 1.8`、`--foreground`），行距 `10px`，2–4 条。
+    2. 「技能与工具」（`Toolbox`）→ `SkillGroups.astro`：`≥768px` 两列（`gap: 24px 40px`），每组 = 组名（等宽 `0.625rem`、`letter-spacing 0.12em`、大写、`--muted-foreground`）+ 紧凑胶囊换行（`gap 6px`）；静态，不做跑马灯。
+    3. 「经历」（`Journey`）→ `Timeline.astro`：行 `grid-template-columns: 96px minmax(0, 1fr)`（`<640px` 单列）= 时间段（等宽 `0.75rem` `--muted-foreground` `tabular-nums`）+ 标题（`0.9375rem`）+ 说明（`0.8125rem` `--foreground-soft`），行间 `1px --border`。
+    4. 「联系」（`Contact`）：一句说明 + 幽灵按钮「发邮件」（`mail` `12px`，`mailto:` 读 `PUBLIC_SOCIAL_EMAIL`，缺失时整块不渲染）。
+  - 不设友链区块；`ProfilePage` JSON-LD 的 `sameAs` 列出已配置的社交链接。
+- **`/search`**：页头 → 搜索表单（`<form role="search">`，输入框 `48px` 高、`min(100%, 560px)` 宽，`placeholder`「搜索文章、标签与正文…」，右侧键帽 `/`）→ 状态行（等宽 `0.75rem` `--muted-foreground`，`min-height: 20px`：「找到 N 条结果」/「正在加载索引…」/「未找到搜索索引：请先运行 pnpm build」）→ 结果列表（顶部 `1px --border-strong`；每条 `<a>` `display: grid; gap: 6px; padding: 16px 4px; border-bottom: 1px solid var(--border)`：标题 `1.0625rem`（悬停 `--accent`）+ 路径（等宽 `0.6875rem` `--muted-foreground`）+ 摘要（`0.9375rem` `--foreground-soft`、`line-height 1.75`，Pagefind 摘要里的 `<mark>` 用荧光笔样式：底 `color-mix(in srgb, var(--accent) 22%, transparent)`、字色不变、不加粗、`border-radius: 2px`、`padding: 0 1px`））；每页 8 条，底部幽灵按钮「加载更多结果」。
+  - 骨架：索引加载超过 `300ms` 才显示 3 条静态骨架行（与结果行同结构：`40%` / `24%` 宽标题条 + `100%` / `72%` 宽摘要条，高 `12px`、`--radius-sm`、`--surface-subtle`，无闪烁）。
+  - 空态：`EmptyState`「没有找到相关内容」+「换个关键词，或去标签页看看」+ 链接「浏览标签」（`/tags/`）。
+  - 键盘与 URL：`/` 聚焦输入框（非输入态）；`↑` `↓` 在结果间移动焦点，`Enter` 打开，`Esc` 清空；输入防抖 `200ms` 后 `history.replaceState` 写 `?q=`，带 `?q=` 进入时自动回填并搜索。
+  - 索引范围：文章容器 `.post`（挂 `data-pagefind-body`）与关于页；排除 `pre`、目录、页边栏、分享与评论（选择器与 `development.md` §3 一致）。`noindex, follow`，不入 sitemap。
+- **`/disclaimer`**：通用页头 + 正文容器 `.app-prose .measure`（无页边栏、无目录），只用 prose 排版（标题、段落、列表）；入 sitemap。
+- **`/404`**：居中构图 `max-width: 520px; margin: 0 auto; padding: 96px 0 128px; text-align: center`（`<640px` `padding: 64px 0 96px`）：大号「404」（`--font-serif`、`clamp(4rem, 12vw, 7rem)`、`line-height 1`、`letter-spacing: -0.04em`，水印级墨色 `color-mix(in srgb, var(--foreground) 12%, transparent)`，右下角一枚 `8px` 朱红圆点）→ `h1`「这一页走丢了」（`clamp(1.75rem, 2.8vw, 2.5rem)`，`margin-top: 24px`）→ 说明「页面可能已经移动或删除。回首页，或者搜一下想找的内容。」（`1rem` `--foreground-soft`）→ 按钮行（`margin-top: 32px; gap: 12px; justify-content: center`，`<480px` 纵向）：主按钮「回首页」（`home` `14px`）+ 幽灵按钮「搜索」（`search` `12px`，打开搜索弹窗）+ 幽灵按钮「全部文章」。无动画、无插画；`noindex, follow`，不入 sitemap。
+
+### 5.5 站外与第三方呈现
+
+这三处拿不到站内 CSS 变量，色值以**镜像常量**写入对应文件；修改 §2 色彩表时必须同步改这里。
+
+- **OG 图模板**（`src/lib/seo/og/`，Satori + resvg）：画布 `1200×630`，只有浅色暖纸一套（不随浏览者主题）。镜像常量：纸 `#f4f0e7`、墨 `#241f19`、次墨 `#5c5348`、弱墨 `#847a6c`、朱红 `#c64a30`、朱红浅底 `#f7e3da`、发丝线 `#e6dfd2`。字体：标题 Noto Serif SC、英文与数字 Inter（`.ttf` 存 `src/assets/fonts/og/`，以 Buffer 传给 Satori，不联网、不读系统字体）。
+  - 公共版式：`padding: 72px 80px`；左上 M 折线标 `64px`（墨描边 + 朱红光标块，与页头同一几何）；其右 kicker「MARGIN · 边白」（Inter `26px` 朱红、`letter-spacing 4`）；底部 `1px` 发丝线，线下左侧日期 / 阅读时长（Inter `28px` 弱墨），右侧 `14px` 朱红圆点 + `www.baiwumm.com`（Inter `26px` 弱墨）。
+  - 站点默认 OG（`/og.png`）：主标语「页边的白，留给代码与思考。」Noto Serif SC `88px` 墨色，最多 2 行；下一行「边白 · 记录代码、思考与灵感」Inter `40px` 次墨。
+  - 文章 OG（`/posts/<slug>/index.png`）：标题 Noto Serif SC，按字数三档字号（≤ 16 字 `80px`；≤ 32 字 `60px`；其余 `48px`），最多 3 行，超出以省略号截断；摘要 Inter `32px` 次墨最多 2 行；日期「YYYY.MM.DD」与「约 N 分钟阅读」；最多 3 个标签胶囊（`26px`、`1px` 发丝线描边、朱红浅底）。frontmatter 自定义 `ogImage` 时不生成、直接引用。
+  - 标签 OG（`/tags/<tag>/og.png`）：标签名 Noto Serif SC `112px` + 「N 篇文章」Inter `40px` 次墨。
+  - 输出 PNG 单张目标 ≤ `300KB`；长标题、长标签名各抽 1 张做溢出走查。
+- **RSS XSL 页**（`public/rss.xsl`，浏览器打开 `/rss.xml` 时渲染）：`max-width: 760px` 居中，字体栈同 §3；页头 = 站名（`1.5rem`）+ 定位文案 + 「用阅读器订阅」提示与等宽字体的订阅地址框；条目列表以 `1px` 发丝线分隔：日期（等宽 `0.8125rem` 弱墨）+ 标题（`1.125rem`，链接墨色、悬停朱红）+ 描述（`0.9375rem` 次墨）。无 JS。色值镜像：浅色 纸 `#f4f0e7` / 墨 `#241f19` / 次墨 `#5c5348` / 朱红 `#c64a30` / 发丝线 `#e6dfd2`，`@media (prefers-color-scheme: dark)` 下对应 `#1c1814` / `#f0e9dd` / `#c8beaf` / `#e8785e` / `#352f27`。
+- **Giscus 主题 CSS**（`/giscus/giscus-light.css`、`giscus-dark.css`）：容器 `.comments-box` 为 `1px --border` + `--radius-lg`、`min-height: 200px`，iframe `border: 0`；加载前居中「评论区加载中…」（等宽 `0.75rem` `--muted-foreground`，静态），脚本失败时按 §6 Error 行内提示并给出仓库 Discussions 链接。主题文件把 Giscus 的 GitHub Primer 变量映射到 token：
+
+| Giscus 变量                                       | 取值（light / dark）                                    |
+| ------------------------------------------------- | ------------------------------------------------------- |
+| `--color-canvas-default` / `--color-canvas-inset` | `transparent`（透出纸底，不出白块）                     |
+| `--color-canvas-overlay`                          | `--surface`：`#fffdf8` / `#26211b`                      |
+| `--color-border-default` / `--color-border-muted` | `--border`：`#e6dfd2` / `#352f27`                       |
+| `--color-fg-default`                              | `--foreground`：`#241f19` / `#f0e9dd`                   |
+| `--color-fg-muted`                                | `--foreground-soft`：`#5c5348` / `#c8beaf`              |
+| `--color-accent-fg` / `--color-accent-emphasis`   | `--accent`：`#c64a30` / `#e8785e`                       |
+| `--color-accent-muted` / `--color-accent-subtle`  | `--accent-soft`：`#f7e3da` / `rgba(232, 120, 94, 0.14)` |
+| `--color-btn-outline-border`                      | `--border-strong`：`#d3c9b7` / `#4b4338`                |
+
+两个文件分别声明 `color-scheme: light` / `dark`，`font-family` 用 §3 的 Maple Mono CN 字体栈，评论框圆角 `12px`、无阴影、无 `backdrop-filter`。主题切换经 `postMessage({ giscus: { setConfig: { theme: <对应 CSS 的绝对 URL> } } })`；`/giscus/*` 的跨域响应头在 `edgeone.json`（`launch-runbook.md` §2）。
+
 ## 6. 页面基准状态
 
 每个数据驱动页面 / 模块必须覆盖以下三态，缺一不可：
@@ -203,6 +331,7 @@
 - **Loading（加载中）**：首页与列表页数据均在构建期就绪，正常浏览不出现加载态。仅异步模块有 Loading：
   - 搜索弹窗：Pagefind 索引加载期间在结果区显示 `3` 条**静态**骨架行（`--surface-subtle` 圆角块，高度 `64px`，间距 `12px`），不加闪烁 shimmer；若加载超过 `300ms` 才显示骨架，避免闪烁。
   - 图片：`astro:assets` `<Image>` 显式 `widths` / `sizes` + 固定 `aspect-ratio` 容器占位，背景 `--surface-subtle`，加载完成后 `opacity` 从 `0` 过渡到 `1`（`--dur-base`）；禁止未设尺寸直接插入大图引起 CLS。
+  - 媒体卡封面与视频海报：固定比例容器占位 + `loading="lazy"`，规则同上。项目页数据在构建期拉取，浏览器端没有加载态。
   - Giscus：占位框（见 §5）+ 居中说明「评论区加载中…」。
 - **Empty（空态）**：列表无文章 / 搜索无结果 / 标签下无内容时统一用 `EmptyState.astro`：一句中文标题（如「这里还没有文章」）+ 一句引导 + 回 `/posts` 的文字链接。
 - **Error（出错）**：外链拉取失败（GitHub 项目 stars / 贡献数据）降级为不显示该项数字而非整页报错；图片加载失败隐藏破图或回退占位色块；表单 / 复制 / 评论加载失败给行内中文提示（颜色 `--danger`，左侧 `2px` 朱红竖线），不弹浏览器 `alert`。
@@ -287,7 +416,7 @@
   - 减少动态：骨架静态不透明（`opacity: 1`），图片瞬时显示。
 - **完成（复制成功、操作成功、Toast）**：语义：已为你做完。
   - 曲线与时长：图标交叉淡化到勾 + 颜色切 `--olive`（`--dur-fast`）；停留 `1600ms` 后恢复（全局统一 `1600ms`）；Toast 底部进入 `translateY(12px)→0`（`--dur-base` `--ease-out`），停留 `2400ms`（Toast 驻留常量，非动画时长），退出 `--ease-in` `calc(var(--dur-base) * 0.8)`。
-  - 实现：所有复制类反馈（代码块、分享、友链）复用同一个 `useCopied` 工具函数与 `1600ms` 常量，杜绝各写各的毫秒数。减少动态：只换图标颜色与文字，不位移。
+  - 实现：所有复制类反馈（代码块、分享条、复制文章链接）复用 `src/scripts/client/copy.ts` 的 `copyText` 与 `COPIED_DURATION`（`1600ms`）常量，杜绝各写各的毫秒数。减少动态：只换图标颜色与文字，不位移。
 - **出错（校验失败、加载失败）**：语义：需要用户处理。曲线与时长：错误文案 `opacity` + `translateY(2px→0)` `--dur-fast` `--ease-out`；输入框边框 `border-color` 切 `--danger`（`--dur-fast`）。实现：错误区域用 `min-height` 预留空间或行内插入，**禁止横向抖动 shake 动画**。减少动态：静态显示。
 - **页面切换（Astro ClientRouter）**：语义：前进有方向，后退安静。曲线与时长：前进：新页 `opacity 0→1` + `translateY(8px→0)`，`--ease-out` `--dur-base`（`240ms`），旧页 `opacity 1→0` `--ease-in` `160ms`；后退（`history` back）：仅淡入 `calc(var(--dur-base) * 0.8)`。
   - 实现：文章列表 → 详情页标题用 `transition:name="vt-post-<slug>"` 做共享元素过渡（`--dur-slow` `--ease-out`），列表中不存在的其他元素不参与形变；Header 当前项与主题脚本状态在 `before-swap` 同步（Header 与弹层不做 `transition:persist`）；面包屑不做每次导航都播的入场动画。
@@ -337,5 +466,6 @@
 - **语义与 ARIA**：模态弹层统一用原生 `<dialog>` + `.showModal()`（自带模态语义与焦点圈定，Tab 在顶层弹层内自然循环；**不手写 Tab 陷阱代码，不给弹层自身或页面背景乱加 `aria-hidden`**），并用 `aria-labelledby` 关联弹层可见标题；非模态展开面板（如移动菜单）与触发按钮用 `aria-expanded` / `aria-controls` 关联；图标按钮必有中文 `aria-label`。
 - **性能预算**（在 `test:dist` 或 Lighthouse 抽查）：
   - 首页客户端 JS（不含按需动态 import 的 Pagefind）gzip 后 ≤ `40KB`。
+  - OG 图 PNG 单张 ≤ `300KB`（站点 OG 与抽查文章）。
   - 每页同时生效的 `backdrop-filter` ≤ `1`（滚动吸顶 Header），移动菜单展开时 ≤ `2`。
   - 正文容器首屏 CLS ≤ `0.02`（所有图片有宽高 / `aspect-ratio`，无字体巨幅 FOUT 引起的位移；自托管字体须带 `size-adjust` 与 `font-display: swap`）。

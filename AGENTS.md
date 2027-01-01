@@ -10,6 +10,7 @@
 
 | 任务场景                                       | 必读文档                                                                                            |
 | ---------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| 开工前确认当前里程碑、范围边界与验收点         | `docs/roadmap.md`（§1 当前位置 + §3 对应小节）                                                      |
 | 代码、UI、配置改动                             | `docs/requirements.md` + `docs/architecture.md` 对应章节                                            |
 | Astro 页面 / 组件 / 脚本 / 样式改动            | `.agents/skills/astro-margin-conventions/SKILL.md` + `.agents/skills/astro-best-practices/SKILL.md` |
 | 删减功能、调整需求边界                         | `docs/requirements.md`（§4「明确不做」+ §6.2 删减清单）                                             |
@@ -36,19 +37,20 @@
 - 文件级检查：`pnpm exec eslint <path>`、`pnpm exec prettier --check <path>`；只格式化本次改动的文件。
 - 阶段判定与门禁：
   - 纯文档阶段（仓库无 `package.json`）：不执行 `pnpm` 命令、不装依赖，只做 Markdown 格式、文档相对链接与 `git diff --check` 门禁。
-  - 多页面实现阶段（当前，文章闭环里程碑，规则见 `docs/requirements.md` §3.1）：运行 `pnpm check`、`pnpm lint`、`pnpm format:check`、`pnpm test`、`pnpm build`；本阶段不定义也不宣称通过 `pnpm test:dist` 或 `pnpm verify`；新增 `src/content` 图片时按需运行 `pnpm images`（脚本落地后）。
-  - 完整代码阶段（多页面、Pagefind 与导出管线接入后）：非 `main` 跑 `pnpm build` + `pnpm test:dist` 及 `pnpm verify`；CI 部署 job 只允许 `github.event_name == 'push' && github.ref == 'refs/heads/main'`（见 `docs/testing.md`）。
+  - 多页面实现阶段（当前，roadmap M0–M4；当前里程碑见 `docs/roadmap.md` §1，规则见 `docs/requirements.md` §3.1）：运行 `pnpm check`、`pnpm lint`、`pnpm format:check`、`pnpm test`、`pnpm build`；本阶段不定义也不宣称通过 `pnpm test:dist` 或 `pnpm verify`；新增 `src/content` 图片时按需运行 `pnpm images`（脚本落地后）。
+  - 完整代码阶段（roadmap M5 起，Pagefind 管线与 `test:dist` 接入后）：非 `main` 跑 `pnpm build` + `pnpm test:dist` 及 `pnpm verify`；CI 部署 job 只允许 `github.event_name == 'push' && github.ref == 'refs/heads/main'`（见 `docs/testing.md`）。
 - 密钥：真源为 Infisical 项目 `margin`（环境 `prod`），CLI 带 `--env prod` 与非密钥 `--projectId`；不写进仓库、聊天或日志。
 
 ## 硬规则
 
 - 所有 Astro 代码（页面、组件、布局、客户端脚本与样式）的生成与修改，必须遵循项目内技能 [astro-margin-conventions](.agents/skills/astro-margin-conventions/SKILL.md)（本项目规范）与 [astro-best-practices](.agents/skills/astro-best-practices/SKILL.md)（Astro 通用最佳实践）；与需求或文档冲突时，以 `docs/requirements.md`、本文件与 `docs/` 专题文档为准。
 - 需求变更先回写 `docs/requirements.md` 再改代码，同步核对 §4「明确不做」。
+- 按 `docs/roadmap.md` 的里程碑顺序推进：每个里程碑收到用户明确指令才开工，完成后停在验收点逐条汇报验收项，不跨里程碑预做；新依赖只在对应里程碑安装。
 - 组件用 `.astro`；样式 token 用 CSS 变量 + `color-mix()`；图标统一用 `<Icon name>` 构建期内联渲染（Lucide 本地数据包 + `src/assets/icons/` 品牌自定义 SVG）；全局字体统一 Maple Mono CN（`public/fonts/maple-mono-cn/` 子集），不擅自改回宋体/无衬线。
 - 过渡显式列属性并引用 `--dur-*` / `--ease-*`；悬停位移包在 `@media (hover: hover)` 内。
 - 页面只用 `MainLayout` / `PostLayout` / `AboutLayout`（后两者包 `MainLayout`，根 `Layout` 仅由前者引用）。
 - 客户端脚本统一用 `lifecycle.ts` 的 `onPageLoad` + `signal` 清理。
-- 删减模块按 `docs/requirements.md` §6.2 删文件与引用并原地改文档；不留布尔开关死代码或死链（当前阶段按 `requirements.md` §3.1 对未建路由省略 `href`，路由落地时直接绑回 `path`）。
+- 删减模块按 `docs/requirements.md` §6.2 删文件与引用并原地改文档；不留布尔开关死代码或死链（未建路由按 `requirements.md` §3.1 省略 `href`，路由在对应里程碑落地时直接绑回 `path` 并删除阶段脚手架）。
 - 社交/编辑 URL 读 `env.ts` 的 `PUBLIC_*`，站名读 `site.ts`，导航读 `navigation.ts`，不硬编码。
 - 禁留 `console` 调试；注释解释「为什么」，不复述代码。
 - 框架 API 以 `node_modules` 内 `.d.ts` 和官方文档为准；Markdown 插件用 `markdown.processor: unified(...)`。

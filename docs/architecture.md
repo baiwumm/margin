@@ -27,7 +27,7 @@
 
 - **框架**：选型：**Astro**（纯 SSG 静态构建）；版本：`^7.5.5`。约束：使用 Content Layer API（`glob` loader）、`astro:transitions` 的 `ClientRouter`、`astro:assets` 本地 `<Image>`。
 - **UI 组件**：选型：**Astro Component**（`.astro`）；版本：—。约束：站点 `src/` 下只有 `.astro` 与纯 TS DOM 脚本；不使用 React / Vue / Svelte 组件，不引入 UI 组件库或带运行时图标包；图标统一由 `components/ui/Icon.astro` 在构建期渲染为内联 SVG（客户端零图标 JS）。
-- **样式**：选型：**Tailwind CSS 4**（CSS-first）；版本：`^4.3.5`（配 `@tailwindcss/vite` 与 `@tailwindcss/typography`）。约束：设计 token 集中在 `src/styles/tokens.css`，Tailwind 通过 `@theme inline` 映射；组件不写裸 hex。界面字体全局统一 Maple Mono CN（`public/fonts/maple-mono-cn/` 自托管子集，`maple-mono-cn.css` 声明 `font-display: swap` 与 `unicode-range` 分片；独立于 `public/giscus/`，删减评论模块不删除该字体目录）。
+- **样式**：选型：**Tailwind CSS 4**（CSS-first）；版本：`^4.3.5`（配 `@tailwindcss/vite`；正文排版由 `src/styles/prose.css` 手写，不引入 typography 插件）。约束：设计 token 集中在 `src/styles/tokens.css`，Tailwind 通过 `@theme inline` 映射；组件不写裸 hex。界面字体全局统一 Maple Mono CN（`public/fonts/maple-mono-cn/` 自托管子集，`maple-mono-cn.css` 声明 `font-display: swap` 与 `unicode-range` 分片；独立于 `public/giscus/`，删减评论模块不删除该字体目录）。
 - **图标**：选型：`@iconify-json/lucide`（本地图标 JSON，仅构建期读取）+ `@iconify/utils`（`getIconData` / `iconToSVG`）+ `src/assets/icons/` 品牌自定义 SVG；版本：lockfile 锁定。约束：`Icon.astro` 用 `import.meta.glob` 预读本地自定义 SVG 并按同名优先命中，其余从 Lucide JSON 生成 `<svg>` 字符串；输出进静态 HTML，不下载图标包到浏览器。`name` 类型为自定义名与 Lucide 键联合，未知名字构建期抛错。
 - **内容**：选型：`astro:content` + `zod`；版本：随 Astro。约束：内容集合仅保留 `blog`（画廊与瞬间已按 `requirements.md` §6.2 删减）；MDX 用 `@astrojs/mdx`（`^8.2`）。
 - **Markdown 处理**：选型：`markdown.processor: unified({...})`（来自 `@astrojs/markdown-remark`）；版本：`^7.4`。约束：插件注册统一通过 `markdown.processor: unified(...)`，插件文件放 `src/lib/markdown/`。
@@ -79,7 +79,6 @@ margin/
 │  │  ├─ site.ts                  # SITE 对象：站名、描述、域名、局部展示开关（如 showCoverImages / copyNotice）、时区、备案、分页数、定时提前量
 │  │  ├─ env.ts                   # PUBLIC_* 环境变量读取封装
 │  │  ├─ navigation.ts            # PRIMARY_NAV、SECONDARY_NAV、HOME_PORTALS（含 icon 字段）唯一数据表（只列实际存在的路由）
-│  │  ├─ friends.ts               # 友链分组数据（友链模块专属）
 │  │  └─ projects.ts              # 开源项目配置（GitHub 仓库名、featured、手动 npmUrl；项目模块专属）
 │  │
 │  ├─ layouts/                    # 布局分层（只有 MainLayout.astro 直接引用根 Layout.astro，见 §3）
@@ -88,32 +87,34 @@ margin/
 │  │  ├─ PostLayout.astro         # 包 MainLayout(wrapMain=false)：页边栏 + 版心（输出唯一 <main id="main-content">）
 │  │  └─ AboutLayout.astro        # 包 MainLayout（默认 wrapMain=true）的 About 样式薄封装
 │  │
-│  ├─ components/                 # 全部按领域分目录，Astro Component
+│  ├─ components/                 # 全部按领域分目录，Astro Component；基础控件（主按钮、幽灵按钮、图标圆钮、键帽、标签胶囊）是 global.css 配方（ui-spec §5.1），不单独建组件
 │  │  ├─ layout/                  # Header.astro、Footer.astro、MobileMenu.astro、BackToTopButton.astro
-│  │  ├─ ui/                      # Icon.astro（统一图标入口）、LinkButton.astro、IconButton.astro、Badge.astro、EmptyState.astro、ThemeToggle.astro
-│  │  ├─ post/                    # Card.astro（文章通用卡，ui-spec §5 基准）、PostRow.astro、Pagination.astro、Breadcrumb.astro、TableOfContents.astro、RelatedPosts.astro、SeriesNav.astro、ShareLinks.astro、Datetime.astro、ReadMode.astro
+│  │  ├─ ui/                      # Icon.astro（统一图标入口）、Logo.astro（M 折线标 + 字标）、ThemeToggle.astro、EmptyState.astro
+│  │  ├─ post/                    # PostHeader.astro、PostAside.astro、TableOfContents.astro、ReadMode.astro、SeriesNav.astro、PostNav.astro（上一篇 / 下一篇）、RelatedPosts.astro、ShareLinks.astro、PostsSubnav.astro（文章子导航）、PostRow.astro、Pagination.astro、Breadcrumb.astro、Datetime.astro
 │  │  ├─ search/                  # SearchModal.astro（网页 Pagefind 搜索模块专属）
-│  │  ├─ media/                   # Lightbox.astro（正文图片共用）、MusicCard.astro、VideoCard.astro
-│  │  └─ comments/                # Comments.astro（Giscus 懒加载与主题同步；评论模块专属）
+│  │  ├─ media/                   # Lightbox.astro（正文图片共用）、LinkCard.astro、MusicCard.astro、VideoCard.astro
+│  │  ├─ comments/                # Comments.astro（Giscus 懒加载与主题同步；评论模块专属）
+│  │  ├─ projects/                # ProjectCard.astro（项目卡；项目模块专属）
+│  │  └─ about/                   # NowList.astro、SkillGroups.astro、Timeline.astro（关于页区块，由 about.mdx 引用）
 │  │
 │  ├─ pages/                      # 路由薄壳：只做数据组装 + 选布局 + 传 props（删减模块时删除对应页面文件，不留空壳）
-│  │  ├─ index.astro / about.mdx / projects.astro / friends.astro / search.astro / disclaimer.astro / 404.astro
+│  │  ├─ index.astro / about.mdx / projects.astro / search.astro / disclaimer.astro / 404.astro
 │  │  ├─ posts/[...page].astro    # 文章分页列表
 │  │  ├─ posts/[...slug]/index.astro 与 index.png.ts
 │  │  ├─ tags/index.astro、tags/[tag]/[...page].astro、tags/[tag]/og.png.ts
 │  │  ├─ archives/index.astro
 │  │  ├─ og.png.ts / rss.xml.ts / robots.txt.ts / version.json.ts / comment-titles.json.ts
-│  │  └─ api/v1/                  # 13 个静态 JSON 端点薄壳（整体调用 src/lib/export/；整组保留或整体废弃）
+│  │  └─ api/v1/                  # 13 个静态 JSON 端点薄壳（整体调用 src/lib/export/；roadmap M9 决策接入或整组废弃）
 │  │
 │  ├─ styles/                     # 样式分层（禁止一个大 global.css 塞所有组件样式）
 │  │  ├─ tokens.css               # 色彩 / 字体 / 圆角 / 阴影 token（含 light / dark 两套值）
 │  │  ├─ motion.css               # --dur-* / --ease-*、View Transitions 规则、减少动态兜底
 │  │  ├─ global.css               # Tailwind 入口、@import 上述文件、@theme inline 映射表、base 元素、纸面静态暖色晕
 │  │  ├─ prose.css                # .app-prose 正文排版、Shiki 双主题变量映射、代码窗口与复制按钮、details、表格
-│  │  └─ media.css                # 音乐卡 / 视频卡样式（由媒体组件按需 import，不进全站首屏 CSS；媒体指令模块专属）
+│  │  └─ media.css                # 链接卡 / 音乐卡 / 视频卡样式（由媒体组件按需 import，不进全站首屏 CSS；媒体指令模块专属）
 │  │
 │  ├─ lib/                        # 纯逻辑与构建期代码（不直接操作 DOM，可在 Node 下单测）
-│  │  ├─ content/                 # posts.ts、filterPosts.ts、tags.ts、archives.ts、slug.ts、paths.ts、readingTime.ts、toc.ts、series.ts、related.ts、images.ts（IMAGE_GLOB_EXT）、github.ts
+│  │  ├─ content/                 # posts.ts（类型与站点排序）、filterPosts.ts（草稿 / 定时过滤的唯一实现）、tags.ts、archives.ts、slug.ts、paths.ts、readingTime.ts、toc.ts、series.ts、related.ts、images.ts（IMAGE_GLOB_EXT）、github.ts
 │  │  ├─ seo/                     # canonical.ts、jsonLd.ts、og/（Satori 模板与字体缓存）、rss.ts
 │  │  ├─ comments/                # giscus.ts（normalizePathname / toTitleKey；评论模块专属）
 │  │  ├─ search/                  # pagefind.ts（客户端 Pagefind 加载器与类型封装；网页搜索模块专属）
@@ -128,6 +129,7 @@ margin/
 │  │     ├─ dialog.ts             # 原生 <dialog> 可打断开合、Esc 幂等、transitionend+计时兜底、焦点归还
 │  │     ├─ scroll-lock.ts        # lockScroll() / unlockScroll() 引用计数滚动锁
 │  │     ├─ copy.ts               # 复制与 COPIED_DURATION=1600 工具
+│  │     ├─ code-copy.ts          # 正文代码块：客户端包裹标题栏并挂复制按钮（读页面内 <template>）
 │  │     ├─ scroll.ts             # 尊重减少动态效果的滚动定位
 │  │     ├─ reveal.ts             # 列表条目首次进入视口的一次性入场（IntersectionObserver）
 │  │     ├─ shared-title.ts       # 列表 → 详情标题共享元素过渡（点击时挂 view-transition-name）
@@ -158,7 +160,7 @@ margin/
 ```
 Layout.astro（唯一输出 <html>/<head>/<body> 与 <slot /> 的根布局：SEO、OG、JSON-LD、FOUC 主题脚本、ClientRouter、skip-link；只被 MainLayout 直接 import）
   └─ MainLayout.astro（所有页面的唯一外壳：页顶阅读进度线 + Header + 可选 Breadcrumb + Footer + SearchModal + BackToTopButton）
-       ├─ wrapMain=true（默认）：包 <main id="main-content"> → 用于列表页、标签页、归档页、友链、项目、搜索、免责声明、404、About（经 AboutLayout）
+       ├─ wrapMain=true（默认）：包 <main id="main-content"> → 用于列表页、标签页、归档页、项目、搜索、免责声明、404、About（经 AboutLayout）
        ├─ AboutLayout.astro：薄封装，内部渲染 <MainLayout>（默认 wrapMain=true），只调 About 正文容器样式
        └─ PostLayout.astro：薄封装，内部渲染 <MainLayout wrapMain={false}>（因此文章页的 <main id="main-content"> 由 PostLayout 自己输出一次，绝不嵌套两层 <main>）
 ```
@@ -170,7 +172,7 @@ Layout.astro（唯一输出 <html>/<head>/<body> 与 <slot /> 的根布局：SEO
 ## 4. 配置与导航单一事实源
 
 - 站点元信息与局部展示开关（如 `showCoverImages`、`copyNotice`）、分页大小、备案号、时区集中在 `src/config/site.ts` 的 `SITE` 常量；页面级功能模块**不**设常驻 `enabled` 布尔开关把死代码留在仓库里，确定去掉某模块时按 `requirements.md` §6.2 直接删除文件与引用。社交链接与编辑 URL 从 `src/config/env.ts` 读取 `PUBLIC_SOCIAL_GITHUB`、`PUBLIC_SOCIAL_X`、`PUBLIC_SOCIAL_LINKEDIN`、`PUBLIC_SOCIAL_EMAIL` 等，**禁止在 `.astro` 或 `.md` 中硬编码个人社交 URL**（正文内提到项目地址除外）。
-- 主导航数组 `PRIMARY_NAV`、次级导航 `SECONDARY_NAV`、首页入口卡 `HOME_PORTALS` 都定义在 `src/config/navigation.ts`；`NavItem` 含 `label`（中文）、`path` 与 `icon`（Lucide 图标键名），`Header` 桌面导航从 `PRIMARY_NAV` 渲染（文字左 `15px` 图标），`MobileMenu` 渲染 `PRIMARY_NAV` + `SECONDARY_NAV`（默认中文「标签 / 归档 / 友链」，文字左 `16px` 图标），首页「四处走走」卡片区从 `HOME_PORTALS`（中文 `label`）渲染，`Footer` 不设导航链接列与快捷键按钮（只保留单行版权、社交圆钮与备案）。三者在 `navigation.ts` 这一个文件中定义；进入多页面代码阶段后三者**只包含当前存在的路由**，调整入口归属或删减模块只改这一个文件（并同步清理硬编码在非导航组件里的个别链接）。`HOME_PORTALS` 项带 `key`（`posts` / `projects` / `about`）、图标名 `icon` 与路径字段，统计数字由页面数据组装层计算而非写死在配置中，并随 `HOME_PORTALS` 中对应项删减而同步调整。**当前阶段例外**：数组保留默认 `path` 字段供后续接线，但组件对未建目标路由不输出 `href`（Logo 与已建的 `/posts/` 除外）；不写运行时布尔开关，路由落地时直接把 `<a>` 的 `href` 绑回 `path`。
+- 主导航数组 `PRIMARY_NAV`、次级导航 `SECONDARY_NAV`、首页入口卡 `HOME_PORTALS` 都定义在 `src/config/navigation.ts`；`NavItem` 含 `label`（中文）、`path` 与 `icon`（Lucide 图标键名），`Header` 桌面导航从 `PRIMARY_NAV` 渲染（文字左 `15px` 图标），`MobileMenu` 渲染 `PRIMARY_NAV` + `SECONDARY_NAV`（默认中文「标签 / 归档」，文字左 `16px` 图标），首页「四处走走」卡片区从 `HOME_PORTALS`（中文 `label`）渲染，`Footer` 不设导航链接列与快捷键按钮（只保留单行版权、社交圆钮与备案）。三者在 `navigation.ts` 这一个文件中定义；进入多页面代码阶段后三者**只包含当前存在的路由**，调整入口归属或删减模块只改这一个文件（并同步清理硬编码在非导航组件里的个别链接）。`HOME_PORTALS` 项带 `key`（`posts` / `projects` / `about`）、图标名 `icon` 与路径字段，统计数字由页面数据组装层计算而非写死在配置中，并随 `HOME_PORTALS` 中对应项删减而同步调整。**当前阶段例外**：数组保留默认 `path` 字段供后续接线，但组件对未建目标路由不输出 `href`（Logo 与已建的 `/posts/` 除外）；不写运行时布尔开关，路由落地时直接把 `<a>` 的 `href` 绑回 `path`。全部导航路由接通（roadmap M4）后删除 `navigation.ts` 里的 `BUILT_ROUTE_PATHS` / `isRouteBuilt` / `routeHref` 脚手架，路径常量统一写成带尾斜杠形式。
 - 当前阶段的 `SearchModal` 对传入的真实文章标题做本地过滤（弹层内明示未接入 Pagefind）；全局不提供快捷键说明面板与 `Shortcuts` 按钮，仅保留 `Ctrl/⌘K` 打开搜索、`Esc` 关闭弹窗等已生效的键盘交互本身；搜索里程碑接入 Pagefind JS API 后替换本地过滤并恢复 `/search` 路由与 `SearchAction`。
 - 环境变量 schema 在 `astro.config.ts` 的 `env.schema` 中声明为 `optional: true`（未配置时不注入、不报错，对应社交按钮自动隐藏）。
 
@@ -270,7 +272,7 @@ Giscus 配置 `mapping: "pathname"` 时，**Discussion 的标题（`discussion.t
 
 涉及的具体口径与执行条件（补充上表速览的精确细节）：
 
-- **13 个端点**：新增字段只允许「有值才写」的可选键；删减站内子模块但契约保留时按 `api-contract.md` §1 输出合法空数组；只有用户明确整体废弃小程序端契约时，才按 `requirements.md` §6.2 第 11 条整组移除。
+- **13 个端点**：新增字段只允许「有值才写」的可选键；删减站内子模块但契约保留时按 `api-contract.md` §1 输出合法空数组；只有用户明确整体废弃小程序端契约时，才按 `requirements.md` §6.2 第 8 条整组移除。
 - **排序双轨**：站点列表与「上一篇/下一篇」按 `modDatetime ?? pubDatetime` 降序；导出层列表与 `PostDetail.prev/next` 按 `pubDatetime` 降序（见 `api-contract.md`）。
 - **斜杠口径**：`mapping: "pathname"` 下 Discussion 标题即 pathname（带尾斜杠），而 `comment-titles.json` 键为 `posts/<slug>`（无首/尾斜杠），邮件脚本查表前先剥斜杠。
 - **`site.json` 强调色**：从 `tokens.css` 解析 `--accent`；若在 CSS 里改写法（如改 `oklch()` 或拆到别的文件），解析正则必须有对应单元测试兜底。

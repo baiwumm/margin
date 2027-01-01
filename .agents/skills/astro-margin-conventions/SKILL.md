@@ -7,12 +7,13 @@ description: Apply Margin's Astro conventions when writing or reviewing .astro p
 
 本 skill 是写/审 Margin（Astro 7 纯静态博客）代码时的按需检查清单。真源仍是仓库文档：冲突时按 `AGENTS.md` → `docs/requirements.md` → `docs/ui-spec.md` → `docs/architecture.md` 裁决，并先在对话里说明冲突点，不要静默替用户决定。
 
-通用 `astro-best-practices` skill 的静态优先、语义 HTML、图片尺寸、无障碍等默认原则同样适用；与本文件或 `AGENTS.md` 冲突时（例如本项目禁止引入 React/Vue/Svelte 岛、预览阶段不建内容集合），以本仓库规则为准。
+通用 `astro-best-practices` skill 的静态优先、语义 HTML、图片尺寸、无障碍等默认原则同样适用；与本文件或 `AGENTS.md` 冲突时（例如本项目禁止引入 React/Vue/Svelte 岛、范围以 roadmap 当前里程碑为准），以本仓库规则为准。
 
 ## 先读哪份真源
 
 | 任务 | 先读 |
 | --- | --- |
+| 确认当前里程碑范围与验收点 | `docs/roadmap.md`（§1 当前位置 + §3 对应小节） |
 | 改首页/组件/样式 | `docs/ui-spec.md` + `docs/requirements.md` §5.2 + `docs/architecture.md` §3–§6 |
 | 新建页面/布局 | `docs/architecture.md` §3–§6 |
 | 客户端脚本 | `docs/architecture.md` §5 + `src/scripts/client/lifecycle.ts` |
@@ -56,7 +57,7 @@ description: Apply Margin's Astro conventions when writing or reviewing .astro p
 
 - 站名 / 作者 / 时区 / 备案读 `src/config/site.ts`；导航与入口卡读 `src/config/navigation.ts`；社交与编辑 URL 读 `src/config/env.ts` 的 `PUBLIC_*`；不硬编码。
 - 界面文案用中文；日期按 `SITE.timezone` 经 `src/lib/content/datetime.ts` 的 helper 格式化。
-- 首页 UI 预览阶段（`requirements.md` §3.1）：未建路由的 `<a>` 不输出 `href`（Logo 指向 `/` 除外）；不写运行时布尔开关隐藏路由，接线时直接绑回 `path`。
+- 未建路由的 `<a>` 不输出 `href`（Logo 指向 `/` 除外，见 `requirements.md` §3.1）；不写运行时布尔开关隐藏路由，路由在对应里程碑落地时直接绑回 `path` 并删除未建路由脚手架（roadmap M4）。
 - 不留死代码、死链或布尔开关；删减模块按 `requirements.md` §6.2 删文件、引用并原地更新文档。
 - 注释解释「为什么」，不复述代码；只格式化本次改动的文件。
 
@@ -75,8 +76,8 @@ description: Apply Margin's Astro conventions when writing or reviewing .astro p
 - `transition:persist` 只允许用在 `Layout.astro` 的 body 背景装饰容器上；Header 与 `<dialog>` 弹层不做 persist（`architecture.md` §3）。
 - 主题三态循环、`localStorage` 键 `theme`、View Transition 圆形揭幕与 `.theme-transitioning` 回退都已在 `src/scripts/theme.ts` 实现；不要另写一份。
 - 改 token 要同时改 `tokens.css` 与 `global.css` 的 `@theme inline` 映射；不要在组件里发明新 token 或第三档阴影。
-- 预览阶段不要添加内容集合、Pagefind、导出端点、SSR 适配器或 i18n 路由，除非任务明确进入对应里程碑并先更新 `docs/`。
-- 预览阶段不运行也不宣称 `pnpm test:dist` / `pnpm verify`；`pnpm images` 只在增换 `src/content` 图片时运行。
+- 不要添加 roadmap 当前里程碑范围之外的模块（Pagefind、导出端点、SSR 适配器、i18n 路由等），除非任务明确进入对应里程碑并先更新 `docs/`。
+- 门禁按 `docs/roadmap.md` §4 执行：M5 之前不运行也不宣称 `pnpm test:dist` / `pnpm verify`；`pnpm images` 只在增换 `src/content` 图片时运行。
 
 ## 审查输出约定
 
@@ -85,7 +86,7 @@ description: Apply Margin's Astro conventions when writing or reviewing .astro p
 ## 收尾检查清单
 
 - [ ] 只改了本次相关文件；格式化只跑改动文件：`pnpm exec prettier --write <files>`。
-- [ ] `pnpm check`、`pnpm lint`、`pnpm format:check`、`pnpm test`、`pnpm build` 退出码均为 `0`（首页 UI 预览阶段门禁）。
+- [ ] `pnpm check`、`pnpm lint`、`pnpm format:check`、`pnpm test`、`pnpm build` 退出码均为 `0`（多页面实现阶段门禁；完整代码阶段按 `docs/roadmap.md` §4 跑 `pnpm verify`）。
 - [ ] `light` / `dark` × `1440px` / `390px` 走查无横向溢出；`prefers-reduced-motion: reduce` 下无位移 / 缩放残留。
 - [ ] 新文案中文、图标走 `<Icon>`、颜色走 token、动效走 `--dur-*` / `--ease-*`、图片有尺寸与 `alt`。
 - [ ] 规则 / 需求变更已原地更新 `docs/` 真源文档。
