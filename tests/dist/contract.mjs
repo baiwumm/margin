@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
- * 构建产物契约测试第一版（roadmap M5 / testing.md §3）：
+ * 构建产物契约测试（roadmap M5 / M6，testing.md §3）：
  * 直接读取 dist/，断言保留路由存在、被删路由不存在、站内链接无死链、canonical、
- * sitemap 与页面一致、Pagefind 索引存在、首页首屏 JS gzip 预算与 /search noindex。
+ * sitemap 与页面一致、Pagefind 索引存在、首页首屏 JS gzip 预算与 /search noindex；
+ * M6 追加 RSS、robots / sitemap、OG 产物与体积、version、404 与内容声明、og:image 断言。
  * 任一断言失败以退出码 1 结束。
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -98,6 +99,89 @@ function expectedPostSlugs() {
   return slugs.sort();
 }
 
+function contentPostFiles() {
+  const blogDir = path.join(ROOT, "src", "content", "blog");
+  const posts = [];
+  for (const entry of readdirSync(blogDir, { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      for (const name of ["index.md", "index.mdx"]) {
+        const file = path.join(blogDir, entry.name, name);
+        if (existsSync(file)) {
+          posts.push({ slug: entry.name, file });
+          break;
+        }
+      }
+    } else if (
+      entry.isFile() &&
+      !entry.name.startsWith("_") &&
+      /\.(md|mdx)$/.test(entry.name)
+    ) {
+      posts.push({
+        slug: entry.name.replace(/\.(md|mdx)$/, ""),
+        file: path.join(blogDir, entry.name),
+      });
+    }
+  }
+  return posts;
+}
+
+function frontmatterOf(file) {
+  const source = readFileSync(file, "utf8");
+  const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  return match ? match[1] : "";
+}
+
+function frontmatterTitle(frontmatter) {
+  const match = frontmatter.match(/^title:\s*(.+)$/m);
+  if (!match) return "";
+  return match[1].trim().replace(/^(['"])(.*)\1$/, "$2");
+}
+
+function hasCustomOgImage(frontmatter) {
+  return /^ogImage:\s*\S/m.test(frontmatter);
+}
+
+function extractOgImage(html) {
+  const match =
+    html.match(
+      /<meta[^>]*property="og:image"[^>]*content="([^"]*)"[^>]*>/i,
+    ) ??
+    html.match(
+      /<meta[^>]*content="([^"]*)"[^>]*property="og:image"[^>]*>/i,
+    );
+  return match ? decodeHtmlEntities(match[1]) : null;
+}
+
+function extractCanonical(html) {
+  const match = html.match(
+    /<link[^>]*rel="canonical"[^>]*href="([^"]*)"[^>]*>/i,
+  );
+  return match ? decodeHtmlEntities(match[1]) : null;
+}
+
+function sitemapLocs() {
+  const locs = new Set();
+  for (const file of allFiles.filter((f) => /^sitemap-\d+\.xml$/.test(f))) {
+    for (const match of read(file).matchAll(/<loc>([^<]+)<\/loc>/g)) {
+      locs.add(decodeHtmlEntities(match[1]));
+    }
+  }
+  return locs;
+}
+
+function pngInfo(rel) {
+  const buffer = readFileSync(path.join(DIST_DIR, rel));
+  assert(
+    buffer.length >= 24 && buffer.toString("ascii", 1, 4) === "PNG",
+    `${rel} 不是有效 PNG`,
+  );
+  return {
+    width: buffer.readUInt32BE(16),
+    height: buffer.readUInt32BE(20),
+    bytes: buffer.length,
+  };
+}
+
 const checks = [];
 
 function check(name, fn) {
@@ -121,6 +205,18 @@ if (!existsSync(DIST_DIR) || !statSync(DIST_DIR).isDirectory()) {
 const allFiles = walk(DIST_DIR);
 const fileSet = new Set(allFiles);
 const htmlFiles = allFiles.filter((file) => file.endsWith(".html"));
+const postMetas = new Map(
+  contentPostFiles().map(({ slug, file }) => {
+    const frontmatter = frontmatterOf(file);
+    return [
+      slug,
+      {
+        title: frontmatterTitle(frontmatter),
+        customOgImage: hasCustomOgImage(frontmatter),
+      },
+    ];
+  }),
+);
 
 // 1. 保留路由 HTML 存在
 check("保留路由 HTML 存在（/、/posts/、/tags/、/archives/、/about/、/projects/）", () => {
@@ -365,6 +461,240 @@ check("/search 的 <meta name=\"robots\"> 含 noindex", () => {
   const robots = extractRobots(read("search/index.html"));
   assert(robots !== null, "/search 缺少 meta robots");
   assert(robots.includes("noindex"), `/search robots 为「${robots}」`);
+});
+
+// 9. RSS
+check(
+  "/rss.xml 引用 /rss.xsl，条目数等于可见文章数且链接带尾斜杠与 www 域",
+  () => {
+    assert(fileSet.has("rss.xml"), "缺少 rss.xml");
+    assert(fileSet.has("rss.xsl"), "缺少 rss.xsl");
+    const xml = read("rss.xml");
+    assert(
+      /<\?xml-stylesheet[^>]*href="\/rss\.xsl"[^>]*type="text\/xsl"/i.test(xml),
+      "rss.xml 缺少 /rss.xsl 的 xml-stylesheet 引用",
+    );
+    const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(
+      (match) => match[1],
+    );
+    const visiblePosts = htmlFiles.filter((file) =>
+      /^p\/[^/]+\/index\.html$/.test(file),
+    );
+    assert(
+      items.length === visiblePosts.length,
+      `RSS 条目数 ${items.length} ≠ 可见文章数 ${visiblePosts.length}`,
+    );
+    const badLinks = [];
+    for (const item of items) {
+      const link = item.match(/<link>([^<]+)<\/link>/)?.[1];
+      if (
+        !link ||
+        !link.startsWith(`${SITE_ORIGIN}/p/`) ||
+        !link.endsWith("/") ||
+        new URL(link).hostname !== "www.baiwumm.com"
+      ) {
+        badLinks.push(link ?? "(无 link)");
+      }
+    }
+    assert(
+      badLinks.length === 0,
+      `RSS 链接不合规：${badLinks.slice(0, 5).join("、")}`,
+    );
+    return `${items.length} 条`;
+  },
+);
+
+// 10. robots 与 sitemap
+check("/robots.txt 与 /sitemap-index.xml 存在且 robots 含 Sitemap 行", () => {
+  assert(fileSet.has("robots.txt"), "缺少 robots.txt");
+  assert(fileSet.has("sitemap-index.xml"), "缺少 sitemap-index.xml");
+  const robots = read("robots.txt");
+  assert(
+    /^Sitemap:\s*https:\/\/www\.baiwumm\.com\/sitemap-index\.xml$/m.test(
+      robots,
+    ),
+    "robots.txt 缺少指向 sitemap-index.xml 的 Sitemap 行",
+  );
+  assert(/^Disallow:\s*\/search$/m.test(robots), "robots.txt 未 Disallow /search");
+  assert(
+    /^Disallow:\s*\/pagefind\/$/m.test(robots),
+    "robots.txt 未 Disallow /pagefind/",
+  );
+});
+
+// 11. version.json
+check("/version.json 的 version 等于 package.json 的 version", () => {
+  assert(fileSet.has("version.json"), "缺少 version.json");
+  const pkg = JSON.parse(
+    readFileSync(path.join(ROOT, "package.json"), "utf8"),
+  );
+  const data = JSON.parse(read("version.json"));
+  assert(
+    data && typeof data === "object" && !Array.isArray(data),
+    "version.json 不是对象",
+  );
+  assert(
+    data.version === pkg.version,
+    `version.json 为 ${data.version}，package.json 为 ${pkg.version}`,
+  );
+  return data.version;
+});
+
+// 12. 404 与内容声明页
+check(
+  "/404.html noindex 且不入 sitemap；/disclaimer/ canonical 正确且在 sitemap",
+  () => {
+    assert(fileSet.has("404.html"), "缺少 404.html");
+    const robots = extractRobots(read("404.html"));
+    assert(robots !== null, "404.html 缺少 meta robots");
+    assert(robots.includes("noindex"), `404.html robots 为「${robots}」`);
+    assert(fileSet.has("disclaimer/index.html"), "缺少 disclaimer/index.html");
+    const disclaimerHtml = read("disclaimer/index.html");
+    assert(
+      extractCanonical(disclaimerHtml) === `${SITE_ORIGIN}/disclaimer/`,
+      `/disclaimer/ canonical 为 ${extractCanonical(disclaimerHtml)}`,
+    );
+    assert(
+      /<h1[^>]*>\s*内容声明\s*<\/h1>/.test(disclaimerHtml),
+      "/disclaimer/ 缺少 h1「内容声明」",
+    );
+    const locs = sitemapLocs();
+    const paths = [...locs].map((loc) =>
+      new URL(loc).pathname.replace(/\/+$/, ""),
+    );
+    assert(
+      !paths.includes("/404") && !paths.includes("/404.html"),
+      "sitemap 不应包含 /404",
+    );
+    assert(
+      locs.has(`${SITE_ORIGIN}/disclaimer/`),
+      "sitemap 缺少 /disclaimer/",
+    );
+  },
+);
+
+// 13. OG 产物与体积
+check("OG 产物齐全（站点 / 可见文章 / 标签）且 1200×630、单张 ≤ 300KB", () => {
+  assert(fileSet.has("og.png"), "缺少 /og.png");
+  const ogFiles = new Set(["og.png"]);
+  const postPages = htmlFiles.filter((file) =>
+    /^p\/[^/]+\/index\.html$/.test(file),
+  );
+  for (const page of postPages) {
+    const slug = page.slice("p/".length, -"/index.html".length);
+    const meta = postMetas.get(slug);
+    const og = extractOgImage(read(page));
+    assert(og !== null, `${page} 缺少 og:image`);
+    if (meta?.customOgImage) {
+      assert(
+        !fileSet.has(`p/${slug}/index.png`),
+        `${slug} 自定义 ogImage 时不应生成 index.png`,
+      );
+      const rel = decodeURIComponent(new URL(og).pathname).replace(
+        /^\/+/,
+        "",
+      );
+      assert(fileSet.has(rel), `${slug} 自定义 og:image 指向不存在的 ${rel}`);
+    } else {
+      assert(
+        og === `${SITE_ORIGIN}/p/${slug}/index.png`,
+        `${slug} 的 og:image 应为自己的 index.png，实际 ${og}`,
+      );
+      assert(fileSet.has(`p/${slug}/index.png`), `缺少 p/${slug}/index.png`);
+      ogFiles.add(`p/${slug}/index.png`);
+    }
+  }
+  const tagPages = htmlFiles.filter((file) =>
+    /^tags\/[^/]+\/index\.html$/.test(file),
+  );
+  for (const page of tagPages) {
+    const tag = page.slice("tags/".length, -"/index.html".length);
+    assert(fileSet.has(`tags/${tag}/og.png`), `缺少 tags/${tag}/og.png`);
+    ogFiles.add(`tags/${tag}/og.png`);
+  }
+  const tooBig = [];
+  for (const rel of ogFiles) {
+    const info = pngInfo(rel);
+    if (info.width !== 1200 || info.height !== 630) {
+      assert(false, `${rel} 尺寸为 ${info.width}×${info.height}`);
+    }
+    if (info.bytes > 300 * 1024) {
+      tooBig.push(`${rel} ${(info.bytes / 1024).toFixed(1)}KB`);
+    }
+  }
+  assert(tooBig.length === 0, `OG 超过 300KB：${tooBig.slice(0, 5).join("、")}`);
+
+  const longestPost = [...postMetas.entries()]
+    .filter(([slug, meta]) => !meta.customOgImage && ogFiles.has(`p/${slug}/index.png`))
+    .sort((a, b) => [...b[1].title].length - [...a[1].title].length)[0];
+  const longestTag = tagPages
+    .map((page) => page.slice("tags/".length, -"/index.html".length))
+    .sort((a, b) => [...b].length - [...a].length)[0];
+  const samples = [
+    "og.png",
+    `p/${longestPost[0]}/index.png`,
+    `tags/${longestTag}/og.png`,
+  ];
+  const sampleText = samples
+    .map((rel) => `${rel} ${(pngInfo(rel).bytes / 1024).toFixed(1)}KB`)
+    .join("、");
+  return `${ogFiles.size} 张；抽查 ${sampleText}`;
+});
+
+// 14. 非 noindex 页面 og:image 指向真实存在的文件
+check("非 noindex 页面 og:image 指向真实存在的文件且尺寸 meta 为 1200×630", () => {
+  const problems = [];
+  for (const file of htmlFiles) {
+    const html = read(file);
+    const robots = extractRobots(html);
+    if (robots && robots.includes("noindex")) continue;
+    const og = extractOgImage(html);
+    if (!og) {
+      problems.push(`${file}: 缺少 og:image`);
+      continue;
+    }
+    let url;
+    try {
+      url = new URL(og);
+    } catch {
+      problems.push(`${file}: og:image 不是合法 URL`);
+      continue;
+    }
+    if (url.protocol !== "https:" || url.hostname !== "www.baiwumm.com") {
+      problems.push(`${file}: og:image 域名错误 ${og}`);
+      continue;
+    }
+    const rel = decodeURIComponent(url.pathname).replace(/^\/+/, "");
+    if (!fileSet.has(rel)) {
+      problems.push(`${file}: og:image 指向不存在的文件 ${rel}`);
+      continue;
+    }
+    const postMatch = file.match(/^p\/([^/]+)\/index\.html$/);
+    if (postMatch) {
+      const slug = postMatch[1];
+      const meta = postMetas.get(slug);
+      if (
+        !meta?.customOgImage &&
+        og !== `${SITE_ORIGIN}/p/${slug}/index.png`
+      ) {
+        problems.push(`${file}: 文章页 og:image 应指向自己的 index.png，实际 ${og}`);
+      }
+    }
+    if (
+      !/<meta[^>]*property="og:image:width"[^>]*content="1200"[^>]*>/i.test(
+        html,
+      ) ||
+      !/<meta[^>]*property="og:image:height"[^>]*content="630"[^>]*>/i.test(
+        html,
+      ) ||
+      !/<meta[^>]*name="twitter:card"[^>]*content="summary_large_image"[^>]*>/i.test(
+        html,
+      )
+    ) {
+      problems.push(`${file}: OG 尺寸 meta 或 twitter:card 不符合 1200×630 口径`);
+    }
+  }
+  assert(problems.length === 0, problems.slice(0, 10).join("；"));
 });
 
 for (const result of checks) {
