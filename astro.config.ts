@@ -17,12 +17,21 @@ import { remarkMusic } from "./src/lib/markdown/remarkMusic.ts";
 import { remarkRemoveTocMarker } from "./src/lib/markdown/remarkRemoveTocMarker.ts";
 import { remarkVideo } from "./src/lib/markdown/remarkVideo.ts";
 import { transformerFileName } from "./src/lib/markdown/transformerFileName.ts";
+import { SEARCH_PATH } from "./src/lib/content/paths.ts";
+
+const SEARCH_PATHNAME = SEARCH_PATH.replace(/\/+$/, "");
 
 export default defineConfig({
   site: "https://www.baiwumm.com",
   trailingSlash: "always",
   prefetch: false,
-  integrations: [mdx({ extendMarkdownConfig: true }), sitemap()],
+  integrations: [
+    mdx({ extendMarkdownConfig: true }),
+    sitemap({
+      filter: (page) =>
+        new URL(page).pathname.replace(/\/+$/, "") !== SEARCH_PATHNAME,
+    }),
+  ],
   markdown: {
     processor: unified({
       remarkPlugins: [

@@ -13,6 +13,7 @@ interface Props {
   ogImage?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   wrapMain?: boolean;
+  noindex?: boolean;
 }
 
 const { wrapMain = true, ...layoutProps } = Astro.props;

@@ -16,6 +16,9 @@ export const PROJECTS_PATH = "/projects/";
 /** 关于页路径：始终带前导与末尾斜杠。 */
 export const ABOUT_PATH = "/about/";
 
+/** 搜索页路径：始终带前导与末尾斜杠。 */
+export const SEARCH_PATH = "/search/";
+
 /** 站内文章详情统一路径：始终带前导与末尾斜杠，与 trailingSlash: "always" 对齐。 */
 export function postPath(slug: string): string {
   return `/${POSTS_DETAIL_SEGMENT}/${slug}/`;

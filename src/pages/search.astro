@@ -1,0 +1,606 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import Icon from "../components/ui/Icon.astro";
+import EmptyState from "../components/ui/EmptyState.astro";
+import { SITE } from "../config/site.ts";
+---
+
+<MainLayout
+  title={`搜索 · ${SITE.name}（${SITE.subtitle}）`}
+  description="输入关键词，在全站正文里找"
+  noindex
+>
+  <div class="app-layout search-page">
+    <header class="page-head">
+      <p class="page-kicker">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        <span>Search</span>
+      </p>
+      <h1 class="page-title">搜索</h1>
+      <p class="page-desc">输入关键词，在全站正文里找</p>
+    </header>
+
+    <form class="search-form" role="search" data-search-form>
+      <div class="search-field">
+        <span class="search-field-icon" aria-hidden="true">
+          <Icon name="search" size={16} />
+        </span>
+        <label for="search-page-input" class="sr-only">
+          搜索全站内容
+        </label>
+        <input
+          id="search-page-input"
+          class="search-page-input"
+          data-search-input
+          type="search"
+          placeholder="搜索文章、标签与正文…"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <kbd class="keycap search-page-keycap" aria-hidden="true">
+          /
+        </kbd>
+      </div>
+    </form>
+
+    <p
+      class="search-status"
+      data-search-status
+      role="status"
+      aria-live="polite"
+    ></p>
+
+    <div class="search-skeleton" data-search-skeleton hidden aria-hidden="true">
+      {Array.from({ length: 3 }).map(() => (
+        <div class="search-skeleton-row">
+          <span class="search-skeleton-bar skeleton-title"></span>
+          <span class="search-skeleton-bar skeleton-path"></span>
+          <span class="search-skeleton-bar skeleton-excerpt"></span>
+          <span class="search-skeleton-bar skeleton-excerpt-short"></span>
+        </div>
+      ))}
+    </div>
+
+    <div class="search-results" data-search-results hidden>
+      <ul
+        class="search-result-list"
+        data-search-list
+        aria-label="搜索结果"
+      ></ul>
+      <div class="search-more">
+        <button type="button" class="ghost-btn" data-search-more hidden>
+          加载更多结果
+        </button>
+      </div>
+    </div>
+
+    <div class="search-empty" data-search-empty hidden>
+      <EmptyState
+        title="没有找到相关内容"
+        description="换个关键词，或去标签页看看"
+        href="/tags/"
+        linkText="浏览标签"
+      />
+    </div>
+  </div>
+</MainLayout>
+
+<style>
+  .search-page {
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+
+  .search-field {
+    position: relative;
+    width: min(100%, 560px);
+  }
+
+  .search-field-icon {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    display: inline-flex;
+    color: var(--muted-foreground);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .search-page-input {
+    display: block;
+    width: 100%;
+    height: 48px;
+    padding: 0 44px 0 40px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+    color: var(--foreground);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    appearance: none;
+    /* 只过渡边框色：box-shadow 属于禁止插值的属性（ui-spec §7.2.2），聚焦外环保持静态。 */
+    transition-property: border-color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .search-page-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+  }
+
+  .search-page-input:focus {
+    border-color: var(--accent);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .search-page-input::placeholder {
+    color: var(--muted-foreground);
+  }
+
+  .search-page-keycap {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .search-status {
+    min-height: 20px;
+    margin-top: 12px;
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 20px;
+    letter-spacing: 0.02em;
+  }
+
+  .search-skeleton {
+    display: grid;
+    margin-top: 16px;
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .search-skeleton-row {
+    display: grid;
+    gap: 8px;
+    padding: 16px 4px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .search-skeleton-bar {
+    display: block;
+    height: 12px;
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-subtle);
+  }
+
+  .skeleton-title {
+    width: 40%;
+  }
+
+  .skeleton-path {
+    width: 24%;
+  }
+
+  .skeleton-excerpt {
+    width: 100%;
+  }
+
+  .skeleton-excerpt-short {
+    width: 72%;
+  }
+
+  .search-results {
+    margin-top: 16px;
+  }
+
+  .search-result-list {
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .search-result-list :global(.search-result-row) {
+    display: grid;
+    gap: 6px;
+    padding: 16px 4px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .search-result-list :global(.search-result-title) {
+    color: var(--foreground);
+    font-size: 1.0625rem;
+    font-weight: 400;
+    line-height: 1.5;
+    transition-property: color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .search-result-list :global(.search-result-row:hover .search-result-title) {
+    color: var(--accent);
+  }
+
+  .search-result-list :global(.search-result-path) {
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.5;
+  }
+
+  .search-result-list :global(.search-result-desc) {
+    color: var(--foreground-soft);
+    font-size: 0.9375rem;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+  }
+
+  .search-result-list :global(mark) {
+    border-radius: 2px;
+    background-color: color-mix(in srgb, var(--accent) 22%, transparent);
+    color: inherit;
+    font-weight: 400;
+    padding: 0 1px;
+  }
+
+  .search-more {
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
+  }
+
+  .ghost-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background-color: transparent;
+    color: var(--foreground-soft);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1;
+    padding: 8px 10px;
+    transition-property: color, border-color, background-color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .ghost-btn:hover {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .search-empty {
+    margin-top: 16px;
+  }
+
+  @media (max-width: 639px) {
+    .search-page {
+      padding-top: 24px;
+      padding-bottom: 28px;
+    }
+  }
+</style>
+
+<script>
+  import { onPageLoad } from "../scripts/client/lifecycle";
+  import {
+    parseExcerpt,
+    searchSite,
+    type SearchResult,
+  } from "../lib/search/pagefind";
+
+  const PAGE_SIZE = 8;
+  const SKELETON_DELAY_MS = 300;
+  const INPUT_DEBOUNCE_MS = 200;
+
+  onPageLoad("search-page", (ctx) => {
+    const form = document.querySelector<HTMLFormElement>("[data-search-form]");
+    const input = document.querySelector<HTMLInputElement>(
+      "[data-search-input]",
+    );
+    const status = document.querySelector<HTMLElement>("[data-search-status]");
+    const skeleton = document.querySelector<HTMLElement>(
+      "[data-search-skeleton]",
+    );
+    const resultsWrap = document.querySelector<HTMLElement>(
+      "[data-search-results]",
+    );
+    const list = document.querySelector<HTMLElement>("[data-search-list]");
+    const moreButton =
+      document.querySelector<HTMLButtonElement>("[data-search-more]");
+    const empty = document.querySelector<HTMLElement>("[data-search-empty]");
+    if (
+      !form ||
+      !input ||
+      !status ||
+      !skeleton ||
+      !resultsWrap ||
+      !list ||
+      !moreButton ||
+      !empty
+    )
+      return;
+
+    let results: SearchResult[] = [];
+    let visibleCount = 0;
+    let requestToken = 0;
+    let debounceTimer: number | null = null;
+    let skeletonTimer: number | null = null;
+
+    const clearTimers = (): void => {
+      if (debounceTimer !== null) {
+        window.clearTimeout(debounceTimer);
+        debounceTimer = null;
+      }
+      if (skeletonTimer !== null) {
+        window.clearTimeout(skeletonTimer);
+        skeletonTimer = null;
+      }
+    };
+
+    const appendExcerpt = (target: HTMLElement, excerpt: string): void => {
+      target.replaceChildren();
+      for (const segment of parseExcerpt(excerpt)) {
+        if (!segment.text) continue;
+        if (segment.mark) {
+          const mark = document.createElement("mark");
+          mark.textContent = segment.text;
+          target.append(mark);
+        } else {
+          target.append(document.createTextNode(segment.text));
+        }
+      }
+    };
+
+    const rows = (): HTMLAnchorElement[] =>
+      Array.from(
+        list.querySelectorAll<HTMLAnchorElement>(".search-result-row"),
+      );
+
+    const renderResults = (): void => {
+      const visible = results.slice(0, visibleCount);
+      list.replaceChildren();
+      for (const result of visible) {
+        const item = document.createElement("li");
+
+        const row = document.createElement("a");
+        row.className = "search-result-row";
+        row.href = result.url;
+
+        const title = document.createElement("h2");
+        title.className = "search-result-title";
+        title.textContent = result.title;
+
+        const pathLabel = document.createElement("span");
+        pathLabel.className = "search-result-path";
+        pathLabel.textContent = result.url;
+
+        const desc = document.createElement("span");
+        desc.className = "search-result-desc";
+        appendExcerpt(desc, result.excerpt);
+
+        row.append(title, pathLabel, desc);
+        item.append(row);
+        list.append(item);
+      }
+      resultsWrap.hidden = visible.length === 0;
+      moreButton.hidden = results.length <= visibleCount;
+    };
+
+    const showIdle = (): void => {
+      results = [];
+      visibleCount = 0;
+      renderResults();
+      skeleton.hidden = true;
+      empty.hidden = true;
+      status.textContent = "";
+    };
+
+    const syncUrl = (query: string): void => {
+      const url = new URL(location.href);
+      if (query) url.searchParams.set("q", query);
+      else url.searchParams.delete("q");
+      if (url.href !== location.href) {
+        history.replaceState(null, "", url);
+      }
+    };
+
+    const runSearch = (rawQuery: string): void => {
+      const query = rawQuery.trim();
+      requestToken += 1;
+      const token = requestToken;
+      clearTimers();
+      skeleton.hidden = true;
+
+      if (!query) {
+        showIdle();
+        return;
+      }
+
+      resultsWrap.hidden = true;
+      empty.hidden = true;
+      status.textContent = "正在加载索引…";
+
+      skeletonTimer = window.setTimeout(() => {
+        if (token !== requestToken) return;
+        skeleton.hidden = false;
+      }, SKELETON_DELAY_MS);
+
+      void searchSite(query).then((outcome) => {
+        if (token !== requestToken || ctx.signal.aborted) return;
+        clearTimers();
+        skeleton.hidden = true;
+
+        if (outcome.status === "unavailable") {
+          results = [];
+          visibleCount = 0;
+          renderResults();
+          resultsWrap.hidden = true;
+          empty.hidden = true;
+          status.textContent = "未找到搜索索引：请先运行 pnpm build";
+          return;
+        }
+
+        results = outcome.results;
+        visibleCount = Math.min(PAGE_SIZE, results.length);
+        renderResults();
+        status.textContent = `找到 ${outcome.total} 条结果`;
+        if (results.length === 0) {
+          resultsWrap.hidden = true;
+          empty.hidden = false;
+        } else {
+          resultsWrap.hidden = false;
+          empty.hidden = true;
+        }
+      });
+    };
+
+    const focusRow = (index: number): void => {
+      const items = rows();
+      if (items.length === 0) return;
+      const clamped = ((index % items.length) + items.length) % items.length;
+      items[clamped]?.focus();
+    };
+
+    input.addEventListener(
+      "input",
+      () => {
+        if (debounceTimer !== null) {
+          window.clearTimeout(debounceTimer);
+          debounceTimer = null;
+        }
+        debounceTimer = window.setTimeout(() => {
+          debounceTimer = null;
+          const query = input.value.trim();
+          syncUrl(query);
+          runSearch(query);
+        }, INPUT_DEBOUNCE_MS);
+      },
+      { signal: ctx.signal },
+    );
+
+    form.addEventListener(
+      "submit",
+      (event) => {
+        event.preventDefault();
+        if (debounceTimer !== null) {
+          window.clearTimeout(debounceTimer);
+          debounceTimer = null;
+        }
+        const query = input.value.trim();
+        syncUrl(query);
+        runSearch(query);
+      },
+      { signal: ctx.signal },
+    );
+
+    moreButton.addEventListener(
+      "click",
+      () => {
+        if (visibleCount >= results.length) return;
+        const previous = visibleCount;
+        visibleCount = Math.min(visibleCount + PAGE_SIZE, results.length);
+        renderResults();
+        if (moreButton.hidden) {
+          rows()[previous]?.focus();
+        }
+      },
+      { signal: ctx.signal },
+    );
+
+    input.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.isComposing) return;
+        if (event.key === "ArrowDown") {
+          if (rows().length === 0) return;
+          event.preventDefault();
+          focusRow(0);
+        } else if (event.key === "ArrowUp") {
+          if (rows().length === 0) return;
+          event.preventDefault();
+          focusRow(rows().length - 1);
+        }
+      },
+      { signal: ctx.signal },
+    );
+
+    list.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+        const target =
+          event.target instanceof Element
+            ? event.target.closest<HTMLAnchorElement>(".search-result-row")
+            : null;
+        if (!target) return;
+        const items = rows();
+        const index = items.indexOf(target);
+        if (index === -1) return;
+        event.preventDefault();
+        focusRow(event.key === "ArrowDown" ? index + 1 : index - 1);
+      },
+      { signal: ctx.signal },
+    );
+
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.defaultPrevented || event.isComposing) return;
+        if (document.querySelector("dialog[open]")) return;
+        if (
+          event.key === "/" &&
+          !event.metaKey &&
+          !event.ctrlKey &&
+          !event.altKey
+        ) {
+          const target = event.target;
+          if (
+            target instanceof HTMLElement &&
+            (target.isContentEditable ||
+              target.closest("input, textarea, select"))
+          )
+            return;
+          event.preventDefault();
+          input.focus();
+          input.select();
+          return;
+        }
+        if (event.key === "Escape") {
+          const hasQuery =
+            input.value !== "" ||
+            results.length > 0 ||
+            new URLSearchParams(location.search).has("q");
+          if (!hasQuery) return;
+          event.preventDefault();
+          if (debounceTimer !== null) {
+            window.clearTimeout(debounceTimer);
+            debounceTimer = null;
+          }
+          input.value = "";
+          syncUrl("");
+          runSearch("");
+          input.focus({ preventScroll: true });
+        }
+      },
+      { signal: ctx.signal },
+    );
+
+    const initialQuery =
+      new URLSearchParams(location.search).get("q")?.trim() ?? "";
+    if (initialQuery) {
+      input.value = initialQuery;
+      runSearch(initialQuery);
+    } else {
+      showIdle();
+    }
+
+    return () => {
+      clearTimers();
+    };
+  });
+</script>

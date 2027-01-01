@@ -6,6 +6,7 @@ import LatestSection from "../components/home/LatestSection.astro";
 import { SITE } from "../config/site.ts";
 import { HOME_PORTALS, type PortalKey } from "../config/navigation.ts";
 import { PROJECTS } from "../config/projects.ts";
+import { SEARCH_PATH } from "../lib/content/paths.ts";
 import {
   effectivePostDate,
   getVisibleBlogPosts,
@@ -23,7 +24,6 @@ const portalCounts: Record<PortalKey, string> = {
   about: "01",
 };
 
-// /search 未建时不输出 SearchAction，避免向爬虫声明不存在的搜索端点。
 const websiteJsonLd = {
   "@context": "https://schema.org",
   "@type": "WebSite",
@@ -39,6 +39,11 @@ const websiteJsonLd = {
       "@type": "ImageObject",
       url: `${SITE.domain}/logo.png`,
     },
+  },
+  potentialAction: {
+    "@type": "SearchAction",
+    target: `${SITE.domain}${SEARCH_PATH}?q={search_term_string}`,
+    "query-input": "required name=search_term_string",
   },
 };
 
