@@ -1,0 +1,47 @@
+---
+import MainLayout from "../layouts/MainLayout.astro";
+import ProjectCard from "../components/projects/ProjectCard.astro";
+import { SITE } from "../config/site.ts";
+import { getProjects } from "../lib/content/github.ts";
+
+const projects = await getProjects();
+const pageTitle = `项目 · ${SITE.name}（${SITE.subtitle}）`;
+---
+
+<MainLayout title={pageTitle} description={SITE.desc}>
+  <div class="app-layout page-shell">
+    <header class="page-head">
+      <p class="page-kicker">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        <span>Open source</span>
+      </p>
+      <h1 class="page-title">项目</h1>
+      <p class="page-desc">
+        共 {projects.length} 个开源项目 · 数据于构建期更新
+      </p>
+    </header>
+
+    <div class="project-grid">
+      {projects.map((project) => (
+        <ProjectCard project={project} />
+      ))}
+    </div>
+  </div>
+</MainLayout>
+
+<style>
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    border-top: 1px solid var(--border-strong);
+    padding-top: 24px;
+  }
+
+  @media (max-width: 639px) {
+    .project-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+  }
+</style>

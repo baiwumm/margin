@@ -1,0 +1,304 @@
+---
+import Icon from "../ui/Icon.astro";
+import type { ProjectView } from "../../lib/content/github.ts";
+
+interface Props {
+  project: ProjectView;
+}
+
+const { project } = Astro.props;
+const {
+  name,
+  repoUrl,
+  npmUrl,
+  featured,
+  description,
+  language,
+  languageColor,
+  stars,
+  forks,
+  topics,
+} = project;
+
+const npmPackageName = npmUrl
+  ? decodeURIComponent(npmUrl.replace(/\/+$/, "").split("/").pop() ?? name)
+  : null;
+const visibleTopics = topics.slice(0, 4);
+const hiddenTopicCount = Math.max(0, topics.length - visibleTopics.length);
+---
+
+<article class="project-card">
+  <div class="project-meta">
+    <span class="project-language">
+      {language && (
+        <>
+          <span
+            class="project-language-dot"
+            style={
+              languageColor ? `background-color: ${languageColor}` : undefined
+            }
+            aria-hidden="true"
+          ></span>
+          <span>{language}</span>
+        </>
+      )}
+    </span>
+    {(stars !== null || forks !== null) && (
+      <span class="project-stats">
+        {stars !== null && (
+          <span class="project-stat">
+            <Icon name="star" size={13} />
+            <span>{stars}</span>
+          </span>
+        )}
+        {forks !== null && (
+          <span class="project-stat">
+            <Icon name="git-fork" size={13} />
+            <span>{forks}</span>
+          </span>
+        )}
+      </span>
+    )}
+  </div>
+
+  {featured && (
+    <span class="project-featured">
+      <Icon name="sparkles" size={11} />
+      <span>FEATURED</span>
+    </span>
+  )}
+
+  <h2 class="project-name">
+    <a
+      class="project-name-link"
+      href={repoUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <span>{name}</span>
+      <Icon name="arrow-up-right" size={14} class="project-link-icon" />
+    </a>
+  </h2>
+
+  {description && <p class="project-desc">{description}</p>}
+
+  {visibleTopics.length > 0 && (
+    <ul class="project-topics" aria-label="项目标签">
+      {visibleTopics.map((topic) => (
+        <li>
+          <span class="tag-capsule tag-capsule--compact">{topic}</span>
+        </li>
+      ))}
+      {hiddenTopicCount > 0 && (
+        <li class="project-topics-more">+{hiddenTopicCount}</li>
+      )}
+    </ul>
+  )}
+
+  {npmUrl && npmPackageName && (
+    <div class="project-footer">
+      <a
+        class="project-npm"
+        href={npmUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <Icon name="package" size={13} />
+        <span>{npmPackageName}</span>
+      </a>
+    </div>
+  )}
+</article>
+
+<style>
+  .project-card {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    min-height: 160px;
+    padding: 18px 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: transparent;
+    transition-property: border-color, background-color, transform;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  /* 阴影层与名称链接的拉伸层分开承载，避免两个 ::after 争用同一伪元素。 */
+  .project-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    box-shadow: var(--shadow-sm);
+    opacity: 0;
+    pointer-events: none;
+    transition-property: opacity;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .project-card:hover {
+    border-color: var(--border-strong);
+    background-color: var(--surface);
+  }
+
+  .project-card:hover .project-name-link {
+    color: var(--accent);
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .project-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .project-card:hover::after {
+      opacity: 1;
+    }
+  }
+
+  .project-meta {
+    display: flex;
+    min-height: 20px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 10px;
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .project-language {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .project-language-dot {
+    width: 10px;
+    height: 10px;
+    flex: none;
+    border-radius: var(--radius-full);
+    background-color: var(--muted-foreground);
+  }
+
+  .project-stats {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .project-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .project-featured {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 10px;
+    padding: 3px 9px;
+    border-radius: var(--radius-full);
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+  }
+
+  .project-name {
+    font-size: 1.125rem;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+
+  .project-name-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition-property: color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  /* 拉伸层：让整张卡片都可点向仓库，npm 页脚行用 z-index 叠在它上面。 */
+  .project-name-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-lg);
+  }
+
+  .project-name-link :global(.project-link-icon) {
+    color: var(--muted-foreground);
+  }
+
+  .project-desc {
+    display: -webkit-box;
+    margin-top: 8px;
+    overflow: hidden;
+    color: var(--foreground-soft);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .project-topics {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .project-topics-more {
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.4;
+  }
+
+  .project-footer {
+    margin-top: auto;
+    padding-top: 14px;
+  }
+
+  .project-npm {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--foreground-soft);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    transition-property: color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .project-npm:hover {
+    color: var(--accent);
+  }
+
+  @media (max-width: 639px) {
+    .project-name {
+      font-size: 1.0625rem;
+    }
+  }
+</style>
