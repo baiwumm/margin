@@ -1,0 +1,82 @@
+---
+interface TimelineItem {
+  time?: string;
+  title: string;
+  description: string;
+}
+
+interface Props {
+  items: readonly TimelineItem[];
+}
+
+const { items } = Astro.props;
+const hasTime = items.some((item) => (item.time ?? "").trim().length > 0);
+---
+
+<ol class:list={["timeline", { "timeline--no-time": !hasTime }]}>
+  {items.map((item) => (
+    <li class="timeline-row">
+      {hasTime && <span class="timeline-time">{item.time ?? ""}</span>}
+      <div class="timeline-body">
+        <p class="timeline-title">{item.title}</p>
+        <p class="timeline-desc">{item.description}</p>
+      </div>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .timeline {
+    margin-top: 18px;
+  }
+
+  .timeline-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 6px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .timeline-row:last-child {
+    border-bottom: 0;
+  }
+
+  .timeline-time {
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.6;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .timeline-body {
+    min-width: 0;
+  }
+
+  .timeline-title {
+    color: var(--foreground);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .timeline-desc {
+    margin-top: 4px;
+    color: var(--foreground-soft);
+    font-size: 0.8125rem;
+    line-height: 1.7;
+  }
+
+  @media (min-width: 640px) {
+    .timeline-row {
+      grid-template-columns: 96px minmax(0, 1fr);
+      column-gap: 16px;
+      row-gap: 0;
+      align-items: baseline;
+    }
+
+    .timeline--no-time .timeline-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

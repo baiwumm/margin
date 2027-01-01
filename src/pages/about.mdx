@@ -1,0 +1,154 @@
+---
+layout: ../layouts/AboutLayout.astro
+description: "AI 开发者 · 围绕 AI 编程 Agent 构建工具"
+---
+
+import Icon from "../components/ui/Icon.astro";
+import NowList from "../components/about/NowList.astro";
+import SkillGroups from "../components/about/SkillGroups.astro";
+import Timeline from "../components/about/Timeline.astro";
+import { SITE } from "../config/site.ts";
+import { SOCIAL_LINKS } from "../config/env.ts";
+
+export const NOW_ITEMS = [
+  "维护 Token Usage——追踪 40+ 工具的 AI 编程用量与成本",
+  "围绕 AI 编程 Agent 做工具与 Agent Skills",
+  "把博客从 Halo 迁到 Astro，持续打磨 Margin",
+  "保持健身，身体在线才能持续产出",
+];
+
+export const SKILL_GROUPS = [
+  { title: "前端", items: ["React", "Vue", "Next.js", "TypeScript"] },
+  { title: "Node.js", items: ["Nest.js"] },
+  { title: "工程化", items: ["Vite", "Astro", "pnpm"] },
+  { title: "工具", items: ["Git", "GitHub Actions"] },
+  {
+    title: "AI 编程",
+    // 「/」分隔 Agent 工具与模型两类。
+    items: ["ZCode", "Qoder", "Zed + pi", "/", "GLM", "DeepSeek"],
+  },
+];
+
+export const JOURNEY_ITEMS = [
+  {
+    time: "",
+    title: "兴趣萌芽",
+    description: "最初因兴趣开始折腾代码，对互联网懵懂又好奇。",
+  },
+  {
+    time: "",
+    title: "入行摸索",
+    description: "在工作中持续踩坑，也在踩坑中不断进步。",
+  },
+  {
+    time: "",
+    title: "建站",
+    description: "工作两年左右萌生建站想法，记录成长。",
+  },
+  {
+    time: "",
+    title: "现在",
+    description: "扎根深圳，专注 AI 编程与开发者工具。",
+  },
+];
+
+export const SOCIAL_ICON_NAMES = {
+  github: "github",
+  x: "x-social",
+  linkedin: "linkedin",
+  email: "mail",
+};
+
+export const EMAIL_LINK = SOCIAL_LINKS.find((item) => item.key === "email");
+
+<header class="about-head">
+  <img
+    class="about-avatar"
+    src="/avatar.png"
+    alt={`${SITE.author}的头像`}
+    width="96"
+    height="96"
+    decoding="async"
+  />
+  <div class="about-head-main">
+    <p class="kicker about-kicker">About</p>
+    <h1 class="about-title">{SITE.author}</h1>
+    <p class="about-summary">AI 开发者 · 围绕 AI 编程 Agent 构建工具</p>
+    {SOCIAL_LINKS.length > 0 && (
+      <ul class="about-socials" aria-label="社交链接">
+        {SOCIAL_LINKS.map((item) => {
+          const isExternal = item.href.startsWith("http");
+          return (
+            <li>
+              <a
+                class="about-social-circle"
+                href={item.href}
+                aria-label={item.label}
+                title={item.label}
+                target={isExternal ? "_blank" : undefined}
+                rel={isExternal ? "noopener noreferrer me" : undefined}
+              >
+                <Icon name={SOCIAL_ICON_NAMES[item.key]} size={15} />
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    )}
+  </div>
+</header>
+
+<p class="about-intro">
+  {
+    "Hi，我是白雾茫茫丶。AI 开发者，围绕 AI 编程 Agent 构建工具——用量分析、Agent Skills 与开发者工作流。目前正在做 Token Usage：追踪 40+ 工具的 AI 编程用量与成本。"
+  }
+</p>
+
+<section class="about-section" aria-labelledby="about-now-title">
+  <div class="section-head">
+    <h2 class="section-title" id="about-now-title">
+      <span class="kicker">Now</span>
+      <span>正在做的事</span>
+    </h2>
+  </div>
+  <NowList items={NOW_ITEMS} />
+</section>
+
+<section class="about-section" aria-labelledby="about-toolbox-title">
+  <div class="section-head">
+    <h2 class="section-title" id="about-toolbox-title">
+      <span class="kicker">Toolbox</span>
+      <span>技能与工具</span>
+    </h2>
+  </div>
+  <SkillGroups groups={SKILL_GROUPS} />
+</section>
+
+<section class="about-section" aria-labelledby="about-journey-title">
+  <div class="section-head">
+    <h2 class="section-title" id="about-journey-title">
+      <span class="kicker">Journey</span>
+      <span>成长足迹</span>
+    </h2>
+  </div>
+  <Timeline items={JOURNEY_ITEMS} />
+</section>
+
+{EMAIL_LINK && (
+
+  <section class="about-section" aria-labelledby="about-contact-title">
+    <div class="section-head">
+      <h2 class="section-title" id="about-contact-title">
+        <span class="kicker">Contact</span>
+        <span>联系</span>
+      </h2>
+    </div>
+    <p class="about-contact-text">想聊聊 AI 编程、开源项目或合作，欢迎发邮件。</p>
+    <div class="about-contact-action">
+      <a class="ghost-btn" href={EMAIL_LINK.href}>
+        <Icon name="mail" size={12} />
+        <span>发邮件</span>
+      </a>
+    </div>
+  </section>
+)}

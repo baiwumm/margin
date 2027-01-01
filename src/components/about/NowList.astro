@@ -1,0 +1,45 @@
+---
+interface Props {
+  items: readonly string[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="now-list">
+  {items.map((item) => (
+    <li class="now-item">
+      <span class="now-dot" aria-hidden="true"></span>
+      <span class="now-text">{item}</span>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .now-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .now-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .now-dot {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    margin-top: 0.7em;
+    border-radius: var(--radius-full);
+    background-color: var(--olive);
+  }
+
+  .now-text {
+    color: var(--foreground);
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+</style>

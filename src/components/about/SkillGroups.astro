@@ -1,0 +1,75 @@
+---
+interface SkillGroup {
+  title: string;
+  items: readonly string[];
+}
+
+interface Props {
+  groups: readonly SkillGroup[];
+}
+
+const { groups } = Astro.props;
+---
+
+<div class="skill-groups">
+  {groups.map((group) => (
+    <div class="skill-group">
+      <h3 class="skill-group-title">{group.title}</h3>
+      <div class="skill-items">
+        {group.items.map((item) =>
+          item === "/" ? (
+            <span class="skill-divider" aria-hidden="true">
+              /
+            </span>
+          ) : (
+            <span class="tag-capsule tag-capsule--compact">{item}</span>
+          ),
+        )}
+      </div>
+    </div>
+  ))}
+</div>
+
+<style>
+  .skill-groups {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px 40px;
+    margin-top: 18px;
+  }
+
+  .skill-group {
+    min-width: 0;
+  }
+
+  .skill-group-title {
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .skill-items {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .skill-divider {
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+
+  @media (min-width: 768px) {
+    .skill-groups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

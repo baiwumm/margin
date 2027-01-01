@@ -1,0 +1,222 @@
+---
+import MainLayout from "./MainLayout.astro";
+import { SITE } from "../config/site.ts";
+import { SOCIAL_LINKS } from "../config/env.ts";
+import { ABOUT_PATH } from "../lib/content/paths.ts";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** MDX 页面布局把 frontmatter 作为一个对象传入，而不是展开成 props。 */
+  frontmatter?: {
+    title?: string;
+    description?: string;
+  };
+}
+
+const { frontmatter } = Astro.props;
+const title =
+  Astro.props.title ??
+  frontmatter?.title ??
+  `关于 · ${SITE.name}（${SITE.subtitle}）`;
+const description =
+  Astro.props.description ?? frontmatter?.description ?? SITE.desc;
+
+// 只把可公开访问的主页链接放进 sameAs，mailto: 不算社交主页。
+const sameAs = SOCIAL_LINKS.filter((item) => item.href.startsWith("http")).map(
+  (item) => item.href,
+);
+
+const profileJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  name: SITE.author,
+  url: `${SITE.domain}${ABOUT_PATH}`,
+  description,
+  mainEntity: {
+    "@type": "Person",
+    name: SITE.author,
+    url: `${SITE.domain}/`,
+    ...(sameAs.length > 0 ? { sameAs } : {}),
+  },
+};
+---
+
+<MainLayout title={title} description={description} jsonLd={profileJsonLd}>
+  <div class="app-layout about-page">
+    <slot />
+  </div>
+</MainLayout>
+
+<style>
+  .about-page {
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+
+  .about-page :global(.about-head) {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 24px;
+    align-items: center;
+  }
+
+  .about-page :global(.about-avatar) {
+    display: block;
+    width: 96px;
+    height: 96px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-full);
+    background-color: var(--surface-subtle);
+    object-fit: cover;
+  }
+
+  .about-page :global(.about-head-main) {
+    min-width: 0;
+  }
+
+  .about-page :global(.about-kicker) {
+    display: block;
+    line-height: 1.5;
+  }
+
+  .about-page :global(.about-title) {
+    margin-top: 8px;
+    color: var(--foreground);
+    font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+
+  .about-page :global(.about-summary) {
+    margin-top: 10px;
+    color: var(--foreground-soft);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+
+  .about-page :global(.about-socials) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .about-page :global(.about-social-circle) {
+    display: inline-flex;
+    width: 32px;
+    height: 32px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background-color: var(--surface);
+    color: var(--foreground-soft);
+    transition-property: color, border-color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .about-page :global(.about-social-circle:hover) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .about-page :global(.about-intro) {
+    max-width: 68ch;
+    margin-top: 32px;
+    color: var(--foreground-soft);
+    font-size: 1.0625rem;
+    line-height: 1.9;
+  }
+
+  .about-page :global(.about-section) {
+    margin-top: 48px;
+  }
+
+  .about-page :global(.about-section:first-of-type) {
+    padding-top: 24px;
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .about-page :global(.section-head) {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .about-page :global(.section-title) {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0;
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+
+  .about-page :global(.section-title .kicker) {
+    font-size: 0.625rem;
+    line-height: 1.4;
+  }
+
+  .about-page :global(.about-contact-text) {
+    margin-top: 18px;
+    color: var(--foreground-soft);
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+
+  .about-page :global(.about-contact-action) {
+    margin-top: 14px;
+  }
+
+  .about-page :global(.ghost-btn) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background-color: transparent;
+    color: var(--foreground-soft);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1;
+    transition-property: color, border-color, background-color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .about-page :global(.ghost-btn:hover) {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  @media (max-width: 639px) {
+    .about-page {
+      padding-top: 24px;
+      padding-bottom: 28px;
+    }
+
+    .about-page :global(.about-head) {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 16px;
+    }
+
+    .about-page :global(.about-avatar) {
+      width: 72px;
+      height: 72px;
+    }
+
+    .about-page :global(.about-intro) {
+      margin-top: 24px;
+      font-size: 1rem;
+    }
+  }
+</style>
