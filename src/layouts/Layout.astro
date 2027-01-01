@@ -2,6 +2,7 @@
 import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
 import { SITE } from "../config/site.ts";
+import { GOOGLE_SITE_VERIFICATION } from "../config/env.ts";
 import { canonicalUrl } from "../lib/seo/canonical.ts";
 import { siteOgImageUrl } from "../lib/seo/og/index.ts";
 
@@ -38,6 +39,12 @@ const serializedJsonLd = jsonLd
     <link rel="canonical" href={canonical} />
     <meta name="theme-color" content="#f4f0e7" />
     {noindex && <meta name="robots" content="noindex, follow" />}
+    {GOOGLE_SITE_VERIFICATION && (
+      <meta
+        name="google-site-verification"
+        content={GOOGLE_SITE_VERIFICATION}
+      />
+    )}
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE.name} />

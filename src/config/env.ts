@@ -1,4 +1,5 @@
 import {
+  PUBLIC_GOOGLE_SITE_VERIFICATION,
   PUBLIC_SOCIAL_GITHUB,
   PUBLIC_SOCIAL_LINKEDIN,
   PUBLIC_SOCIAL_EMAIL,
@@ -41,3 +42,7 @@ export const SOCIAL_LINKS: readonly SocialLinkItem[] = [
     href: toEmailHref(cleanUrl(PUBLIC_SOCIAL_EMAIL)),
   },
 ].filter((item): item is SocialLinkItem => item.href !== null);
+
+export const GOOGLE_SITE_VERIFICATION = cleanUrl(
+  PUBLIC_GOOGLE_SITE_VERIFICATION,
+);
