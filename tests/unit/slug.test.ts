@@ -34,7 +34,24 @@ describe("标签 slug", () => {
 
   it("仅大小写不同的标签名得到同一个 slug", () => {
     assert.equal(tagSlug("Next.js"), tagSlug("next.js"));
+    assert.equal(tagSlug("NEXTJS"), tagSlug("Next.js"));
     assert.equal(tagSlug("AI"), tagSlug("ai"));
+  });
+
+  it("语义符号 + 与 # 编成可区分片段：C++ → cplusplus、C# → csharp", () => {
+    assert.equal(tagSlug("C++"), "cplusplus");
+    assert.equal(tagSlug("c++"), "cplusplus");
+    assert.equal(tagSlug("C#"), "csharp");
+    assert.equal(tagSlug("F#"), "fsharp");
+  });
+
+  it("C++ / C# / C 三门语言互不碰撞，且与空格写法区分", () => {
+    const slugs = [tagSlug("C++"), tagSlug("C#"), tagSlug("C")];
+    assert.deepEqual(slugs, ["cplusplus", "csharp", "c"]);
+    assert.equal(new Set(slugs).size, slugs.length);
+    assert.notEqual(tagSlug("C++"), tagSlug("C plus plus"));
+    assert.notEqual(tagSlug("C#"), tagSlug("C Sharp"));
+    assert.equal(tagSlug("C plus plus"), "c-plus-plus");
   });
 
   it("不同标签名不碰撞", () => {
@@ -44,6 +61,9 @@ describe("标签 slug", () => {
       "AI 编程",
       "前端",
       "DeepSeek Harness",
+      "C++",
+      "C#",
+      "C",
     ];
     assert.equal(new Set(names.map(tagSlug)).size, names.length);
   });
