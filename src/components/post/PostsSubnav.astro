@@ -1,0 +1,103 @@
+---
+import {
+  ARCHIVES_PATH,
+  POSTS_LIST_PATH,
+  TAGS_LIST_PATH,
+} from "../../lib/content/paths.ts";
+
+type SubnavKey = "all" | "tags" | "archives";
+
+interface Props {
+  current: SubnavKey;
+  /** 与列表工具行同行时由页面去掉顶部外边距（/posts）。 */
+  class?: string;
+}
+
+const { current, class: className } = Astro.props;
+
+const items: readonly { key: SubnavKey; label: string; href: string }[] = [
+  { key: "all", label: "全部", href: POSTS_LIST_PATH },
+  { key: "tags", label: "标签", href: TAGS_LIST_PATH },
+  { key: "archives", label: "归档", href: ARCHIVES_PATH },
+];
+---
+
+<nav class:list={["posts-subnav", className]} aria-label="文章子导航">
+  <ul class="posts-subnav-list">
+    {items.map((item) => (
+      <li>
+        <a
+          class="posts-subnav-link"
+          href={item.href}
+          aria-current={item.key === current ? "page" : undefined}
+        >
+          {item.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .posts-subnav {
+    margin-top: 18px;
+  }
+
+  .posts-subnav-list {
+    display: inline-flex;
+    gap: 28px;
+  }
+
+  .posts-subnav-link {
+    position: relative;
+    display: inline-block;
+    padding: 8px 0;
+    color: var(--foreground-soft);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    transition-property: color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .posts-subnav-link::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 1.5px;
+    background-color: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition-property: transform;
+    transition-duration: var(--dur-base);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .posts-subnav-link[aria-current="page"] {
+    color: var(--foreground);
+  }
+
+  .posts-subnav-link[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+
+  .posts-subnav-link:hover {
+    color: var(--accent);
+  }
+
+  /* 指示线展开属于位移动效，只在指针设备且非减少动态时生效（ui-spec §5.1）。 */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .posts-subnav-link:not([aria-current="page"]):hover::after {
+      transform: scaleX(1);
+    }
+  }
+
+  @media (max-width: 639px) {
+    .posts-subnav-list {
+      gap: 20px;
+    }
+  }
+</style>

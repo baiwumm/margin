@@ -1,6 +1,8 @@
 ---
 import Icon from "../ui/Icon.astro";
 import TableOfContents from "./TableOfContents.astro";
+import Datetime from "./Datetime.astro";
+import { SITE } from "../../config/site.ts";
 import { POSTS_LIST_PATH } from "../../lib/content/paths.ts";
 import type { BlogPostLike } from "../../lib/content/posts.ts";
 
@@ -14,20 +16,11 @@ interface Props {
   post: BlogPostLike;
   readingTime: number;
   wordCountLabel: string;
-  publishedLabel: string;
-  updatedLabel: string | null;
   headings: readonly TocHeading[];
 }
 
-const {
-  variant,
-  post,
-  readingTime,
-  wordCountLabel,
-  publishedLabel,
-  updatedLabel,
-  headings,
-} = Astro.props;
+const { variant, post, readingTime, wordCountLabel, headings } = Astro.props;
+const timeZone = post.timezone ?? SITE.timezone;
 ---
 
 {variant === "aside" ? (
@@ -42,18 +35,14 @@ const {
         <div class="meta-item">
           <dt>发布于</dt>
           <dd>
-            <time datetime={post.pubDatetime.toISOString()}>
-              {publishedLabel}
-            </time>
+            <Datetime value={post.pubDatetime} timeZone={timeZone} />
           </dd>
         </div>
-        {updatedLabel && (
+        {post.modDatetime && (
           <div class="meta-item">
             <dt>更新于</dt>
             <dd>
-              <time datetime={post.modDatetime?.toISOString()}>
-                {updatedLabel}
-              </time>
+              <Datetime value={post.modDatetime} timeZone={timeZone} />
             </dd>
           </div>
         )}
@@ -106,7 +95,10 @@ const {
       <span>全部文章</span>
     </a>
     <div class="mobile-meta-row">
-      <span>{updatedLabel ?? publishedLabel}</span>
+      <Datetime
+        value={post.modDatetime ?? post.pubDatetime}
+        timeZone={timeZone}
+      />
       <span>约 {readingTime} 分钟</span>
       <span>{wordCountLabel} 字</span>
     </div>

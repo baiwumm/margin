@@ -1,9 +1,9 @@
 ---
 import Icon from "../ui/Icon.astro";
+import Datetime from "./Datetime.astro";
 import type { BlogPostLike } from "../../lib/content/posts.ts";
 import { effectivePostDate } from "../../lib/content/posts.ts";
 import { getReadingStats } from "../../lib/content/readingTime.ts";
-import { formatChineseDate } from "../../lib/content/datetime.ts";
 import { SITE } from "../../config/site.ts";
 import { postPath } from "../../lib/content/paths.ts";
 
@@ -16,18 +16,17 @@ interface Props {
 const { post, index = 0 } = Astro.props;
 const staggerIndex = Math.min(Math.max(index, 0), 4);
 const effectiveDate = effectivePostDate(post);
-const dateLabel = formatChineseDate(
-  effectiveDate,
-  post.timezone ?? SITE.timezone,
-);
 const readingMinutes = getReadingStats(post.body).readingTime;
 ---
 
 <article class="post-row" data-reveal style={`--stagger-i: ${staggerIndex}`}>
   <div class="post-date-col">
-    <time class="post-date" datetime={effectiveDate.toISOString()}>
-      {dateLabel}
-    </time>
+    <Datetime
+      class="post-date"
+      value={effectiveDate}
+      timeZone={post.timezone ?? SITE.timezone}
+      format="chinese"
+    />
     <span class="post-reading">
       <Icon name="clock" size={12} />
       <span>{readingMinutes} 分钟阅读</span>
@@ -132,7 +131,7 @@ const readingMinutes = getReadingStats(post.body).readingTime;
     gap: 4px 16px;
   }
 
-  .post-date {
+  :global(.post-date) {
     color: var(--muted-foreground);
     font-family: var(--font-mono);
     font-size: 0.8rem;

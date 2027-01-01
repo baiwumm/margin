@@ -18,7 +18,6 @@ import {
   type BlogEntry,
   type BlogPostLike,
 } from "../../../lib/content/blog.ts";
-import { formatDottedDate } from "../../../lib/content/datetime.ts";
 import { getReadingStats } from "../../../lib/content/readingTime.ts";
 import { selectTocHeadings } from "../../../lib/content/toc.ts";
 import { selectRelatedPosts } from "../../../lib/content/related.ts";
@@ -54,11 +53,6 @@ const nextPost = currentIndex > 0 ? sortedPosts[currentIndex - 1] : undefined;
 
 const stats = getReadingStats(post.body);
 const wordCountLabel = stats.wordCount.toLocaleString("en-US");
-const timezone = post.timezone ?? SITE.timezone;
-const publishedLabel = formatDottedDate(post.pubDatetime, timezone);
-const updatedLabel = post.modDatetime
-  ? formatDottedDate(post.modDatetime, timezone)
-  : null;
 const kickerLabel = post.series
   ? `系列 · ${post.series}`
   : (post.tags[0] ?? "文章");
@@ -129,8 +123,6 @@ const asideProps = {
   post,
   readingTime: stats.readingTime,
   wordCountLabel,
-  publishedLabel,
-  updatedLabel,
   headings: toc,
 };
 ---

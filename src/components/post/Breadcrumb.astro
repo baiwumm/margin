@@ -1,0 +1,89 @@
+---
+interface BreadcrumbItem {
+  label: string;
+  /** 最后一项是当前页，不传 href。 */
+  href?: string;
+}
+
+interface Props {
+  items: readonly BreadcrumbItem[];
+}
+
+const { items } = Astro.props;
+const lastIndex = items.length - 1;
+---
+
+<nav class="breadcrumb" aria-label="面包屑">
+  <ol class="breadcrumb-list">
+    {items.map((item, index) => (
+      <li
+        class:list={[
+          "breadcrumb-item",
+          { "is-mid": index > 0 && index < lastIndex },
+        ]}
+      >
+        {item.href ? (
+          <a class="breadcrumb-link" href={item.href}>
+            {item.label}
+          </a>
+        ) : (
+          <span class="breadcrumb-current" aria-current="page">
+            {item.label}
+          </span>
+        )}
+        {index < lastIndex && (
+          <span class="breadcrumb-sep" aria-hidden="true">
+            /
+          </span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .breadcrumb {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .breadcrumb-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .breadcrumb-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .breadcrumb-sep {
+    color: color-mix(in srgb, var(--accent) 50%, transparent);
+  }
+
+  .breadcrumb-link {
+    color: var(--muted-foreground);
+    transition-property: color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .breadcrumb-link:hover {
+    color: var(--accent);
+  }
+
+  .breadcrumb-current {
+    color: var(--foreground);
+  }
+
+  /* <640px 只保留「首页 / 当前页」：中间层级连同它们的分隔符一起隐藏。 */
+  @media (max-width: 639px) {
+    .breadcrumb-item.is-mid {
+      display: none;
+    }
+  }
+</style>

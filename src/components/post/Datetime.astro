@@ -1,0 +1,28 @@
+---
+import {
+  formatChineseDate,
+  formatDottedDate,
+  formatMonthDay,
+} from "../../lib/content/datetime.ts";
+
+interface Props {
+  value: Date;
+  timeZone: string;
+  /** 点分 `YYYY.MM.DD`（页边栏、相关阅读）/ 中文 `YYYY年MM月DD日`（列表行）/ `MM.DD`（归档行）。 */
+  format?: "dotted" | "chinese" | "monthDay";
+  class?: string;
+}
+
+const { value, timeZone, format = "dotted", class: className } = Astro.props;
+
+const label =
+  format === "chinese"
+    ? formatChineseDate(value, timeZone)
+    : format === "monthDay"
+      ? formatMonthDay(value, timeZone)
+      : formatDottedDate(value, timeZone);
+---
+
+<time class={className} datetime={value.toISOString()}>
+  {label}
+</time>

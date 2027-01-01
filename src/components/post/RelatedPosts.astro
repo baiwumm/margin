@@ -1,10 +1,10 @@
 ---
 import Icon from "../ui/Icon.astro";
+import Datetime from "./Datetime.astro";
 import { SITE } from "../../config/site.ts";
 import { POSTS_LIST_PATH, postPath } from "../../lib/content/paths.ts";
 import { effectivePostDate } from "../../lib/content/posts.ts";
 import type { BlogPostLike } from "../../lib/content/posts.ts";
-import { formatDottedDate } from "../../lib/content/datetime.ts";
 
 interface Props {
   relatedPosts: readonly BlogPostLike[];
@@ -28,12 +28,11 @@ const { relatedPosts } = Astro.props;
     <div class="related-list">
       {relatedPosts.map((item) => (
         <a class="related-item" href={postPath(item.slug)}>
-          <span class="related-date">
-            {formatDottedDate(
-              effectivePostDate(item),
-              item.timezone ?? SITE.timezone,
-            )}
-          </span>
+          <Datetime
+            class="related-date"
+            value={effectivePostDate(item)}
+            timeZone={item.timezone ?? SITE.timezone}
+          />
           <span>
             <span class="related-title">{item.title}</span>
             <span class="related-tags">
@@ -118,7 +117,7 @@ const { relatedPosts } = Astro.props;
     background-color: color-mix(in srgb, var(--surface) 70%, transparent);
   }
 
-  .related-date {
+  :global(.related-date) {
     color: var(--muted-foreground);
     font-family: var(--font-mono);
     font-size: 0.6875rem;
