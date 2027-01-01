@@ -3,6 +3,8 @@ import { describe, it } from "node:test";
 import {
   formatChineseDate,
   formatDottedDate,
+  formatMonthDay,
+  getDateParts,
 } from "../../src/lib/content/datetime.ts";
 
 describe("日期格式化", () => {
@@ -16,5 +18,18 @@ describe("日期格式化", () => {
   it("formatDottedDate 按指定时区输出 YYYY.MM.DD 且补零", () => {
     assert.equal(formatDottedDate(instant, "Asia/Shanghai"), "2026.01.02");
     assert.equal(formatDottedDate(instant, "UTC"), "2026.01.01");
+  });
+
+  it("getDateParts 与 formatMonthDay 输出补零的 MM.DD", () => {
+    assert.deepEqual(getDateParts(instant, "Asia/Shanghai"), {
+      year: "2026",
+      month: "01",
+      day: "02",
+    });
+    assert.equal(formatMonthDay(instant, "Asia/Shanghai"), "01.02");
+    assert.equal(
+      formatMonthDay(new Date("2026-03-09T00:00:00+08:00"), "Asia/Shanghai"),
+      "03.09",
+    );
   });
 });
