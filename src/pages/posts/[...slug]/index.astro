@@ -190,7 +190,7 @@ const jsonLd = [
               title="复制文章链接"
             >
               <Icon name="link" size={12} />
-              <span>复制链接</span>
+              <span data-copy-label>复制链接</span>
             </button>
           </div>
 
@@ -271,7 +271,7 @@ const jsonLd = [
               title="复制文章链接"
             >
               <Icon name="link" size={12} />
-              <span>复制链接</span>
+              <span data-copy-label>复制链接</span>
             </button>
           </div>
         </div>
@@ -407,7 +407,7 @@ const jsonLd = [
   <template data-code-copy-template>
     <button type="button" class="copy-btn" aria-label="复制代码">
       <Icon name="copy" size={12} />
-      <span>复制</span>
+      <span data-copy-label>复制</span>
     </button>
   </template>
 
@@ -1221,7 +1221,7 @@ const jsonLd = [
     );
     if (!prose || !template) return;
 
-    const timers: number[] = [];
+    const timers = new Map<HTMLElement, number>();
 
     prose.querySelectorAll<HTMLPreElement>("pre.astro-code").forEach((pre) => {
       if (pre.parentElement?.classList.contains("code-frame")) return;
@@ -1252,17 +1252,24 @@ const jsonLd = [
         button.addEventListener(
           "click",
           () => {
+            const label =
+              button.querySelector<HTMLElement>("[data-copy-label]");
+            if (!label) return;
             const code = pre.querySelector("code")?.textContent ?? "";
             void copyText(code).then((copied) => {
               if (!copied) return;
               button.classList.add("is-copied");
-              const text = button.querySelector("span");
-              if (text) text.textContent = "已复制";
-              const timer = window.setTimeout(() => {
-                button.classList.remove("is-copied");
-                if (text) text.textContent = "复制";
-              }, COPIED_DURATION);
-              timers.push(timer);
+              label.textContent = "已复制";
+              const previous = timers.get(button);
+              if (previous !== undefined) window.clearTimeout(previous);
+              timers.set(
+                button,
+                window.setTimeout(() => {
+                  button.classList.remove("is-copied");
+                  label.textContent = "复制";
+                  timers.delete(button);
+                }, COPIED_DURATION),
+              );
             });
           },
           { signal: ctx.signal },
@@ -1276,6 +1283,7 @@ const jsonLd = [
 
     return () => {
       timers.forEach((timer) => window.clearTimeout(timer));
+      timers.clear();
     };
   });
 
@@ -1517,9 +1525,12 @@ const jsonLd = [
       button.addEventListener(
         "click",
         () => {
-          const label = button.querySelector("span");
+          const label = button.querySelector<HTMLElement>("[data-copy-label]");
           if (!label) return;
-          void copyText(location.href).then((copied) => {
+          const url =
+            document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+              ?.href || location.href;
+          void copyText(url).then((copied) => {
             label.textContent = copied ? "已复制" : "复制失败";
             const previous = timers.get(button);
             if (previous !== undefined) window.clearTimeout(previous);
