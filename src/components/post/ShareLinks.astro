@@ -91,3 +91,48 @@ const xShareUrl = `https://x.com/intent/post?text=${encodeURIComponent(title)}&u
     color: var(--accent);
   }
 </style>
+
+<script>
+  import { onPageLoad } from "../../scripts/client/lifecycle";
+  import { COPIED_DURATION, copyText } from "../../scripts/client/copy";
+
+  // 复制文章链接：页边栏、移动端与文末分享条共用，成功反馈统一停留 COPIED_DURATION。
+  onPageLoad("post-copy-link", (ctx) => {
+    const buttons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("[data-copy-link]"),
+    );
+    if (buttons.length === 0) return;
+    const timers = new Map<HTMLElement, number>();
+
+    buttons.forEach((button) => {
+      button.addEventListener(
+        "click",
+        () => {
+          const label = button.querySelector<HTMLElement>("[data-copy-label]");
+          if (!label) return;
+          const url =
+            document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+              ?.href || location.href;
+          void copyText(url).then((copied) => {
+            label.textContent = copied ? "已复制" : "复制失败";
+            const previous = timers.get(button);
+            if (previous !== undefined) window.clearTimeout(previous);
+            timers.set(
+              button,
+              window.setTimeout(() => {
+                label.textContent = "复制链接";
+                timers.delete(button);
+              }, COPIED_DURATION),
+            );
+          });
+        },
+        { signal: ctx.signal },
+      );
+    });
+
+    return () => {
+      timers.forEach((timer) => window.clearTimeout(timer));
+      timers.clear();
+    };
+  });
+</script>

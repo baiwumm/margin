@@ -1,0 +1,138 @@
+---
+import { postPath } from "../../lib/content/paths.ts";
+import type { BlogPostLike } from "../../lib/content/posts.ts";
+
+interface Props {
+  series?: string;
+  posts: readonly BlogPostLike[];
+  currentSlug: string;
+}
+
+const { series, posts, currentSlug } = Astro.props;
+const currentIndex = posts.findIndex((item) => item.slug === currentSlug);
+---
+
+{posts.length > 1 && (
+  <nav class="series-nav" aria-label="系列文章">
+    <div class="series-head">
+      <div>
+        <p class="series-label">系列</p>
+        <p class="series-title">{series}</p>
+      </div>
+      <span class="series-count">
+        {currentIndex + 1} / {posts.length}
+      </span>
+    </div>
+    <ol class="series-list">
+      {posts.map((item) => (
+        <li>
+          <a
+            class:list={[
+              "series-item",
+              { "is-current": item.slug === currentSlug },
+            ]}
+            href={postPath(item.slug)}
+            aria-current={item.slug === currentSlug ? "page" : undefined}
+          >
+            <span class="series-index">
+              {String(posts.indexOf(item) + 1).padStart(2, "0")}
+            </span>
+            <span>{item.title}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}
+
+<style>
+  .series-nav {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-sm);
+    padding: 18px 20px 12px;
+  }
+
+  .series-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 10px;
+  }
+
+  .series-label {
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    line-height: 1.5;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .series-title {
+    margin-top: 4px;
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: 1.0625rem;
+    line-height: 1.4;
+  }
+
+  .series-count {
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .series-list {
+    display: grid;
+    gap: 2px;
+  }
+
+  .series-item {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    border-radius: var(--radius-sm);
+    color: var(--foreground-soft);
+    font-size: 0.875rem;
+    line-height: 1.55;
+    padding: 8px 10px;
+    transition-property: color, background-color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .series-item:hover {
+    background-color: var(--surface-subtle);
+    color: var(--accent);
+  }
+
+  .series-item.is-current {
+    position: relative;
+    background-color: color-mix(in srgb, var(--accent-soft) 55%, transparent);
+    color: var(--foreground);
+  }
+
+  .series-item.is-current::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    left: 0;
+    width: 2px;
+    border-radius: var(--radius-full);
+    background-color: var(--accent);
+  }
+
+  .series-index {
+    flex: none;
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+  }
+</style>

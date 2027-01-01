@@ -1,0 +1,288 @@
+---
+import Icon from "../ui/Icon.astro";
+---
+
+{/* 阅读模式工具条：页边栏在阅读模式下隐藏，字号 / 字体与退出入口必须另有落点。 */}
+<div class="read-toolbar" data-read-toolbar>
+  <div class="pref-group" role="group" aria-label="字号">
+    <button
+      type="button"
+      class="pref-btn"
+      data-read-scale="0.9"
+      aria-pressed="false"
+    >
+      90%
+    </button>
+    <button
+      type="button"
+      class="pref-btn"
+      data-read-scale="1"
+      aria-pressed="true"
+    >
+      100%
+    </button>
+    <button
+      type="button"
+      class="pref-btn"
+      data-read-scale="1.15"
+      aria-pressed="false"
+    >
+      115%
+    </button>
+  </div>
+  <div class="pref-group" role="group" aria-label="正文字体">
+    <button
+      type="button"
+      class="pref-btn"
+      data-read-font="mono"
+      aria-pressed="true"
+    >
+      等宽
+    </button>
+    <button
+      type="button"
+      class="pref-btn"
+      data-read-font="serif"
+      aria-pressed="false"
+    >
+      衬线
+    </button>
+  </div>
+  <button
+    type="button"
+    class="ghost-btn"
+    data-read-mode-toggle
+    aria-pressed="false"
+    title="退出沉浸阅读模式"
+  >
+    <Icon name="book-open" size={12} />
+    <span>退出阅读</span>
+  </button>
+</div>
+
+<style>
+  .read-toolbar {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 50;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background-color: var(--surface);
+    box-shadow: var(--shadow-md);
+    padding: 8px 10px;
+    transform: translateX(-50%);
+  }
+
+  :global(html[data-read-mode="true"]) .read-toolbar {
+    display: flex;
+  }
+
+  .pref-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background-color: var(--surface-subtle);
+    padding: 2px;
+  }
+
+  .pref-btn {
+    border: 0;
+    border-radius: var(--radius-full);
+    background-color: transparent;
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1;
+    padding: 6px 9px;
+    transition-property: color, background-color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .pref-btn[aria-pressed="true"] {
+    background-color: var(--surface);
+    color: var(--accent);
+  }
+
+  .ghost-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background-color: transparent;
+    color: var(--foreground-soft);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1;
+    padding: 8px 10px;
+    transition-property: color, border-color, background-color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .ghost-btn:hover {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .ghost-btn[aria-pressed="true"] {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  @media (max-width: 639px) {
+    /* 窄屏工具条上移，避开右下角返回顶部圆钮 */
+    .read-toolbar {
+      bottom: 76px;
+      max-width: calc(100vw - 24px);
+      flex-wrap: wrap;
+      justify-content: center;
+      border-radius: var(--radius-lg);
+    }
+  }
+</style>
+
+<script>
+  import { onPageLoad } from "../../scripts/client/lifecycle";
+
+  // 沉浸阅读模式：按钮 + R 快捷键（弹层打开或输入态时不响应），换页自动退出。
+  onPageLoad("post-reading-mode", (ctx) => {
+    const root = document.documentElement;
+    const toggles = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("[data-read-mode-toggle]"),
+    );
+    const scaleButtons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("[data-read-scale]"),
+    );
+    const fontButtons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("[data-read-font]"),
+    );
+    root.dataset.readMode = "false";
+
+    const SCALE_KEY = "readScale";
+    const FONT_KEY = "readFont";
+
+    const readStored = (key: string): string | null => {
+      try {
+        return localStorage.getItem(key);
+      } catch {
+        // 隐私模式或禁用存储时只在当前页内生效。
+        return null;
+      }
+    };
+
+    const writeStored = (key: string, value: string): void => {
+      try {
+        localStorage.setItem(key, value);
+      } catch {
+        // 存储不可用时忽略。
+      }
+    };
+
+    const currentScale = (): number => {
+      const raw = Number(readStored(SCALE_KEY));
+      return raw === 0.9 || raw === 1.15 ? raw : 1;
+    };
+
+    const currentFont = (): "mono" | "serif" =>
+      readStored(FONT_KEY) === "serif" ? "serif" : "mono";
+
+    const applyPrefs = (): void => {
+      const scale = currentScale();
+      const font = currentFont();
+      root.style.setProperty("--read-scale", String(scale));
+      root.dataset.readFont = font;
+      scaleButtons.forEach((button) => {
+        button.setAttribute(
+          "aria-pressed",
+          String(Number(button.dataset.readScale) === scale),
+        );
+      });
+      fontButtons.forEach((button) => {
+        button.setAttribute(
+          "aria-pressed",
+          String(button.dataset.readFont === font),
+        );
+      });
+    };
+
+    const setReadMode = (on: boolean): void => {
+      root.dataset.readMode = on ? "true" : "false";
+      toggles.forEach((button) =>
+        button.setAttribute("aria-pressed", String(on)),
+      );
+    };
+
+    applyPrefs();
+
+    toggles.forEach((button) => {
+      button.addEventListener(
+        "click",
+        () => {
+          setReadMode(root.dataset.readMode !== "true");
+        },
+        { signal: ctx.signal },
+      );
+    });
+
+    scaleButtons.forEach((button) => {
+      button.addEventListener(
+        "click",
+        () => {
+          const value = button.dataset.readScale;
+          if (!value) return;
+          writeStored(SCALE_KEY, value);
+          applyPrefs();
+        },
+        { signal: ctx.signal },
+      );
+    });
+
+    fontButtons.forEach((button) => {
+      button.addEventListener(
+        "click",
+        () => {
+          const value = button.dataset.readFont;
+          if (value !== "mono" && value !== "serif") return;
+          writeStored(FONT_KEY, value);
+          applyPrefs();
+        },
+        { signal: ctx.signal },
+      );
+    });
+
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key.toLowerCase() !== "r") return;
+        if (event.metaKey || event.ctrlKey || event.altKey) return;
+        const target = event.target;
+        if (
+          target instanceof HTMLElement &&
+          (target.tagName === "INPUT" ||
+            target.tagName === "TEXTAREA" ||
+            target.isContentEditable)
+        ) {
+          return;
+        }
+        if (document.querySelector("dialog[open]")) return;
+        event.preventDefault();
+        setReadMode(root.dataset.readMode !== "true");
+      },
+      { signal: ctx.signal },
+    );
+
+    return () => {
+      root.dataset.readMode = "false";
+    };
+  });
+</script>

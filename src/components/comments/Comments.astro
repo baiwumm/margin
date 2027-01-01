@@ -1,0 +1,109 @@
+---
+import Icon from "../ui/Icon.astro";
+---
+
+<section class="comments" aria-labelledby="comments-title">
+  <div class="section-head">
+    <h2 class="section-title" id="comments-title">
+      <span class="kicker">Discuss</span>
+      <span>评论</span>
+    </h2>
+  </div>
+  <div class="comments-box">
+    <span class="comments-icon" aria-hidden="true">
+      <Icon name="message-circle" size={18} />
+    </span>
+    <p class="comments-title">评论由 GitHub Discussions 提供</p>
+    <p class="comments-desc">
+      接入 Giscus 后，这里会显示讨论与回复，并跟随浅色 / 深色主题切换。
+    </p>
+    <span class="comments-badge">GISCUS · 待接入</span>
+  </div>
+</section>
+
+<style>
+  .comments {
+    margin-top: 48px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    border-bottom: 1px solid var(--border-strong);
+    padding-bottom: 12px;
+  }
+
+  .section-title {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0;
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+
+  .section-title .kicker {
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .comments-box {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: color-mix(in srgb, var(--surface) 62%, transparent);
+    padding: 30px 24px;
+    text-align: center;
+  }
+
+  .comments-icon {
+    display: inline-flex;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-full);
+    background-color: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .comments-title {
+    color: var(--foreground);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .comments-desc {
+    max-width: 34ch;
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    line-height: 1.7;
+  }
+
+  .comments-badge {
+    display: inline-flex;
+    margin-top: 4px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background-color: var(--surface-subtle);
+    color: var(--foreground-soft);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.06em;
+    padding: 5px 10px;
+  }
+
+  :global(html[data-read-mode="true"]) .comments {
+    display: none;
+  }
+</style>

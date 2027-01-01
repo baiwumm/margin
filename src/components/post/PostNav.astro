@@ -1,0 +1,91 @@
+---
+import { postPath } from "../../lib/content/paths.ts";
+import type { BlogPostLike } from "../../lib/content/posts.ts";
+
+interface Props {
+  prevPost?: BlogPostLike;
+  nextPost?: BlogPostLike;
+}
+
+const { prevPost, nextPost } = Astro.props;
+---
+
+{(prevPost || nextPost) && (
+  <nav class="post-nav" aria-label="上一篇与下一篇">
+    {prevPost ? (
+      <a class="post-nav-card" href={postPath(prevPost.slug)}>
+        <span class="post-nav-label">← 上一篇</span>
+        <span class="post-nav-title">{prevPost.title}</span>
+      </a>
+    ) : (
+      <span class="post-nav-card is-empty" aria-hidden="true"></span>
+    )}
+    {nextPost ? (
+      <a class="post-nav-card is-next" href={postPath(nextPost.slug)}>
+        <span class="post-nav-label">下一篇 →</span>
+        <span class="post-nav-title">{nextPost.title}</span>
+      </a>
+    ) : (
+      <span class="post-nav-card is-empty" aria-hidden="true"></span>
+    )}
+  </nav>
+)}
+
+<style>
+  .post-nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .post-nav-card {
+    display: grid;
+    gap: 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background-color: color-mix(in srgb, var(--surface) 55%, transparent);
+    padding: 16px 18px;
+    transition-property: border-color, background-color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .post-nav-card:hover {
+    border-color: var(--border-strong);
+    background-color: var(--surface);
+  }
+
+  .post-nav-card.is-empty {
+    visibility: hidden;
+  }
+
+  .post-nav-card.is-next {
+    text-align: right;
+  }
+
+  .post-nav-label {
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .post-nav-title {
+    color: var(--foreground);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    transition-property: color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .post-nav-card:hover .post-nav-title {
+    color: var(--accent);
+  }
+
+  :global(html[data-read-mode="true"]) .post-nav {
+    display: none;
+  }
+</style>

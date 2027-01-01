@@ -1,0 +1,160 @@
+---
+import Icon from "../ui/Icon.astro";
+import { SITE } from "../../config/site.ts";
+import { POSTS_LIST_PATH, postPath } from "../../lib/content/paths.ts";
+import { effectivePostDate } from "../../lib/content/posts.ts";
+import type { BlogPostLike } from "../../lib/content/posts.ts";
+import { formatDottedDate } from "../../lib/content/datetime.ts";
+
+interface Props {
+  relatedPosts: readonly BlogPostLike[];
+}
+
+const { relatedPosts } = Astro.props;
+---
+
+{relatedPosts.length > 0 && (
+  <section class="related" aria-labelledby="related-title">
+    <div class="section-head">
+      <h2 class="section-title" id="related-title">
+        <span class="kicker">Keep reading</span>
+        <span>相关阅读</span>
+      </h2>
+      <a class="section-more" href={POSTS_LIST_PATH}>
+        <span>全部文章</span>
+        <Icon name="arrow-right" size={13} />
+      </a>
+    </div>
+    <div class="related-list">
+      {relatedPosts.map((item) => (
+        <a class="related-item" href={postPath(item.slug)}>
+          <span class="related-date">
+            {formatDottedDate(
+              effectivePostDate(item),
+              item.timezone ?? SITE.timezone,
+            )}
+          </span>
+          <span>
+            <span class="related-title">{item.title}</span>
+            <span class="related-tags">
+              {item.tags.map((tag) => (
+                <span>#{tag}</span>
+              ))}
+            </span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+)}
+
+<style>
+  .related {
+    margin-top: 48px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    border-bottom: 1px solid var(--border-strong);
+    padding-bottom: 12px;
+  }
+
+  .section-title {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0;
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+
+  .section-title .kicker {
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .section-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--foreground-soft);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    transition-property: color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .section-more:hover {
+    color: var(--accent);
+  }
+
+  .related-list {
+    display: grid;
+  }
+
+  .related-item {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 14px;
+    align-items: baseline;
+    border-bottom: 1px solid var(--border);
+    padding: 17px 4px;
+    transition-property: background-color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .related-item:hover {
+    background-color: color-mix(in srgb, var(--surface) 70%, transparent);
+  }
+
+  .related-date {
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .related-title {
+    display: block;
+    color: var(--foreground);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    transition-property: color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .related-item:hover .related-title {
+    color: var(--accent);
+  }
+
+  .related-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 7px;
+  }
+
+  .related-tags span {
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.5;
+  }
+
+  :global(html[data-read-mode="true"]) .related {
+    display: none;
+  }
+</style>

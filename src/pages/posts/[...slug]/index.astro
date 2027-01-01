@@ -4,9 +4,14 @@ import PostLayout from "../../../layouts/PostLayout.astro";
 import Icon from "../../../components/ui/Icon.astro";
 import PostHeader from "../../../components/post/PostHeader.astro";
 import PostAside from "../../../components/post/PostAside.astro";
+import SeriesNav from "../../../components/post/SeriesNav.astro";
+import PostNav from "../../../components/post/PostNav.astro";
+import RelatedPosts from "../../../components/post/RelatedPosts.astro";
 import ShareLinks from "../../../components/post/ShareLinks.astro";
+import ReadMode from "../../../components/post/ReadMode.astro";
+import Comments from "../../../components/comments/Comments.astro";
 import { SITE } from "../../../config/site.ts";
-import { POSTS_LIST_PATH, postPath } from "../../../lib/content/paths.ts";
+import { postPath } from "../../../lib/content/paths.ts";
 import {
   effectivePostDate,
   getVisibleBlogPosts,
@@ -42,7 +47,6 @@ const { sortedPosts } = await getVisibleBlogPosts();
 const toc = selectTocHeadings(headings);
 const relatedPosts = selectRelatedPosts(post, sortedPosts, 3);
 const seriesPosts = selectSeriesPosts(post, sortedPosts);
-const seriesIndex = seriesPosts.findIndex((item) => item.slug === post.slug);
 
 const currentIndex = sortedPosts.findIndex((item) => item.slug === post.slug);
 const prevPost = currentIndex >= 0 ? sortedPosts[currentIndex + 1] : undefined;
@@ -120,6 +124,15 @@ const jsonLd = [
     ],
   },
 ];
+
+const asideProps = {
+  post,
+  readingTime: stats.readingTime,
+  wordCountLabel,
+  publishedLabel,
+  updatedLabel,
+  headings: toc,
+};
 ---
 
 <PostLayout
@@ -131,15 +144,7 @@ const jsonLd = [
 >
   <div class="app-layout article-page">
     <div class="article-layout">
-      <PostAside
-        variant="aside"
-        post={post}
-        readingTime={stats.readingTime}
-        wordCountLabel={wordCountLabel}
-        publishedLabel={publishedLabel}
-        updatedLabel={updatedLabel}
-        headings={toc}
-      />
+      <PostAside variant="aside" {...asideProps} />
 
       <article class="post">
         <PostHeader
@@ -148,15 +153,7 @@ const jsonLd = [
           description={post.description}
         />
 
-        <PostAside
-          variant="mobile"
-          post={post}
-          readingTime={stats.readingTime}
-          wordCountLabel={wordCountLabel}
-          publishedLabel={publishedLabel}
-          updatedLabel={updatedLabel}
-          headings={toc}
-        />
+        <PostAside variant="mobile" {...asideProps} />
 
         <div class="app-prose">
           <Content />
@@ -169,118 +166,15 @@ const jsonLd = [
         </p>
 
         <footer class="post-footer">
-          {seriesPosts.length > 1 && (
-            <nav class="series-nav" aria-label="系列文章">
-              <div class="series-head">
-                <div>
-                  <p class="series-label">系列</p>
-                  <p class="series-title">{post.series}</p>
-                </div>
-                <span class="series-count">
-                  {seriesIndex + 1} / {seriesPosts.length}
-                </span>
-              </div>
-              <ol class="series-list">
-                {seriesPosts.map((item) => (
-                  <li>
-                    <a
-                      class:list={[
-                        "series-item",
-                        { "is-current": item.slug === post.slug },
-                      ]}
-                      href={postPath(item.slug)}
-                      aria-current={
-                        item.slug === post.slug ? "page" : undefined
-                      }
-                    >
-                      <span class="series-index">
-                        {String(seriesPosts.indexOf(item) + 1).padStart(2, "0")}
-                      </span>
-                      <span>{item.title}</span>
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-          )}
-
-          {(prevPost || nextPost) && (
-            <nav class="post-nav" aria-label="上一篇与下一篇">
-              {prevPost ? (
-                <a class="post-nav-card" href={postPath(prevPost.slug)}>
-                  <span class="post-nav-label">← 上一篇</span>
-                  <span class="post-nav-title">{prevPost.title}</span>
-                </a>
-              ) : (
-                <span class="post-nav-card is-empty" aria-hidden="true"></span>
-              )}
-              {nextPost ? (
-                <a class="post-nav-card is-next" href={postPath(nextPost.slug)}>
-                  <span class="post-nav-label">下一篇 →</span>
-                  <span class="post-nav-title">{nextPost.title}</span>
-                </a>
-              ) : (
-                <span class="post-nav-card is-empty" aria-hidden="true"></span>
-              )}
-            </nav>
-          )}
-
-          {relatedPosts.length > 0 && (
-            <section class="related" aria-labelledby="related-title">
-              <div class="section-head">
-                <h2 class="section-title" id="related-title">
-                  <span class="kicker">Keep reading</span>
-                  <span>相关阅读</span>
-                </h2>
-                <a class="section-more" href={POSTS_LIST_PATH}>
-                  <span>全部文章</span>
-                  <Icon name="arrow-right" size={13} />
-                </a>
-              </div>
-              <div class="related-list">
-                {relatedPosts.map((item) => (
-                  <a class="related-item" href={postPath(item.slug)}>
-                    <span class="related-date">
-                      {formatDottedDate(
-                        effectivePostDate(item),
-                        item.timezone ?? SITE.timezone,
-                      )}
-                    </span>
-                    <span>
-                      <span class="related-title">{item.title}</span>
-                      <span class="related-tags">
-                        {item.tags.map((tag) => (
-                          <span>#{tag}</span>
-                        ))}
-                      </span>
-                    </span>
-                  </a>
-                ))}
-              </div>
-            </section>
-          )}
-
+          <SeriesNav
+            series={post.series}
+            posts={seriesPosts}
+            currentSlug={post.slug}
+          />
+          <PostNav prevPost={prevPost} nextPost={nextPost} />
+          <RelatedPosts relatedPosts={relatedPosts} />
           <ShareLinks title={post.title} url={canonical} />
-
-          <section class="comments" aria-labelledby="comments-title">
-            <div class="section-head">
-              <h2 class="section-title" id="comments-title">
-                <span class="kicker">Discuss</span>
-                <span>评论</span>
-              </h2>
-            </div>
-            <div class="comments-box">
-              <span class="comments-icon" aria-hidden="true">
-                <Icon name="message-circle" size={18} />
-              </span>
-              <p class="comments-title">评论由 GitHub Discussions 提供</p>
-              <p class="comments-desc">
-                接入 Giscus 后，这里会显示讨论与回复，并跟随浅色 /
-                深色主题切换。
-              </p>
-              <span class="comments-badge">GISCUS · 待接入</span>
-            </div>
-          </section>
+          <Comments />
         </footer>
       </article>
     </div>
@@ -293,64 +187,12 @@ const jsonLd = [
     </button>
   </template>
 
-  {/* 阅读模式工具条：页边栏在阅读模式下隐藏，字号 / 字体与退出入口必须另有落点。 */}
-  <div class="read-toolbar" data-read-toolbar>
-    <div class="pref-group" role="group" aria-label="字号">
-      <button
-        type="button"
-        class="pref-btn"
-        data-read-scale="0.9"
-        aria-pressed="false"
-      >
-        90%
-      </button>
-      <button
-        type="button"
-        class="pref-btn"
-        data-read-scale="1"
-        aria-pressed="true"
-      >
-        100%
-      </button>
-      <button
-        type="button"
-        class="pref-btn"
-        data-read-scale="1.15"
-        aria-pressed="false"
-      >
-        115%
-      </button>
-    </div>
-    <div class="pref-group" role="group" aria-label="正文字体">
-      <button
-        type="button"
-        class="pref-btn"
-        data-read-font="mono"
-        aria-pressed="true"
-      >
-        等宽
-      </button>
-      <button
-        type="button"
-        class="pref-btn"
-        data-read-font="serif"
-        aria-pressed="false"
-      >
-        衬线
-      </button>
-    </div>
-    <button
-      type="button"
-      class="ghost-btn"
-      data-read-mode-toggle
-      aria-pressed="false"
-      title="退出沉浸阅读模式"
-    >
-      <Icon name="book-open" size={12} />
-      <span>退出阅读</span>
-    </button>
-  </div>
+  <ReadMode />
 </PostLayout>
+
+<script>
+  import "../../../scripts/client/code-copy";
+</script>
 
 <style>
   /* 文章版式：≥1024px 为 200px 页边栏 + ≤68ch 版心，<1024px 单列 */
@@ -363,44 +205,6 @@ const jsonLd = [
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     row-gap: 28px;
-  }
-
-  .ghost-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-full);
-    background-color: transparent;
-    color: var(--foreground-soft);
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    line-height: 1;
-    padding: 8px 10px;
-    transition-property: color, border-color, background-color;
-    transition-duration: var(--dur-fast);
-    transition-timing-function: var(--ease-out);
-  }
-
-  .ghost-btn:hover {
-    border-color: var(--accent);
-    background-color: var(--accent-soft);
-    color: var(--accent);
-  }
-
-  .ghost-btn[aria-pressed="true"] {
-    border-color: var(--accent);
-    background-color: var(--accent-soft);
-    color: var(--accent);
-  }
-
-  .series-label {
-    color: var(--muted-foreground);
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    line-height: 1.5;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
   }
 
   /* 文章结束 */
@@ -435,298 +239,6 @@ const jsonLd = [
     margin-top: 48px;
   }
 
-  .series-nav {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background-color: var(--surface);
-    box-shadow: var(--shadow-sm);
-    padding: 18px 20px 12px;
-  }
-
-  .series-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-    padding-bottom: 10px;
-  }
-
-  .series-title {
-    margin-top: 4px;
-    color: var(--foreground);
-    font-family: var(--font-serif);
-    font-size: 1.0625rem;
-    line-height: 1.4;
-  }
-
-  .series-count {
-    color: var(--muted-foreground);
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.04em;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .series-list {
-    display: grid;
-    gap: 2px;
-  }
-
-  .series-item {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-    border-radius: var(--radius-sm);
-    color: var(--foreground-soft);
-    font-size: 0.875rem;
-    line-height: 1.55;
-    padding: 8px 10px;
-    transition-property: color, background-color;
-    transition-duration: var(--dur-fast);
-    transition-timing-function: var(--ease-out);
-  }
-
-  .series-item:hover {
-    background-color: var(--surface-subtle);
-    color: var(--accent);
-  }
-
-  .series-item.is-current {
-    position: relative;
-    background-color: color-mix(in srgb, var(--accent-soft) 55%, transparent);
-    color: var(--foreground);
-  }
-
-  .series-item.is-current::before {
-    content: "";
-    position: absolute;
-    top: 10px;
-    bottom: 10px;
-    left: 0;
-    width: 2px;
-    border-radius: var(--radius-full);
-    background-color: var(--accent);
-  }
-
-  .series-index {
-    flex: none;
-    color: var(--muted-foreground);
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .post-nav {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    margin-top: 16px;
-  }
-
-  .post-nav-card {
-    display: grid;
-    gap: 6px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background-color: color-mix(in srgb, var(--surface) 55%, transparent);
-    padding: 16px 18px;
-    transition-property: border-color, background-color;
-    transition-duration: var(--dur-fast);
-    transition-timing-function: var(--ease-out);
-  }
-
-  .post-nav-card:hover {
-    border-color: var(--border-strong);
-    background-color: var(--surface);
-  }
-
-  .post-nav-card.is-empty {
-    visibility: hidden;
-  }
-
-  .post-nav-card.is-next {
-    text-align: right;
-  }
-
-  .post-nav-label {
-    color: var(--muted-foreground);
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
-  .post-nav-title {
-    color: var(--foreground);
-    font-size: 0.9375rem;
-    line-height: 1.55;
-    transition-property: color;
-    transition-duration: var(--dur-fast);
-    transition-timing-function: var(--ease-out);
-  }
-
-  .post-nav-card:hover .post-nav-title {
-    color: var(--accent);
-  }
-
-  .related {
-    margin-top: 48px;
-  }
-
-  .section-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    border-bottom: 1px solid var(--border-strong);
-    padding-bottom: 12px;
-  }
-
-  .section-title {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    margin: 0;
-    color: var(--foreground);
-    font-family: var(--font-serif);
-    font-size: 1.25rem;
-    line-height: 1.3;
-  }
-
-  .section-title .kicker {
-    color: var(--accent);
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  .section-more {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    color: var(--foreground-soft);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    line-height: 1.5;
-    transition-property: color;
-    transition-duration: var(--dur-fast);
-    transition-timing-function: var(--ease-out);
-  }
-
-  .section-more:hover {
-    color: var(--accent);
-  }
-
-  .related-list {
-    display: grid;
-  }
-
-  .related-item {
-    display: grid;
-    grid-template-columns: 88px minmax(0, 1fr);
-    gap: 14px;
-    align-items: baseline;
-    border-bottom: 1px solid var(--border);
-    padding: 17px 4px;
-    transition-property: background-color;
-    transition-duration: var(--dur-fast);
-    transition-timing-function: var(--ease-out);
-  }
-
-  .related-item:hover {
-    background-color: color-mix(in srgb, var(--surface) 70%, transparent);
-  }
-
-  .related-date {
-    color: var(--muted-foreground);
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    line-height: 1.5;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .related-title {
-    display: block;
-    color: var(--foreground);
-    font-size: 0.9375rem;
-    line-height: 1.6;
-    transition-property: color;
-    transition-duration: var(--dur-fast);
-    transition-timing-function: var(--ease-out);
-  }
-
-  .related-item:hover .related-title {
-    color: var(--accent);
-  }
-
-  .related-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 7px;
-  }
-
-  .related-tags span {
-    color: var(--muted-foreground);
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    line-height: 1.5;
-  }
-
-  .comments {
-    margin-top: 48px;
-  }
-
-  .comments-box {
-    display: grid;
-    justify-items: center;
-    gap: 8px;
-    margin-top: 14px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background-color: color-mix(in srgb, var(--surface) 62%, transparent);
-    padding: 30px 24px;
-    text-align: center;
-  }
-
-  .comments-icon {
-    display: inline-flex;
-    width: 40px;
-    height: 40px;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--radius-full);
-    background-color: var(--accent-soft);
-    color: var(--accent);
-  }
-
-  .comments-title {
-    color: var(--foreground);
-    font-size: 0.9375rem;
-    line-height: 1.5;
-  }
-
-  .comments-desc {
-    max-width: 34ch;
-    color: var(--muted-foreground);
-    font-size: 0.8125rem;
-    line-height: 1.7;
-  }
-
-  .comments-badge {
-    display: inline-flex;
-    margin-top: 4px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-full);
-    background-color: var(--surface-subtle);
-    color: var(--foreground-soft);
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    letter-spacing: 0.06em;
-    padding: 5px 10px;
-  }
-
   @media (min-width: 1024px) {
     .article-page {
       padding-top: 44px;
@@ -741,331 +253,15 @@ const jsonLd = [
     }
   }
 
-  /* 阅读模式：隐藏页边栏 / 上下篇 / 相关阅读 / 评论区，正文居中放大 */
+  /* 阅读模式：版心居中放大，隐藏项分别由各组件承接 */
   :global(html[data-read-mode="true"]) .article-layout {
     grid-template-columns: minmax(0, 44rem);
     justify-content: center;
-  }
-
-  :global(html[data-read-mode="true"]) .post-nav,
-  :global(html[data-read-mode="true"]) .related,
-  :global(html[data-read-mode="true"]) .comments {
-    display: none;
-  }
-
-  /* 阅读模式工具条：页边栏隐藏后承载字号 / 字体与退出入口 */
-  .read-toolbar {
-    position: fixed;
-    left: 50%;
-    bottom: 24px;
-    z-index: 50;
-    display: none;
-    align-items: center;
-    gap: 10px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-full);
-    background-color: var(--surface);
-    box-shadow: var(--shadow-md);
-    padding: 8px 10px;
-    transform: translateX(-50%);
-  }
-
-  :global(html[data-read-mode="true"]) .read-toolbar {
-    display: flex;
-  }
-
-  .pref-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-full);
-    background-color: var(--surface-subtle);
-    padding: 2px;
-  }
-
-  .pref-btn {
-    border: 0;
-    border-radius: var(--radius-full);
-    background-color: transparent;
-    color: var(--muted-foreground);
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    line-height: 1;
-    padding: 6px 9px;
-    transition-property: color, background-color;
-    transition-duration: var(--dur-fast);
-    transition-timing-function: var(--ease-out);
-  }
-
-  .pref-btn[aria-pressed="true"] {
-    background-color: var(--surface);
-    color: var(--accent);
   }
 
   @media (max-width: 639px) {
     .article-page {
       padding-top: 16px;
     }
-
-    /* 窄屏工具条上移，避开右下角返回顶部圆钮 */
-    .read-toolbar {
-      bottom: 76px;
-      max-width: calc(100vw - 24px);
-      flex-wrap: wrap;
-      justify-content: center;
-      border-radius: var(--radius-lg);
-    }
   }
 </style>
-
-<script>
-  import { onPageLoad } from "../../../scripts/client/lifecycle";
-  import { COPIED_DURATION, copyText } from "../../../scripts/client/copy";
-
-  // 代码块：构建期只输出 Shiki 的 pre，客户端包裹标题栏并挂复制按钮。
-  onPageLoad("post-code-copy", (ctx) => {
-    const prose = document.querySelector<HTMLElement>(".app-prose");
-    const template = document.querySelector<HTMLTemplateElement>(
-      "[data-code-copy-template]",
-    );
-    if (!prose || !template) return;
-
-    const timers = new Map<HTMLElement, number>();
-
-    prose.querySelectorAll<HTMLPreElement>("pre.astro-code").forEach((pre) => {
-      if (pre.parentElement?.classList.contains("code-frame")) return;
-      const file = pre.dataset.file;
-      const lang = pre.dataset.lang ?? "code";
-
-      const frame = document.createElement("div");
-      frame.className = "code-frame";
-      const head = document.createElement("div");
-      head.className = "code-head";
-      const label = document.createElement("span");
-      label.className = "code-head-label";
-      if (file) {
-        label.textContent = file;
-      } else {
-        const langLabel = document.createElement("span");
-        langLabel.className = "code-lang";
-        langLabel.textContent = lang;
-        label.append(langLabel);
-      }
-      head.append(label);
-
-      const button = template.content.firstElementChild?.cloneNode(
-        true,
-      ) as HTMLButtonElement | null;
-      if (button) {
-        head.append(button);
-        button.addEventListener(
-          "click",
-          () => {
-            const label =
-              button.querySelector<HTMLElement>("[data-copy-label]");
-            if (!label) return;
-            const code = pre.querySelector("code")?.textContent ?? "";
-            void copyText(code).then((copied) => {
-              if (!copied) return;
-              button.classList.add("is-copied");
-              label.textContent = "已复制";
-              const previous = timers.get(button);
-              if (previous !== undefined) window.clearTimeout(previous);
-              timers.set(
-                button,
-                window.setTimeout(() => {
-                  button.classList.remove("is-copied");
-                  label.textContent = "复制";
-                  timers.delete(button);
-                }, COPIED_DURATION),
-              );
-            });
-          },
-          { signal: ctx.signal },
-        );
-      }
-
-      pre.before(frame);
-      frame.append(head);
-      frame.append(pre);
-    });
-
-    return () => {
-      timers.forEach((timer) => window.clearTimeout(timer));
-      timers.clear();
-    };
-  });
-
-  // 沉浸阅读模式：按钮 + R 快捷键（弹层打开或输入态时不响应），换页自动退出。
-  onPageLoad("post-reading-mode", (ctx) => {
-    const root = document.documentElement;
-    const toggles = Array.from(
-      document.querySelectorAll<HTMLButtonElement>("[data-read-mode-toggle]"),
-    );
-    const scaleButtons = Array.from(
-      document.querySelectorAll<HTMLButtonElement>("[data-read-scale]"),
-    );
-    const fontButtons = Array.from(
-      document.querySelectorAll<HTMLButtonElement>("[data-read-font]"),
-    );
-    root.dataset.readMode = "false";
-
-    const SCALE_KEY = "readScale";
-    const FONT_KEY = "readFont";
-
-    const readStored = (key: string): string | null => {
-      try {
-        return localStorage.getItem(key);
-      } catch {
-        // 隐私模式或禁用存储时只在当前页内生效。
-        return null;
-      }
-    };
-
-    const writeStored = (key: string, value: string): void => {
-      try {
-        localStorage.setItem(key, value);
-      } catch {
-        // 存储不可用时忽略。
-      }
-    };
-
-    const currentScale = (): number => {
-      const raw = Number(readStored(SCALE_KEY));
-      return raw === 0.9 || raw === 1.15 ? raw : 1;
-    };
-
-    const currentFont = (): "mono" | "serif" =>
-      readStored(FONT_KEY) === "serif" ? "serif" : "mono";
-
-    const applyPrefs = (): void => {
-      const scale = currentScale();
-      const font = currentFont();
-      root.style.setProperty("--read-scale", String(scale));
-      root.dataset.readFont = font;
-      scaleButtons.forEach((button) => {
-        button.setAttribute(
-          "aria-pressed",
-          String(Number(button.dataset.readScale) === scale),
-        );
-      });
-      fontButtons.forEach((button) => {
-        button.setAttribute(
-          "aria-pressed",
-          String(button.dataset.readFont === font),
-        );
-      });
-    };
-
-    const setReadMode = (on: boolean): void => {
-      root.dataset.readMode = on ? "true" : "false";
-      toggles.forEach((button) =>
-        button.setAttribute("aria-pressed", String(on)),
-      );
-    };
-
-    applyPrefs();
-
-    toggles.forEach((button) => {
-      button.addEventListener(
-        "click",
-        () => {
-          setReadMode(root.dataset.readMode !== "true");
-        },
-        { signal: ctx.signal },
-      );
-    });
-
-    scaleButtons.forEach((button) => {
-      button.addEventListener(
-        "click",
-        () => {
-          const value = button.dataset.readScale;
-          if (!value) return;
-          writeStored(SCALE_KEY, value);
-          applyPrefs();
-        },
-        { signal: ctx.signal },
-      );
-    });
-
-    fontButtons.forEach((button) => {
-      button.addEventListener(
-        "click",
-        () => {
-          const value = button.dataset.readFont;
-          if (value !== "mono" && value !== "serif") return;
-          writeStored(FONT_KEY, value);
-          applyPrefs();
-        },
-        { signal: ctx.signal },
-      );
-    });
-
-    document.addEventListener(
-      "keydown",
-      (event) => {
-        if (event.key.toLowerCase() !== "r") return;
-        if (event.metaKey || event.ctrlKey || event.altKey) return;
-        const target = event.target;
-        if (
-          target instanceof HTMLElement &&
-          (target.tagName === "INPUT" ||
-            target.tagName === "TEXTAREA" ||
-            target.isContentEditable)
-        ) {
-          return;
-        }
-        if (document.querySelector("dialog[open]")) return;
-        event.preventDefault();
-        setReadMode(root.dataset.readMode !== "true");
-      },
-      { signal: ctx.signal },
-    );
-
-    return () => {
-      root.dataset.readMode = "false";
-    };
-  });
-
-  // 复制文章链接：页边栏、移动端与文末分享条共用，成功反馈统一停留 COPIED_DURATION。
-  onPageLoad("post-copy-link", (ctx) => {
-    const buttons = Array.from(
-      document.querySelectorAll<HTMLButtonElement>("[data-copy-link]"),
-    );
-    if (buttons.length === 0) return;
-    const timers = new Map<HTMLElement, number>();
-
-    buttons.forEach((button) => {
-      button.addEventListener(
-        "click",
-        () => {
-          const label = button.querySelector<HTMLElement>("[data-copy-label]");
-          if (!label) return;
-          const url =
-            document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
-              ?.href || location.href;
-          void copyText(url).then((copied) => {
-            label.textContent = copied ? "已复制" : "复制失败";
-            const previous = timers.get(button);
-            if (previous !== undefined) window.clearTimeout(previous);
-            timers.set(
-              button,
-              window.setTimeout(() => {
-                label.textContent = "复制链接";
-                timers.delete(button);
-              }, COPIED_DURATION),
-            );
-          });
-        },
-        { signal: ctx.signal },
-      );
-    });
-
-    return () => {
-      timers.forEach((timer) => window.clearTimeout(timer));
-      timers.clear();
-    };
-  });
-</script>
