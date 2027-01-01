@@ -100,6 +100,29 @@ describe("rehypeFigure", () => {
     assert.equal(figure?.children?.length, 1);
   });
 
+  it("正文图片补键盘触发语义与中文 aria-label", () => {
+    const tree = element("root", [element("p", [image("统一格式的成功响应")])]);
+    rehypeFigure()(tree);
+
+    const img = tree.children?.[0]?.children?.[0]?.children?.[0];
+    assert.equal(img?.tagName, "img");
+    assert.equal(img?.properties?.role, "button");
+    assert.equal(img?.properties?.tabindex, 0);
+    assert.equal(
+      img?.properties?.["aria-label"],
+      "查看大图：统一格式的成功响应",
+    );
+
+    const emptyAltTree = element("root", [element("p", [image("")])]);
+    rehypeFigure()(emptyAltTree);
+    assert.equal(
+      emptyAltTree.children?.[0]?.children?.[0]?.children?.[0]?.properties?.[
+        "aria-label"
+      ],
+      "查看大图",
+    );
+  });
+
   it("与文字混排的图片保持原样，不在段落内嵌 figure", () => {
     const tree = element("root", [
       element("p", [{ type: "text", value: "看图：" }, image("说明")]),

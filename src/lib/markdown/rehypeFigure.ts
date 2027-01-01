@@ -17,11 +17,24 @@ function isWhitespace(node: HastNode): boolean {
 /**
  * 独占一行的正文图片统一渲染为 `figure` + 暖纸画板 + 图注：
  * 画板负责圆角、边框与深色下的暖纸衬底，图注取图片 alt，
- * 加载淡入与灯箱仍按 `.app-prose img` 收集。
+ * 加载淡入与灯箱仍按 `.app-prose img` 收集；图片补键盘触发语义。
  */
 export function rehypeFigure() {
   return (tree: unknown): void => {
+    const decorate = (image: HastNode): HastNode => {
+      const alt = image.properties?.alt;
+      const altText = typeof alt === "string" ? alt.trim() : "";
+      image.properties = {
+        ...image.properties,
+        role: "button",
+        tabindex: 0,
+        "aria-label": altText ? `查看大图：${altText}` : "查看大图",
+      };
+      return image;
+    };
+
     const wrap = (image: HastNode): HastNode => {
+      decorate(image);
       const alt = image.properties?.alt;
       const caption =
         typeof alt === "string" && alt.trim() !== ""
@@ -66,7 +79,7 @@ export function rehypeFigure() {
           return child;
         }
 
-        if (isImage(child)) return inParagraph ? child : wrap(child);
+        if (isImage(child)) return inParagraph ? decorate(child) : wrap(child);
 
         walk(child, inParagraph);
         return child;

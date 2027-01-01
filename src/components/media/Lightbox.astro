@@ -360,6 +360,15 @@ import Icon from "../ui/Icon.astro";
       image.addEventListener("click", () => openAt(image), {
         signal: ctx.signal,
       });
+      image.addEventListener(
+        "keydown",
+        (event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          openAt(image);
+        },
+        { signal: ctx.signal },
+      );
     });
 
     prevBtn.addEventListener("click", () => move(-1), { signal: ctx.signal });
