@@ -111,13 +111,14 @@ node scripts/clean-search.mjs        # 先删除旧的 public/pagefind（防止�
 
 ## 6. Markdown 扩展语法（渲染与导出共用解析）
 
-| 语法         | 写法速览                           | 渲染结果                       |
-| ------------ | ---------------------------------- | ------------------------------ |
-| 代码块标记   | `// [!code highlight]` 等          | Shiki 高亮行 / 增删行 / 词高亮 |
-| 文件名标题栏 | ` ```ts file=src/demo.ts `         | 显示等宽文件名（无则语言名）   |
-| 链接卡       | `::link-card[https://example.com]` | 链接卡（读本地 TDK 缓存）      |
-| 音乐卡       | `::music{platform, id}`            | 音乐卡（构建期查缓存）         |
-| 视频卡       | `::video{src, poster}` 或 `{id}`   | 本地视频卡或 B 站 facade       |
+| 语法         | 写法速览                           | 渲染结果                                     |
+| ------------ | ---------------------------------- | -------------------------------------------- |
+| 代码块标记   | `// [!code highlight]` 等          | Shiki 高亮行 / 增删行 / 词高亮               |
+| 文件名标题栏 | ` ```ts file=src/demo.ts `         | 显示等宽文件名（无则语言名）                 |
+| 链接卡       | `::link-card[https://example.com]` | 链接卡（读本地 TDK 缓存）                    |
+| 音乐卡       | `::music{platform, id}`            | 音乐卡（构建期查缓存）                       |
+| 视频卡       | `::video{src, poster}` 或 `{id}`   | 本地视频卡或 B 站 facade                     |
+| 图集         | `::gallery{layout, cols}` … `:::`  | 图集容器（grid / carousel / compare 三版式） |
 
 完整指令格式与缓存/删减边界：
 
@@ -127,10 +128,20 @@ node scripts/clean-search.mjs        # 先删除旧的 public/pagefind（防止�
 - **链接卡**：原写法示例：`::link-card[https://example.com]`。完整行为：链接卡片组件（优先读本地 TDK 缓存；未命中时网页构建期可联网补全并写回缓存，见下方缓存表；小程序导出层始终只读缓存不联网）。
 - **音乐卡**：原写法示例：`::music{platform="netease" id="..."}`。完整行为：音乐卡（曲名与封面构建期查缓存）。
 - **视频卡**：原写法示例：`::video{src="/videos/x.mp4" poster="/videos/x.jpg"}` 或 `::video{id="BV..."}`。完整行为：本地 `<video>` 卡片或 B 站点击后再注入 iframe 的 facade（防自动播放与隐私追踪）。
+- **图集**：原写法示例：
+
+  ```md
+  ::gallery{layout="grid" cols=3}
+  ![](./01-a.jpg)
+  ![](./02-b.jpg)
+  :::
+  ```
+
+  完整行为：`::gallery{layout, cols}` 与闭合行 `:::` 之间每行一张 `![](path)`（手写 `alt`，图注取各图 `alt`），渲染为 `.prose-gallery` 三版式之一：`layout` 取 `grid`（默认，`cols` 为 `2` 或 `3`、默认 `3`）、`carousel`、`compare`（后两者忽略 `cols`）；容器内图片仍由 `astro:assets` 处理、仍走 `pnpm images` 压缩与命名规则，版式与交互数值见 [ui-spec.md](ui-spec.md) §5.3。该指令只用于 `.md`（与 `::music` / `::video` 同理，花括号会被 MDX 当表达式解析）；`.mdx` 直接写 `<Gallery layout="…">` 组件标签。
 
 `remarkMusic` / `remarkVideo` / `remarkLinkCard` 的解析函数同时被页面渲染层和 `src/lib/export/`（小程序 Block AST 生成，`weappApi` 契约保留时）引用——**解析逻辑只写一份**，保证网页与小程序对同一指令拿到相同参数（但呈现形态不同：网页是 HTML 卡片，小程序是 Block AST 块）。导出层引用 `src/lib/markdown/` 的解析器与缓存读取器，反向依赖（网页插件依赖 `src/lib/export/`）一律禁止，保证废弃导出层时网页正文渲染不受影响。
 
-网页渲染按文件类型分两条路径：`.md` 的指令由插件直接输出 HTML 卡片字符串（remark 渲染不到 `.astro` 组件）；`.mdx` 里 `::link-card[...]` 由插件转成 `<LinkCard>` JSX 节点，`::music{...}` 与 `::video{...}` 的花括号会被 MDX 在解析阶段当成 JS 表达式（直接报 acorn 解析错误），所以这两类指令只用于 `.md`，`.mdx` 直接写 `<MusicCard platform="…" id="…" />` / `<VideoCard id="…" />` / `<VideoCard src="…" poster="…" />` 组件标签——文章页把三者映射给 MDX 的 `components`，标题、歌手与封面由卡片组件在构建期查同一份缓存补全。两条路径共用 `src/lib/markdown/mediaHtml.ts` 的同一份卡片 HTML 构建函数，卡片样式（`media.css`）与媒体互斥脚本随文章页加载，播放器模块只在页面出现 `[data-music-player]` / `[data-video-player]` 时才动态 import（见 [architecture.md](architecture.md) §5.4）。
+网页渲染按文件类型分两条路径：`.md` 的指令由插件直接输出 HTML 卡片字符串（remark 渲染不到 `.astro` 组件）；`.mdx` 里 `::link-card[...]` 由插件转成 `<LinkCard>` JSX 节点，`::music{...}` 与 `::video{...}` 的花括号会被 MDX 在解析阶段当成 JS 表达式（直接报 acorn 解析错误），所以这两类指令只用于 `.md`，`.mdx` 直接写 `<MusicCard platform="…" id="…" />` / `<VideoCard id="…" />` / `<VideoCard src="…" poster="…" />` 组件标签——文章页把三者映射给 MDX 的 `components`，标题、歌手与封面由卡片组件在构建期查同一份缓存补全。`::gallery` 同理只用于 `.md`，`.mdx` 写 `<Gallery layout="…">` 组件标签，同样由文章页映射到 `Gallery.astro`。两条路径共用 `src/lib/markdown/mediaHtml.ts` 的同一份卡片 HTML 构建函数，卡片样式（`media.css`）与媒体互斥脚本随文章页加载，播放器模块只在页面出现 `[data-music-player]` / `[data-video-player]` 时才动态 import（见 [architecture.md](architecture.md) §5.4）。
 
 代码块同理：网页代码块由 Shiki 渲染为 HTML，小程序消费导出层的 `code` Block AST（字段见 [api-contract.md](api-contract.md) §4，含 `file` 文件名与预高亮 `tokens`）；`// [!code ...]` 注释标记在导出 tokens 中必须被剥离（导出层直接复用与 Shiki 相同的标记剥离工具函数，并以「导出文本中不得包含子串 `[!code`」写进单元测试；纯网页渲染的剥离由 Shiki transformer 负责）。
 

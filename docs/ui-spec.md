@@ -153,31 +153,31 @@
 
 下列组件是全站视觉与行为的**基准实现**，新增页面必须优先复用它们，不得为单页重造一套长相：
 
-| 组件                                                       | 核心规格速览                                                                                             |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `Header.astro`                                             | 吸顶 `top: 0`（z-40）、高恒 `72px`；未滚动透明，滚动 `>16px` 加 `blur(16px)`                             |
-| `Footer.astro`                                             | 纸面实底无毛玻璃、顶部 `1px` 发丝线；仅单行底栏（版权 / 社交圆钮 + 备案），无 `.footer-top` 与快捷键按钮 |
-| 首页主视觉插画（Hero 右侧）                                | 无框暖纸插画（浅色 `multiply` + 径向羽化；深色暖纸圆角藏书票画板）；支持轻视差倾斜与点击 Q 弹            |
-| 卡片基准（带框卡片通用）                                   | `--radius-lg`（`18px`）圆角、`1px` 边框；标题 `400` 两行截断；文章列表不用卡片，一律用条目               |
-| 文章条目（首页最新 / 纯列表态）                            | 无外框、`1px` 下边框分隔；左 `140px` 日期/阅读时长列 + 右徽标/标题/描述/标签                             |
-| `Pagination.astro`                                         | 居中 `44px` 左右圆钮 + 页码胶囊；悬停朱红、按下 `scale(0.97)`                                            |
-| `Breadcrumb.astro`                                         | `12px` 等宽小字无框；返回钮 + 路径，当前页墨色不加底框                                                   |
-| `SearchModal.astro`                                        | `min(94vw, 680px)` 纸面卡、`--radius-xl`、零 `backdrop-filter`                                           |
-| `Lightbox.astro`                                           | 全屏 `<dialog>` 实底；`40px` 工具圆钮组、不加 `backdrop-filter`                                          |
-| `Comments.astro`                                           | 懒加载 Giscus，最小高 `200px` 防 CLS；随主题 `postMessage` 换肤                                          |
-| `BackToTopButton.astro`                                    | 右下 `24px` 固定 `44px` 圆钮；滚过 `1.5` 屏出现、SVG 进度环                                              |
-| `EmptyState.astro`                                         | 朱红 `40%` 线性图标 + `1.25rem` 标题；禁止上下浮动                                                       |
-| `ShareLinks.astro`                                         | 文末分享条：区块头（`Share` 眉标 + 「分享」）+ 胶囊钮「复制链接」「分享到 X」；复制反馈复用 `1600ms`     |
-| 阅读模式工具条（`.read-toolbar`）                          | 仅 `data-read-mode="true"` 显示；底部居中纸面胶囊，含字号三档、字体两档与「退出阅读」                    |
-| 正文插图画板（`.prose-figure`）                            | `figure` + `.figure-plate`（`--radius-lg`、`1px` 边框；深色收进暖纸衬底）+ 等宽小字图注                  |
-| 页面页头 / 文章子导航                                      | kicker（朱红点 + 大写等宽小字）+ `h1` + 一行说明；「全部 / 标签 / 归档」文字 tab，当前项墨色 + 朱红底线  |
-| `TableOfContents.astro`                                    | 左 `1px` 发丝线竖线列表；当前小节竖线转朱红、文字转墨；移动端为 `<details>` 折叠目录                     |
-| `SeriesNav.astro` / `PostNav.astro` / `RelatedPosts.astro` | 发丝线卡（系列、上下篇）与发丝线分隔行（相关阅读）；当前项左侧 `2px` 朱红竖线                            |
-| 链接卡 / 音乐卡 / 视频卡                                   | 正文媒体卡：发丝线 + `--radius-lg` + `--surface` 底；只有音乐卡播放态才有唱片旋转                        |
-| 标签云 / 归档时间线                                        | 标签胶囊 + 计数；`≥768px` 左年份列 + 轴点，窄屏年份分隔行                                                |
-| `ProjectCard.astro` / 关于页                               | 发丝线项目卡（语言色点 + stars / forks，精选带 `FEATURED`）；关于页 = `96px` 圆头像页头 + 发丝线区块     |
-| `/search` / 404 / 免责声明                                 | `48px` 搜索框 + 发丝线结果行（`<mark>` 荧光笔）；404 居中构图水印数字；免责声明走 prose                  |
-| OG 图 / RSS XSL / Giscus 主题                              | `1200×630` 暖纸 OG（宋体标题 + 朱红印章点）；XSL 与 Giscus 主题 CSS 镜像 token 色值                      |
+| 组件                                                       | 核心规格速览                                                                                                                  |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `Header.astro`                                             | 吸顶 `top: 0`（z-40）、高恒 `72px`；未滚动透明，滚动 `>16px` 加 `blur(16px)`                                                  |
+| `Footer.astro`                                             | 纸面实底无毛玻璃、顶部 `1px` 发丝线；仅单行底栏（版权 / 社交圆钮 + 备案），无 `.footer-top` 与快捷键按钮                      |
+| 首页主视觉插画（Hero 右侧）                                | 无框暖纸插画（浅色 `multiply` + 径向羽化；深色暖纸圆角藏书票画板）；支持轻视差倾斜与点击 Q 弹                                 |
+| 卡片基准（带框卡片通用）                                   | `--radius-lg`（`18px`）圆角、`1px` 边框；标题 `400` 两行截断；文章列表不用卡片，一律用条目                                    |
+| 文章条目（首页最新 / 纯列表态）                            | 无外框、`1px` 下边框分隔；左 `140px` 日期/阅读时长列 + 右徽标/标题/描述/标签                                                  |
+| `Pagination.astro`                                         | 居中 `44px` 左右圆钮 + 页码胶囊；悬停朱红、按下 `scale(0.97)`                                                                 |
+| `Breadcrumb.astro`                                         | `12px` 等宽小字无框；返回钮 + 路径，当前页墨色不加底框                                                                        |
+| `SearchModal.astro`                                        | `min(94vw, 680px)` 纸面卡、`--radius-xl`、零 `backdrop-filter`                                                                |
+| `Lightbox.astro`                                           | 全屏 `<dialog>` 实底；`40px` 工具圆钮组、不加 `backdrop-filter`；序列由 `.app-prose` 散图与每个 `.prose-gallery` 容器分别注册 |
+| `Comments.astro`                                           | 懒加载 Giscus，最小高 `200px` 防 CLS；随主题 `postMessage` 换肤                                                               |
+| `BackToTopButton.astro`                                    | 右下 `24px` 固定 `44px` 圆钮；滚过 `1.5` 屏出现、SVG 进度环                                                                   |
+| `EmptyState.astro`                                         | 朱红 `40%` 线性图标 + `1.25rem` 标题；禁止上下浮动                                                                            |
+| `ShareLinks.astro`                                         | 文末分享条：区块头（`Share` 眉标 + 「分享」）+ 胶囊钮「复制链接」「分享到 X」；复制反馈复用 `1600ms`                          |
+| 阅读模式工具条（`.read-toolbar`）                          | 仅 `data-read-mode="true"` 显示；底部居中纸面胶囊，含字号三档、字体两档与「退出阅读」                                         |
+| 正文插图画板（`.prose-figure`）                            | `figure` + `.figure-plate`（`--radius-lg`、`1px` 边框；深色收进暖纸衬底）+ 等宽小字图注                                       |
+| 页面页头 / 文章子导航                                      | kicker（朱红点 + 大写等宽小字）+ `h1` + 一行说明；「全部 / 标签 / 归档」文字 tab，当前项墨色 + 朱红底线                       |
+| `TableOfContents.astro`                                    | 左 `1px` 发丝线竖线列表；当前小节竖线转朱红、文字转墨；移动端为 `<details>` 折叠目录                                          |
+| `SeriesNav.astro` / `PostNav.astro` / `RelatedPosts.astro` | 发丝线卡（系列、上下篇）与发丝线分隔行（相关阅读）；当前项左侧 `2px` 朱红竖线                                                 |
+| 链接卡 / 音乐卡 / 视频卡                                   | 正文媒体卡：发丝线 + `--radius-lg` + `--surface` 底；只有音乐卡播放态才有唱片旋转                                             |
+| 标签云 / 归档时间线                                        | 标签胶囊 + 计数；`≥768px` 左年份列 + 轴点，窄屏年份分隔行                                                                     |
+| `ProjectCard.astro` / 关于页                               | 发丝线项目卡（语言色点 + stars / forks，精选带 `FEATURED`）；关于页 = `96px` 圆头像页头 + 发丝线区块                          |
+| `/search` / 404 / 免责声明                                 | `48px` 搜索框 + 发丝线结果行（`<mark>` 荧光笔）；404 居中构图水印数字；免责声明走 prose                                       |
+| OG 图 / RSS XSL / Giscus 主题                              | `1200×630` 暖纸 OG（宋体标题 + 朱红印章点）；XSL 与 Giscus 主题 CSS 镜像 token 色值                                           |
 
 各组件完整基准（与上表对应，补充全部状态、间距与条件细则）：
 
@@ -198,7 +198,7 @@
 - **`SearchModal.astro`**：纸面索引卡：宽 `min(94vw, 680px)`，`--radius-xl`（`22px`），`--surface` 底，`1px` `--border-strong` 描边，`--shadow-md`，**零装饰背景层、零 `backdrop-filter`**。
   - 顶栏：搜索图标 + `Search` 标题 + `⌘K · esc` 小键帽 + 关闭圆钮；主体为自绘搜索界面（底层调 Pagefind JS API：输入框 `56px` 高、`--radius-md`、聚焦时朱红细描边 + `3px` `--accent-soft` 外环；结果卡 `1px` `--border` 边框）；底栏快捷键提示等宽小字。
   - 遮罩为 `color-mix(in srgb, var(--background) 72%, transparent)`（非黑遮罩）。
-- **`Lightbox.astro`**：全屏 `<dialog>` 实底 `--background`。顶栏：左计数（等宽）+ 右工具钮组（缩小、放大、重置、旋转、关闭）+ 左右切图圆钮；按钮全部 `40px` 圆钮、`--surface` 实底、`1px` `--border` 描边，**不加 `backdrop-filter`**。切图方向滑动动画时长 `--dur-base`、位移 `24px`。
+- **`Lightbox.astro`**：全屏 `<dialog>` 实底 `--background`。顶栏：左计数（等宽）+ 右工具钮组（缩小、放大、重置、旋转、关闭）+ 左右切图圆钮；按钮全部 `40px` 圆钮、`--surface` 实底、`1px` `--border` 描边，**不加 `backdrop-filter`**。切图方向滑动动画时长 `--dur-base`、位移 `24px`。序列收集范围：现有的 `article .app-prose img` 散图选择器排除 `.prose-gallery` 内的 `img`，改由每个 `.prose-gallery` 各自注册相册序列（与散图序列分开）。
 - **`Comments.astro`**：懒加载 Giscus iframe；加载前显示发丝线边框占位框（最小高度 `200px`，防 CLS）；主题切换时通过 `postMessage` 把 `data-theme` 同步给 Giscus，使用 `/giscus/giscus-light.css` 与 `/giscus/giscus-dark.css`（色值镜像本文件 token，正文使用 `--font-sans` 全局 Maple Mono CN 字体栈）。
 - **`BackToTopButton.astro`**：固定右下（距右 `24px`、距底 `24px`），`44px` 圆钮，`--surface` 底、`1px` `--border` 描边；滚动超过 `1.5` 屏时出现（`opacity` + `translateY(8px)`）。
   - 进度环用 `conic-gradient` 静态遮罩或 SVG `stroke-dashoffset`（优先 SVG 属性，避免每帧改 `background-image` 重绘）。
@@ -253,6 +253,16 @@
   - 本地视频（`::video{src, poster}`）：`<video controls preload="metadata" poster playsinline>`，用原生控件（零 JS；`color-scheme` 随主题）。
   - B 站门面（`::video{id}`）：海报（缓存 `poster`，未命中用占位底）+ 居中 `56px` 播放圆钮（`--surface` `88%` 不透明底、`1px --border`、`play` `22px` `--accent`，`aria-label="播放视频"`）+ 底部标题条（`--background` `72%` 不透明、`1rem` `--foreground` 单行截断、`padding: 10px 14px`，取缓存 `title`，无则不渲染）；点击后门面 `opacity → 0`（`--dur-fast`）并替换为同比例 iframe（`border: 0`，`//player.bilibili.com/player.html?bvid=<id>&autoplay=1&danmaku=0`），激活前不加载任何第三方资源。
 - **媒体互斥**：全站音乐卡、本地视频与已激活的 B 站 iframe 共用一个协调器（`src/scripts/client/media.ts`）：任一开始播放即暂停其它；`astro:before-swap` 时统一暂停并让 iframe 停止（§7.4）。
+
+#### 图集 `.prose-gallery`
+
+`::gallery{layout, cols}`（`.md`）与 `<Gallery layout="…">`（`.mdx`）共用 `Gallery.astro` 与 `media.css` 的 `.prose-gallery` 三版式；语法见 [development.md](development.md) §6。
+
+- **容器**：与正文段落上下间距 `1.5em`，满版心宽；内部图片不套单个 `figure` 的画板（`.figure-plate`），改由容器统一承载。
+- **`grid`（默认）**：`display: grid; grid-template-columns: repeat(cols, minmax(0, 1fr)); gap: 8px`（`<640px` 固定 `2` 列、`gap: 6px`）；每格 `aspect-ratio: 4 / 3`、`object-fit: cover`、`--radius-md` 圆角、占位底 `--surface-subtle`、加载完成淡入 `--dur-base`；图注不逐张显示（`alt` 进 `aria-label`），鼠标悬停格子上显示 `alt` 作标题提示（`title` 属性即可，不做覆盖层动画）。
+- **`carousel`**：`display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px`；每页 `flex: 0 0 min(100%, 640px)`、`scroll-snap-align: start`、`aspect-ratio: 16 / 9`、`--radius-lg` 圆角；隐藏原生滚动条（`scrollbar-width: none`）；左右圆钮用 `.icon-circle` 配方 `40px` 悬浮在容器两侧垂直居中，`<640px` 移到容器下方一行并与计数同排；计数「3 / 12」等宽 `0.75rem` `--muted-foreground`；`scroll-behavior` 由 JS 按 `prefers-reduced-motion` 决定（禁全局 smooth）；键盘：容器 `tabindex="0"`，`←` `→` 键翻页；不做自动播放、不进 §7.4 常驻动画白名单。
+- **`compare`**：`display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px`（`<640px` 单列）；每图 `aspect-ratio` 自适应、`--radius-md`、各自保留 `figcaption`（等宽 `0.6875rem` 居中 `--muted-foreground`）。
+- **灯箱与键盘**：三种版式内的图片都带 `role="button"` `tabindex="0"`（同 `rehypeFigure` 现有口径），点击 / `Enter` / `Space` 进灯箱；灯箱按容器收集为一个相册序列（`grid` 与 `compare` 内按 DOM 顺序，`carousel` 按可视页顺序），`Esc` 关闭后焦点归还触发的图片。
 
 ### 5.4 逐页版式基准
 

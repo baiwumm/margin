@@ -94,7 +94,7 @@ margin/
 │  │  ├─ ui/                      # Icon.astro（统一图标入口）、Logo.astro（M 折线标 + 字标）、ThemeToggle.astro、EmptyState.astro
 │  │  ├─ post/                    # PostHeader.astro、PostAside.astro、TableOfContents.astro、ReadMode.astro、SeriesNav.astro、PostNav.astro（上一篇 / 下一篇）、RelatedPosts.astro、ShareLinks.astro、PostsSubnav.astro（文章子导航）、PostRow.astro、Pagination.astro、Breadcrumb.astro、Datetime.astro
 │  │  ├─ search/                  # SearchModal.astro（网页 Pagefind 搜索模块专属）
-│  │  ├─ media/                   # Lightbox.astro（正文图片共用）、LinkCard.astro、MusicCard.astro、VideoCard.astro
+│  │  ├─ media/                   # Lightbox.astro（正文图片共用；灯箱序列由 `.app-prose` 散图与每个 `.prose-gallery` 容器分别注册）、LinkCard.astro、MusicCard.astro、VideoCard.astro、Gallery.astro（`::gallery` 三版式容器）
 │  │  ├─ comments/                # Comments.astro（Giscus 懒加载与主题同步；评论模块专属）
 │  │  ├─ projects/                # ProjectCard.astro（项目卡；项目模块专属）
 │  │  └─ about/                   # NowList.astro、SkillGroups.astro、Timeline.astro（关于页区块，由 about.mdx 引用）
@@ -122,7 +122,7 @@ margin/
 │  │  ├─ seo/                     # canonical.ts、jsonLd.ts、og/（Satori 模板与字体缓存）、rss.ts
 │  │  ├─ comments/                # giscus.ts（normalizePathname / toTitleKey；评论模块专属）
 │  │  ├─ search/                  # pagefind.ts（客户端 Pagefind 加载器与类型封装；网页搜索模块专属）
-│  │  ├─ markdown/                # remarkMusic.ts、remarkVideo.ts、remarkLinkCard.ts（parse* 纯函数 + 指令插件）、directiveSyntax.ts（指令文本 / 属性解析共用）、mediaHtml.ts（三张卡的 HTML 构建，指令插件与卡片组件共用）、remarkRemoveTocMarker.ts、rehypeExternalLinks.ts、rehypeFigure.ts（正文图 → figure + 画板 + 图注）、rehypeTableWrap.ts（表格 → 可横向滚动容器）、transformerFileName.ts
+│  │  ├─ markdown/                # remarkMusic.ts、remarkVideo.ts、remarkLinkCard.ts、remarkGallery.ts（`::gallery` 图集指令；parse* 纯函数 + 指令插件）、directiveSyntax.ts（指令文本 / 属性解析共用）、mediaHtml.ts（三张卡的 HTML 构建，指令插件与卡片组件共用）、remarkRemoveTocMarker.ts、rehypeExternalLinks.ts、rehypeFigure.ts（正文图 → figure + 画板 + 图注）、rehypeTableWrap.ts（表格 → 可横向滚动容器）、transformerFileName.ts
 │  │  │  └─ cache/                # link-tdk-cache.json、music-cache.json、video-cache.json 及 mediaCache.ts 读取器（网页与导出共用，入 git）
 │  │  └─ export/                  # 小程序导出层（整组归属 weappApi 契约）：builders.ts、blocks.ts、assets.ts、search.ts、tags.ts、stats.ts、theme.ts、assert.ts、types.ts
 │  │
