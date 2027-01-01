@@ -5,7 +5,7 @@ import PortalSection from "../components/home/PortalSection.astro";
 import LatestSection from "../components/home/LatestSection.astro";
 import { SITE } from "../config/site.ts";
 import { HOME_PORTALS, type PortalKey } from "../config/navigation.ts";
-import { PREVIEW_PORTAL_METRICS } from "../lib/content/homePreviewFixture.ts";
+import { PROJECTS } from "../config/projects.ts";
 import { postPath } from "../lib/content/paths.ts";
 import {
   effectivePostDate,
@@ -20,7 +20,7 @@ const lastUpdated = newestPost ? effectivePostDate(newestPost) : null;
 
 const portalCounts: Record<PortalKey, string> = {
   posts: String(visiblePosts.length),
-  projects: String(PREVIEW_PORTAL_METRICS.projectCount),
+  projects: String(PROJECTS.length),
   about: "01",
 };
 
