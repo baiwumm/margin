@@ -72,6 +72,7 @@ margin/
 │
 ├─ src/
 │  ├─ content.config.ts           # 内容集合的 glob loader（指向 src/content/）+ zod schema（仅 blog 集合）
+│  ├─ env.d.ts                    # Astro 客户端环境类型声明
 │  ├─ content/                    # 纯内容数据
 │  │  └─ blog/                    # 文章：平铺 <slug>.md(x) 或目录式 <slug>/index.md(x) + 正文配图
 │  │
@@ -89,6 +90,7 @@ margin/
 │  │
 │  ├─ components/                 # 全部按领域分目录，Astro Component；基础控件（主按钮、幽灵按钮、图标圆钮、键帽、标签胶囊）是 global.css 配方（ui-spec §5.1），不单独建组件
 │  │  ├─ layout/                  # Header.astro、Footer.astro、MobileMenu.astro、BackToTopButton.astro
+│  │  ├─ home/                   # HeroSection.astro、PortalSection.astro、LatestSection.astro（首页区块）
 │  │  ├─ ui/                      # Icon.astro（统一图标入口）、Logo.astro（M 折线标 + 字标）、ThemeToggle.astro、EmptyState.astro
 │  │  ├─ post/                    # PostHeader.astro、PostAside.astro、TableOfContents.astro、ReadMode.astro、SeriesNav.astro、PostNav.astro（上一篇 / 下一篇）、RelatedPosts.astro、ShareLinks.astro、PostsSubnav.astro（文章子导航）、PostRow.astro、Pagination.astro、Breadcrumb.astro、Datetime.astro
 │  │  ├─ search/                  # SearchModal.astro（网页 Pagefind 搜索模块专属）
@@ -115,7 +117,7 @@ margin/
 │  │  └─ media.css                # 链接卡 / 音乐卡 / 视频卡样式（由媒体组件按需 import，不进全站首屏 CSS；媒体指令模块专属）
 │  │
 │  ├─ lib/                        # 纯逻辑与构建期代码（不直接操作 DOM，可在 Node 下单测）
-│  │  ├─ content/                 # posts.ts（类型与站点排序）、filterPosts.ts（草稿 / 定时过滤的唯一实现）、tags.ts、archives.ts、slug.ts、paths.ts、readingTime.ts、toc.ts、series.ts、related.ts、images.ts（IMAGE_GLOB_EXT）、github.ts
+│  │  ├─ content/                 # posts.ts（类型与站点排序）、blog.ts（可见文章读取封装）、filterPosts.ts（草稿 / 定时过滤的唯一实现）、tags.ts、archives.ts、slug.ts、paths.ts、datetime.ts（日期格式化 helper）、readingTime.ts、toc.ts、series.ts、related.ts、images.ts（IMAGE_GLOB_EXT）、github.ts、homePreviewFixture.ts（首页项目计数占位，M4 删除）
 │  │  ├─ seo/                     # canonical.ts、jsonLd.ts、og/（Satori 模板与字体缓存）、rss.ts
 │  │  ├─ comments/                # giscus.ts（normalizePathname / toTitleKey；评论模块专属）
 │  │  ├─ search/                  # pagefind.ts（客户端 Pagefind 加载器与类型封装；网页搜索模块专属）
@@ -140,6 +142,7 @@ margin/
 │  └─ assets/
 │     ├─ icons/                   # 品牌/特殊自定义 SVG（stroke 1.6、24×24，Icon.astro 同名优先命中；通用图标用 Lucide 数据包）
 │     ├─ logo/                    # 品牌符号与字标 SVG（内联 import 以支持 currentColor）
+│     ├─ home/                    # hero-mascot.webp（首页主视觉插画）
 │     └─ fonts/og/                # OG 图专用字体（Noto Serif SC TTF + Inter TTF，SIL OFL 许可，构建期只读）
 │
 ├─ tests/
