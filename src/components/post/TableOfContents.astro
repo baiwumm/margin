@@ -1,0 +1,229 @@
+---
+interface TocHeading {
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: readonly TocHeading[];
+  variant: "aside" | "collapsible";
+}
+
+const { headings, variant } = Astro.props;
+---
+
+{headings.length > 0 &&
+  (variant === "aside" ? (
+    <nav class="toc" aria-label="文章目录">
+      <p class="toc-label">目录</p>
+      <ol class="toc-list">
+        {headings.map((heading) => (
+          <li>
+            <a class="toc-link" data-toc-link href={`#${heading.slug}`}>
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  ) : (
+    <details class="mobile-toc">
+      <summary>目录</summary>
+      <ol class="toc-list">
+        {headings.map((heading) => (
+          <li>
+            <a class="toc-link" data-toc-link href={`#${heading.slug}`}>
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </details>
+  ))}
+
+<style>
+  .toc {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .toc-label {
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    line-height: 1.5;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .toc-list {
+    display: grid;
+    gap: 2px;
+    margin-top: 12px;
+  }
+
+  .toc-link {
+    display: block;
+    border-left: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    padding: 7px 0 7px 14px;
+    transition-property: color, border-color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .toc-link:hover {
+    color: var(--foreground);
+  }
+
+  .toc-link.is-active {
+    border-left-color: var(--accent);
+    color: var(--foreground);
+  }
+
+  .mobile-toc {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background-color: color-mix(in srgb, var(--surface) 70%, transparent);
+    padding: 0 14px;
+  }
+
+  .mobile-toc summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 0;
+    color: var(--foreground-soft);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .mobile-toc summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .mobile-toc summary::after {
+    content: "+";
+    color: var(--accent);
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  .mobile-toc[open] summary::after {
+    content: "−";
+  }
+
+  .mobile-toc .toc-list {
+    padding-bottom: 10px;
+    margin-top: 0;
+  }
+
+  .mobile-toc .toc-link {
+    border-left: 0;
+    padding: 5px 0;
+  }
+</style>
+
+<script>
+  import { onPageLoad } from "../../scripts/client/lifecycle";
+
+  // 目录：滚动高亮当前小节，点击平滑滚动（尊重减少动态）。
+  onPageLoad("post-toc", (ctx) => {
+    // link.hash 是百分号编码（中文标题会变成 #%E5%89%8D%E8%A8%80），
+    // 直接喂给 getElementById 取不到节点，所以优先用原始 href 属性。
+    const readId = (link: HTMLAnchorElement): string => {
+      const href = link.getAttribute("href") ?? "";
+      return href.startsWith("#") ? href.slice(1) : "";
+    };
+
+    const resolveHeading = (link: HTMLAnchorElement): HTMLElement | null => {
+      const id = readId(link);
+      if (!id) return null;
+      const direct = document.getElementById(id);
+      if (direct) return direct;
+      try {
+        return document.getElementById(decodeURIComponent(id));
+      } catch {
+        return null;
+      }
+    };
+
+    // 桌面页边栏与移动端折叠目录各有一份链接，按 .toc-list 分组各自高亮，避免索引错位。
+    const groups = Array.from(
+      document.querySelectorAll<HTMLElement>(".toc-list"),
+    )
+      .map((list) => {
+        const links = Array.from(
+          list.querySelectorAll<HTMLAnchorElement>(".toc-link"),
+        );
+        return { links, headings: links.map(resolveHeading) };
+      })
+      .filter(
+        (group) =>
+          group.links.length > 0 &&
+          group.headings.some((item) => item !== null),
+      );
+    if (groups.length === 0) return;
+
+    const reducedMotion = () =>
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    document
+      .querySelectorAll<HTMLAnchorElement>("[data-toc-link]")
+      .forEach((link) => {
+        link.addEventListener(
+          "click",
+          (event) => {
+            const target = resolveHeading(link);
+            if (!target) return;
+            event.preventDefault();
+            target.scrollIntoView({
+              behavior: reducedMotion() ? "auto" : "smooth",
+              block: "start",
+            });
+            history.replaceState(null, "", link.getAttribute("href") ?? "");
+          },
+          { signal: ctx.signal },
+        );
+      });
+
+    let frame = 0;
+    const update = (): void => {
+      frame = 0;
+      for (const group of groups) {
+        let activeIndex = 0;
+        group.headings.forEach((heading, index) => {
+          if (heading && heading.getBoundingClientRect().top <= 150) {
+            activeIndex = index;
+          }
+        });
+        group.links.forEach((link, index) => {
+          link.classList.toggle("is-active", index === activeIndex);
+        });
+      }
+    };
+    const schedule = (): void => {
+      if (frame !== 0) return;
+      frame = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", schedule, {
+      passive: true,
+      signal: ctx.signal,
+    });
+    window.addEventListener("resize", schedule, {
+      passive: true,
+      signal: ctx.signal,
+    });
+
+    return () => {
+      if (frame !== 0) window.cancelAnimationFrame(frame);
+    };
+  });
+</script>

@@ -2,6 +2,8 @@
 import { render } from "astro:content";
 import PostLayout from "../../../layouts/PostLayout.astro";
 import Icon from "../../../components/ui/Icon.astro";
+import PostHeader from "../../../components/post/PostHeader.astro";
+import PostAside from "../../../components/post/PostAside.astro";
 import ShareLinks from "../../../components/post/ShareLinks.astro";
 import { SITE } from "../../../config/site.ts";
 import { POSTS_LIST_PATH, postPath } from "../../../lib/content/paths.ts";
@@ -129,152 +131,32 @@ const jsonLd = [
 >
   <div class="app-layout article-page">
     <div class="article-layout">
-      <aside class="article-aside" aria-label="文章信息与目录">
-        <div class="aside-sticky">
-          <a class="back-link" href={POSTS_LIST_PATH}>
-            <Icon name="arrow-left" size={12} />
-            <span>全部文章</span>
-          </a>
-
-          <dl class="meta-list">
-            <div class="meta-item">
-              <dt>发布于</dt>
-              <dd>
-                <time datetime={post.pubDatetime.toISOString()}>
-                  {publishedLabel}
-                </time>
-              </dd>
-            </div>
-            {updatedLabel && (
-              <div class="meta-item">
-                <dt>更新于</dt>
-                <dd>
-                  <time datetime={post.modDatetime?.toISOString()}>
-                    {updatedLabel}
-                  </time>
-                </dd>
-              </div>
-            )}
-            <div class="meta-item">
-              <dt>阅读</dt>
-              <dd>
-                约 {stats.readingTime} 分钟 · {wordCountLabel} 字
-              </dd>
-            </div>
-            <div class="meta-item">
-              <dt>标签</dt>
-              <dd class="aside-tags">
-                {post.tags.map((tag) => (
-                  <span class="tag-capsule">{tag}</span>
-                ))}
-              </dd>
-            </div>
-          </dl>
-
-          <div class="aside-actions">
-            <button
-              type="button"
-              class="ghost-btn"
-              data-read-mode-toggle
-              aria-pressed="false"
-              title="切换沉浸阅读模式"
-            >
-              <Icon name="book-open" size={12} />
-              <span>阅读模式</span>
-              <span class="keycap">R</span>
-            </button>
-            <button
-              type="button"
-              class="ghost-btn"
-              data-copy-link
-              title="复制文章链接"
-            >
-              <Icon name="link" size={12} />
-              <span data-copy-label>复制链接</span>
-            </button>
-          </div>
-
-          {toc.length > 0 && (
-            <nav class="toc" aria-label="文章目录">
-              <p class="toc-label">目录</p>
-              <ol class="toc-list">
-                {toc.map((heading) => (
-                  <li>
-                    <a class="toc-link" data-toc-link href={`#${heading.slug}`}>
-                      {heading.text}
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-          )}
-        </div>
-      </aside>
+      <PostAside
+        variant="aside"
+        post={post}
+        readingTime={stats.readingTime}
+        wordCountLabel={wordCountLabel}
+        publishedLabel={publishedLabel}
+        updatedLabel={updatedLabel}
+        headings={toc}
+      />
 
       <article class="post">
-        <header class="post-header">
-          <p class="post-kicker">
-            <span class="eyebrow-dot" aria-hidden="true"></span>
-            <span>{kickerLabel}</span>
-          </p>
-          {/* 共享元素：列表点击时给被点标题挂同名，详情页 h1 常驻同名（ui-spec §7.3）。 */}
-          <h1 class="post-title" style="view-transition-name: vt-post-title">
-            {post.title}
-          </h1>
-          <p class="post-lede">{post.description}</p>
-        </header>
+        <PostHeader
+          kicker={kickerLabel}
+          title={post.title}
+          description={post.description}
+        />
 
-        <div class="mobile-meta">
-          <a class="back-link" href={POSTS_LIST_PATH}>
-            <Icon name="arrow-left" size={12} />
-            <span>全部文章</span>
-          </a>
-          <div class="mobile-meta-row">
-            <span>{updatedLabel ?? publishedLabel}</span>
-            <span>约 {stats.readingTime} 分钟</span>
-            <span>{wordCountLabel} 字</span>
-          </div>
-          <div class="mobile-tags">
-            {post.tags.map((tag) => (
-              <span class="tag-capsule">{tag}</span>
-            ))}
-          </div>
-          {toc.length > 0 && (
-            <details class="mobile-toc">
-              <summary>目录</summary>
-              <ol class="toc-list">
-                {toc.map((heading) => (
-                  <li>
-                    <a class="toc-link" data-toc-link href={`#${heading.slug}`}>
-                      {heading.text}
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </details>
-          )}
-          <div class="mobile-actions">
-            <button
-              type="button"
-              class="ghost-btn"
-              data-read-mode-toggle
-              aria-pressed="false"
-              title="切换沉浸阅读模式"
-            >
-              <Icon name="book-open" size={12} />
-              <span>阅读模式</span>
-            </button>
-            <button
-              type="button"
-              class="ghost-btn"
-              data-copy-link
-              title="复制文章链接"
-            >
-              <Icon name="link" size={12} />
-              <span data-copy-label>复制链接</span>
-            </button>
-          </div>
-        </div>
+        <PostAside
+          variant="mobile"
+          post={post}
+          readingTime={stats.readingTime}
+          wordCountLabel={wordCountLabel}
+          publishedLabel={publishedLabel}
+          updatedLabel={updatedLabel}
+          headings={toc}
+        />
 
         <div class="app-prose">
           <Content />
@@ -483,98 +365,6 @@ const jsonLd = [
     row-gap: 28px;
   }
 
-  .article-aside {
-    display: none;
-  }
-
-  .aside-sticky {
-    position: sticky;
-    top: 104px;
-    max-height: calc(100vh - 128px);
-    overflow-y: auto;
-    padding-right: 6px;
-    scrollbar-width: thin;
-  }
-
-  .back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--muted-foreground);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    line-height: 1.5;
-    letter-spacing: 0.02em;
-    transition-property: color;
-    transition-duration: var(--dur-fast);
-    transition-timing-function: var(--ease-out);
-  }
-
-  .back-link:hover {
-    color: var(--accent);
-  }
-
-  .meta-list {
-    display: grid;
-    gap: 14px;
-    margin-top: 24px;
-    padding-top: 20px;
-    border-top: 1px solid var(--border);
-  }
-
-  .meta-item {
-    display: grid;
-    gap: 4px;
-  }
-
-  .meta-item dt,
-  .toc-label,
-  .series-label {
-    color: var(--muted-foreground);
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    line-height: 1.5;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
-  .meta-item dd {
-    margin: 0;
-    color: var(--foreground-soft);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    line-height: 1.6;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .aside-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .tag-capsule {
-    display: inline-flex;
-    align-items: center;
-    border-radius: var(--radius-full);
-    background-color: var(--surface-subtle);
-    color: var(--foreground-soft);
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    line-height: 1.4;
-    letter-spacing: 0.02em;
-    padding: 4px 9px;
-  }
-
-  .aside-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 20px;
-    padding-top: 18px;
-    border-top: 1px solid var(--border);
-  }
-
   .ghost-btn {
     display: inline-flex;
     align-items: center;
@@ -604,174 +394,13 @@ const jsonLd = [
     color: var(--accent);
   }
 
-  .ghost-btn .keycap {
-    display: inline-flex;
-    min-width: 18px;
-    height: 18px;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--border-strong);
-    border-radius: 5px;
-    background-color: var(--surface-subtle);
+  .series-label {
     color: var(--muted-foreground);
+    font-family: var(--font-mono);
     font-size: 0.625rem;
-  }
-
-  .toc {
-    margin-top: 24px;
-    padding-top: 20px;
-    border-top: 1px solid var(--border);
-  }
-
-  .toc-list {
-    display: grid;
-    gap: 2px;
-    margin-top: 12px;
-  }
-
-  .toc-link {
-    display: block;
-    border-left: 1px solid var(--border);
-    color: var(--muted-foreground);
-    font-size: 0.8125rem;
-    line-height: 1.55;
-    padding: 7px 0 7px 14px;
-    transition-property: color, border-color;
-    transition-duration: var(--dur-fast);
-    transition-timing-function: var(--ease-out);
-  }
-
-  .toc-link:hover {
-    color: var(--foreground);
-  }
-
-  .toc-link.is-active {
-    border-left-color: var(--accent);
-    color: var(--foreground);
-  }
-
-  /* 文章头部 */
-  .post-header {
-    margin-bottom: 34px;
-    padding-bottom: 28px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .post-kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--accent);
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
     line-height: 1.5;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-  }
-
-  .eyebrow-dot {
-    width: 7px;
-    height: 7px;
-    flex: none;
-    border-radius: var(--radius-full);
-    background-color: var(--accent);
-    box-shadow: 0 0 0 4px var(--accent-soft);
-  }
-
-  .post-title {
-    margin-top: 16px;
-    color: var(--foreground);
-    font-family: var(--font-serif);
-    font-size: clamp(2rem, 3.4vw, 2.625rem);
-    font-weight: 400;
-    line-height: 1.28;
-    letter-spacing: -0.015em;
-    text-wrap: balance;
-  }
-
-  .post-lede {
-    margin-top: 18px;
-    max-width: 62ch;
-    color: var(--foreground-soft);
-    font-size: 1.0625rem;
-    line-height: 1.85;
-  }
-
-  /* 移动端元信息与折叠目录 */
-  .mobile-meta {
-    display: grid;
-    gap: 14px;
-    margin-top: -14px;
-    margin-bottom: 26px;
-  }
-
-  .mobile-meta-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 14px;
-    color: var(--muted-foreground);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    line-height: 1.5;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .mobile-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .mobile-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .mobile-toc {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background-color: color-mix(in srgb, var(--surface) 70%, transparent);
-    padding: 0 14px;
-  }
-
-  .mobile-toc summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 11px 0;
-    color: var(--foreground-soft);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    cursor: pointer;
-    list-style: none;
-  }
-
-  .mobile-toc summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .mobile-toc summary::after {
-    content: "+";
-    color: var(--accent);
-    font-size: 1rem;
-    line-height: 1;
-  }
-
-  .mobile-toc[open] summary::after {
-    content: "−";
-  }
-
-  .mobile-toc .toc-list {
-    padding-bottom: 10px;
-    margin-top: 0;
-  }
-
-  .mobile-toc .toc-link {
-    border-left: 0;
-    padding: 5px 0;
   }
 
   /* 文章结束 */
@@ -1110,15 +739,6 @@ const jsonLd = [
       column-gap: 4rem;
       row-gap: 0;
     }
-
-    .article-aside {
-      display: block;
-      align-self: stretch;
-    }
-
-    .mobile-meta {
-      display: none;
-    }
   }
 
   /* 阅读模式：隐藏页边栏 / 上下篇 / 相关阅读 / 评论区，正文居中放大 */
@@ -1127,8 +747,6 @@ const jsonLd = [
     justify-content: center;
   }
 
-  :global(html[data-read-mode="true"]) .article-aside,
-  :global(html[data-read-mode="true"]) .mobile-meta,
   :global(html[data-read-mode="true"]) .post-nav,
   :global(html[data-read-mode="true"]) .related,
   :global(html[data-read-mode="true"]) .comments {
@@ -1188,14 +806,6 @@ const jsonLd = [
   @media (max-width: 639px) {
     .article-page {
       padding-top: 16px;
-    }
-
-    .post-title {
-      font-size: 1.85rem;
-    }
-
-    .post-lede {
-      font-size: 1rem;
     }
 
     /* 窄屏工具条上移，避开右下角返回顶部圆钮 */
@@ -1416,100 +1026,6 @@ const jsonLd = [
 
     return () => {
       root.dataset.readMode = "false";
-    };
-  });
-
-  // 目录：滚动高亮当前小节，点击平滑滚动（尊重减少动态）。
-  onPageLoad("post-toc", (ctx) => {
-    // link.hash 是百分号编码（中文标题会变成 #%E5%89%8D%E8%A8%80），
-    // 直接喂给 getElementById 取不到节点，所以优先用原始 href 属性。
-    const readId = (link: HTMLAnchorElement): string => {
-      const href = link.getAttribute("href") ?? "";
-      return href.startsWith("#") ? href.slice(1) : "";
-    };
-
-    const resolveHeading = (link: HTMLAnchorElement): HTMLElement | null => {
-      const id = readId(link);
-      if (!id) return null;
-      const direct = document.getElementById(id);
-      if (direct) return direct;
-      try {
-        return document.getElementById(decodeURIComponent(id));
-      } catch {
-        return null;
-      }
-    };
-
-    // 桌面页边栏与移动端折叠目录各有一份链接，按 .toc-list 分组各自高亮，避免索引错位。
-    const groups = Array.from(
-      document.querySelectorAll<HTMLElement>(".toc-list"),
-    )
-      .map((list) => {
-        const links = Array.from(
-          list.querySelectorAll<HTMLAnchorElement>(".toc-link"),
-        );
-        return { links, headings: links.map(resolveHeading) };
-      })
-      .filter(
-        (group) =>
-          group.links.length > 0 &&
-          group.headings.some((item) => item !== null),
-      );
-    if (groups.length === 0) return;
-
-    const reducedMotion = () =>
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    document
-      .querySelectorAll<HTMLAnchorElement>("[data-toc-link]")
-      .forEach((link) => {
-        link.addEventListener(
-          "click",
-          (event) => {
-            const target = resolveHeading(link);
-            if (!target) return;
-            event.preventDefault();
-            target.scrollIntoView({
-              behavior: reducedMotion() ? "auto" : "smooth",
-              block: "start",
-            });
-            history.replaceState(null, "", link.getAttribute("href") ?? "");
-          },
-          { signal: ctx.signal },
-        );
-      });
-
-    let frame = 0;
-    const update = (): void => {
-      frame = 0;
-      for (const group of groups) {
-        let activeIndex = 0;
-        group.headings.forEach((heading, index) => {
-          if (heading && heading.getBoundingClientRect().top <= 150) {
-            activeIndex = index;
-          }
-        });
-        group.links.forEach((link, index) => {
-          link.classList.toggle("is-active", index === activeIndex);
-        });
-      }
-    };
-    const schedule = (): void => {
-      if (frame !== 0) return;
-      frame = window.requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", schedule, {
-      passive: true,
-      signal: ctx.signal,
-    });
-    window.addEventListener("resize", schedule, {
-      passive: true,
-      signal: ctx.signal,
-    });
-
-    return () => {
-      if (frame !== 0) window.cancelAnimationFrame(frame);
     };
   });
 

@@ -1,0 +1,324 @@
+---
+import Icon from "../ui/Icon.astro";
+import TableOfContents from "./TableOfContents.astro";
+import { POSTS_LIST_PATH } from "../../lib/content/paths.ts";
+import type { BlogPostLike } from "../../lib/content/posts.ts";
+
+interface TocHeading {
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  variant: "aside" | "mobile";
+  post: BlogPostLike;
+  readingTime: number;
+  wordCountLabel: string;
+  publishedLabel: string;
+  updatedLabel: string | null;
+  headings: readonly TocHeading[];
+}
+
+const {
+  variant,
+  post,
+  readingTime,
+  wordCountLabel,
+  publishedLabel,
+  updatedLabel,
+  headings,
+} = Astro.props;
+---
+
+{variant === "aside" ? (
+  <aside class="article-aside" aria-label="文章信息与目录">
+    <div class="aside-sticky">
+      <a class="back-link" href={POSTS_LIST_PATH}>
+        <Icon name="arrow-left" size={12} />
+        <span>全部文章</span>
+      </a>
+
+      <dl class="meta-list">
+        <div class="meta-item">
+          <dt>发布于</dt>
+          <dd>
+            <time datetime={post.pubDatetime.toISOString()}>
+              {publishedLabel}
+            </time>
+          </dd>
+        </div>
+        {updatedLabel && (
+          <div class="meta-item">
+            <dt>更新于</dt>
+            <dd>
+              <time datetime={post.modDatetime?.toISOString()}>
+                {updatedLabel}
+              </time>
+            </dd>
+          </div>
+        )}
+        <div class="meta-item">
+          <dt>阅读</dt>
+          <dd>
+            约 {readingTime} 分钟 · {wordCountLabel} 字
+          </dd>
+        </div>
+        <div class="meta-item">
+          <dt>标签</dt>
+          <dd class="aside-tags">
+            {post.tags.map((tag) => (
+              <span class="tag-capsule">{tag}</span>
+            ))}
+          </dd>
+        </div>
+      </dl>
+
+      <div class="aside-actions">
+        <button
+          type="button"
+          class="ghost-btn"
+          data-read-mode-toggle
+          aria-pressed="false"
+          title="切换沉浸阅读模式"
+        >
+          <Icon name="book-open" size={12} />
+          <span>阅读模式</span>
+          <span class="keycap">R</span>
+        </button>
+        <button
+          type="button"
+          class="ghost-btn"
+          data-copy-link
+          title="复制文章链接"
+        >
+          <Icon name="link" size={12} />
+          <span data-copy-label>复制链接</span>
+        </button>
+      </div>
+
+      <TableOfContents headings={headings} variant="aside" />
+    </div>
+  </aside>
+) : (
+  <div class="mobile-meta">
+    <a class="back-link" href={POSTS_LIST_PATH}>
+      <Icon name="arrow-left" size={12} />
+      <span>全部文章</span>
+    </a>
+    <div class="mobile-meta-row">
+      <span>{updatedLabel ?? publishedLabel}</span>
+      <span>约 {readingTime} 分钟</span>
+      <span>{wordCountLabel} 字</span>
+    </div>
+    <div class="mobile-tags">
+      {post.tags.map((tag) => (
+        <span class="tag-capsule">{tag}</span>
+      ))}
+    </div>
+    <TableOfContents headings={headings} variant="collapsible" />
+    <div class="mobile-actions">
+      <button
+        type="button"
+        class="ghost-btn"
+        data-read-mode-toggle
+        aria-pressed="false"
+        title="切换沉浸阅读模式"
+      >
+        <Icon name="book-open" size={12} />
+        <span>阅读模式</span>
+      </button>
+      <button
+        type="button"
+        class="ghost-btn"
+        data-copy-link
+        title="复制文章链接"
+      >
+        <Icon name="link" size={12} />
+        <span data-copy-label>复制链接</span>
+      </button>
+    </div>
+  </div>
+)}
+
+<style>
+  .article-aside {
+    display: none;
+  }
+
+  .aside-sticky {
+    position: sticky;
+    top: 104px;
+    max-height: calc(100vh - 128px);
+    overflow-y: auto;
+    padding-right: 6px;
+    scrollbar-width: thin;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    transition-property: color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .back-link:hover {
+    color: var(--accent);
+  }
+
+  .meta-list {
+    display: grid;
+    gap: 14px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .meta-item {
+    display: grid;
+    gap: 4px;
+  }
+
+  .meta-item dt {
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    line-height: 1.5;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .meta-item dd {
+    margin: 0;
+    color: var(--foreground-soft);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.6;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .aside-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag-capsule {
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--radius-full);
+    background-color: var(--surface-subtle);
+    color: var(--foreground-soft);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.4;
+    letter-spacing: 0.02em;
+    padding: 4px 9px;
+  }
+
+  .aside-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+  }
+
+  .ghost-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background-color: transparent;
+    color: var(--foreground-soft);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1;
+    padding: 8px 10px;
+    transition-property: color, border-color, background-color;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .ghost-btn:hover {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .ghost-btn[aria-pressed="true"] {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .ghost-btn .keycap {
+    display: inline-flex;
+    min-width: 18px;
+    height: 18px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    background-color: var(--surface-subtle);
+    color: var(--muted-foreground);
+    font-size: 0.625rem;
+  }
+
+  /* 移动端元信息 */
+  .mobile-meta {
+    display: grid;
+    gap: 14px;
+    margin-top: -14px;
+    margin-bottom: 26px;
+  }
+
+  .mobile-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    color: var(--muted-foreground);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mobile-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .mobile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  @media (min-width: 1024px) {
+    .article-aside {
+      display: block;
+      align-self: stretch;
+    }
+
+    .mobile-meta {
+      display: none;
+    }
+  }
+
+  /* 阅读模式隐藏页边栏与移动元信息块 */
+  :global(html[data-read-mode="true"]) .article-aside,
+  :global(html[data-read-mode="true"]) .mobile-meta {
+    display: none;
+  }
+</style>

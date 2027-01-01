@@ -1,0 +1,80 @@
+---
+interface Props {
+  kicker: string;
+  title: string;
+  description: string;
+}
+
+const { kicker, title, description } = Astro.props;
+---
+
+<header class="post-header">
+  <p class="post-kicker">
+    <span class="eyebrow-dot" aria-hidden="true"></span>
+    <span>{kicker}</span>
+  </p>
+  {/* 共享元素：列表点击时给被点标题挂同名，详情页 h1 常驻同名（ui-spec §7.3）。 */}
+  <h1 class="post-title" style="view-transition-name: vt-post-title">
+    {title}
+  </h1>
+  <p class="post-lede">{description}</p>
+</header>
+
+<style>
+  /* 文章头部 */
+  .post-header {
+    margin-bottom: 34px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .post-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.5;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .eyebrow-dot {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: var(--radius-full);
+    background-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+
+  .post-title {
+    margin-top: 16px;
+    color: var(--foreground);
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 3.4vw, 2.625rem);
+    font-weight: 400;
+    line-height: 1.28;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .post-lede {
+    margin-top: 18px;
+    max-width: 62ch;
+    color: var(--foreground-soft);
+    font-size: 1.0625rem;
+    line-height: 1.85;
+  }
+
+  @media (max-width: 639px) {
+    .post-title {
+      font-size: 1.85rem;
+    }
+
+    .post-lede {
+      font-size: 1rem;
+    }
+  }
+</style>
