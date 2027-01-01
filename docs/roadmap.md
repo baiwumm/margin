@@ -19,8 +19,8 @@
 | 小任务 | 字体回退度量匹配（CLS） | 已交付       |
 | M2     | 标签与归档              | 已交付       |
 | M3     | 正文扩展与文章迁移      | 已交付       |
-| M4     | 关于与项目              | **进行中**   |
-| M5     | 站内搜索与构建管线      | 待开始       |
+| M4     | 关于与项目              | 已交付       |
+| M5     | 站内搜索与构建管线      | **进行中**   |
 | M6     | SEO、订阅与系统页       | 待开始       |
 | M7     | 评论（Giscus）          | 待开始       |
 | M8     | 工程、门禁与上线准备    | 待开始       |
@@ -78,27 +78,13 @@
 
 ### M4 关于与项目
 
-- **状态**：进行中（关于页、项目页与导航闭环已落地，门禁与走查通过，等待用户按验收点逐条确认；M4 验收通过前不进入 M5）。
-- **目标**：主导航与首页入口全部接通，站点导航闭环，删除占位 fixture。
-- **依据**：[requirements.md](requirements.md) §5.1、§5.2（四处走走）、§6（`/projects`、`/about`）、§6.2 第 1 条（Projects 的组成清单）；[development.md](development.md) §2（`GITHUB_TOKEN`）、§5（外部数据回源与降级）；[architecture.md](architecture.md) §3（`AboutLayout`）、§4（导航脚手架收尾）；[ui-spec.md](ui-spec.md) §5.4（项目、关于）。
-- **范围（允许）**：
-  - 关于页：`src/pages/about.mdx`、`src/layouts/AboutLayout.astro`、`src/components/about/{NowList,SkillGroups,Timeline}.astro`、`ProfilePage` JSON-LD。
-  - 项目页：`src/pages/projects.astro`、`src/components/projects/ProjectCard.astro`、`src/config/projects.ts`、`src/lib/content/github.ts`；`astro.config.ts` `env.schema` 与 `.env.example` 增加 `GITHUB_TOKEN`（私有、可选）。
-  - 首页：入口卡「项目」计数改读真实项目数，**删除** `src/lib/content/homePreviewFixture.ts`。
-  - 导航收尾：`PRIMARY_NAV` 与 `HOME_PORTALS` 的「项目」「关于」接回 `href`；三组导航数组的路由此时全部存在，**删除** `navigation.ts` 的 `BUILT_ROUTE_PATHS` / `isRouteBuilt` / `routeHref`，路径常量改为带尾斜杠，各组件直接 `href={item.path}`。
-- **范围（禁止）**：友链（已删）；技能跑马灯；除项目卡所需的描述 / stars / forks / topics / 语言之外的 GitHub 数据；`projects.json` 导出（属 M9）。
-- **验收点**：
-  1. `/about/`、`/projects/` 生成并进 sitemap，`ProfilePage` JSON-LD 输出；
-  2. `dist` 内不存在缺 `href` 的导航 / 入口 `<a>`；源码中不再有 `routeHref` 与 `homePreviewFixture`；
-  3. 无 `GITHUB_TOKEN` 构建通过且项目卡隐藏 stars / forks / topics；请求超时（`8s`）或失败时降级、不阻断构建；
-  4. 首页「项目」计数等于项目数；
-  5. light / dark × 1440 / 390 走查；
-  6. 门禁 A 全绿。
-- **素材**：关于页文案（简介、正在做的事、技能与工具分组、成长足迹）与项目清单（仓库名、`featured`、手动 `npmUrl`）已由用户拍板定稿。
-- **提交切分**：`feat(about): 关于页、AboutLayout 与区块组件` → `feat(projects): 项目页、项目卡与构建期 GitHub 数据` → `refactor(nav): 全部导航路由接通并移除未建路由脚手架` → `chore(home): 删除首页项目计数占位 fixture`。
+- **状态**：已交付。`/about/` 与 `/projects/` 上线并进 sitemap，主导航与首页入口全部接通，未建路由脚手架与首页项目计数占位 fixture 已删除；回归口径见 [requirements.md](requirements.md) §9 与 [testing.md](testing.md) §4（light / dark × 1440 / 390、减少动态与触屏模拟）。
+- **已交付**：`src/pages/about.mdx`、`src/layouts/AboutLayout.astro`、`src/components/about/{NowList,SkillGroups,Timeline}.astro` 与 `ProfilePage` JSON-LD（`sameAs` 只含已配置社交链接）；`src/pages/projects.astro`、`src/components/projects/ProjectCard.astro`、`src/config/projects.ts`、`src/lib/content/github.ts`（`GITHUB_TOKEN` 可选，无 token 或 `8s` 超时 / 失败时降级隐藏描述 / 语言 / stars / forks / topics 且不阻断构建）；首页「项目」计数读真实项目数并删除 `src/lib/content/homePreviewFixture.ts`；`PRIMARY_NAV` 与 `HOME_PORTALS` 的「项目」「关于」接回带尾斜杠的真实 `href`，`navigation.ts` 的 `BUILT_ROUTE_PATHS` / `isRouteBuilt` / `routeHref` 已删除。
+- **回归口径**：`/about/`、`/projects/` 生成并进 sitemap；`dist` 内无缺 `href` 的导航 / 入口 `<a>`，源码无 `routeHref` 与 `homePreviewFixture`；无 `GITHUB_TOKEN` 构建通过且项目卡隐藏 stars / forks / topics；首页「项目」计数等于项目数；单测 97 条；门禁 A 全绿。
 
 ### M5 站内搜索与构建管线
 
+- **状态**：进行中。
 - **目标**：Pagefind 全文搜索接入（弹窗 + `/search` 页），`build` 脚本改为完整串联，`test:dist` 与 `pnpm verify` 恢复为强制门禁（自此进入完整代码阶段）。
 - **依据**：[requirements.md](requirements.md) §6（`/search`）、§6.1（搜索与 Pagefind 选型）、§8.1（sitemap 排除 `/search`）、§6.2 第 4 条；[architecture.md](architecture.md) §1（搜索行）、§2（`lib/search`、`scripts/clean-search.mjs`、`scripts/prune-assets.mjs`、`tests/dist/`）、§8（勿推翻：Pagefind 拷回与 `prune-assets`）；[development.md](development.md) §3（构建管线与 dev 下搜索的行为）；[testing.md](testing.md) §1.2、§3、§4；[ui-spec.md](ui-spec.md) §5（`SearchModal`）、§5.4（`/search`）、§6（Loading）。
 - **范围（允许）**：依赖 `pagefind`；`src/lib/search/pagefind.ts`；`src/pages/search.astro`；`scripts/clean-search.mjs`、`scripts/prune-assets.mjs`；`package.json` 的 `build` 改为 `development.md` §3 的串联链并新增 `test:dist`、`verify`；`SearchModal` 由本地过滤改为 Pagefind JS API（`300ms` 骨架、`↑↓` / `Enter`、空态、未建索引提示）；`WebSite` JSON-LD 恢复 `SearchAction`；sitemap filter 排除 `/search`；文章与关于页挂 `data-pagefind-body`；`tests/dist/contract.mjs` 第一版。
@@ -181,9 +167,9 @@
 | M5–M8  | 完整代码阶段   | 门禁 B：`pnpm verify`（`lint → format:check → test → build → test:dist`）+ 走查          | M5：`pagefind`；M6：`@astrojs/rss`、`satori`、`@resvg/resvg-js` | M5：`test:dist`、`verify`，`clean-search` / `prune-assets` / Pagefind 进 `build` 链；M8：`pnpm secrets:check`、`pnpm hooks` |
 | M9     | 完整代码阶段   | 门禁 B                                                                                   | 若接入：`pinyin-pro`                                            | 若接入：导出断言进 `test:dist`                                                                                              |
 
-- 只改文档的提交：多页面实现阶段跑 `pnpm lint && pnpm format:check` 与文档相对链接检查；完整代码阶段同样只需这两项。
+- 只改文档的提交：完整代码阶段跑 `pnpm lint && pnpm format:check` 与文档相对链接检查。
 - 依赖只在对应里程碑安装，不预装未用依赖；安装新依赖前先问用户并同步 `architecture.md` §1。
-- `pnpm test:dist` 与 `pnpm verify` 在 M5 之前不定义也不宣称通过；每个里程碑的验收汇报只报当期门禁的真实结果。
+- `pnpm test:dist` 与 `pnpm verify` 自 M5 起为强制门禁；每个里程碑的验收汇报只报当期门禁的真实结果。
 
 ## 5. 跨里程碑规则
 

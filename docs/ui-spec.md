@@ -308,7 +308,7 @@
   - 骨架：索引加载超过 `300ms` 才显示 3 条静态骨架行（与结果行同结构：`40%` / `24%` 宽标题条 + `100%` / `72%` 宽摘要条，高 `12px`、`--radius-sm`、`--surface-subtle`，无闪烁）。
   - 空态：`EmptyState`「没有找到相关内容」+「换个关键词，或去标签页看看」+ 链接「浏览标签」（`/tags/`）。
   - 键盘与 URL：`/` 聚焦输入框（非输入态）；`↑` `↓` 在结果间移动焦点，`Enter` 打开，`Esc` 清空；输入防抖 `200ms` 后 `history.replaceState` 写 `?q=`，带 `?q=` 进入时自动回填并搜索。
-  - 索引范围：文章容器 `.post`（挂 `data-pagefind-body`）与关于页；排除 `pre`、目录、页边栏、分享与评论（选择器与 `development.md` §3 一致）。`noindex, follow`，不入 sitemap。
+  - 索引范围：文章容器 `.post`（挂 `data-pagefind-body`）与关于页正文；排除 `pre`、目录、页边栏、分享、评论、`.prose-gallery` 图集容器与媒体卡标题文字（选择器与 `development.md` §3 一致）。`noindex, follow`，不入 sitemap。
 - **`/disclaimer`**：通用页头 + 正文容器 `.app-prose .measure`（无页边栏、无目录），只用 prose 排版（标题、段落、列表）；入 sitemap。
 - **`/404`**：居中构图 `max-width: 520px; margin: 0 auto; padding: 96px 0 128px; text-align: center`（`<640px` `padding: 64px 0 96px`）：大号「404」（`--font-serif`、`clamp(4rem, 12vw, 7rem)`、`line-height 1`、`letter-spacing: -0.04em`，水印级墨色 `color-mix(in srgb, var(--foreground) 12%, transparent)`，右下角一枚 `8px` 朱红圆点）→ `h1`「这一页走丢了」（`clamp(1.75rem, 2.8vw, 2.5rem)`，`margin-top: 24px`）→ 说明「页面可能已经移动或删除。回首页，或者搜一下想找的内容。」（`1rem` `--foreground-soft`）→ 按钮行（`margin-top: 32px; gap: 12px; justify-content: center`，`<480px` 纵向）：主按钮「回首页」（`home` `14px`）+ 幽灵按钮「搜索」（`search` `12px`，打开搜索弹窗）+ 幽灵按钮「全部文章」。无动画、无插画；`noindex, follow`，不入 sitemap。
 

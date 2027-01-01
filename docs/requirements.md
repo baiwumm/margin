@@ -42,10 +42,10 @@
 - `refactor/design` 为独立孤儿分支：不与 `main` 共享提交祖先，不 merge / rebase `main` 进本分支，不从 `main` 拷贝旧页面或旧组件实现。
 - **提交与推送**：本分支允许本地 `commit`，并允许 `git push origin refactor/design` 推送到远端同名分支用于备份和协作（若用户某次明确只让本地提交，以当次指令为准）。推送 `refactor/design` 不得触发生产部署（纯文档阶段本分支不含 `.github/workflows/`；进入代码阶段后 CI 的部署 job 必须限定 `github.event_name == 'push' && github.ref == 'refs/heads/main'`）。
 - **合并回 `main` 的前提**：必须同时满足「全部计划功能开发完成」「§9 验收标准全部通过（含用户删减后的最终功能集）」「收到用户明确指令合并或切换到 `main`」。在此之前禁止 `git push origin main`、禁止本地把 `refactor/design` merge 进 `main`、禁止未经批准发起或合入以 `main` 为目标的 PR。
-- **阶段边界与里程碑**：开发顺序、各里程碑的允许 / 禁止范围、验收点与「当前所处里程碑」一律以 [roadmap.md](roadmap.md) 为准（本节只定义分支协作边界与阶段门禁口径）。代码阶段共两个：**多页面实现阶段**（roadmap M0–M4）提交前跑 `pnpm check && pnpm lint && pnpm format:check && pnpm test && pnpm build` 并完成 light / dark × 1440 / 390 视觉走查；**完整代码阶段**（M5 起，Pagefind 管线与产物契约测试接入后）改为 `pnpm verify`。`pnpm test:dist` 与 `pnpm verify` 在 M5 之前不定义也不宣称通过。
+- **阶段边界与里程碑**：开发顺序、各里程碑的允许 / 禁止范围、验收点与「当前所处里程碑」一律以 [roadmap.md](roadmap.md) 为准（本节只定义分支协作边界与阶段门禁口径）。当前处于**完整代码阶段**（roadmap M5 起，Pagefind 管线与产物契约测试已接入）：提交前跑 `pnpm verify`（`lint → format:check → test → build → test:dist`）并完成 light / dark × 1440 / 390 视觉走查；纯文档阶段（仓库无 `package.json`）按 [release.md](release.md) §1 的文档格式与相对链接检查验收。
   - **文章闭环里程碑（M0）已落地的基线**（后续里程碑只在其上叠加，不回退）：`src/content.config.ts`、`src/content/blog/`、`src/layouts/PostLayout.astro`、文章相关组件与纯函数、Markdown 处理管线与 `/posts`、`/p/<slug>/` 路由；按新 schema 从 `main` 迁移了 3 篇样例文章（其余文章在 M3 按用户勾选清单部分迁移）。画廊、瞬间与友链三个模块已按 §6.2 删减（见 D13 与 §4），其余 §4 边界与保留模块基线保持不变。
   - 首页与链接（M0–M4 现状）：首页读真实 `blog` 集合（文章数、最新文章、最近更新）与真实项目数（入口卡「项目」计数 = `src/config/projects.ts` 项目数），文章行、页头「文章」导航、移动菜单「文章」项、Hero「开始阅读」与入口卡「文章」绑定真实 `/posts/` 路由，Hero「关于我」次链接指向 `/about/`；`/tags`、`/tags/<tag>`、`/archives` 已落地，移动菜单「标签」「归档」项与列表行、首页最新文章、文章页边栏 / 移动元信息块的标签胶囊都输出 `/tags/<slug>/` 真实链接，`/posts`、`/tags`、单标签页、`/archives` 共用子导航「全部 / 标签 / 归档」；`/projects/` 与 `/about/` 已落地，`PRIMARY_NAV` 与 `HOME_PORTALS` 的「项目」「关于」直接输出带尾斜杠的真实 `href`，未建路由脚手架已删除。
-  - 搜索、SEO 与品牌标（M0 现状）：搜索弹窗对真实文章标题做本地过滤并在弹层内明示「未接入 Pagefind」（M5 替换）；`WebSite` JSON-LD 暂不输出 `SearchAction`，`og:image` 暂引用真实存在的 `/avatar.png`（避免声明不存在的 `/search` 与 `/og.png`，分别于 M5、M6 恢复）；文章详情输出基础 `BlogPosting` 与 `BreadcrumbList` JSON-LD。品牌标采用方案 A（`A2-margin-paper.html`）的终端提示符造型「M 折线（`fill="none"`、`currentColor` 墨色描边）+ 底部 `--accent` 朱红圆角光标块」（`viewBox="0 0 256 256"`），同步用于页头内联 `src/assets/logo/mark.svg` 与 `public/favicon.svg`（内烤深浅色），位图 `public/logo.png`（`256×256`、不透明暖纸底 `#f4f0e7` + 墨描边 `#241f19` + 朱红光标 `#c64a30`，供 JSON-LD `publisher.logo`）与 `public/apple-touch-icon.png`（`512×512`、不透明深咖啡底 `#1c1814` + 浅墨描边 `#f0e9dd` + 珊瑚光标 `#e8785e`，内缩 iOS 圆角安全边距）也由同一几何图案光栅化导出，页头、标签页、JSON-LD 与 iOS 图标四处统一，不再保留旧方块圆点标；OG 字体 `.ttf` 于 M6（Satori OG）入库，之前不引入未使用的字体二进制。
+  - 搜索、SEO 与品牌标（M5 现状）：搜索弹窗与 `/search` 页共用构建期 Pagefind 静态索引（JS API，`src/lib/search/pagefind.ts`），`/search` 为 `noindex, follow` 且不入 sitemap，`WebSite` JSON-LD 输出 `SearchAction`（target 指向 `/search/?q={search_term_string}`）；`og:image` 暂引用真实存在的 `/avatar.png`（M6 切到真实 `/og.png`）；文章详情输出基础 `BlogPosting` 与 `BreadcrumbList` JSON-LD。品牌标采用方案 A（`A2-margin-paper.html`）的终端提示符造型「M 折线（`fill="none"`、`currentColor` 墨色描边）+ 底部 `--accent` 朱红圆角光标块」（`viewBox="0 0 256 256"`），同步用于页头内联 `src/assets/logo/mark.svg` 与 `public/favicon.svg`（内烤深浅色），位图 `public/logo.png`（`256×256`、不透明暖纸底 `#f4f0e7` + 墨描边 `#241f19` + 朱红光标 `#c64a30`，供 JSON-LD `publisher.logo`）与 `public/apple-touch-icon.png`（`512×512`、不透明深咖啡底 `#1c1814` + 浅墨描边 `#f0e9dd` + 珊瑚光标 `#e8785e`，内缩 iOS 圆角安全边距）也由同一几何图案光栅化导出，页头、标签页、JSON-LD 与 iOS 图标四处统一，不再保留旧方块圆点标；OG 字体 `.ttf` 于 M6（Satori OG）入库，之前不引入未使用的字体二进制。
 
 ## 4. 明确不做（边界）
 
@@ -261,7 +261,7 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
 
 ## 9. 可检查的验收标准
 
-验收分两个阶段口径，不得混用：
+验收按阶段口径执行，不得混用（当前阶段为完整代码阶段，roadmap M5 起）：
 
 **纯文档阶段验收**（适用条件：仓库无根 `package.json`）：
 
@@ -269,14 +269,14 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
 - 全部 Markdown 通过 Prettier 格式检查，所有文档相对链接指向真实存在的文件（无指向已删文件的死链），`git diff --cached --check` 无空白错误。
 - 分支为独立孤儿分支 `refactor/design`（与 `main` 无共同祖先），`main` 分支引用未被移动。
 
-**多页面实现阶段验收**（roadmap M0–M4；各里程碑的验收点见 [roadmap.md](roadmap.md) §3，当前所处里程碑见其 §1；适用规则见 §3.1）：
+**多页面实现阶段验收**（roadmap M0–M4，已交付；保留为回归口径，各里程碑的验收点见 [roadmap.md](roadmap.md) §3，当前所处里程碑见其 §1；适用规则见 §3.1）：
 
-- 门禁：`pnpm check`、`pnpm lint`、`pnpm format:check`、`pnpm test`（已实现纯函数的单测）与 `pnpm build`（`astro check && astro build`）退出码均为 `0`。M5 之前**不定义也不宣称通过** `pnpm test:dist` 与 `pnpm verify`；二者自 M5（Pagefind 管线接入）起恢复为强制门禁。
-- 内容与路由（M0 文章闭环 + M2 标签与归档 + M4 关于与项目）：`/posts/`、已迁移文章的 `/p/<slug>/`、`/tags/`、每个标签的 `/tags/<tag>/`、`/archives/`、`/projects/` 与 `/about/` 在 `dist/` 生成并进 `sitemap`；首页读真实 `blog` 集合（文章数、最新文章、最近更新）与真实项目数（入口卡「项目」计数 = 项目数），文章行、页头/移动菜单「文章」、Hero「开始阅读」与入口卡「文章」可跳转到真实路由且无死链，Hero「关于我」与入口卡「关于」指向 `/about/`、入口卡「项目」指向 `/projects/`；标签入口（首页、列表行、页边栏、移动元信息块、子导航、移动菜单）都是带尾斜杠的 `/tags/<slug>/` 链接；全部导航与入口 `<a>` 都有带尾斜杠的真实 `href`，`dist/` 内无 `href="undefined"` 与死链；`/about/` 输出 `ProfilePage` JSON-LD（`sameAs` 只含已配置的社交链接），`/projects/` 在无 `GITHUB_TOKEN` 或拉取失败时隐藏描述 / 语言 / stars / forks / topics 且不阻断构建；`dist/` 不生成其它业务页面，`WebSite` JSON-LD 不含未建 `/search` 的 `SearchAction`。
+- 门禁：`pnpm check`、`pnpm lint`、`pnpm format:check`、`pnpm test`（已实现纯函数的单测）与 `pnpm build`（完整串联链）退出码均为 `0`；当前统一由完整代码阶段门禁 `pnpm verify` 覆盖。
+- 内容与路由（M0 文章闭环 + M2 标签与归档 + M4 关于与项目）：`/posts/`、已迁移文章的 `/p/<slug>/`、`/tags/`、每个标签的 `/tags/<tag>/`、`/archives/`、`/projects/` 与 `/about/` 在 `dist/` 生成并进 `sitemap`；首页读真实 `blog` 集合（文章数、最新文章、最近更新）与真实项目数（入口卡「项目」计数 = 项目数），文章行、页头/移动菜单「文章」、Hero「开始阅读」与入口卡「文章」可跳转到真实路由且无死链，Hero「关于我」与入口卡「关于」指向 `/about/`、入口卡「项目」指向 `/projects/`；标签入口（首页、列表行、页边栏、移动元信息块、子导航、移动菜单）都是带尾斜杠的 `/tags/<slug>/` 链接；全部导航与入口 `<a>` 都有带尾斜杠的真实 `href`，`dist/` 内无 `href="undefined"` 与死链；`/about/` 输出 `ProfilePage` JSON-LD（`sameAs` 只含已配置的社交链接），`/projects/` 在无 `GITHUB_TOKEN` 或拉取失败时隐藏描述 / 语言 / stars / forks / topics 且不阻断构建；`dist/` 不生成其它业务页面；`/search/` 为 `noindex, follow` 且不入 sitemap，`WebSite` JSON-LD 的 `SearchAction` 指向 `/search/`（M5 接入）。
 - 文章详情视觉与行为走查（Chrome 实测）：`light` / `dark` × `1440px` / `390px` 截图通过，无横向溢出；`≥1024px` 为 `200px` 页边栏 + `≤68ch` 版心、`<1024px` 单列且侧栏收为标题下方元信息与折叠目录；目录滚动高亮、代码块复制反馈停留 `1600ms`、阅读模式（`R`）隐藏页边栏/上下篇/相关阅读/评论区并居中放大、返回顶部、图片灯箱开合与 `Esc` 关闭、主题切换、搜索弹窗 `Esc` 幂等关闭与焦点归还均正常；`prefers-reduced-motion: reduce` 下无位移/缩放残留。
 - 首页视觉与行为走查（Chrome 实测）：`light` / `dark` × `1440px` / `390px` 截图通过，无横向溢出；Hero 左右黄金分栏、标题固定两行断行且末尾句号朱红、主视觉插画无卡片外框（浅色 `multiply` 融底、深色暖纸藏书票画板）、底部「往下滑」平滑滚至「四处走走」并避开吸顶 Header、入口卡默认三列（文章 / 项目 / 关于）与 `<480px` 一列、共享悬停滑块高亮对齐所指栏位、列表左 `140px` 日期列与发丝线符合规范；全局计算 `font-family` 首位为 `Maple Mono CN` 且所需字体分片请求成功（无 404）、首屏 CLS ≤ `0.02`，页脚无 `.footer-top` 且无快捷键按钮、不挂载 `ShortcutsPanel`；桌面导航与移动菜单为中文标签且每项图标已渲染；入口卡标题为中文、无右侧导语 Tip、描述字号 `0.875rem`；强调色为朱红、卡片无 `backdrop-filter`；`prefers-reduced-motion: reduce` 下无位移/缩放残留、页顶阅读进度线隐藏，触屏模拟点击后无悬停位移残留；搜索弹窗可用 `Esc` 幂等关闭、焦点归还触发按钮、滚动锁成对释放；主题三态循环、`localStorage` 键 `theme` 与 FOUC 防闪脚本行为正确；首页首屏客户端 JS gzip ≤ `40KB`。
 
-**完整代码阶段验收**（roadmap M5 起按里程碑累计推进；已按 §6.2 删减的模块只验收保留部分，并确认被删路由不再生成；**合并回 `main` 前本节 1–8 项必须全部满足**）：
+**完整代码阶段验收**（当前，roadmap M5 起按里程碑累计推进；已按 §6.2 删减的模块只验收保留部分，并确认被删路由不再生成；**合并回 `main` 前本节 1–8 项必须全部满足**）：
 
 1. `pnpm run check`（= `astro check` 类型检查）退出码 0，`0 errors`。
 2. `pnpm run lint` 与 `pnpm run format:check` 退出码 0。

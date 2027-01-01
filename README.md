@@ -2,11 +2,11 @@
 
 > 页边的白，留给代码与思考。
 
-白雾茫茫丶的个人博客（`https://www.baiwumm.com`）。以长文阅读为中心的个人技术博客，当前功能范围包含文章、标签、归档、项目与关于页（图片画廊、瞬间与友链模块已按需求删减），采用「暖纸」视觉体系（纸底、Maple Mono CN 全局字体、朱红朱批强调色、版心 + 页边栏）。
+白雾茫茫丶的个人博客（`https://www.baiwumm.com`）。以长文阅读为中心的个人技术博客，当前功能范围包含文章、标签、归档、项目、关于页与站内搜索（图片画廊、瞬间与友链模块已按需求删减），采用「暖纸」视觉体系（纸底、Maple Mono CN 全局字体、朱红朱批强调色、版心 + 页边栏）。
 
 ## 当前阶段与分支约定
 
-- 本仓库当前处于**多页面实现阶段**（roadmap M0–M4）：首页已切到真实 `blog` 内容集合，已落地 `/posts/` 文章列表与 `/p/<slug>/` 文章详情（含 Markdown/Shiki、页边栏目录、代码复制、阅读模式、图片灯箱、上下篇与相关阅读）、`/tags/` 标签云、`/tags/<tag>/` 单标签分页页、`/archives/` 归档时间线、`/projects/` 项目页（构建期 GitHub 数据）与 `/about/` 关于页；全部导航与首页入口已接通，未建路由脚手架已删除；Pagefind、OG、评论与导出契约按后续里程碑实现。开发顺序、各里程碑的范围边界、验收点与待拍板事项见 [docs/roadmap.md](docs/roadmap.md)，阶段边界见 [docs/requirements.md](docs/requirements.md) §3.1。
+- 本仓库当前处于**完整代码阶段**（roadmap M5 起）：首页、`/posts/` 文章列表与 `/p/<slug>/` 文章详情（含 Markdown/Shiki、页边栏目录、代码复制、阅读模式、图片灯箱、上下篇与相关阅读）、`/tags/` 标签云、`/tags/<tag>/` 单标签分页页、`/archives/` 归档时间线、`/projects/` 项目页（构建期 GitHub 数据）、`/about/` 关于页与 `/search/` 搜索页已落地，`⌘K` 搜索弹窗与 `/search/` 共用构建期 Pagefind 索引；`pnpm build` 为完整串联链，`pnpm test:dist` 与 `pnpm verify` 为强制门禁；OG、RSS、评论与导出契约按后续里程碑实现。开发顺序、各里程碑的范围边界、验收点与待拍板事项见 [docs/roadmap.md](docs/roadmap.md)，阶段边界见 [docs/requirements.md](docs/requirements.md) §3.1。
 - 当前分支为 **`refactor/design`**，是从零开始的独立孤儿分支（无父提交、与 `main` 无共同提交历史，完全不基于 `main`）。
 - 模块范围：图片画廊、瞬间与友链已去掉；`weappApi` 小程序静态 JSON 契约保留，导出层是否接入由用户在 Web 端全部完成并上线后再讨论（roadmap M9）。
 - `refactor/design` 允许本地提交并推送到远端同名分支（`git push origin refactor/design`），用于远端备份与后续开发；推送该分支**不触发生产部署**。
@@ -14,7 +14,7 @@
 
 ## 特性（目标默认功能基线）
 
-以下特性为完整首版的目标基线；**当前多页面实现阶段先落地首页、文章列表与文章详情闭环**，其余特性按后续里程碑实现。作者后续可按需删减部分功能模块，删减范围与联动清理规则见 [docs/requirements.md](docs/requirements.md) §6.2，删减时直接移除对应代码与文档条目，不在仓库里留关闭态死代码。
+以下特性为完整首版的目标基线；**当前已落地文章闭环、标签与归档、正文扩展与媒体卡、项目、关于与站内搜索**，其余特性按后续里程碑实现。作者后续可按需删减部分功能模块，删减范围与联动清理规则见 [docs/requirements.md](docs/requirements.md) §6.2，删减时直接移除对应代码与文档条目，不在仓库里留关闭态死代码。
 
 - **暖纸视觉与版心页边布局**：全局自托管 Maple Mono CN 字体（按 unicode-range 分片加载）+ 朱红强调；固定朱红强调色，浅色暖纸 / 深色暖咖啡双主题。
 - **状态统一动效体系**：时长与曲线统一 token，只动 `transform` / `opacity`，跟手可打断，完整支持系统「减少动态效果」与触屏无粘滞悬停。
@@ -26,9 +26,9 @@
 
 ## 技术栈（目标基线）
 
-Astro 7（SSG）· TypeScript（strict）· Tailwind CSS 4（CSS-first）· pnpm · Node 24；MDX、Pagefind、Satori + resvg、Giscus 等随对应功能里程碑接入，不在当前阶段预装未用依赖。
+Astro 7（SSG）· TypeScript（strict）· Tailwind CSS 4（CSS-first）· pnpm · Node 24；MDX 与 Pagefind 已接入，Satori + resvg、Giscus 等随对应功能里程碑接入，不预装未用依赖。
 
-## 快速开始（多页面实现阶段）
+## 快速开始（完整代码阶段）
 
 需要 Node `24` LTS（`>=24`）与 pnpm（`package.json` 的 `packageManager` 固定精确版本）。首页与文章页读取 `src/content/blog/` 的真实 Markdown 内容；社交圆钮读取 Infisical `prod` 环境的 `PUBLIC_SOCIAL_*`（未配置时按规范隐藏），本机已登录 Infisical 可运行 `pnpm dev:secrets`（脚本显式带 `--env prod` 与非密钥项目 ID，不创建本地 `.env`）。
 
@@ -38,18 +38,20 @@ pnpm dev            # 本地开发预览（localhost:4321）
 pnpm dev:secrets    # 注入 Infisical prod 公开环境变量预览
 ```
 
-## 检查与构建（多页面实现阶段）
+## 检查与构建（完整代码阶段）
 
 ```bash
 pnpm check          # astro check 类型检查
 pnpm lint           # ESLint（含 no-console）
 pnpm format:check   # Prettier 检查
 pnpm test           # 阅读时长、选文、文章排序等纯函数单测
-pnpm build          # astro check + astro build（输出 dist/，含首页、文章、标签、归档、项目与关于页）
+pnpm build          # clean-search → astro check → astro build → prune-assets → pagefind → 拷回 public/pagefind
+pnpm test:dist      # 构建产物契约测试（先 pnpm build）
+pnpm verify         # lint → format:check → test → build → test:dist
 pnpm preview        # 本地预览生产构建产物
 ```
 
-本阶段按 [docs/requirements.md](docs/requirements.md) §9 **不定义也不宣称通过** `pnpm test:dist` 或 `pnpm verify`；自 roadmap M5（Pagefind 管线接入）起恢复为强制门禁 `pnpm verify`。当前阶段不合并、不推送 `main`。
+当前完整代码阶段的门禁为 `pnpm verify`（`lint → format:check → test → build → test:dist`），细则见 [docs/testing.md](docs/testing.md) 与 [docs/release.md](docs/release.md) §1；当前阶段不合并、不推送 `main`。
 
 ## 文档导航
 

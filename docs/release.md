@@ -17,8 +17,7 @@
   5. 不改写已推送的提交历史。进入代码阶段配置好 `core.hooksPath` 后，可选运行 `node "$SKILL_DIR/scripts/normalize.mjs" hook --install --strict --require-assisted-by` 安装 `commit-msg` 钩子加固（它只写钩子文件，不覆盖非本工具生成的钩子）；内置 `.agents/skills/ai-commit-trailer/` 升级时从可信上游同步 `SKILL.md`、`references/`、`scripts/normalize.mjs` 与 `LICENSE`。
 - **提交前门禁按阶段执行**：
   - **纯文档阶段**（仓库尚无 `package.json`）：不跑 `pnpm verify`、不创建 `package.json`、不安装依赖；改为执行 Markdown 格式检查（环境有 Prettier 时跑 `prettier --check`，自动遵循 `.prettierignore` 排除内置 `.agents/` 第三方技能资产）、文档相对链接存在性检查与 `git diff --cached --check`。
-  - **多页面实现阶段**（roadmap M0–M4，当前所处里程碑见 `docs/roadmap.md` §1，规则见 `docs/requirements.md` §3.1）：本地 commit 前跑 `pnpm check && pnpm lint && pnpm format:check && pnpm test && pnpm build`，并确认双主题双视口截图走查通过；M5 之前不得把尚未实现的 `test:dist` / `verify` 写成通过。已配置 pre-commit 钩子时，钩子对暂存图片执行 `pnpm images` 压缩，压缩改动了文件需重新 `git add`。
-  - **完整代码阶段**：本地 commit 前跑 `pnpm verify`（仅改文档可跑 `pnpm lint && pnpm format:check`）。
+  - **完整代码阶段**（当前，roadmap M5 起，当前所处里程碑见 `docs/roadmap.md` §1，规则见 `docs/requirements.md` §3.1）：本地 commit 前跑 `pnpm verify`（仅改文档可跑 `pnpm lint && pnpm format:check`），并确认双主题双视口截图走查通过。已配置 pre-commit 钩子时，钩子对暂存图片执行 `pnpm images` 压缩，压缩改动了文件需重新 `git add`。
 
 ## 2. 分支与推送纪律（最重要的一节）
 

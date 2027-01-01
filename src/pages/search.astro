@@ -87,6 +87,8 @@ import { SITE } from "../config/site.ts";
 
 <style>
   .search-page {
+    /* 结果异步插入会把页脚推入首屏造成布局位移，预留一屏高度让页脚初始就在视口外。 */
+    min-height: calc(100vh - 72px);
     padding-top: 40px;
     padding-bottom: 40px;
   }

@@ -13,20 +13,20 @@
 - [ ] 改动涉及的 `AGENTS.md` 路由表对应文档已读过。
 - [ ] 涉及颜色 / 间距 / 圆角 / 阴影 / 动效的代码全部来自 token，无裸 hex、无 `transition: all`、无布局属性动画。
 - [ ] 客户端脚本用 `onPageLoad` + `signal` 管理监听，无裸 `astro:page-load` 重复注册。
-- [ ] `pnpm lint`、`pnpm format:check`、`pnpm test`、`pnpm check` 全绿；改了页面结构或构建逻辑则加跑 `pnpm build` + `pnpm test:dist`。
+- [ ] `pnpm verify` 全绿（`lint` → `format:check` → `test` → `build` → `test:dist`）。
 - [ ] UI 改动在本地构建预览里人工核对了 light / dark 双主题与 `1440px` / `390px` 两种视口。
 
 ### 1.2 机器门禁
 
-`pnpm verify` 是**完整代码阶段**的总门禁命令（CI 与提交前都跑这一条链路），在 `package.json` 尚未定义 `verify` / `test:dist` 的多页面实现阶段**不执行也不宣称通过**；多页面实现阶段（roadmap M0–M4）按 [requirements.md](requirements.md) §9 的多页面实现阶段验收口径与 [roadmap.md](roadmap.md) 对应里程碑的验收点检查，完整代码阶段自 roadmap M5 起。**纯文档阶段**（仓库无 `package.json`）按 [release.md](release.md) §1 的文档格式与相对链接检查验收。
+`pnpm verify` 是**完整代码阶段**（当前，roadmap M5 起）的总门禁命令（CI 与提交前都跑这一条链路）；当前里程碑与验收点见 [roadmap.md](roadmap.md) §1 与 §3，验收口径见 [requirements.md](requirements.md) §9 完整代码阶段验收。**纯文档阶段**（仓库无 `package.json`）按 [release.md](release.md) §1 的文档格式与相对链接检查验收。
 
-| 顺序 | 命令                | 校验内容                                                                         | 失败即阻断 |
-| ---- | ------------------- | -------------------------------------------------------------------------------- | ---------- |
-| 1    | `pnpm lint`         | ESLint（含 Astro 规则与 `no-console`）                                           | 是         |
-| 2    | `pnpm format:check` | Prettier（含 `.astro` 与 Tailwind 类排序）                                       | 是         |
-| 3    | `pnpm test`         | `node --test` 纯逻辑单元测试（无需先构建）                                       | 是         |
-| 4    | `pnpm build`        | `astro check`（类型即红）→ `astro build` → 资源整理 → Pagefind（无搜索模块跳过） | 是         |
-| 5    | `pnpm test:dist`    | 对 `dist/` 的产物契约测试                                                        | 是         |
+| 顺序 | 命令                | 校验内容                                                                                                       | 失败即阻断 |
+| ---- | ------------------- | -------------------------------------------------------------------------------------------------------------- | ---------- |
+| 1    | `pnpm lint`         | ESLint（含 Astro 规则与 `no-console`）                                                                         | 是         |
+| 2    | `pnpm format:check` | Prettier（含 `.astro` 与 Tailwind 类排序）                                                                     | 是         |
+| 3    | `pnpm test`         | `node --test` 纯逻辑单元测试（无需先构建）                                                                     | 是         |
+| 4    | `pnpm build`        | `clean-search` → `astro check`（类型即红）→ `astro build` → `prune-assets` → Pagefind → 拷回 `public/pagefind` | 是         |
+| 5    | `pnpm test:dist`    | 对 `dist/` 的产物契约测试                                                                                      | 是         |
 
 ### CI 中的构建模式（防止「无密钥静默上线」）
 
@@ -54,7 +54,7 @@ CI（`.github/workflows/ci.yml`）的 `verify` job（显示名 `Lint & Build`）
 
 `pnpm test` 固定为 `node --test --experimental-strip-types "tests/unit/**/*.test.ts"`，要求 Node `>=24`（原生 type stripping）。被测的 `src/lib/**` 文件只允许使用可被类型擦除的 TS 语法（interface / type / `as` 断言 / 泛型），**不使用 `enum` 或参数属性 `constructor(private x)`**（这类语法需要真正转译而非擦除）；相对 import 显式写 `.ts` 扩展名。
 
-本地提交前门禁按 [release.md](release.md) §1 分阶段执行：多页面实现阶段（roadmap M0–M4）跑 `pnpm check && pnpm lint && pnpm format:check && pnpm test && pnpm build` 并做浏览器截图走查；完整代码阶段（M5 起）统一跑 `pnpm verify`（本机配好 Infisical 时也可用 `pnpm build:secrets` 验证带密钥构建）。
+本地提交前门禁按 [release.md](release.md) §1 执行：完整代码阶段（当前，M5 起）统一跑 `pnpm verify`（仅改文档跑 `pnpm lint && pnpm format:check`；本机配好 Infisical 时也可用 `pnpm build:secrets` 验证带密钥构建）。
 
 ## 2. 单元测试范围（`tests/unit/`）
 
@@ -79,7 +79,7 @@ CI（`.github/workflows/ci.yml`）的 `verify` job（显示名 `Lint & Build`）
 
 ## 3. 产物契约测试（`tests/dist/`）
 
-`pnpm test:dist` 直接读构建后的 `dist/` 目录（要求先跑 `pnpm build`），断言文件真实存在且内容符合契约。下列为默认全量基线的断言，按 [roadmap.md](roadmap.md) 的里程碑增量加入（M5 先落路由存在 / 死链 / canonical / sitemap / Pagefind / JS 预算，之后每个里程碑追加自己的产物断言）；删减模块时必须同步删除已失效断言、补上「被删路由 HTML 不存在」的断言（`requirements.md` §6.2 规则）：
+`pnpm test:dist` 直接读构建后的 `dist/` 目录（要求先跑 `pnpm build`），断言文件真实存在且内容符合契约。下列为默认全量基线的断言，按 [roadmap.md](roadmap.md) 的里程碑增量加入（M5 已落路由存在 / 死链 / canonical / sitemap / Pagefind / 首页 JS 预算 / `/search` noindex，之后每个里程碑追加自己的产物断言）；删减模块时必须同步删除已失效断言、补上「被删路由 HTML 不存在」的断言（`requirements.md` §6.2 规则）：
 
 - **13 个 `/api/v1/*.json` 文件全部存在**（仅 `weappApi` 契约保留时；子模块删减但契约保留时，对应集合端点断言为合法空数组 `[]` 而非缺文件），外层 Envelope 结构与 `schemaVersion === 1` 正确，`buildId` 非空。
 - **体积预算**：每个导出 `.json` 文件大小 ≤ `400KB`（`search/titles.json` ≤ `64KB`）；逐篇读取详情检查 `JSON.stringify(data)` 字节数 ≤ `200KB`；超限即测试失败（`weappApi` 废弃时随整组导出断言移除）。
@@ -96,6 +96,7 @@ CI（`.github/workflows/ci.yml`）的 `verify` job（显示名 `Lint & Build`）
 2. **人工浏览器走查清单**（每次大版本或视觉改动前在本地 `pnpm preview` 上过一遍）：
    - 首页 → 点精选或最新文章 → 进文章页 → 看页边栏目录高亮与平滑滚动 → 复制代码块看到「已复制」停留约 `1.6s` → 点击图片开灯箱并 Esc 关闭 → 点上下篇切换 → 打开评论区（若配了 Giscus 环境变量）。
    - `⌘K` / `Ctrl+K` 打开搜索弹窗 → 输入关键词出结果 → 键盘 `↓` + `Enter` 打开文章 → 再按 `Ctrl+K` 关闭时焦点回到搜索按钮；Tab 在弹窗内循环不跑出背景。
+   - 打开 `/search/` → 输入中文关键词出结果并高亮 `<mark>` → 点「加载更多结果」→ 刷新带 `?q=` 的地址自动回填；`/` 聚焦输入框、`↑↓` 在结果间移动焦点、`Esc` 清空；dev 未构建索引时弹窗与 `/search/` 显示提示文案。
    - 主题按钮在浅色 / 深色 / 跟随系统间切换 → 刷新页面无主题闪烁 → 跨页跳转后主题与 Giscus 背景不闪变。
    - DevTools 渲染面板勾选 **Emulate CSS media feature `prefers-reduced-motion`**：刷新后全站无位移 / 缩放动画、点击返回顶部瞬间落位、页面切换无淡入位移动画。
    - 设备模拟切到 `390×844`（iPhone 尺寸，touch 模式）：打开汉堡菜单能开关、按 Esc 或点遮罩关闭；点击文章卡片跳转后返回，卡片上没有残留 hover 位移；整页无横向滚动条。

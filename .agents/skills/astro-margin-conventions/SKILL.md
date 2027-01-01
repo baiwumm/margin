@@ -76,8 +76,8 @@ description: Apply Margin's Astro conventions when writing or reviewing .astro p
 - `transition:persist` 只允许用在 `Layout.astro` 的 body 背景装饰容器上；Header 与 `<dialog>` 弹层不做 persist（`architecture.md` §3）。
 - 主题三态循环、`localStorage` 键 `theme`、View Transition 圆形揭幕与 `.theme-transitioning` 回退都已在 `src/scripts/theme.ts` 实现；不要另写一份。
 - 改 token 要同时改 `tokens.css` 与 `global.css` 的 `@theme inline` 映射；不要在组件里发明新 token 或第三档阴影。
-- 不要添加 roadmap 当前里程碑范围之外的模块（Pagefind、导出端点、SSR 适配器、i18n 路由等），除非任务明确进入对应里程碑并先更新 `docs/`。
-- 门禁按 `docs/roadmap.md` §4 执行：M5 之前不运行也不宣称 `pnpm test:dist` / `pnpm verify`；`pnpm images` 只在增换 `src/content` 图片时运行。
+- 不要添加 roadmap 当前里程碑范围之外的模块（导出端点、SSR 适配器、i18n 路由等），除非任务明确进入对应里程碑并先更新 `docs/`。
+- 门禁按 `docs/roadmap.md` §4 执行：当前为完整代码阶段（M5 起），提交前跑 `pnpm verify`；`pnpm images` 只在增换 `src/content` 图片时运行。
 
 ## 审查输出约定
 
@@ -86,7 +86,7 @@ description: Apply Margin's Astro conventions when writing or reviewing .astro p
 ## 收尾检查清单
 
 - [ ] 只改了本次相关文件；格式化只跑改动文件：`pnpm exec prettier --write <files>`。
-- [ ] `pnpm check`、`pnpm lint`、`pnpm format:check`、`pnpm test`、`pnpm build` 退出码均为 `0`（多页面实现阶段门禁；完整代码阶段按 `docs/roadmap.md` §4 跑 `pnpm verify`）。
+- [ ] `pnpm verify` 退出码为 `0`（完整代码阶段门禁，含 `lint` / `format:check` / `test` / `build` / `test:dist`）。
 - [ ] `light` / `dark` × `1440px` / `390px` 走查无横向溢出；`prefers-reduced-motion: reduce` 下无位移 / 缩放残留。
 - [ ] 新文案中文、图标走 `<Icon>`、颜色走 token、动效走 `--dur-*` / `--ease-*`、图片有尺寸与 `alt`。
 - [ ] 规则 / 需求变更已原地更新 `docs/` 真源文档。

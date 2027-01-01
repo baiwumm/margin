@@ -78,17 +78,17 @@ node scripts/clean-search.mjs        # 先删除旧的 public/pagefind（防止�
 
 ### `pnpm dev` 下搜索的行为
 
-- 必须先跑过一次 `pnpm build`（让 `public/pagefind` 存在），dev 服务器才能加载 Pagefind 搜索到内容；未跑过时搜索框显示「请先运行 pnpm build 生成搜索索引」，不报错。
+- 必须先跑过一次 `pnpm build`（让 `public/pagefind` 存在），dev 服务器才能加载 Pagefind 搜索到内容；未跑过时搜索弹窗显示「请先运行 pnpm build 生成搜索索引」、`/search` 页显示「未找到搜索索引：请先运行 pnpm build」，不抛未捕获异常。
 - dev 下搜到的是**最近一次构建时的静态快照**（正文改动不会实时进索引），想搜最新内容重新跑 `pnpm build` 再刷新即可。
 - `/posts` 列表页顶部的输入框只做当前页卡片的即时过滤（不依赖 Pagefind），因此在 dev 下任何时候都能正常筛选当前页，无结果时显示 `EmptyState` 并隐藏分页器，清空输入框即恢复列表。
 
 每一步的作用与陷阱：
 
 1. **`astro check`**：先做类型检查（基于 `@astrojs/check`），有类型错误直接中止，不产出 `dist`。
-2. **`astro build`**：静态生成 HTML、按需 JS/CSS、图片变体、动态 OG PNG、`rss.xml` / `sitemap-*` / `robots.txt`，以及启用 `weappApi` 契约时的 `api/v1/*.json`。
+2. **`astro build`**：静态生成 HTML、按需 JS/CSS、图片变体与 `sitemap-*`；动态 OG、`rss.xml` / `robots.txt` 与导出 JSON 随对应里程碑接入。
 3. **`scripts/prune-assets.mjs`**：在 `dist/_astro` 内合并字节完全相同的图片变体并改写 HTML/CSS 中的引用，再删除零引用图片。**它会断言被引用的图片都存在**——如果清理后报「引用了不存在的图片」，先查引用来源（常见于手写正则拼接 `_astro` 文件名），不要删断言。
-4. **`pagefind`**：扫描 `dist/**/*.html` 中带 `data-pagefind-body` 的区域生成索引，通过 `--exclude-selectors "pre, script, style, nav, .post-toc-aside"` 排除代码块、脚本样式与目录侧栏（减少中文分片体积与噪声）。索引只在构建后存在。
-5. **拷贝回 `public/pagefind`**：让 `astro dev` 能直接搜到最近一次 build 的内容；`public/pagefind` 在 `.gitignore` 中，不入库。改了正文结构、`data-pagefind-body` 或 `data-pagefind-ignore` 标记后，必须重新 `pnpm build` 才能让搜索索引生效；dev 环境下未生成索引时搜索框显示「请先运行 pnpm build」提示。
+4. **`pagefind`**：扫描 `dist/**/*.html` 中带 `data-pagefind-body` 的区域（文章页 `.post` 与关于页正文）生成索引，通过 `--exclude-selectors "pre, script, style, nav, .post-toc-aside"` 与产物里的 `data-pagefind-ignore`（代码块 `pre`、目录、页边栏、移动元信息、分享、评论、图集容器、媒体卡标题文字）排除不参与索引的区域（减少中文分片体积与噪声）。索引只在构建后存在。
+5. **拷贝回 `public/pagefind`**：让 `astro dev` 能直接搜到最近一次 build 的内容；`public/pagefind` 在 `.gitignore` 中，不入库。改了正文结构、`data-pagefind-body` 或 `data-pagefind-ignore` 标记后，必须重新 `pnpm build` 才能让搜索索引生效；dev 环境下未生成索引时弹窗与 `/search` 页显示上面的提示文案。
 
 ### 构建缓存与强制重建
 
@@ -96,12 +96,13 @@ node scripts/clean-search.mjs        # 先删除旧的 public/pagefind（防止�
 
 ## 4. 开发与预览命令
 
-| 场景           | 命令               | 说明                                                              |
-| -------------- | ------------------ | ----------------------------------------------------------------- |
-| 日常开发       | `pnpm dev:secrets` | 热更新；端口默认 `4321`                                           |
-| 预览生产产物   | `pnpm preview`     | 跑 `astro preview` 预览 `dist/`，与线上行为最接近                 |
-| 图片压缩       | `pnpm images`      | 全量幂等；新增图片必须跑；`--check` 为干跑校验模式（CI 用）       |
-| 预检（提交前） | `pnpm verify`      | 串行执行 `lint` → `format:check` → `test` → `build` → `test:dist` |
+| 场景           | 命令               | 说明                                                                                      |
+| -------------- | ------------------ | ----------------------------------------------------------------------------------------- |
+| 日常开发       | `pnpm dev:secrets` | 热更新；端口默认 `4321`                                                                   |
+| 预览生产产物   | `pnpm preview`     | 跑 `astro preview` 预览 `dist/`，与线上行为最接近                                         |
+| 图片压缩       | `pnpm images`      | 全量幂等；新增图片必须跑；`--check` 为干跑校验模式（CI 用）                               |
+| 产物契约测试   | `pnpm test:dist`   | 先跑 `pnpm build`；对 `dist/` 断言路由、死链、canonical、sitemap、Pagefind 与首页 JS 预算 |
+| 预检（提交前） | `pnpm verify`      | 串行执行 `lint` → `format:check` → `test` → `build` → `test:dist`                         |
 
 ## 5. 外部数据回源与降级
 

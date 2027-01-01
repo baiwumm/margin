@@ -24,21 +24,20 @@
 
 ## 命令
 
-| 用途                              | 命令                                                                                       |
-| --------------------------------- | ------------------------------------------------------------------------------------------ |
-| 开发（注入 Infisical 密钥）       | `pnpm dev:secrets`（普通预览 `pnpm dev`）                                                  |
-| 本地构建                          | 当前阶段 `pnpm build`（`astro check && astro build`）；完整代码阶段用 `pnpm build:secrets` |
-| 类型检查                          | `pnpm check`                                                                               |
-| Lint / 格式检查                   | `pnpm lint` / `pnpm format:check`                                                          |
-| 单元测试 / 产物巡检（先 build）   | `pnpm test` / `pnpm test:dist`（后者仅完整代码阶段）                                       |
-| 代码阶段全量门禁                  | `pnpm verify`（仅完整代码阶段）                                                            |
-| 图片压缩（增换 `src/content` 图） | `pnpm images`（对应脚本随内容管线落地）                                                    |
+| 用途                              | 命令                                                                                                                                            |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 开发（注入 Infisical 密钥）       | `pnpm dev:secrets`（普通预览 `pnpm dev`）                                                                                                       |
+| 本地构建                          | `pnpm build`（串联 `clean-search → astro check → astro build → prune-assets → pagefind → 拷回 public/pagefind`）；带密钥用 `pnpm build:secrets` |
+| 类型检查                          | `pnpm check`                                                                                                                                    |
+| Lint / 格式检查                   | `pnpm lint` / `pnpm format:check`                                                                                                               |
+| 单元测试 / 产物巡检（先 build）   | `pnpm test` / `pnpm test:dist`                                                                                                                  |
+| 全量门禁                          | `pnpm verify`（`lint → format:check → test → build → test:dist`）                                                                               |
+| 图片压缩（增换 `src/content` 图） | `pnpm images`（`--check` 为干跑校验）                                                                                                           |
 
 - 文件级检查：`pnpm exec eslint <path>`、`pnpm exec prettier --check <path>`；只格式化本次改动的文件。
 - 阶段判定与门禁：
+  - 完整代码阶段（当前，roadmap M5 起；当前里程碑见 `docs/roadmap.md` §1，规则见 `docs/requirements.md` §3.1）：提交前跑 `pnpm verify`；仅改文档跑 `pnpm lint && pnpm format:check` 与文档相对链接检查；新增 `src/content` 图片时按需运行 `pnpm images`；CI 部署 job 只允许 `github.event_name == 'push' && github.ref == 'refs/heads/main'`（见 `docs/testing.md`）。
   - 纯文档阶段（仓库无 `package.json`）：不执行 `pnpm` 命令、不装依赖，只做 Markdown 格式、文档相对链接与 `git diff --check` 门禁。
-  - 多页面实现阶段（当前，roadmap M0–M4；当前里程碑见 `docs/roadmap.md` §1，规则见 `docs/requirements.md` §3.1）：运行 `pnpm check`、`pnpm lint`、`pnpm format:check`、`pnpm test`、`pnpm build`；本阶段不定义也不宣称通过 `pnpm test:dist` 或 `pnpm verify`；新增 `src/content` 图片时按需运行 `pnpm images`（脚本落地后）。
-  - 完整代码阶段（roadmap M5 起，Pagefind 管线与 `test:dist` 接入后）：非 `main` 跑 `pnpm build` + `pnpm test:dist` 及 `pnpm verify`；CI 部署 job 只允许 `github.event_name == 'push' && github.ref == 'refs/heads/main'`（见 `docs/testing.md`）。
 - 密钥：真源为 Infisical 项目 `margin`（环境 `prod`），CLI 带 `--env prod` 与非密钥 `--projectId`；不写进仓库、聊天或日志。
 
 ## 硬规则
@@ -64,7 +63,7 @@
 - **提交信息**：中文 Conventional Commits（`类型(scope): 描述`）；先读项目内置 [ai-commit-trailer](.agents/skills/ai-commit-trailer/SKILL.md) 与 [docs/release.md](docs/release.md) §1。
 - **trailer 校验**：消息文件用仓库内 `normalize.mjs` 跑 `fix --write` 和 `check --strict --require-assisted-by`，均退出码 `0` 才 `git commit -F`。
 - **署名红线**：AI 提交必带 `Assisted-by: 宿主:模型`（纯人工不加，校验跑 `check --strict`）；无官方邮箱的宿主只写 `Assisted-by`，严禁编造邮箱或冒用同名个人号，模型名不猜测。
-- **提交门禁**：纯文档阶段跑 Markdown 格式、文档链接检查与 `git diff --cached --check`；多页面实现阶段（当前）跑 `pnpm check && pnpm lint && pnpm format:check && pnpm test && pnpm build`；完整代码阶段跑 `pnpm verify`（仅改文档跑 `pnpm lint && pnpm format:check`），细则见 `docs/release.md` §1。
+- **提交门禁**：完整代码阶段（当前）跑 `pnpm verify`（仅改文档跑 `pnpm lint && pnpm format:check`）；纯文档阶段跑 Markdown 格式、文档链接检查与 `git diff --cached --check`，细则见 `docs/release.md` §1。
 - **推送本分支**：允许 `git push origin refactor/design`（用户限定只本地提交时除外）；不得触发线上部署（CI 部署仅限 `main`）。
 - **`main` 红线**：全部开发完成、验收通过且用户明确指令后，才可合并或推送到 `main`；严禁擅自向 `main` 推送或提合入 PR。
 - **发版**：合入 `main` 后按 `docs/release.md` 与 `docs/launch-runbook.md` 发版（初始 `0.1.0`，首次正式版 `v1.0.0`）。

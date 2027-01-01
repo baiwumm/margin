@@ -72,8 +72,8 @@
 # 1. 裸域 301 到 www（状态码必须是 301 或 308，最终落到 https://www.baiwumm.com/）
 curl -sI https://baiwumm.com/ | head -5
 
-# 2. 首页与保留页面路由返回 200（下行为默认基线；删减模块后删去对应项）
-for p in / /posts/ /tags/ /archives/ /about/ /projects/ /disclaimer/; do
+# 2. 首页与保留页面路由返回 200（下行为默认基线；删减模块后删去对应项；/search/ 为 noindex 不入 sitemap，冒烟只验 200）
+for p in / /posts/ /tags/ /archives/ /about/ /projects/ /search/ /disclaimer/; do
   code=$(curl -s -o /dev/null -w "%{http_code}" "https://www.baiwumm.com$p")
   echo "$p -> $code"
 done
