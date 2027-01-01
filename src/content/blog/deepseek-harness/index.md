@@ -3,8 +3,8 @@ title: "DeepSeek Harness 入门：从安装配置到跑通第一个任务"
 description: "这篇文章介绍了 DeepSeek Harness 的完整入门流程，从 Node.js 环境准备、一条命令启动 Web UI，到配置 API Key、认识四种 Agent 模式并跑通第一个实战任务。"
 pubDatetime: 2026-08-19T00:00:00+08:00
 tags:
+  - AI 编程
   - DeepSeek Harness
-  - AI
 draft: false
 ---
 

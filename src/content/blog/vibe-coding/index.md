@@ -3,7 +3,6 @@ title: "从零开始 VibeCoding 一个项目：先立规范，再写代码"
 description: "这篇文章按正确顺序走完一个 VibeCoding 新项目的全流程：需求拷问、需求文档、UI 设计、工程规范、开发门禁、代码生成规范、测试与部署，说明每一步该做什么、怎么做才对、用什么 Skill 规范。"
 pubDatetime: 2026-10-16T12:30:00+08:00
 tags:
-  - Vibecoding
   - AI 编程
 draft: false
 ---

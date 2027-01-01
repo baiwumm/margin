@@ -3,6 +3,7 @@ title: "Nest.js 实战 (一)：使用过滤器优雅地统一处理响应体"
 description: "这篇文章介绍了在 Nest.js 中如何使用异常过滤器统一处理响应体格式，包括响应状态码枚举、DTO 定义和全局异常过滤器的实现。"
 pubDatetime: 2024-07-14T10:06:00+08:00
 tags:
+  - Node.js
   - Nest.js
 draft: false
 ---
