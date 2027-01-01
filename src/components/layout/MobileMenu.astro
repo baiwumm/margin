@@ -55,6 +55,7 @@ const currentPath = Astro.url.pathname;
                 { "is-active": active },
               ]}
               data-menu-link
+              href={routeHref(item.path)}
             >
               <span class="mobile-link-label">
                 <Icon name={item.icon} size={16} />

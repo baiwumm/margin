@@ -70,7 +70,7 @@ export function isNavActive(currentPath: string, targetPath: string): boolean {
 }
 
 /** 当前已实现的路由集合；未建路由的导航与入口卡不输出 href。 */
-const BUILT_ROUTE_PATHS = new Set<string>(["/posts"]);
+const BUILT_ROUTE_PATHS = new Set<string>(["/posts", "/tags", "/archives"]);
 
 export function isRouteBuilt(path: string): boolean {
   const clean = path.replace(/\/+$/, "");

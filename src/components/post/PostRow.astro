@@ -5,7 +5,8 @@ import type { BlogPostLike } from "../../lib/content/posts.ts";
 import { effectivePostDate } from "../../lib/content/posts.ts";
 import { getReadingStats } from "../../lib/content/readingTime.ts";
 import { SITE } from "../../config/site.ts";
-import { postPath } from "../../lib/content/paths.ts";
+import { postPath, tagPath } from "../../lib/content/paths.ts";
+import { tagSlug } from "../../lib/content/slug.ts";
 
 interface Props {
   post: BlogPostLike;
@@ -52,7 +53,9 @@ const readingMinutes = getReadingStats(post.body).readingTime;
     <ul class="post-tags" aria-label="文章标签">
       {post.tags.map((tag) => (
         <li>
-          <span class="tag-capsule">{tag}</span>
+          <a class="tag-capsule" href={tagPath(tagSlug(tag))}>
+            {tag}
+          </a>
         </li>
       ))}
     </ul>

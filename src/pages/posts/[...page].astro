@@ -3,6 +3,7 @@ import type { Page, PaginateFunction } from "astro";
 import MainLayout from "../../layouts/MainLayout.astro";
 import PostRow from "../../components/post/PostRow.astro";
 import Pagination from "../../components/post/Pagination.astro";
+import PostsSubnav from "../../components/post/PostsSubnav.astro";
 import EmptyState from "../../components/ui/EmptyState.astro";
 import { SITE } from "../../config/site.ts";
 import { getVisibleBlogPosts } from "../../lib/content/blog.ts";
@@ -23,29 +24,32 @@ const pageTitle = `文章 · ${SITE.name}（${SITE.subtitle}）`;
 ---
 
 <MainLayout title={pageTitle} description={SITE.desc}>
-  <div class="app-layout posts-page">
+  <div class="app-layout page-shell">
     <header class="page-head">
       <p class="page-kicker">
         <span class="eyebrow-dot" aria-hidden="true"></span>
-        <span>Archive</span>
+        <span>Posts</span>
       </p>
       <h1 class="page-title">文章</h1>
       <p class="page-desc">共 {page.total} 篇 · 记录代码、思考与灵感</p>
-      <div class="posts-toolbar">
-        <label class="sr-only" for="post-filter">
-          筛选当前页文章
-        </label>
-        <input
-          id="post-filter"
-          class="posts-filter"
-          data-post-filter
-          type="search"
-          placeholder="筛选当前页标题或标签…"
-          autocomplete="off"
-        />
-        <span class="posts-filter-count" data-post-filter-count>
-          共 {page.data.length} 篇
-        </span>
+      <div class="posts-nav-row">
+        <PostsSubnav current="all" class="posts-subnav-inline" />
+        <div class="posts-toolbar">
+          <label class="sr-only" for="post-filter">
+            筛选当前页文章
+          </label>
+          <input
+            id="post-filter"
+            class="posts-filter"
+            data-post-filter
+            type="search"
+            placeholder="筛选当前页标题或标签…"
+            autocomplete="off"
+          />
+          <span class="posts-filter-count" data-post-filter-count>
+            共 {page.data.length} 篇
+          </span>
+        </div>
       </div>
     </header>
 
@@ -72,20 +76,29 @@ const pageTitle = `文章 · ${SITE.name}（${SITE.subtitle}）`;
 </MainLayout>
 
 <style>
-  .posts-page {
-    padding-top: 40px;
-    padding-bottom: 40px;
+  /* 子导航与筛选工具行同行、靠右（ui-spec §5.1）。 */
+  .posts-nav-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 18px;
+  }
+
+  .posts-nav-row :global(.posts-subnav-inline) {
+    margin-top: 0;
   }
 
   .posts-toolbar {
     display: flex;
+    flex: none;
     align-items: center;
     gap: 12px;
-    margin-top: 22px;
   }
 
   .posts-filter {
-    width: min(100%, 320px);
+    width: 320px;
+    max-width: 100%;
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-md);
     background-color: var(--surface);
@@ -112,6 +125,7 @@ const pageTitle = `文章 · ${SITE.name}（${SITE.subtitle}）`;
     font-size: 0.75rem;
     line-height: 1.5;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   .post-list {
@@ -124,12 +138,13 @@ const pageTitle = `文章 · ${SITE.name}（${SITE.subtitle}）`;
   }
 
   @media (max-width: 639px) {
-    .posts-page {
-      padding-top: 24px;
-      padding-bottom: 28px;
+    .posts-nav-row {
+      flex-wrap: wrap;
+      row-gap: 12px;
     }
 
     .posts-toolbar {
+      width: 100%;
       flex-wrap: wrap;
     }
 

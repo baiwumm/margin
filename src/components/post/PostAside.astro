@@ -3,7 +3,8 @@ import Icon from "../ui/Icon.astro";
 import TableOfContents from "./TableOfContents.astro";
 import Datetime from "./Datetime.astro";
 import { SITE } from "../../config/site.ts";
-import { POSTS_LIST_PATH } from "../../lib/content/paths.ts";
+import { POSTS_LIST_PATH, tagPath } from "../../lib/content/paths.ts";
+import { tagSlug } from "../../lib/content/slug.ts";
 import type { BlogPostLike } from "../../lib/content/posts.ts";
 
 interface TocHeading {
@@ -56,7 +57,12 @@ const timeZone = post.timezone ?? SITE.timezone;
           <dt>标签</dt>
           <dd class="aside-tags">
             {post.tags.map((tag) => (
-              <span class="tag-capsule tag-capsule--compact">{tag}</span>
+              <a
+                class="tag-capsule tag-capsule--compact"
+                href={tagPath(tagSlug(tag))}
+              >
+                {tag}
+              </a>
             ))}
           </dd>
         </div>
@@ -104,7 +110,12 @@ const timeZone = post.timezone ?? SITE.timezone;
     </div>
     <div class="mobile-tags">
       {post.tags.map((tag) => (
-        <span class="tag-capsule tag-capsule--compact">{tag}</span>
+        <a
+          class="tag-capsule tag-capsule--compact"
+          href={tagPath(tagSlug(tag))}
+        >
+          {tag}
+        </a>
       ))}
     </div>
     <TableOfContents headings={headings} variant="collapsible" />
