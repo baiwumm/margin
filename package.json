@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "astro dev",
     "dev:secrets": "infisical run --env prod --projectId e4fc7f27-9bcc-4e48-b0a2-bcc236c40ab3 -- pnpm dev",
-    "build": "astro check && astro build",
+    "build": "node scripts/clean-search.mjs && astro check && astro build && node scripts/prune-assets.mjs && pagefind --site dist --exclude-selectors \"pre, script, style, nav, .post-toc-aside\" && node --input-type=module -e \"import { cpSync } from 'node:fs'; cpSync('dist/pagefind', 'public/pagefind', { recursive: true })\"",
     "build:secrets": "infisical run --env prod --projectId e4fc7f27-9bcc-4e48-b0a2-bcc236c40ab3 -- pnpm build",
     "preview": "astro preview",
     "check": "astro check",
@@ -18,6 +18,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "node --test --experimental-strip-types \"tests/unit/**/*.test.ts\"",
+    "test:dist": "node tests/dist/contract.mjs",
+    "verify": "pnpm lint && pnpm format:check && pnpm test && pnpm build && pnpm test:dist",
     "images": "node scripts/compress-images.mjs",
     "fetch-music": "node scripts/fetch-media-cache.mjs music",
     "fetch-video": "node scripts/fetch-media-cache.mjs video"
@@ -38,6 +40,7 @@
     "eslint": "10.17.0",
     "eslint-plugin-astro": "3.2.3",
     "globals": "17.15.1",
+    "pagefind": "~1.6.0",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
     "prettier-plugin-tailwindcss": "0.8.1",
