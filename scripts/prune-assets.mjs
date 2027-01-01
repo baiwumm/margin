@@ -114,6 +114,9 @@ async function main() {
       }
       if (next !== original) await writeFile(file, next, "utf8");
     }
+    for (const duplicate of rewrites.keys()) {
+      await unlink(path.join(ASSETS_DIR, duplicate));
+    }
   }
 
   // 2. 重新扫描引用（改写后），删除没有任何文本产物引用的图片。
@@ -124,8 +127,8 @@ async function main() {
   let removed = 0;
   for (const file of assetFiles) {
     const name = path.basename(file);
-    const canonicalName = rewrites.get(name) ?? name;
-    if (corpus.includes(canonicalName)) continue;
+    if (rewrites.has(name)) continue;
+    if (corpus.includes(name)) continue;
     await unlink(file);
     removed += 1;
   }
