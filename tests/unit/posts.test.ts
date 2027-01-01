@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { filterPosts } from "../../src/lib/content/filterPosts.ts";
 import {
-  filterPosts,
   selectHomeLatest,
   type BlogPostLike,
 } from "../../src/lib/content/posts.ts";

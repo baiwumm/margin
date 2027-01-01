@@ -1,10 +1,7 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import { SITE } from "../../config/site.ts";
-import {
-  filterPosts,
-  sortPostsBySiteOrder,
-  type BlogPostLike,
-} from "./posts.ts";
+import { filterPosts } from "./filterPosts.ts";
+import { sortPostsBySiteOrder, type BlogPostLike } from "./posts.ts";
 
 export type BlogEntry = CollectionEntry<"blog">;
 
