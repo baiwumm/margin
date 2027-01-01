@@ -260,7 +260,8 @@ function brandLogoFor(href: string): string | undefined {
   return brandLogos.has(file) ? `/brand-logos/${file}` : undefined;
 }
 
-async function resolveLinkCardView(
+/** 解析链接卡最终数据：显式参数 > 缓存 / 站内文章 frontmatter / 外链抓取 > 兜底标题。 */
+export async function resolveLinkCardView(
   directive: LinkCardDirective,
 ): Promise<LinkCardView> {
   const href = normalizeHref(directive.url);

@@ -4,10 +4,29 @@ import {
   renderVideoCardHtml,
   type VideoCardView,
 } from "../../lib/markdown/mediaHtml.ts";
+import { resolveVideoCardView } from "../../lib/markdown/remarkVideo.ts";
 
-type Props = VideoCardView;
+interface Props {
+  kind?: "local" | "bilibili";
+  src?: string;
+  poster?: string;
+  title?: string;
+  id?: string;
+}
 
-const html = renderVideoCardHtml(Astro.props);
+const { kind, src, poster, title, id } = Astro.props;
+// .mdx 里直接写 <VideoCard id="BV…" /> 或 <VideoCard src="…" poster="…" />：
+// 有 src 即本地形态，否则按 B 站 id 查缓存补标题与海报（与 ::video 指令同一份解析）。
+const resolved = resolveVideoCardView(
+  src ? { src, poster, title } : { id: id ?? "", title },
+);
+const view: VideoCardView = {
+  ...resolved,
+  kind: kind ?? resolved.kind,
+  poster: poster ?? resolved.poster,
+  title: title ?? resolved.title,
+};
+const html = renderVideoCardHtml(view);
 ---
 
 <Fragment set:html={html} />

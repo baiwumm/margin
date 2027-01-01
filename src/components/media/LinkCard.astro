@@ -4,11 +4,21 @@ import {
   renderLinkCardHtml,
   type LinkCardView,
 } from "../../lib/markdown/mediaHtml.ts";
+import { resolveLinkCardView } from "../../lib/markdown/remarkLinkCard.ts";
 
-type Props = LinkCardView;
+interface Props {
+  href: string;
+  title?: string;
+  description?: string;
+  brandLogo?: string;
+}
 
-// 卡片 HTML 与 remark 插件共用同一构建函数，保证 .md 指令与 .mdx 组件渲染一致。
-const html = renderLinkCardHtml(Astro.props);
+const { href, title, description, brandLogo } = Astro.props;
+// remarkLinkCard 给 .mdx 输出的组件节点已带齐字段；作者手写 <LinkCard href="…" /> 时在这里补全 TDK。
+const view: LinkCardView = title
+  ? { href, title, description, brandLogo }
+  : await resolveLinkCardView({ url: href, title, description });
+const html = renderLinkCardHtml(view);
 ---
 
 <Fragment set:html={html} />

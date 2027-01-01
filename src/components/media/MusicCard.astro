@@ -4,10 +4,27 @@ import {
   renderMusicCardHtml,
   type MusicCardView,
 } from "../../lib/markdown/mediaHtml.ts";
+import { resolveMusicCardView } from "../../lib/markdown/remarkMusic.ts";
 
-type Props = MusicCardView;
+interface Props {
+  id: string;
+  platform?: string;
+  audio?: string;
+  title?: string;
+  artist?: string;
+  cover?: string;
+}
 
-const html = renderMusicCardHtml(Astro.props);
+const { id, platform = "netease", audio, title, artist, cover } = Astro.props;
+// .mdx 里直接写 <MusicCard platform="…" id="…" />：曲名与封面在构建期查缓存，与 ::music 指令同一份解析。
+const resolved = resolveMusicCardView({ id, platform, audio });
+const view: MusicCardView = {
+  ...resolved,
+  title: title ?? resolved.title,
+  artist: artist ?? resolved.artist,
+  cover: cover ?? resolved.cover,
+};
+const html = renderMusicCardHtml(view);
 ---
 
 <Fragment set:html={html} />

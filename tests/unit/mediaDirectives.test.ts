@@ -229,17 +229,14 @@ describe("parseVideo", () => {
 });
 
 describe("指令插件渲染", () => {
-  it(".md 输出 HTML 卡片，.mdx 输出 JSX 组件节点", async () => {
-    const mdTree = { children: [paragraph("::music{id=123 platform=qq}")] };
-    remarkMusic()(mdTree, { path: "/content/blog/demo/index.md" });
-    assert.equal(mdTree.children[0].type, "html");
-    assert.match(mdTree.children[0].value ?? "", /^<figure class="music-card"/);
-
-    const mdxTree = { children: [paragraph("::music{id=123 platform=qq}")] };
-    remarkMusic()(mdxTree, { path: "/content/blog/demo/index.mdx" });
-    const node = mdxTree.children[0] as MdNode;
-    assert.equal(node.type, "mdxJsxFlowElement");
-    assert.equal(node.name, "MusicCard");
+  it(".md 输出 HTML 卡片", async () => {
+    const musicTree = { children: [paragraph("::music{id=123 platform=qq}")] };
+    remarkMusic()(musicTree, { path: "/content/blog/demo/index.md" });
+    assert.equal(musicTree.children[0].type, "html");
+    assert.match(
+      musicTree.children[0].value ?? "",
+      /^<figure class="music-card"/,
+    );
 
     const videoTree = { children: [paragraph("::video{id=BV1GJ411x7h7}")] };
     remarkVideo()(videoTree, { path: "/content/blog/demo/index.md" });
@@ -256,6 +253,37 @@ describe("指令插件渲染", () => {
       linkTree.children[0].value ?? "",
       /href="\/posts\/nestjs-filter\/"/,
     );
+  });
+
+  it(".mdx：链接卡输出 JSX 组件节点，音乐 / 视频指令不处理（MDX 用组件标签）", async () => {
+    const linkTree = {
+      children: [paragraph("::link-card[/posts/nestjs-filter]")],
+    };
+    await remarkLinkCard()(linkTree, { path: "/content/blog/demo/index.mdx" });
+    const node = linkTree.children[0] as MdNode;
+    assert.equal(node.type, "mdxJsxFlowElement");
+    assert.equal(node.name, "LinkCard");
+
+    const musicTree = { children: [paragraph("::music{id=123 platform=qq}")] };
+    remarkMusic()(musicTree, { path: "/content/blog/demo/index.mdx" });
+    assert.equal(musicTree.children[0].type, "paragraph");
+
+    const videoTree = { children: [paragraph("::video{id=BV1GJ411x7h7}")] };
+    remarkVideo()(videoTree, { path: "/content/blog/demo/index.mdx" });
+    assert.equal(videoTree.children[0].type, "paragraph");
+  });
+
+  it("MDX 把花括号解析成表达式时仍能还原指令文本", () => {
+    const node: MdNode = {
+      type: "paragraph",
+      children: [
+        { type: "text", value: "::music" },
+        { type: "mdxTextExpression", value: 'id="123"' },
+      ],
+    };
+    const parsed = parseMusic(node);
+    assert.equal(parsed?.id, "123");
+    assert.equal(parsed?.platform, "netease");
   });
 });
 

@@ -2,7 +2,6 @@ import { getMusicCacheEntry } from "./cache/mediaCache.ts";
 import {
   findClosing,
   isMdxFile,
-  mdxComponentNode,
   paragraphText,
   parseAttrs,
   type MdNode,
@@ -43,7 +42,7 @@ export function parseMusic(node: MdNode): MusicDirective | null {
 }
 
 /** 缓存未命中时降级为只显示 `platform · id` 与「未缓存歌曲信息」，有显式 audio 仍可播放。 */
-function resolveMusicCardView(directive: MusicDirective): MusicCardView {
+export function resolveMusicCardView(directive: MusicDirective): MusicCardView {
   const cached = getMusicCacheEntry(directive.platform, directive.id);
   const audio = directive.audio ?? cached?.audio;
   return {
@@ -56,19 +55,22 @@ function resolveMusicCardView(directive: MusicDirective): MusicCardView {
   };
 }
 
-/** 把 `::music{...}` 段落渲染为音乐卡：`.md` 出 HTML 字符串，`.mdx` 出 JSX 组件节点。 */
+/**
+ * 把 `::music{...}` 段落渲染为音乐卡 HTML。只处理 `.md`：MDX 在解析阶段就把 `{...}` 当 JS 表达式
+ * （非法表达式直接报 acorn 错误），`.mdx` 请直接写 `<MusicCard … />` 组件（由卡片组件查缓存）。
+ */
 export function remarkMusic() {
   return (tree: unknown, file: unknown): void => {
+    if (isMdxFile(file)) return;
     const children = (tree as TreeLike).children;
     if (!Array.isArray(children)) return;
-    const mdx = isMdxFile(file);
     for (let index = 0; index < children.length; index += 1) {
       const directive = parseMusic(children[index]);
       if (!directive) continue;
-      const view = resolveMusicCardView(directive);
-      children[index] = mdx
-        ? mdxComponentNode("MusicCard", { ...view })
-        : { type: "html", value: renderMusicCardHtml(view) };
+      children[index] = {
+        type: "html",
+        value: renderMusicCardHtml(resolveMusicCardView(directive)),
+      };
     }
   };
 }

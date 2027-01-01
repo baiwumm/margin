@@ -39,6 +39,11 @@ export function collectText(node: MdNode): string {
   if (node.type === "text" || node.type === "inlineCode") {
     return node.value ?? "";
   }
+  // MDX 在解析阶段就把 `::music{...}` 的花括号当成 JSX 表达式（mdxTextExpression），
+  // 这里把花括号补回来还原指令原文，插件替换掉该节点后 acorn 也不会再解析这段非法表达式。
+  if (node.type === "mdxTextExpression") {
+    return `{${node.value ?? ""}}`;
+  }
   return (node.children ?? []).map(collectText).join("");
 }
 

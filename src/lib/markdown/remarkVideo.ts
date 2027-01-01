@@ -2,7 +2,6 @@ import { getVideoCacheEntry } from "./cache/mediaCache.ts";
 import {
   findClosing,
   isMdxFile,
-  mdxComponentNode,
   paragraphText,
   parseAttrs,
   type MdNode,
@@ -64,7 +63,7 @@ export function parseVideo(node: MdNode): VideoDirective | null {
 }
 
 /** B 站门面：标题与海报取缓存，未命中留空（海报用占位底、不渲染标题条）。 */
-function resolveVideoCardView(directive: VideoDirective): VideoCardView {
+export function resolveVideoCardView(directive: VideoDirective): VideoCardView {
   if (directive.src) {
     return {
       kind: "local",
@@ -83,19 +82,22 @@ function resolveVideoCardView(directive: VideoDirective): VideoCardView {
   };
 }
 
-/** 把 `::video{...}` 段落渲染为视频卡：`.md` 出 HTML 字符串，`.mdx` 出 JSX 组件节点。 */
+/**
+ * 把 `::video{...}` 段落渲染为视频卡 HTML。只处理 `.md`：MDX 在解析阶段就把 `{...}` 当 JS 表达式，
+ * `.mdx` 请直接写 `<VideoCard … />` 组件（由卡片组件查缓存）。
+ */
 export function remarkVideo() {
   return (tree: unknown, file: unknown): void => {
+    if (isMdxFile(file)) return;
     const children = (tree as TreeLike).children;
     if (!Array.isArray(children)) return;
-    const mdx = isMdxFile(file);
     for (let index = 0; index < children.length; index += 1) {
       const directive = parseVideo(children[index]);
       if (!directive) continue;
-      const view = resolveVideoCardView(directive);
-      children[index] = mdx
-        ? mdxComponentNode("VideoCard", { ...view })
-        : { type: "html", value: renderVideoCardHtml(view) };
+      children[index] = {
+        type: "html",
+        value: renderVideoCardHtml(resolveVideoCardView(directive)),
+      };
     }
   };
 }
