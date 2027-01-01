@@ -1,3 +1,5 @@
+import { POSTS_DETAIL_SEGMENT } from "../lib/content/paths.ts";
+
 export type NavIconName =
   "file-text" | "folder-git-2" | "user-round" | "tags" | "archive";
 
@@ -63,7 +65,11 @@ export const HOME_PORTALS: readonly HomePortalItem[] = [
 export function isNavActive(currentPath: string, targetPath: string): boolean {
   const segment = currentPath.split("/").filter(Boolean)[0] ?? "";
   if (!segment) return targetPath === "/";
-  if (segment === "tags" || segment === "archives")
+  if (
+    segment === "tags" ||
+    segment === "archives" ||
+    segment === POSTS_DETAIL_SEGMENT
+  )
     return targetPath === "/posts";
   const targetSegment = targetPath.split("/").filter(Boolean)[0] ?? "";
   return segment === targetSegment;

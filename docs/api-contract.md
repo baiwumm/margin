@@ -28,7 +28,8 @@ interface ApiEnvelope<T> {
 ```
 
 - **全量不分页**：所有列表端点一次给全量，`Envelope` 不含 `page` / `hasNext` / `total`；端上自行切片分页。
-- **`assetBase`**：恒为 `https://www.baiwumm.com`（无尾斜杠）。`PostMeta.path` 等 `path` 字段是站点相对路径（如 `/posts/<slug>/`）。
+- **`assetBase`**：恒为 `https://www.baiwumm.com`（无尾斜杠）。`PostMeta.path` 等 `path` 字段是站点相对路径（如 `/p/<slug>/`；列表页仍为 `/posts/`）。
+- **详情路径**：文章详情 `path` 按 `/p/<slug>/` 输出；M9 接入时按此路径对齐，旧客户端若仍请求 `/posts/` 形态需同步升级。
 - **URL 硬断言**：产物 JSON 中任何 URL 字符串不得出现 `//_astro/`（协议相对或无前导双斜杠资产路径错误），不得出现裸域 `https://baiwumm.com/`（子域如 `nav.baiwumm.com` 不受此限）。由 `src/lib/export/assert.ts` 在构建期递归扫描，违例直接 `throw` 终止构建。
 - **体积硬线**（gzip 前字节数，CI `test:dist` 校验）：单请求 ≤ `400KB`；单篇正文 ≤ `200KB`；首页 JSON 合计 gzip 后 ≤ `120KB`；各端点预算见 §3 表。
 - **缓存 HTTP 头**：`/api/v1/**` 保持 `Cache-Control: public, max-age=0, must-revalidate` + ETag；图片 `/_astro/*` 为 `max-age=31536000, immutable`。EdgeOne Makers 默认行为已满足，禁止在 `edgeone.json` 给 JSON 加长缓存。
@@ -58,7 +59,7 @@ interface ApiEnvelope<T> {
 ```ts
 interface PostMeta {
   slug: string; // 文章 slug（不含目录），端上不自行推算路径
-  path: string; // 站点相对路径，如 "/posts/r4ac87s2/"（带前导与末尾斜杠）
+  path: string; // 站点相对路径，如 "/p/r4ac87s2/"（带前导与末尾斜杠）
   title: string;
   description: string;
   tags: string[];
@@ -68,7 +69,7 @@ interface PostMeta {
   featured: boolean;
   draft: false; // 导出前已过滤草稿，恒为 false
   cover?: AssetRef; // 一期默认不输出；为精选封面预留的可选字段
-  ogImage: string | null; // "/posts/<slug>/index.png"（绝对 URL 或相对路径均可，推荐绝对 URL），只服务分享
+  ogImage: string | null; // "/p/<slug>/index.png"（绝对 URL 或相对路径均可，推荐绝对 URL），只服务分享
   readingTime: number; // 分钟（整数，400 汉字/分 + 200 拉丁词/分公式见 requirements.md §6.1，与 readingTime.ts 同一纯函数）
   wordCount: number; // 汉字数 + 拉丁词数（与 readingTime 同一 readingTime.ts 口径，见 requirements.md §6.1）
 }

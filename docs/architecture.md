@@ -102,7 +102,7 @@ margin/
 │  ├─ pages/                      # 路由薄壳：只做数据组装 + 选布局 + 传 props（删减模块时删除对应页面文件，不留空壳）
 │  │  ├─ index.astro / about.mdx / projects.astro / search.astro / disclaimer.astro / 404.astro
 │  │  ├─ posts/[...page].astro    # 文章分页列表
-│  │  ├─ posts/[...slug]/index.astro 与 index.png.ts
+│  │  ├─ p/[slug]/index.astro 与 index.png.ts
 │  │  ├─ tags/index.astro、tags/[tag]/[...page].astro、tags/[tag]/og.png.ts
 │  │  ├─ archives/index.astro
 │  │  ├─ og.png.ts / rss.xml.ts / robots.txt.ts / version.json.ts / comment-titles.json.ts
@@ -225,11 +225,11 @@ Layout.astro（唯一输出 <html>/<head>/<body> 与 <slot /> 的根布局：SEO
 
 ### 5.4 按需加载媒体脚本
 
-音乐卡与视频卡的播放逻辑**不在 Layout 全局加载**。`src/scripts/client/media.ts` 的 `registerMediaCards()` 在 `onPageLoad` 里先检查 `document.querySelector('[data-music-player]')` / `'[data-video-player]'` 是否存在，存在才动态 `import()` 对应播放器模块（`music-player.ts` / `video-player.ts`）。`MusicCard.astro` / `VideoCard.astro` 的 `<script>` 与文章页 `posts/[...slug]/index.astro` 的 `<script>` 都调用它，共用同一个 onPageLoad key（重复注册只保留一份）：`.md` 正文里的卡片是 remark 插件输出的 HTML 字符串，渲染不到 `.astro` 组件，卡片组件的 `<script>` 不会随 `.md` 文章页打包，必须由文章页补一份注册；`.mdx` 走文章页的 MDX 组件映射渲染卡片组件，同样由文章页的注册覆盖。页面没有媒体卡时，产物首屏 JS 不包含播放器代码。
+音乐卡与视频卡的播放逻辑**不在 Layout 全局加载**。`src/scripts/client/media.ts` 的 `registerMediaCards()` 在 `onPageLoad` 里先检查 `document.querySelector('[data-music-player]')` / `'[data-video-player]'` 是否存在，存在才动态 `import()` 对应播放器模块（`music-player.ts` / `video-player.ts`）。`MusicCard.astro` / `VideoCard.astro` 的 `<script>` 与文章页 `p/[slug]/index.astro` 的 `<script>` 都调用它，共用同一个 onPageLoad key（重复注册只保留一份）：`.md` 正文里的卡片是 remark 插件输出的 HTML 字符串，渲染不到 `.astro` 组件，卡片组件的 `<script>` 不会随 `.md` 文章页打包，必须由文章页补一份注册；`.mdx` 走文章页的 MDX 组件映射渲染卡片组件，同样由文章页的注册覆盖。页面没有媒体卡时，产物首屏 JS 不包含播放器代码。
 
 ## 6. 内容与路径契约
 
-- 路由尾斜杠：`astro.config.ts` 设 `trailingSlash: "always"`，所有非端点页面 canonical 带尾斜杠（`/posts/<slug>/`），`src/lib/content/paths.ts` 的 `postPath(slug)` 返回**带前导与末尾斜杠**的 `/posts/<slug>/`；站内 `<a href>` 一律调用 `postPath()` 或对应路由 helper，禁止手写无尾斜杠站内链接。
+- 路由尾斜杠：`astro.config.ts` 设 `trailingSlash: "always"`，所有非端点页面 canonical 带尾斜杠（`/p/<slug>/`），`src/lib/content/paths.ts` 的 `postPath(slug)` 返回**带前导与末尾斜杠**的 `/p/<slug>/`（详情首段常量 `POSTS_DETAIL_SEGMENT = "p"` 与 `postSlugFromPath()` helper 供 `isNavActive` 与 `remarkLinkCard` 复用，避免字面量散落；列表页仍为 `/posts/`）；站内 `<a href>` 一律调用 `postPath()` 或对应路由 helper，禁止手写无尾斜杠站内链接。
 - 内容 slug 来源：`glob` loader 的 `id`（去掉 `.md` / `.mdx` 扩展名与 `/index` 后缀）即 slug；slug 由作者按 [content.md](content.md) §1 的语义化规则命名（小写英文 + 连字符，1–3 个词，目标 ≤ `16` 字符、硬上限 `24` 字符），不从旧站路径继承。
 - `image.breakpoints`（`astro.config.ts`）固定为 `[640, 800, 1200, 1600]`；保留 `weappApi` 契约时，导出层 `src/lib/export/assets.ts` 的 `TIERS` 必须满足 `TIERS ⊆ image.breakpoints` 并有一条单元测试断言这一包含关系（废弃 `weappApi` 契约后删除该导出单测；`image.breakpoints` 若网页 `<Image>` 仍用则保留）。
 - 图片扩展名清单收敛为一个常量 `IMAGE_GLOB_EXT`（定义在 `src/lib/content/images.ts`，导出为 glob pattern 字符串），`content.config.ts`、各保留页面的 glob 与保留的导出层 glob 全部引用它——**禁止把扩展名清单字符串复制到多个文件里各写一份**。
@@ -238,15 +238,15 @@ Layout.astro（唯一输出 <html>/<head>/<body> 与 <slot /> 的根布局：SEO
 
 ### 7.1 Giscus 映射与标题格式（先理解原理）
 
-Giscus 配置 `mapping: "pathname"` 时，**Discussion 的标题（`discussion.title`）不是文章中文标题，而是页面的 pathname 字符串**。例如页面 `https://www.baiwumm.com/posts/abc12345/`，对应的 Discussion 标题就是 `/posts/abc12345/`。`send-email.js` 收到的 `discussion.title` 是路径字符串，所以需要拿它去查一张「路径 → 中文标题」映射表（`comment-titles.json`）来发一封写着文章中文名的邮件。
+Giscus 配置 `mapping: "pathname"` 时，**Discussion 的标题（`discussion.title`）不是文章中文标题，而是页面的 pathname 字符串**。例如页面 `https://www.baiwumm.com/p/abc12345/`，对应的 Discussion 标题就是 `/p/abc12345/`。`send-email.js` 收到的 `discussion.title` 是路径字符串，所以需要拿它去查一张「路径 → 中文标题」映射表（`comment-titles.json`）来发一封写着文章中文名的邮件。
 
 评论存放仓库与分类由 `PUBLIC_GISCUS_REPO`、`PUBLIC_GISCUS_REPO_ID`、`PUBLIC_GISCUS_CATEGORY`（分类名）、`PUBLIC_GISCUS_CATEGORY_ID` 四个环境变量指定——默认是当前仓库，但若要与已积累的 Discussions 保持连续，这四个变量可以指向存有历史评论的仓库；`Comments` 只读这四个环境变量，不把仓库名写死。
 
 ### 7.2 四处口径必须一致（改一处必查四处）
 
-1. **`src/lib/comments/giscus.ts`**：导出 `normalizePathname(p)`（确保前导 `/` 与末尾 `/`，根为 `/`）与 `toTitleKey(path)`（去掉首尾的 `/`，如 `/posts/a/` → `posts/a`，根 `/` → 空串不收录）。
+1. **`src/lib/comments/giscus.ts`**：导出 `normalizePathname(p)`（确保前导 `/` 与末尾 `/`，根为 `/`）与 `toTitleKey(path)`（去掉首尾的 `/`，如 `/p/a/` → `p/a`，根 `/` → 空串不收录）。
 2. **`src/components/comments/Comments.astro`**：在注入 giscus script 前，若 `location.pathname !== normalizePathname(location.pathname)`，用 `history.replaceState(null, "", normalizePathname(location.pathname) + location.search + location.hash)` 原地归一（replaceState 不触发 `ClientRouter` 导航）。
-3. **`src/pages/comment-titles.json.ts`**：输出 JSON 对象，键为 `toTitleKey(postPath(slug))`（**无前导斜杠、无尾斜杠**，形如 `posts/abc12345`），值为 `title`；只收录非草稿、已到发布时间的 `blog` 文章。
+3. **`src/pages/comment-titles.json.ts`**：输出 JSON 对象，键为 `toTitleKey(postPath(slug))`（**无前导斜杠、无尾斜杠**，形如 `p/abc12345`），值为 `title`；只收录非草稿、已到发布时间的 `blog` 文章。
 4. **`scripts/giscus-notify/send-email.js`**（CommonJS `.js`，不 import TS 文件，避免 Node 版本差异）：内联同规则字符串处理——把 `discussion.title.trim()` 去掉首尾 `/` 得到 key（若原本不带前导斜杠如 `posts/xxx/` 则直接去掉尾斜杠），用 `fetch(process.env.TITLES_URL || "https://www.baiwumm.com/comment-titles.json")` 拉表查询；查到用真实标题，查不到回退显示去掉首斜杠后的路径。
 5. **根目录 `giscus.json`**（供 giscus.app 读取的站点配置）：固定字段：
    ```json
@@ -267,7 +267,7 @@ Giscus 配置 `mapping: "pathname"` 时，**Discussion 的标题（`discussion.t
 
 ### 7.4 一次性标题迁移（旧 slug → 新 slug）
 
-`mapping: "pathname"` 下 Discussion 标题就是 pathname，文章 slug 改名会让既有 Discussion 匹配不上。本次重构只有**一次**这样的迁移：M3 迁移文章时按 [content.md](content.md) §1 的语义化 slug 规则重命名并生成「旧 slug → 新 slug」映射表，M7 接入 Giscus 后按该映射表批量把**保留文章**的 Discussion 标题从 `/posts/<旧 slug>/` 改为 `/posts/<新 slug>/`（GitHub GraphQL 的 `updateDiscussion` 可脚本化），执行前把映射表交用户确认；废弃文章的旧 Discussion 不动（不迁、不删）。迁移后页面 pathname、`comment-titles.json` 键与 Discussion 标题重新对齐；之后新文章按现行 slug 规则直接新建 Discussion，不再有第二次迁移。
+`mapping: "pathname"` 下 Discussion 标题就是 pathname，文章 slug 改名会让既有 Discussion 匹配不上。本次重构只有**一次**这样的迁移：M3 迁移文章时按 [content.md](content.md) §1 的语义化 slug 规则重命名并生成「旧 slug → 新 slug」映射表，M7 接入 Giscus 后按该映射表批量把**保留文章**的 Discussion 标题从 `/posts/<旧 slug>/` 改为 `/p/<新 slug>/`（GitHub GraphQL 的 `updateDiscussion` 可脚本化），执行前把映射表交用户确认；废弃文章的旧 Discussion 不动（不迁、不删）。迁移后页面 pathname、`comment-titles.json` 键与 Discussion 标题重新对齐；之后新文章按现行 slug 规则直接新建 Discussion，不再有第二次迁移。
 
 ## 8. 勿推翻登记（反直觉承重设计，改动前必须停下来确认）
 
@@ -285,7 +285,7 @@ Giscus 配置 `mapping: "pathname"` 时，**Discussion 的标题（`discussion.t
 
 - **13 个端点**：新增字段只允许「有值才写」的可选键；删减站内子模块但契约保留时按 `api-contract.md` §1 输出合法空数组；只有用户明确整体废弃小程序端契约时，才按 `requirements.md` §6.2 第 8 条整组移除。
 - **排序双轨**：站点列表与「上一篇/下一篇」按 `modDatetime ?? pubDatetime` 降序；导出层列表与 `PostDetail.prev/next` 按 `pubDatetime` 降序（见 `api-contract.md`）。
-- **斜杠口径**：`mapping: "pathname"` 下 Discussion 标题即 pathname（带尾斜杠），而 `comment-titles.json` 键为 `posts/<slug>`（无首/尾斜杠），邮件脚本查表前先剥斜杠。
+- **斜杠口径**：`mapping: "pathname"` 下 Discussion 标题即 pathname（带尾斜杠），而 `comment-titles.json` 键为 `p/<slug>`（无首/尾斜杠），邮件脚本查表前先剥斜杠。
 - **`site.json` 强调色**：从 `tokens.css` 解析 `--accent`；若在 CSS 里改写法（如改 `oklch()` 或拆到别的文件），解析正则必须有对应单元测试兜底。
 - **`prune-assets`**：`import.meta.glob` 为取宽高会落盘无引用原图，`prune-assets` 负责回收；Pagefind 索引生成与拷回仅网页搜索模块保留时适用；绝不能删掉「有引用但 URL 改写后匹配不到」的文件。
 - **禁布局动画**：所有过渡显式列出属性（`transform` / `opacity` / `clip-path` 及小面积颜色），不图省事写 `all`。

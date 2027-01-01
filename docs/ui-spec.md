@@ -309,7 +309,7 @@
 - **OG 图模板**（`src/lib/seo/og/`，Satori + resvg）：画布 `1200×630`，只有浅色暖纸一套（不随浏览者主题）。镜像常量：纸 `#f4f0e7`、墨 `#241f19`、次墨 `#5c5348`、弱墨 `#847a6c`、朱红 `#c64a30`、朱红浅底 `#f7e3da`、发丝线 `#e6dfd2`。字体：标题 Noto Serif SC、英文与数字 Inter（`.ttf` 存 `src/assets/fonts/og/`，以 Buffer 传给 Satori，不联网、不读系统字体）。
   - 公共版式：`padding: 72px 80px`；左上 M 折线标 `64px`（墨描边 + 朱红光标块，与页头同一几何）；其右 kicker「MARGIN · 边白」（Inter `26px` 朱红、`letter-spacing 4`）；底部 `1px` 发丝线，线下左侧日期 / 阅读时长（Inter `28px` 弱墨），右侧 `14px` 朱红圆点 + `www.baiwumm.com`（Inter `26px` 弱墨）。
   - 站点默认 OG（`/og.png`）：主标语「页边的白，留给代码与思考。」Noto Serif SC `88px` 墨色，最多 2 行；下一行「边白 · 记录代码、思考与灵感」Inter `40px` 次墨。
-  - 文章 OG（`/posts/<slug>/index.png`）：标题 Noto Serif SC，按字数三档字号（≤ 16 字 `80px`；≤ 32 字 `60px`；其余 `48px`），最多 3 行，超出以省略号截断；摘要 Inter `32px` 次墨最多 2 行；日期「YYYY.MM.DD」与「约 N 分钟阅读」；最多 3 个标签胶囊（`26px`、`1px` 发丝线描边、朱红浅底）。frontmatter 自定义 `ogImage` 时不生成、直接引用。
+  - 文章 OG（`/p/<slug>/index.png`）：标题 Noto Serif SC，按字数三档字号（≤ 16 字 `80px`；≤ 32 字 `60px`；其余 `48px`），最多 3 行，超出以省略号截断；摘要 Inter `32px` 次墨最多 2 行；日期「YYYY.MM.DD」与「约 N 分钟阅读」；最多 3 个标签胶囊（`26px`、`1px` 发丝线描边、朱红浅底）。frontmatter 自定义 `ogImage` 时不生成、直接引用。
   - 标签 OG（`/tags/<tag>/og.png`）：标签名 Noto Serif SC `112px` + 「N 篇文章」Inter `40px` 次墨。
   - 输出 PNG 单张目标 ≤ `300KB`；长标题、长标签名各抽 1 张做溢出走查。
 - **RSS XSL 页**（`public/rss.xsl`，浏览器打开 `/rss.xml` 时渲染）：`max-width: 760px` 居中，字体栈同 §3；页头 = 站名（`1.5rem`）+ 定位文案 + 「用阅读器订阅」提示与等宽字体的订阅地址框；条目列表以 `1px` 发丝线分隔：日期（等宽 `0.8125rem` 弱墨）+ 标题（`1.125rem`，链接墨色、悬停朱红）+ 描述（`0.9375rem` 次墨）。无 JS。色值镜像：浅色 纸 `#f4f0e7` / 墨 `#241f19` / 次墨 `#5c5348` / 朱红 `#c64a30` / 发丝线 `#e6dfd2`，`@media (prefers-color-scheme: dark)` 下对应 `#1c1814` / `#f0e9dd` / `#c8beaf` / `#e8785e` / `#352f27`。

@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { SITE } from "../../config/site.ts";
+import { postSlugFromPath } from "../content/paths.ts";
 import { getLinkTdkEntry, writeLinkTdkEntry } from "./cache/mediaCache.ts";
 import {
   findClosing,
@@ -137,11 +138,10 @@ function readFrontmatterScalar(block: string, key: string): string | undefined {
   return value || undefined;
 }
 
-/** 站内 `/posts/<slug>/` 链接直接读目标文章的 frontmatter，不联网。 */
+/** 站内 `/p/<slug>/` 链接直接读目标文章的 frontmatter，不联网。 */
 function readInternalPostTdk(href: string): LinkTdk | undefined {
-  const match = /^\/posts\/([^/?#]+)/.exec(href);
-  if (!match) return undefined;
-  const slug = match[1];
+  const slug = postSlugFromPath(href);
+  if (!slug) return undefined;
   const candidates = [
     `${slug}.md`,
     `${slug}.mdx`,

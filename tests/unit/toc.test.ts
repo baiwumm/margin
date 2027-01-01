@@ -1,15 +1,28 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { POSTS_LIST_PATH, postPath } from "../../src/lib/content/paths.ts";
+import {
+  POSTS_LIST_PATH,
+  postPath,
+  postSlugFromPath,
+} from "../../src/lib/content/paths.ts";
 import { selectTocHeadings } from "../../src/lib/content/toc.ts";
 
 describe("postPath", () => {
-  it("文章详情路径始终带前导与末尾斜杠", () => {
-    assert.equal(postPath("r7x2m9qk"), "/posts/r7x2m9qk/");
+  it("文章详情路径挂在 /p/<slug>/，始终带前导与末尾斜杠", () => {
+    assert.equal(postPath("r7x2m9qk"), "/p/r7x2m9qk/");
     assert.equal(
       postPath("migrate-blog-to-astro"),
-      "/posts/migrate-blog-to-astro/",
+      "/p/migrate-blog-to-astro/",
     );
+  });
+
+  it("postSlugFromPath 只识别 /p/<slug>/ 形态", () => {
+    assert.equal(postSlugFromPath("/p/nestjs-filter/"), "nestjs-filter");
+    assert.equal(postSlugFromPath("/p/nestjs-filter"), "nestjs-filter");
+    assert.equal(postSlugFromPath("/p/nestjs-filter/?a=1"), "nestjs-filter");
+    assert.equal(postSlugFromPath("/posts/nestjs-filter/"), undefined);
+    assert.equal(postSlugFromPath("/p/"), undefined);
+    assert.equal(postSlugFromPath("/tags/nestjs/"), undefined);
   });
 
   it("文章列表路径常量与 trailingSlash: always 对齐", () => {

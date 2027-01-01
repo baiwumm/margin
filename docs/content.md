@@ -16,7 +16,7 @@ src/content/
 
 命名规则：
 
-- **文章 slug（即文件名 / 文件夹名）**：语义化英文短词——小写英文 + 连字符，1–3 个词，目标 ≤ `16` 字符、硬上限 `24` 字符，从标题提炼（如 `nestjs-filter`、`deepseek-harness`、`vibe-coding`）；同系列各篇用不同语义词，不用 `-1` / `-2` 数字后缀；提炼不出时用核心工具名兜底。新文章沿用同一规则；带图文章的目录名与文件名一致。URL 为 `/posts/<slug>/`。
+- **文章 slug（即文件名 / 文件夹名）**：由 AI 从标题提炼——小写英文 + 连字符，1–3 个词，目标 ≤ `16` 字符、硬上限 `24` 字符（如 `nestjs-filter`、`deepseek-harness`、`vibe-coding`），用户可覆盖；同系列各篇用不同语义词，不用 `-1` / `-2` 数字后缀；提炼不出时用核心工具名兜底。带图文章的目录名与文件名一致。文章详情 URL 为 `/p/<slug>/`，列表页 URL 为 `/posts/` 不变。
 - **以 `_` 开头的文件**（如 `_draft-notes.md`）会被 glob pattern 忽略，不进入集合，也不出现在任何产物与导出里。
 - **图片文件名**：一律「两位数字前缀 + 英文语义短名」，如 `01-hexo-astro-timeline.webp`、`02-desk-setup.jpg`。禁止保留 `IMG_4532.jpg`、`微信图片_xxx.png` 这类原始文件名；图片 `alt` 手写。
 - **支持格式**：`jpg` / `jpeg` / `png` / `webp` / `avif` / `gif`（含大写后缀），不支持 `.HEIC`（需先转换）。格式清单由 `src/lib/content/images.ts` 的统一常量 `IMAGE_GLOB_EXT` 定义，新增格式只改这一处。
@@ -87,4 +87,4 @@ Tags 回答一个问题：**「未来博客里有多篇相近主题的文章时�
 - 本地图一律相对路径引用并**必须写 `alt`**（正文图由 Astro 图片管线自动转 WebP 与 `srcset`）；正文内的 `<Image>` 首屏大图 eager、其余默认 lazy，尺寸由 `aspect-ratio` 占位，不插无尺寸大图造成 CLS。
 - 修改已发布文章保留 `pubDatetime`，实质性补充内容时更新 `modDatetime`；`draft: true` 适合在分支上暂存未写完的稿子。
 - **去 AI 味**：AI 新写或大段重写正文后，调用 `humanizer-zh` skill 顺一遍表达：删空泛铺垫、套话、排比腔与公式化总结，保留全部事实、数字、限定条件和作者语气（frontmatter、代码块、表格与链接不改动）。笔误级小修不用跑。
-- 发布后自检：本地 `pnpm build` 通过；`dist/posts/<slug>/index.html` 存在且 `<title>`、canonical、OG 图链接正确；若 `weappApi` 契约保留，再用 `pnpm test:dist` 验证文章同时出现在 `/api/v1/posts/index.json` 且详情 JSON 小于体积上限（契约废弃后只跑 HTML / canonical / OG 与站内死链断言）。
+- 发布后自检：本地 `pnpm build` 通过；`dist/p/<slug>/index.html` 存在且 `<title>`、canonical、OG 图链接正确；若 `weappApi` 契约保留，再用 `pnpm test:dist` 验证文章同时出现在 `/api/v1/posts/index.json` 且详情 JSON 小于体积上限（契约废弃后只跑 HTML / canonical / OG 与站内死链断言）。

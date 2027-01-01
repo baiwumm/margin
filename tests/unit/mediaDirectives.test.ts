@@ -38,8 +38,8 @@ describe("parseLinkCard", () => {
       },
     );
     assert.equal(
-      parseLinkCard(paragraph("::link-card[/posts/nestjs-filter]"))?.url,
-      "/posts/nestjs-filter",
+      parseLinkCard(paragraph("::link-card[/p/nestjs-filter]"))?.url,
+      "/p/nestjs-filter",
     );
   });
 
@@ -246,18 +246,18 @@ describe("指令插件渲染", () => {
     );
 
     const linkTree = {
-      children: [paragraph("::link-card[/posts/nestjs-filter]")],
+      children: [paragraph("::link-card[/p/nestjs-filter]")],
     };
     await remarkLinkCard()(linkTree, { path: "/content/blog/demo/index.md" });
     assert.match(
       linkTree.children[0].value ?? "",
-      /href="\/posts\/nestjs-filter\/"/,
+      /href="\/p\/nestjs-filter\/"/,
     );
   });
 
   it(".mdx：链接卡输出 JSX 组件节点，音乐 / 视频指令不处理（MDX 用组件标签）", async () => {
     const linkTree = {
-      children: [paragraph("::link-card[/posts/nestjs-filter]")],
+      children: [paragraph("::link-card[/p/nestjs-filter]")],
     };
     await remarkLinkCard()(linkTree, { path: "/content/blog/demo/index.mdx" });
     const node = linkTree.children[0] as MdNode;
@@ -285,17 +285,41 @@ describe("指令插件渲染", () => {
     assert.equal(parsed?.id, "123");
     assert.equal(parsed?.platform, "netease");
   });
+
+  it("站内链接只把 /p/<slug>/ 当文章详情读取 frontmatter，/posts/<slug>/ 不再命中", async () => {
+    const internalTree = {
+      children: [paragraph("::link-card[/p/nestjs-filter]")],
+    };
+    await remarkLinkCard()(internalTree, {
+      path: "/content/blog/demo/index.md",
+    });
+    assert.match(
+      internalTree.children[0].value ?? "",
+      /<span class="link-card-title">Nest\.js 实战 \(一\)：使用过滤器优雅地统一处理响应体<\/span>/,
+    );
+
+    const legacyTree = {
+      children: [paragraph("::link-card[/posts/nestjs-filter]")],
+    };
+    await remarkLinkCard()(legacyTree, {
+      path: "/content/blog/demo/index.md",
+    });
+    assert.match(
+      legacyTree.children[0].value ?? "",
+      /<span class="link-card-title">\/posts\/nestjs-filter\/<\/span>/,
+    );
+  });
 });
 
 describe("卡片 HTML 降级形态", () => {
   it("站内链接卡不打开新窗口、不带外链图标", () => {
     const html = renderLinkCardHtml({
-      href: "/posts/nestjs-filter/",
+      href: "/p/nestjs-filter/",
       title: "统一格式响应",
     });
     assert.match(
       html,
-      /class="link-card liftable" href="\/posts\/nestjs-filter\/"/,
+      /class="link-card liftable" href="\/p\/nestjs-filter\/"/,
     );
     assert.doesNotMatch(html, /target="_blank"/);
     const host = html.slice(html.indexOf("link-card-host"));

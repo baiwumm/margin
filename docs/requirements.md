@@ -43,7 +43,7 @@
 - **提交与推送**：本分支允许本地 `commit`，并允许 `git push origin refactor/design` 推送到远端同名分支用于备份和协作（若用户某次明确只让本地提交，以当次指令为准）。推送 `refactor/design` 不得触发生产部署（纯文档阶段本分支不含 `.github/workflows/`；进入代码阶段后 CI 的部署 job 必须限定 `github.event_name == 'push' && github.ref == 'refs/heads/main'`）。
 - **合并回 `main` 的前提**：必须同时满足「全部计划功能开发完成」「§9 验收标准全部通过（含用户删减后的最终功能集）」「收到用户明确指令合并或切换到 `main`」。在此之前禁止 `git push origin main`、禁止本地把 `refactor/design` merge 进 `main`、禁止未经批准发起或合入以 `main` 为目标的 PR。
 - **阶段边界与里程碑**：开发顺序、各里程碑的允许 / 禁止范围、验收点与「当前所处里程碑」一律以 [roadmap.md](roadmap.md) 为准（本节只定义分支协作边界与阶段门禁口径）。代码阶段共两个：**多页面实现阶段**（roadmap M0–M4）提交前跑 `pnpm check && pnpm lint && pnpm format:check && pnpm test && pnpm build` 并完成 light / dark × 1440 / 390 视觉走查；**完整代码阶段**（M5 起，Pagefind 管线与产物契约测试接入后）改为 `pnpm verify`。`pnpm test:dist` 与 `pnpm verify` 在 M5 之前不定义也不宣称通过。
-  - **文章闭环里程碑（M0）已落地的基线**（后续里程碑只在其上叠加，不回退）：`src/content.config.ts`、`src/content/blog/`、`src/layouts/PostLayout.astro`、文章相关组件与纯函数、Markdown 处理管线与 `/posts`、`/posts/<slug>/` 路由；按新 schema 从 `main` 迁移了 3 篇样例文章（其余文章在 M3 按用户勾选清单部分迁移）。画廊、瞬间与友链三个模块已按 §6.2 删减（见 D13 与 §4），其余 §4 边界与保留模块基线保持不变。
+  - **文章闭环里程碑（M0）已落地的基线**（后续里程碑只在其上叠加，不回退）：`src/content.config.ts`、`src/content/blog/`、`src/layouts/PostLayout.astro`、文章相关组件与纯函数、Markdown 处理管线与 `/posts`、`/p/<slug>/` 路由；按新 schema 从 `main` 迁移了 3 篇样例文章（其余文章在 M3 按用户勾选清单部分迁移）。画廊、瞬间与友链三个模块已按 §6.2 删减（见 D13 与 §4），其余 §4 边界与保留模块基线保持不变。
   - 首页与链接（M0–M2 现状）：首页读真实 `blog` 集合（文章数、最新文章、最近更新），文章行、页头「文章」导航、移动菜单「文章」项、Hero「开始阅读」与入口卡「文章」绑定真实 `/posts/` 路由；`/tags`、`/tags/<tag>`、`/archives` 已落地，移动菜单「标签」「归档」项与列表行、首页最新文章、文章页边栏 / 移动元信息块的标签胶囊都输出 `/tags/<slug>/` 真实链接，`/posts`、`/tags`、单标签页、`/archives` 共用子导航「全部 / 标签 / 归档」；指向未建路由的 `项目` / `关于` 导航与入口卡仍不输出 `href`（Logo 指向 `/`），不写运行时开关隐藏路由；路由在对应里程碑落地时直接绑回 `path`，全部导航路由接通后（M4）删除未建路由脚手架。
   - 搜索、SEO 与品牌标（M0 现状）：搜索弹窗对真实文章标题做本地过滤并在弹层内明示「未接入 Pagefind」（M5 替换）；`WebSite` JSON-LD 暂不输出 `SearchAction`，`og:image` 暂引用真实存在的 `/avatar.png`（避免声明不存在的 `/search` 与 `/og.png`，分别于 M5、M6 恢复）；文章详情输出基础 `BlogPosting` 与 `BreadcrumbList` JSON-LD。品牌标采用方案 A（`A2-margin-paper.html`）的终端提示符造型「M 折线（`fill="none"`、`currentColor` 墨色描边）+ 底部 `--accent` 朱红圆角光标块」（`viewBox="0 0 256 256"`），同步用于页头内联 `src/assets/logo/mark.svg` 与 `public/favicon.svg`（内烤深浅色），位图 `public/logo.png`（`256×256`、不透明暖纸底 `#f4f0e7` + 墨描边 `#241f19` + 朱红光标 `#c64a30`，供 JSON-LD `publisher.logo`）与 `public/apple-touch-icon.png`（`512×512`、不透明深咖啡底 `#1c1814` + 浅墨描边 `#f0e9dd` + 珊瑚光标 `#e8785e`，内缩 iOS 圆角安全边距）也由同一几何图案光栅化导出，页头、标签页、JSON-LD 与 iOS 图标四处统一，不再保留旧方块圆点标；OG 字体 `.ttf` 于 M6（Satori OG）入库，之前不引入未使用的字体二进制。
 
@@ -84,7 +84,7 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
 - 页内子导航文案同步中文化（未删减时显示「全部 / 标签 / 归档」），与主导航语言保持一致；
 - `标签`（`/tags`，图标 `tags`）/ `归档`（`/archives`，图标 `archive`）列入移动菜单次级分组（`SECONDARY_NAV`，文案为中文、文字左侧带 `16px` 图标，删减哪个模块就去掉哪个入口）；`/posts`、`/tags`、单标签页与 `/archives` 共用一行页内子导航「全部 / 标签 / 归档」（随 M2 落地，规格见 [ui-spec.md](ui-spec.md) §5.1）。页脚不渲染次级链接列与快捷键按钮，只保留版权、社交圆钮与备案底栏。
 
-导航的当前项高亮规则：`isActive` 按路径首段匹配（例如 `/tags/`、`/archives/` 属于 `/posts` 之下的二级页面，高亮一级导航「文章」）。所有导航数组只准包含真实存在的页面路由，由 `test:dist` 死链检查兜底。
+导航的当前项高亮规则：`isActive` 按路径首段匹配（`/tags/`、`/archives/` 与文章详情 `/p/<slug>/` 都归到一级导航「文章」高亮）。所有导航数组只准包含真实存在的页面路由，由 `test:dist` 死链检查兜底。
 
 ### 5.2 首页区块顺序（从上到下）
 
@@ -103,7 +103,7 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
 | --------------------- | ----------------------------- | ----------------------- |
 | `/`                   | `index.astro`                 | `sitemap` · WebSite     |
 | `/posts`、`/posts/2`… | `posts/[...page].astro`       | `sitemap`               |
-| `/posts/<slug>`       | `posts/[...slug]/index.astro` | `sitemap` · BlogPosting |
+| `/p/<slug>`           | `p/[slug]/index.astro`        | `sitemap` · BlogPosting |
 | `/tags`               | `tags/index.astro`            | `sitemap`               |
 | `/tags/<tag>`         | `tags/[tag]/[...page].astro`  | `sitemap`               |
 | `/archives`           | `archives/index.astro`        | `sitemap`               |
@@ -117,7 +117,7 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
 
 - **/**：文件：`src/pages/index.astro`。区块：§5.2 的三个区块。SEO：入 sitemap；`WebSite` JSON-LD（含 `SearchAction`）。
 - **/posts、/posts/2…**：文件：`src/pages/posts/[...page].astro`。区块：页头（标题 + 篇数）+ 子导航（中文「全部 / 标签 / 归档」，随 M2 落地）+ 文章列表 + 分页（每页 12 篇，`Pagination.astro`）+ 页内即时筛选输入框（按当前已渲染文章卡片的标题与标签做纯客户端 DOM 过滤，不请求 Pagefind）。SEO：入 sitemap。
-- **/posts/<slug>**：文件：`src/pages/posts/[...slug]/index.astro`。
+- **/p/<slug>**：文件：`src/pages/p/[slug]/index.astro`。
   - 区块：页边栏 + 版心正文（Shiki 双主题代码块、链接卡、音乐卡、视频卡、图片灯箱）+ 系列导航 + 相关阅读（按标签重合度，最多 3 篇）+ 上一篇 / 下一篇（按站点排序 `modDatetime ?? pubDatetime` 的全站顺序）+ 分享（文末 `ShareLinks.astro`：复制链接 + 分享到 X，复制反馈复用 `copy.ts` 的 `1600ms` 常量）+ Giscus 评论 + 返回顶部 + 沉浸阅读模式入口。
   - SEO：入 sitemap；`BlogPosting` + `BreadcrumbList` JSON-LD；动态 OG；`data-pagefind-body`。
 - **/tags**：文件：`src/pages/tags/index.astro`。区块：页头 + 子导航 + 标签云（带文章数，按文章数降序）。SEO：入 sitemap。
@@ -153,7 +153,7 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
 4. **旧链接处理**：被删路由与废弃文章都不做 301（不背旧路径历史包袱），直接返回 404；`edgeone.json` 只保留裸域 → `www` 的规范域名重定向与 `/giscus/*` CORS。
 5. **纯文档阶段删减**：如果删减发生在代码实现之前（只改文档），跳过第 3 步的构建命令，只做文档格式检查、文档相对链接检查，并确认各文档之间不再引用已删文件路径或已删小节。
 
-**全站共用底座（不随单个模块删减而删除）**：根布局 `Layout` 与 `MainLayout` / `PostLayout`、浅/深主题切换与防闪脚本、`blog` 内容集合与 `/`、`/posts`、`/posts/<slug>` 核心文章页、`filterPosts.ts`、基础 SEO（canonical / OG / sitemap / RSS）；以及被多处复用的基础件——`Lightbox.astro`（只要文章正文图仍在用就保留）、`--olive` 色彩 token（复制成功态与首页项目入口色点仍在用）、`src/scripts/client/copy.ts` 与 `1600ms` 常量（代码块与分享复制也在用）。
+**全站共用底座（不随单个模块删减而删除）**：根布局 `Layout` 与 `MainLayout` / `PostLayout`、浅/深主题切换与防闪脚本、`blog` 内容集合与 `/`、`/posts`、`/p/<slug>` 核心文章页、`filterPosts.ts`、基础 SEO（canonical / OG / sitemap / RSS）；以及被多处复用的基础件——`Lightbox.astro`（只要文章正文图仍在用就保留）、`--olive` 色彩 token（复制成功态与首页项目入口色点仍在用）、`src/scripts/client/copy.ts` 与 `1600ms` 常量（代码块与分享复制也在用）。
 
 1. **Projects（开源项目）**
    - 删文件与入口：`src/pages/projects.astro`、`src/config/projects.ts`、`src/lib/content/github.ts`；`PRIMARY_NAV` 的 `Projects` 项、`HOME_PORTALS` 的 `Projects` 栏与移动菜单 `Projects` 项。
@@ -162,7 +162,7 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
    - 清理专题文档：`ui-spec.md` §6 Error 中的 GitHub stars 例子改写通用错误降级规则、`development.md` §5 Projects 条目与 §2 `GITHUB_TOKEN` 行、`architecture.md` §2 树与 §4 中 `projects.ts`/`github.ts` 描述、`launch-runbook.md` §5 路由循环中的 `/projects/`。
 
 2. **mediaEmbeds（正文扩展卡片指令：`::music` / `::video` / `::link-card`，可单独或组合删减）**
-   - 删文件与入口：按勾选删除 `src/lib/markdown/` 下对应的 `remarkMusic.ts` / `remarkVideo.ts` / `remarkLinkCard.ts`、`src/components/media/` 下对应的卡片组件，以及 `astro.config.ts` `markdown.processor` 里的插件注册和文章页 `posts/[...slug]/index.astro` 的 MDX 组件映射（`components`）。三项中音乐与视频全删时才删 `src/styles/media.css`、`src/scripts/client/media.ts`、`music-player.ts`、`video-player.ts` 与 `scripts/fetch-media-cache.mjs`；`link-tdk-cache.json` 只在链接卡也删除时才删。
+   - 删文件与入口：按勾选删除 `src/lib/markdown/` 下对应的 `remarkMusic.ts` / `remarkVideo.ts` / `remarkLinkCard.ts`、`src/components/media/` 下对应的卡片组件，以及 `astro.config.ts` `markdown.processor` 里的插件注册和文章页 `p/[slug]/index.astro` 的 MDX 组件映射（`components`）。三项中音乐与视频全删时才删 `src/styles/media.css`、`src/scripts/client/media.ts`、`music-player.ts`、`video-player.ts` 与 `scripts/fetch-media-cache.mjs`；`link-tdk-cache.json` 只在链接卡也删除时才删。
    - 改配置与共用件：音乐卡删除后把 `ui-spec.md` §7.4 的黑胶旋转从常驻动画白名单移除（音乐卡也删光时白名单为空、常驻动画清零）；若仍有任一音视频卡，保留媒体互斥协调器剩余部分并同步清理无引用函数；代码块 `[!code ...]` 行高亮是核心代码块能力，**不属于本模块，保留**。
    - 契约与测试：删除被砍指令对应的 `parse*` 单元测试与页面组件断言；`weappApi` 保留时 `api-contract.md` §4 的 `Block` 联合类型属于冻结结构，**类型成员保留不删**，只是导出结果不再产生对应类型的 block（Block 解析改为调用仍在的解析器）。代码块 tokens 中不得残留 `[!code` 的导出测试保留。
    - 清理专题文档：`development.md` §6 表格对应行、解析器共用段落与缓存表对应行，`content.md` §3 第 3 条（仅在视频卡也删除时改写视频处理规则），`ui-spec.md` §5 `media` 相关卡片与 §7.4 白名单，`architecture.md` §2 树与 §5.4 按需加载媒体脚本段落。
@@ -223,8 +223,8 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
 
 - `/rss.xml`：RSS 2.0（含 `public/rss.xsl` 样式表引用，XSL 配色同步暖纸）。
 - `/robots.txt`、`/sitemap-index.xml`（`@astrojs/sitemap` 生成，保留网页搜索页时排除 `/search`）。
-- `/og.png`（站点默认 OG）、`/posts/<slug>/index.png`（文章 OG）、`/tags/<tag>/og.png`（标签 OG，保留标签页面时），由 Satori + `@resvg/resvg-js` 构建期生成，暖纸风格（宋体标题、纸底、朱红印章点）。
-- `/comment-titles.json`（保留评论模块时）：`posts/<slug>`（**无前导斜杠、无尾斜杠**）→ 文章标题映射，供评论邮件通知脚本 `scripts/giscus-notify/send-email.js` 查真实中文标题；根路径特殊页若收录则用 `about` 这种无前导斜杠形式（邮件脚本查表前会把 `discussion.title` 剥掉首尾斜杠后再查）。
+- `/og.png`（站点默认 OG）、`/p/<slug>/index.png`（文章 OG）、`/tags/<tag>/og.png`（标签 OG，保留标签页面时），由 Satori + `@resvg/resvg-js` 构建期生成，暖纸风格（宋体标题、纸底、朱红印章点）。
+- `/comment-titles.json`（保留评论模块时）：`p/<slug>`（**无前导斜杠、无尾斜杠**）→ 文章标题映射，供评论邮件通知脚本 `scripts/giscus-notify/send-email.js` 查真实中文标题；根路径特殊页若收录则用 `about` 这种无前导斜杠形式（邮件脚本查表前会把 `discussion.title` 剥掉首尾斜杠后再查）。
 - `/version.json`：`{ "version": "<package.json version>" }`。
 
 ### 8.2 小程序 JSON 契约（冻结面）
@@ -272,7 +272,7 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
 **多页面实现阶段验收**（roadmap M0–M4；各里程碑的验收点见 [roadmap.md](roadmap.md) §3，当前所处里程碑见其 §1；适用规则见 §3.1）：
 
 - 门禁：`pnpm check`、`pnpm lint`、`pnpm format:check`、`pnpm test`（已实现纯函数的单测）与 `pnpm build`（`astro check && astro build`）退出码均为 `0`。M5 之前**不定义也不宣称通过** `pnpm test:dist` 与 `pnpm verify`；二者自 M5（Pagefind 管线接入）起恢复为强制门禁。
-- 内容与路由（M0 文章闭环 + M2 标签与归档）：`/posts/`、已迁移文章的 `/posts/<slug>/`、`/tags/`、每个标签的 `/tags/<tag>/` 与 `/archives/` 在 `dist/` 生成；首页读真实 `blog` 集合（文章数、最新文章、最近更新），文章行、页头/移动菜单「文章」、Hero「开始阅读」与入口卡「文章」可跳转到真实路由且无死链；标签入口（首页、列表行、页边栏、移动元信息块、子导航、移动菜单）都是带尾斜杠的 `/tags/<slug>/` 链接，`dist/` 内无 `href="undefined"` 与死链；指向未建路由的 `项目` / `关于` 导航与入口卡不输出 `href`；`dist/` 不生成其它业务页面，`WebSite` JSON-LD 不含未建 `/search` 的 `SearchAction`，`sitemap` 包含 `/`、`/posts/`、已迁移文章详情、`/tags/`、各标签页与 `/archives/`。
+- 内容与路由（M0 文章闭环 + M2 标签与归档）：`/posts/`、已迁移文章的 `/p/<slug>/`、`/tags/`、每个标签的 `/tags/<tag>/` 与 `/archives/` 在 `dist/` 生成；首页读真实 `blog` 集合（文章数、最新文章、最近更新），文章行、页头/移动菜单「文章」、Hero「开始阅读」与入口卡「文章」可跳转到真实路由且无死链；标签入口（首页、列表行、页边栏、移动元信息块、子导航、移动菜单）都是带尾斜杠的 `/tags/<slug>/` 链接，`dist/` 内无 `href="undefined"` 与死链；指向未建路由的 `项目` / `关于` 导航与入口卡不输出 `href`；`dist/` 不生成其它业务页面，`WebSite` JSON-LD 不含未建 `/search` 的 `SearchAction`，`sitemap` 包含 `/`、`/posts/`、已迁移文章详情、`/tags/`、各标签页与 `/archives/`。
 - 文章详情视觉与行为走查（Chrome 实测）：`light` / `dark` × `1440px` / `390px` 截图通过，无横向溢出；`≥1024px` 为 `200px` 页边栏 + `≤68ch` 版心、`<1024px` 单列且侧栏收为标题下方元信息与折叠目录；目录滚动高亮、代码块复制反馈停留 `1600ms`、阅读模式（`R`）隐藏页边栏/上下篇/相关阅读/评论区并居中放大、返回顶部、图片灯箱开合与 `Esc` 关闭、主题切换、搜索弹窗 `Esc` 幂等关闭与焦点归还均正常；`prefers-reduced-motion: reduce` 下无位移/缩放残留。
 - 首页视觉与行为走查（Chrome 实测）：`light` / `dark` × `1440px` / `390px` 截图通过，无横向溢出；Hero 左右黄金分栏、标题固定两行断行且末尾句号朱红、主视觉插画无卡片外框（浅色 `multiply` 融底、深色暖纸藏书票画板）、底部「往下滑」平滑滚至「四处走走」并避开吸顶 Header、入口卡默认三列（文章 / 项目 / 关于）与 `<480px` 一列、共享悬停滑块高亮对齐所指栏位、列表左 `140px` 日期列与发丝线符合规范；全局计算 `font-family` 首位为 `Maple Mono CN` 且所需字体分片请求成功（无 404）、首屏 CLS ≤ `0.02`，页脚无 `.footer-top` 且无快捷键按钮、不挂载 `ShortcutsPanel`；桌面导航与移动菜单为中文标签且每项图标已渲染；入口卡标题为中文、无右侧导语 Tip、描述字号 `0.875rem`；强调色为朱红、卡片无 `backdrop-filter`；`prefers-reduced-motion: reduce` 下无位移/缩放残留、页顶阅读进度线隐藏，触屏模拟点击后无悬停位移残留；搜索弹窗可用 `Esc` 幂等关闭、焦点归还触发按钮、滚动锁成对释放；主题三态循环、`localStorage` 键 `theme` 与 FOUC 防闪脚本行为正确；首页首屏客户端 JS gzip ≤ `40KB`。
 

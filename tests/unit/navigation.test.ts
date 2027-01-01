@@ -4,6 +4,7 @@ import {
   HOME_PORTALS,
   PRIMARY_NAV,
   SECONDARY_NAV,
+  isNavActive,
 } from "../../src/config/navigation.ts";
 
 describe("导航与入口配置文案", () => {
@@ -26,5 +27,13 @@ describe("导航与入口配置文案", () => {
       HOME_PORTALS.map((item) => item.label),
       ["文章", "项目", "关于"],
     );
+  });
+
+  it("文章详情 /p/<slug>/ 与标签、归档都高亮一级导航「文章」", () => {
+    assert.equal(isNavActive("/p/nestjs-filter/", "/posts"), true);
+    assert.equal(isNavActive("/posts/", "/posts"), true);
+    assert.equal(isNavActive("/tags/", "/posts"), true);
+    assert.equal(isNavActive("/archives/", "/posts"), true);
+    assert.equal(isNavActive("/p/nestjs-filter/", "/projects"), false);
   });
 });

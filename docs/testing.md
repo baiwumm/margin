@@ -73,7 +73,7 @@ CI（`.github/workflows/ci.yml`）的 `verify` job（显示名 `Lint & Build`）
    - `search.ts` 的 bigram 分词与拼音 key 规范化（去标点、小写、多音字有固定口径）。
    - 裸域与协议相对 URL 检查器 `assertUrls`：对含 `https://baiwumm.com/` 或 `src="//_astro/..."` 的字符串必须抛错。
    - 站内子模块删减但契约保留时：对应空集合端点返回合法空数组且 `manifest.counts` / `resources` 一致（见 `api-contract.md` §1 第 4 条）。
-4. **评论标题口径**（`src/lib/comments/giscus.ts`，仅评论模块保留时）：`normalizePathname` 与 `toTitleKey` 对 `/`、`/posts/a`、`/posts/a/`、带多级子路径的输入输出符合「页面带尾斜杠、JSON 键无尾斜杠」的规则。
+4. **评论标题口径**（`src/lib/comments/giscus.ts`，仅评论模块保留时）：`normalizePathname` 与 `toTitleKey` 对 `/`、`/p/a`、`/p/a/`、带多级子路径的输入输出符合「页面带尾斜杠、JSON 键无尾斜杠」的规则。
 
 写测试方式：改动 `src/lib/` 纯函数时**先写或补一个会失败的测试**，再改实现让它通过；修 bug 时必须附带一条能复现该 bug 的回归测试。
 
