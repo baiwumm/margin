@@ -65,6 +65,7 @@ margin/
 │  ├─ clean-search.mjs            # 构建第 0 步：删除旧 public/pagefind，防止旧分片残留（搜索模块专属）
 │  ├─ compress-images.mjs         # 图片压缩管线（无参处理图片；--check 干跑只校验不写入）
 │  ├─ prune-assets.mjs            # 构建后图片去重与无引用变体清理（断链断言）
+│  ├─ subset-og-fonts.mjs         # 重裁 OG 图字体子集到 src/assets/fonts/og/（pnpm og:fonts；需本机 fonttools，产物入库）
 │  ├─ fetch-media-cache.mjs       # 开发期联网补全音乐 / B 站元数据缓存（构建期绝不运行；媒体指令模块专属）
 │  ├─ check-env.mjs               # Infisical 必需密钥自检（只打印 set/unset，绝不打印值）
 │  ├─ giscus-notify/              # 评论邮件通知（独立 package.json：send-email.js、email-template.sample.html；评论模块专属）
@@ -147,7 +148,7 @@ margin/
 │     ├─ icons/                   # 品牌/特殊自定义 SVG（stroke 1.6、24×24，Icon.astro 同名优先命中；通用图标用 Lucide 数据包）
 │     ├─ logo/                    # 品牌符号与字标 SVG（内联 import 以支持 currentColor）
 │     ├─ home/                    # hero-mascot.webp（首页主视觉插画）
-│     └─ fonts/og/                # OG 图专用字体（Noto Serif SC TTF + Inter TTF，SIL OFL 许可，构建期只读）
+│     └─ fonts/og/                # OG 图专用字体预裁子集（Noto Serif SC 常用字 + Inter ASCII，TTF 与 SIL OFL 文本，构建期只读）
 │
 ├─ tests/
 │  ├─ unit/                       # node:test 纯函数单测（*.test.ts，相对 import 带 .ts 后缀）
@@ -168,7 +169,7 @@ margin/
 ```
 Layout.astro（唯一输出 <html>/<head>/<body> 与 <slot /> 的根布局：SEO、OG、JSON-LD、FOUC 主题脚本、ClientRouter、skip-link；只被 MainLayout 直接 import）
   └─ MainLayout.astro（所有页面的唯一外壳：页顶阅读进度线 + Header + 可选 Breadcrumb + Footer + SearchModal + BackToTopButton）
-       ├─ wrapMain=true（默认）：包 <main id="main-content"> → 用于列表页、标签页、归档页、项目、搜索、免责声明、404、About（经 AboutLayout）
+       ├─ wrapMain=true（默认）：包 <main id="main-content"> → 用于列表页、标签页、归档页、项目、搜索、内容声明、404、About（经 AboutLayout）
        ├─ AboutLayout.astro：薄封装，内部渲染 <MainLayout>（默认 wrapMain=true），调 About 正文容器样式并输出 ProfilePage JSON-LD
        └─ PostLayout.astro：薄封装，内部渲染 <MainLayout wrapMain={false}>（因此文章页的 <main id="main-content"> 由 PostLayout 自己输出一次，绝不嵌套两层 <main>）
 ```

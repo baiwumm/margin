@@ -68,7 +68,7 @@ node scripts/clean-search.mjs        # 先删除旧的 public/pagefind（防止�
   → astro check
   → astro build
   → node scripts/prune-assets.mjs
-  → pagefind --site dist --exclude-selectors "pre, script, style, nav, .post-toc-aside"
+  → pagefind --site dist --exclude-selectors "pre, script, style, nav"
   → 拷贝 dist/pagefind 到 public/pagefind（供本地 dev 搜索使用）
 ```
 
@@ -85,9 +85,9 @@ node scripts/clean-search.mjs        # 先删除旧的 public/pagefind（防止�
 每一步的作用与陷阱：
 
 1. **`astro check`**：先做类型检查（基于 `@astrojs/check`），有类型错误直接中止，不产出 `dist`。
-2. **`astro build`**：静态生成 HTML、按需 JS/CSS、图片变体与 `sitemap-*`；动态 OG、`rss.xml` / `robots.txt` 与导出 JSON 随对应里程碑接入。
+2. **`astro build`**：静态生成 HTML、按需 JS/CSS、图片变体、`sitemap-*`、动态 OG（`/og.png`、文章与标签 OG）、`rss.xml` / `robots.txt` / `version.json` 与导出 JSON。
 3. **`scripts/prune-assets.mjs`**：在 `dist/_astro` 内合并字节完全相同的图片变体并改写 HTML/CSS 中的引用，再删除零引用图片。**它会断言被引用的图片都存在**——如果清理后报「引用了不存在的图片」，先查引用来源（常见于手写正则拼接 `_astro` 文件名），不要删断言。
-4. **`pagefind`**：扫描 `dist/**/*.html` 中带 `data-pagefind-body` 的区域（文章页 `.post` 与关于页正文）生成索引，通过 `--exclude-selectors "pre, script, style, nav, .post-toc-aside"` 与产物里的 `data-pagefind-ignore`（代码块 `pre`、目录、页边栏、移动元信息、分享、评论、图集容器、媒体卡标题文字）排除不参与索引的区域（减少中文分片体积与噪声）。索引只在构建后存在。
+4. **`pagefind`**：扫描 `dist/**/*.html` 中带 `data-pagefind-body` 的区域（文章页 `.post` 与关于页正文）生成索引，通过 `--exclude-selectors "pre, script, style, nav"` 与产物里的 `data-pagefind-ignore`（代码块 `pre`、目录、页边栏、移动元信息、分享、评论、图集容器、媒体卡标题文字）排除不参与索引的区域（减少中文分片体积与噪声）。索引只在构建后存在。
 5. **拷贝回 `public/pagefind`**：让 `astro dev` 能直接搜到最近一次 build 的内容；`public/pagefind` 在 `.gitignore` 中，不入库。改了正文结构、`data-pagefind-body` 或 `data-pagefind-ignore` 标记后，必须重新 `pnpm build` 才能让搜索索引生效；dev 环境下未生成索引时弹窗与 `/search` 页显示上面的提示文案。
 
 ### 构建缓存与强制重建
@@ -96,13 +96,14 @@ node scripts/clean-search.mjs        # 先删除旧的 public/pagefind（防止�
 
 ## 4. 开发与预览命令
 
-| 场景           | 命令               | 说明                                                                                      |
-| -------------- | ------------------ | ----------------------------------------------------------------------------------------- |
-| 日常开发       | `pnpm dev:secrets` | 热更新；端口默认 `4321`                                                                   |
-| 预览生产产物   | `pnpm preview`     | 跑 `astro preview` 预览 `dist/`，与线上行为最接近                                         |
-| 图片压缩       | `pnpm images`      | 全量幂等；新增图片必须跑；`--check` 为干跑校验模式（CI 用）                               |
-| 产物契约测试   | `pnpm test:dist`   | 先跑 `pnpm build`；对 `dist/` 断言路由、死链、canonical、sitemap、Pagefind 与首页 JS 预算 |
-| 预检（提交前） | `pnpm verify`      | 串行执行 `lint` → `format:check` → `test` → `build` → `test:dist`                         |
+| 场景           | 命令               | 说明                                                                                            |
+| -------------- | ------------------ | ----------------------------------------------------------------------------------------------- |
+| 日常开发       | `pnpm dev:secrets` | 热更新；端口默认 `4321`                                                                         |
+| 预览生产产物   | `pnpm preview`     | 跑 `astro preview` 预览 `dist/`，与线上行为最接近                                               |
+| 图片压缩       | `pnpm images`      | 全量幂等；新增图片必须跑；`--check` 为干跑校验模式（CI 用）                                     |
+| OG 字体子集    | `pnpm og:fonts`    | 按字表重裁 `src/assets/fonts/og/` 的 Noto Serif SC / Inter 子集（需本机 `fonttools`；产物入库） |
+| 产物契约测试   | `pnpm test:dist`   | 先跑 `pnpm build`；对 `dist/` 断言路由、死链、canonical、sitemap、Pagefind 与首页 JS 预算       |
+| 预检（提交前） | `pnpm verify`      | 串行执行 `lint` → `format:check` → `test` → `build` → `test:dist`                               |
 
 ## 5. 外部数据回源与降级
 

@@ -20,8 +20,8 @@
 | M2     | 标签与归档              | 已交付       |
 | M3     | 正文扩展与文章迁移      | 已交付       |
 | M4     | 关于与项目              | 已交付       |
-| M5     | 站内搜索与构建管线      | **进行中**   |
-| M6     | SEO、订阅与系统页       | 待开始       |
+| M5     | 站内搜索与构建管线      | 已交付       |
+| M6     | SEO、订阅与系统页       | **进行中**   |
 | M7     | 评论（Giscus）          | 待开始       |
 | M8     | 工程、门禁与上线准备    | 待开始       |
 | M9     | 小程序导出层（决策门）  | 待用户决策   |
@@ -84,37 +84,25 @@
 
 ### M5 站内搜索与构建管线
 
-- **状态**：进行中。
-- **目标**：Pagefind 全文搜索接入（弹窗 + `/search` 页），`build` 脚本改为完整串联，`test:dist` 与 `pnpm verify` 恢复为强制门禁（自此进入完整代码阶段）。
-- **依据**：[requirements.md](requirements.md) §6（`/search`）、§6.1（搜索与 Pagefind 选型）、§8.1（sitemap 排除 `/search`）、§6.2 第 4 条；[architecture.md](architecture.md) §1（搜索行）、§2（`lib/search`、`scripts/clean-search.mjs`、`scripts/prune-assets.mjs`、`tests/dist/`）、§8（勿推翻：Pagefind 拷回与 `prune-assets`）；[development.md](development.md) §3（构建管线与 dev 下搜索的行为）；[testing.md](testing.md) §1.2、§3、§4；[ui-spec.md](ui-spec.md) §5（`SearchModal`）、§5.4（`/search`）、§6（Loading）。
-- **范围（允许）**：依赖 `pagefind`；`src/lib/search/pagefind.ts`；`src/pages/search.astro`；`scripts/clean-search.mjs`、`scripts/prune-assets.mjs`；`package.json` 的 `build` 改为 `development.md` §3 的串联链并新增 `test:dist`、`verify`；`SearchModal` 由本地过滤改为 Pagefind JS API（`300ms` 骨架、`↑↓` / `Enter`、空态、未建索引提示）；`WebSite` JSON-LD 恢复 `SearchAction`；sitemap filter 排除 `/search`；文章与关于页挂 `data-pagefind-body`；`tests/dist/contract.mjs` 第一版。
-- **范围（禁止）**：`@pagefind/default-ui`；搜索历史、联想词等增强。
-- **验收点**：
-  1. `pnpm build` 后 `dist/pagefind/pagefind.js` 与至少一个分片存在；连续两次构建无旧分片残留；
-  2. dev 无索引时弹窗与搜索页显示提示文案，不抛未捕获异常；
-  3. 中文关键词抽查 ≥ 5 个能命中正文；
-  4. 弹窗键盘路径完整（`Ctrl/⌘K` → 输入 → `↓` `Enter` → 关闭后焦点归还）；
-  5. `/search?q=x` 回填并出结果，`noindex, follow`，不在 sitemap；
-  6. `test:dist` 第一版断言通过：保留路由 HTML 存在且被删路由（`galleries` / `moments` / `friends`）HTML 不存在、站内链接无死链、canonical 带尾斜杠与 `www` 域、sitemap 与页面一致、Pagefind 索引存在、首页首屏 JS gzip ≤ `40KB`；
-  7. `pnpm verify` 退出码 0；
-  8. 文档收口：`AGENTS.md` / `README.md` / `testing.md` / `release.md` / `requirements.md` 的阶段括注切换为「完整代码阶段（M5 起）」。
-- **提交切分**：`build: 构建脚本串联与资源清理、搜索清理脚本` → `feat(search): Pagefind 加载器与搜索弹窗接入` → `feat(search): /search 页与 SearchAction` → `test(dist): 产物契约测试与 verify 门禁` → `docs(stage): 切换到完整代码阶段`。
+- **状态**：已交付。Pagefind 全文搜索接入（弹窗 + `/search` 页），`build` 改为完整串联，`test:dist` 与 `pnpm verify` 恢复为强制门禁（自此进入完整代码阶段）。
+- **已交付**：`pagefind` 依赖；`src/lib/search/pagefind.ts`（Pagefind JS API 加载器与结果解析）；`src/components/search/SearchModal.astro`（`300ms` 骨架、`↑↓` / `Enter`、空态、未建索引提示、焦点归还）与 `src/pages/search.astro`（`?q=` 回填、每页 8 条、加载更多、空态）；`scripts/clean-search.mjs`、`scripts/prune-assets.mjs`；`package.json` 的 `build` 五步串联（`clean-search → astro check → astro build → prune-assets → pagefind 并拷回 public/pagefind`）与 `test:dist`、`verify`；`WebSite` JSON-LD 恢复 `SearchAction`；sitemap filter 排除 `/search`；文章页与关于页挂 `data-pagefind-body`；`tests/dist/contract.mjs` 第一版 10 项断言；`AGENTS.md` / `README.md` / `testing.md` / `release.md` / `requirements.md` 的阶段括注切换为「完整代码阶段（M5 起）」。
+- **回归口径**：`dist/pagefind/pagefind.js` 与至少一个 `index/` 分片存在，连续两次构建无旧分片残留；dev 无索引时弹窗与搜索页显示提示文案且不抛未捕获异常；中文关键词抽查命中正文；弹窗键盘路径完整（`Ctrl/⌘K` → 输入 → `↓` `Enter` → 关闭后焦点归还）；`/search?q=x` 回填并出结果、`noindex, follow`、不在 sitemap；`prune-assets` 合并字节相同的图片变体并删除零引用图片，断链断言保持硬失败；首页首屏 JS gzip `13.83KB`（≤ `40KB`）；`test:dist` 10 项通过；单测 97 条；`pnpm verify` 退出码 0。
 
 ### M6 SEO、订阅与系统页
 
-- **目标**：站点对外可见性补齐——RSS、robots、Satori 动态 OG（站点 / 文章 / 标签）、404、免责声明、version。
-- **依据**：[requirements.md](requirements.md) §6（`/disclaimer`、`/404`）、§6.1（OG 字体）、§8.1；[architecture.md](architecture.md) §1（satori / resvg、rss）、§2（`lib/seo/*`、端点、字体目录）；[ui-spec.md](ui-spec.md) §5.4（404、免责声明）、§5.5（OG、RSS XSL）；[launch-runbook.md](launch-runbook.md) §5 第 3 步。
-- **范围（允许）**：依赖 `@astrojs/rss`、`satori`、`@resvg/resvg-js`；字体 `src/assets/fonts/og/`；`src/lib/seo/{canonical.ts,jsonLd.ts,rss.ts,og/}`（把散在 `Layout` 与页面里的 SEO 组装收敛到 lib，行为不变）；端点 `og.png.ts`、`p/[slug]/index.png.ts`、`tags/[tag]/og.png.ts`、`rss.xml.ts`、`robots.txt.ts`、`version.json.ts`；`public/rss.xsl`；页面 `404.astro`、`disclaimer.astro`；`og:image` 由 `/avatar.png` 切到真实 OG（`og:image:width/height` 随之改为 `1200×630`）；`env.schema` 增加可选 `PUBLIC_GOOGLE_SITE_VERIFICATION`。
+- **状态**：进行中。
+- **目标**：站点对外可见性补齐——RSS、robots、Satori 动态 OG（站点 / 文章 / 标签）、404、内容声明（`/disclaimer`）、version。
+- **依据**：[requirements.md](requirements.md) §6（`/disclaimer`、`/404`）、§6.1（OG 字体）、§8.1；[architecture.md](architecture.md) §1（satori / resvg、rss）、§2（`lib/seo/*`、端点、字体目录）；[ui-spec.md](ui-spec.md) §5.4（404、内容声明）、§5.5（OG、RSS XSL）；[launch-runbook.md](launch-runbook.md) §5 第 3 步。
+- **范围（允许）**：依赖 `@astrojs/rss`、`satori`、`@resvg/resvg-js`；字体子集与 OFL 文本 `src/assets/fonts/og/`、`scripts/subset-og-fonts.mjs`（`pnpm og:fonts`）；`src/lib/seo/{canonical.ts,jsonLd.ts,rss.ts,og/}`（把散在 `Layout` 与页面里的 SEO 组装收敛到 lib，行为不变）；端点 `og.png.ts`、`p/[slug]/index.png.ts`、`tags/[tag]/og.png.ts`、`rss.xml.ts`、`robots.txt.ts`、`version.json.ts`；`public/rss.xsl`；页面 `404.astro`、`disclaimer.astro`；`og:image` 由 `/avatar.png` 切到真实 OG（`og:image:width/height` 随之改为 `1200×630`）；`env.schema` 增加可选 `PUBLIC_GOOGLE_SITE_VERIFICATION`。
 - **验收点**：
   1. `/rss.xml`（含 xsl 引用）、`/robots.txt`、`/sitemap-index.xml`、`/og.png`、每篇可见文章的 `index.png`、每个标签的 `og.png`、`/version.json`、`/404.html`、`/disclaimer/` 均生成，`test:dist` 增加对应断言（含「每篇非 draft 文章 `index.png` 存在」）；
   2. OG 抽查（站点、最长标题文章、长标签名）文字不溢出、不截断；
   3. 字体不联网下载；构建耗时相对 M3 基线的增量已记录；
   4. RSS 条目数等于可见文章数，链接带尾斜杠与 `www` 域；
   5. `/search`、`/404` 不在 sitemap，`/disclaimer` 在；
-  6. 走查 RSS XSL 页、404、免责声明双主题；
+  6. 走查 RSS XSL 页、404、内容声明双主题；
   7. `pnpm verify` 退出码 0。
-- **需要用户提供 / 拍板**：免责声明文案（须与小程序免责声明页逐句对齐）；Noto Serif SC 入库形态（完整 `.ttf` 体积大，可选预裁常用字子集）。
-- **提交切分**：`refactor(seo): SEO 组装收敛到 lib/seo` → `feat(og): Satori 动态 OG 与字体入库` → `feat(rss): RSS 端点与 XSL 样式页` → `feat(pages): 404 与免责声明页` → `feat(seo): robots 与 version 端点`。
+- **提交切分**：`docs(seo): 回写 M6 决策与里程碑状态` → `refactor(seo): SEO 组装收敛到 lib/seo` → `feat(og): Satori 动态 OG 与字体子集入库` → `feat(rss): RSS 端点与 XSL 样式页` → `feat(pages): 404 与内容声明页` → `feat(seo): robots 与 version 端点` → `test(dist): 补 RSS、OG、robots、version 与系统页断言`。
 
 ### M7 评论（Giscus）
 
@@ -190,7 +178,6 @@
 | 事项                                | 所属里程碑 | 说明                                                                                             |
 | ----------------------------------- | ---------- | ------------------------------------------------------------------------------------------------ |
 | 文章闭环视觉走查签字                | M0         | `requirements.md` §9 多页面实现阶段验收的走查项                                                  |
-| 免责声明文案、OG 字体入库形态       | M6         | 文案须与小程序免责声明页逐句对齐；Noto Serif SC 完整 `.ttf` 或预裁子集                           |
 | 四个 `PUBLIC_GISCUS_*` 与白名单域名 | M7         | 写入 Infisical `margin` / `prod`；`giscus.json` origins                                          |
 | 评论标题迁移映射表                  | M7         | M3 生成的「旧 slug → 新 slug」映射表，确认后批量把保留文章的 Discussion 标题改为 `/p/<新 slug>/` |
 | EdgeOne / Actions 凭据              | M8         | `launch-runbook.md` §3 的 Secrets                                                                |

@@ -45,7 +45,7 @@
 - **阶段边界与里程碑**：开发顺序、各里程碑的允许 / 禁止范围、验收点与「当前所处里程碑」一律以 [roadmap.md](roadmap.md) 为准（本节只定义分支协作边界与阶段门禁口径）。当前处于**完整代码阶段**（roadmap M5 起，Pagefind 管线与产物契约测试已接入）：提交前跑 `pnpm verify`（`lint → format:check → test → build → test:dist`）并完成 light / dark × 1440 / 390 视觉走查；纯文档阶段（仓库无 `package.json`）按 [release.md](release.md) §1 的文档格式与相对链接检查验收。
   - **文章闭环里程碑（M0）已落地的基线**（后续里程碑只在其上叠加，不回退）：`src/content.config.ts`、`src/content/blog/`、`src/layouts/PostLayout.astro`、文章相关组件与纯函数、Markdown 处理管线与 `/posts`、`/p/<slug>/` 路由；按新 schema 从 `main` 迁移了 3 篇样例文章（其余文章在 M3 按用户勾选清单部分迁移）。画廊、瞬间与友链三个模块已按 §6.2 删减（见 D13 与 §4），其余 §4 边界与保留模块基线保持不变。
   - 首页与链接（M0–M4 现状）：首页读真实 `blog` 集合（文章数、最新文章、最近更新）与真实项目数（入口卡「项目」计数 = `src/config/projects.ts` 项目数），文章行、页头「文章」导航、移动菜单「文章」项、Hero「开始阅读」与入口卡「文章」绑定真实 `/posts/` 路由，Hero「关于我」次链接指向 `/about/`；`/tags`、`/tags/<tag>`、`/archives` 已落地，移动菜单「标签」「归档」项与列表行、首页最新文章、文章页边栏 / 移动元信息块的标签胶囊都输出 `/tags/<slug>/` 真实链接，`/posts`、`/tags`、单标签页、`/archives` 共用子导航「全部 / 标签 / 归档」；`/projects/` 与 `/about/` 已落地，`PRIMARY_NAV` 与 `HOME_PORTALS` 的「项目」「关于」直接输出带尾斜杠的真实 `href`，未建路由脚手架已删除。
-  - 搜索、SEO 与品牌标（M5 现状）：搜索弹窗与 `/search` 页共用构建期 Pagefind 静态索引（JS API，`src/lib/search/pagefind.ts`），`/search` 为 `noindex, follow` 且不入 sitemap，`WebSite` JSON-LD 输出 `SearchAction`（target 指向 `/search/?q={search_term_string}`）；`og:image` 暂引用真实存在的 `/avatar.png`（M6 切到真实 `/og.png`）；文章详情输出基础 `BlogPosting` 与 `BreadcrumbList` JSON-LD。品牌标采用方案 A（`A2-margin-paper.html`）的终端提示符造型「M 折线（`fill="none"`、`currentColor` 墨色描边）+ 底部 `--accent` 朱红圆角光标块」（`viewBox="0 0 256 256"`），同步用于页头内联 `src/assets/logo/mark.svg` 与 `public/favicon.svg`（内烤深浅色），位图 `public/logo.png`（`256×256`、不透明暖纸底 `#f4f0e7` + 墨描边 `#241f19` + 朱红光标 `#c64a30`，供 JSON-LD `publisher.logo`）与 `public/apple-touch-icon.png`（`512×512`、不透明深咖啡底 `#1c1814` + 浅墨描边 `#f0e9dd` + 珊瑚光标 `#e8785e`，内缩 iOS 圆角安全边距）也由同一几何图案光栅化导出，页头、标签页、JSON-LD 与 iOS 图标四处统一，不再保留旧方块圆点标；OG 字体 `.ttf` 于 M6（Satori OG）入库，之前不引入未使用的字体二进制。
+  - 搜索、SEO 与品牌标（M6 现状）：搜索弹窗与 `/search` 页共用构建期 Pagefind 静态索引（JS API，`src/lib/search/pagefind.ts`），`/search` 为 `noindex, follow` 且不入 sitemap，`WebSite` JSON-LD 输出 `SearchAction`（target 指向 `/search/?q={search_term_string}`）；SEO 组装收敛在 `src/lib/seo/`（canonical、JSON-LD、OG 模板与 RSS），`og:image` 指向真实生成的 OG 图（站点 `/og.png`、文章 `/p/<slug>/index.png`、标签 `/tags/<tag>/og.png`，frontmatter 自定义 `ogImage` 的文章直接引用该图；`og:image:width/height` 为 `1200×630`，`twitter:card` 为 `summary_large_image`），`/rss.xml`、`/robots.txt`、`/version.json` 与 `/disclaimer/` 上线，`/404` 为 `noindex, follow` 且不入 sitemap；文章详情输出基础 `BlogPosting` 与 `BreadcrumbList` JSON-LD。品牌标采用方案 A（`A2-margin-paper.html`）的终端提示符造型「M 折线（`fill="none"`、`currentColor` 墨色描边）+ 底部 `--accent` 朱红圆角光标块」（`viewBox="0 0 256 256"`），同步用于页头内联 `src/assets/logo/mark.svg` 与 `public/favicon.svg`（内烤深浅色），位图 `public/logo.png`（`256×256`、不透明暖纸底 `#f4f0e7` + 墨描边 `#241f19` + 朱红光标 `#c64a30`，供 JSON-LD `publisher.logo`）与 `public/apple-touch-icon.png`（`512×512`、不透明深咖啡底 `#1c1814` + 浅墨描边 `#f0e9dd` + 珊瑚光标 `#e8785e`，内缩 iOS 圆角安全边距）也由同一几何图案光栅化导出，页头、标签页、JSON-LD 与 iOS 图标四处统一，不再保留旧方块圆点标；OG 字体以预裁子集入库 `src/assets/fonts/og/`（Noto Serif SC 常用 3500 汉字 + ASCII + 常用中文标点、Inter ASCII，SIL OFL 文本同目录，`pnpm og:fonts` 可重跑）。
 
 ## 4. 明确不做（边界）
 
@@ -126,8 +126,8 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
 - **/projects**：文件：`src/pages/projects.astro`。区块：项目卡（名称、描述、语言色点、stars / forks、topics、GitHub 链接；`featured` 置顶）。SEO：入 sitemap。
 - **/about**：文件：`src/pages/about.mdx`（套 `AboutLayout.astro`）。区块：作者简介与头像、正在做的事、技能与工具（静态分组列表，不做跑马灯）、经历时间线、联系方式与社交链接。SEO：入 sitemap；`ProfilePage` JSON-LD。
 - **/search**：文件：`src/pages/search.astro`。区块：Pagefind 全文搜索页，支持 `?q=` 参数回填。SEO：`noindex, follow`，不入 sitemap。
-- **/disclaimer**：文件：`src/pages/disclaimer.astro`。区块：内容免责声明正文（与小程序免责声明页文案逐句对齐）。SEO：入 sitemap。
-- **/404**：文件：`src/pages/404.astro`。区块：纸面风格 404 提示 + 回首页按钮。SEO：`noindex, follow`。
+- **/disclaimer**：文件：`src/pages/disclaimer.astro`。区块：内容声明正文（正文与小程序端逐句一致，标题 Web 端为「内容声明」、小程序端为「免责声明」）。SEO：入 sitemap。
+- **/404**：文件：`src/pages/404.astro`。区块：居中水印「404」+ 说明 + 回首页 / 搜索 / 全部文章按钮。SEO：`noindex, follow`，不入 sitemap。
 
 ### 6.1 功能行为要求
 
@@ -140,7 +140,7 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
 - **阅读时长与字数**：纯函数集中在 `src/lib/content/readingTime.ts`：先剔除围栏代码块、行内代码、HTML 标签与注释、指令行及 URL，图片标记不计字数，普通 Markdown 链接与引用式链接只保留锚文本；`wordCount = 汉字数 + 拉丁词数`（汉字按 Unicode Han 字符计，拉丁词按连续字母/数字词计，词内撇号、连字符与小数点不拆词），`readingTime = max(1, ceil(汉字数 / 400 + 拉丁词数 / 200))` 分钟，界面显示「X 分钟阅读」；导出层的 `readingTime` 与 `wordCount` 必须调用同一纯函数。
 - **代码块**：构建期 Shiki 双主题（浅 `one-light`、深 `one-dark-pro`），在 `src/styles/prose.css` 内把 Shiki CSS 变量映射到暖纸底色；代码块右上角复制按钮文案固定宽度（「复制」→「已复制」），停留 `1600ms` 后恢复。
 - **Pagefind 与搜索 UI 选型**：搜索弹窗与 `/search` 页统一使用 **Pagefind JavaScript API**（在 `src/lib/search/pagefind.ts` 里用 `new URL('/pagefind/pagefind.js', location.origin).href` 配合 `import(/* @vite-ignore */ url)` 动态加载并 await 其 `search()` 返回结果，再自绘结果卡片），**不使用 `@pagefind/default-ui` 的 `PagefindUI` 组件**——这样可以完全控制骨架屏（300ms 延迟显示 3 条静态骨架）、键盘 `↑↓` 选择、弹窗焦点归还与空态样式，不会出现两套交互口径。
-- **OG 图字体**：Satori 必须显式传入字体文件 Buffer（不支持系统字体与 `.woff2`）。站点统一使用 SIL OFL 许可的 **Noto Serif SC（中文宋体标题）+ Inter（英文与数字）的 `.ttf`**，字体文件存放在 `src/assets/fonts/og/` 并随仓库提交（单文件在生成 OG 时按本张卡片用到的文字做代码点缓存），使用 `satori` 的 `fonts` 数组传入；不联网下载字体。模板字体色与底色引用暖纸常量。
+- **OG 图字体**：Satori 必须显式传入字体文件 Buffer（不支持系统字体与 `.woff2`）。站点统一使用 SIL OFL 许可的 **Noto Serif SC（中文宋体标题）+ Inter（英文与数字）的 `.ttf` 预裁子集**（Noto Serif SC 裁到常用 3500 汉字 + ASCII + 常用中文标点，Inter 裁到 ASCII），字体文件与 OFL 许可文本存放在 `src/assets/fonts/og/` 并随仓库提交，由 `scripts/subset-og-fonts.mjs`（`pnpm og:fonts`）按字表重裁；构建期只读本地字体，单文件在生成 OG 时按本张卡片用到的文字做代码点缓存，使用 `satori` 的 `fonts` 数组传入；不联网下载字体。模板字体色与底色引用暖纸常量。
 - **复制版权**：正文选中复制超过 30 字时，剪贴板自动追加作者与原文链接（受 `SITE.copyNotice` 控制）。
 
 ### 6.2 模块删减清单（后续按需去掉部分功能时执行）

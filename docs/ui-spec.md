@@ -176,7 +176,7 @@
 | 链接卡 / 音乐卡 / 视频卡                                   | 正文媒体卡：发丝线 + `--radius-lg` + `--surface` 底；只有音乐卡播放态才有唱片旋转                                             |
 | 标签云 / 归档时间线                                        | 标签胶囊 + 计数；`≥768px` 左年份列 + 轴点，窄屏年份分隔行                                                                     |
 | `ProjectCard.astro` / 关于页                               | 发丝线项目卡（语言色点 + stars / forks，精选带 `FEATURED`）；关于页 = `96px` 圆头像页头 + 发丝线区块                          |
-| `/search` / 404 / 免责声明                                 | `48px` 搜索框 + 发丝线结果行（`<mark>` 荧光笔）；404 居中构图水印数字；免责声明走 prose                                       |
+| `/search` / 404 / 内容声明                                 | `48px` 搜索框 + 发丝线结果行（`<mark>` 荧光笔）；404 居中构图水印数字；内容声明走 prose                                       |
 | OG 图 / RSS XSL / Giscus 主题                              | `1200×630` 暖纸 OG（宋体标题 + 朱红印章点）；XSL 与 Giscus 主题 CSS 镜像 token 色值                                           |
 
 各组件完整基准（与上表对应，补充全部状态、间距与条件细则）：
@@ -277,7 +277,7 @@
 | `/projects`   | `Open source`       | 项目         | 共 N 个开源项目 · 数据于构建期更新     | M4   |
 | `/about`      | `About`（页头特例） | 白雾茫茫丶   | 一句简介（取 frontmatter description） | M4   |
 | `/search`     | `Search`            | 搜索         | 输入关键词，在全站正文里找             | M5   |
-| `/disclaimer` | `Disclaimer`        | 免责声明     | 最后更新 YYYY年MM月DD日                | M6   |
+| `/disclaimer` | `Disclaimer`        | 内容声明     | 最后更新 YYYY年MM月DD日                | M6   |
 | `/404`        | —（居中构图）       | 这一页走丢了 | 页面可能已经移动或删除                 | M6   |
 
 - **`/posts`**：页头 + 子导航 + 文章列表（`PostRow`）+ 分页；落地子导航时把页头 kicker 由 `Archive` 改为 `Posts`（避免与归档页混淆）。其余不变。

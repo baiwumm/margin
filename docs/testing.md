@@ -79,13 +79,14 @@ CI（`.github/workflows/ci.yml`）的 `verify` job（显示名 `Lint & Build`）
 
 ## 3. 产物契约测试（`tests/dist/`）
 
-`pnpm test:dist` 直接读构建后的 `dist/` 目录（要求先跑 `pnpm build`），断言文件真实存在且内容符合契约。下列为默认全量基线的断言，按 [roadmap.md](roadmap.md) 的里程碑增量加入（M5 已落路由存在 / 死链 / canonical / sitemap / Pagefind / 首页 JS 预算 / `/search` noindex，之后每个里程碑追加自己的产物断言）；删减模块时必须同步删除已失效断言、补上「被删路由 HTML 不存在」的断言（`requirements.md` §6.2 规则）：
+`pnpm test:dist` 直接读构建后的 `dist/` 目录（要求先跑 `pnpm build`），断言文件真实存在且内容符合契约。下列为默认全量基线的断言，按 [roadmap.md](roadmap.md) 的里程碑增量加入（M5 已落路由存在 / 死链 / canonical / sitemap / Pagefind / 首页 JS 预算 / `/search` noindex，M6 追加 RSS / robots / OG / version / 404 与内容声明断言，之后每个里程碑追加自己的产物断言）；删减模块时必须同步删除已失效断言、补上「被删路由 HTML 不存在」的断言（`requirements.md` §6.2 规则）：
 
 - **13 个 `/api/v1/*.json` 文件全部存在**（仅 `weappApi` 契约保留时；子模块删减但契约保留时，对应集合端点断言为合法空数组 `[]` 而非缺文件），外层 Envelope 结构与 `schemaVersion === 1` 正确，`buildId` 非空。
 - **体积预算**：每个导出 `.json` 文件大小 ≤ `400KB`（`search/titles.json` ≤ `64KB`）；逐篇读取详情检查 `JSON.stringify(data)` 字节数 ≤ `200KB`；超限即测试失败（`weappApi` 废弃时随整组导出断言移除）。
 - **URL 断言**：递归扫描所有导出 JSON 文本，不得出现 `https://baiwumm.com`（必须 `www.baiwumm.com`）或 `"//_astro/`（`weappApi` 保留时）。
 - **排序与计数一致**：`posts/index.json` 数量与站点非草稿非定时文章数一致，且严格按 `pubDatetime` 降序；`manifest.json` 的 `counts` 与对应端点实际条数一致（`weappApi` 保留时）。
-- **OG 与页面文件**：`/og.png`、每篇非 draft 文章的 `index.html` 与 `index.png` 存在；每个页面 `<link rel="canonical">` 指向 `https://www.baiwumm.com/...`（带尾斜杠）；若删减标签页，标签 OG 文件断言同步移除并断言 `/tags/...` HTML 不存在。
+- **OG 与页面文件**：`/og.png`、每篇非 draft 文章的 `index.html` 与 `index.png`（frontmatter 自定义 `ogImage` 的文章直接引用该图、不生成 `index.png`）、每个标签的 `og.png` 存在；每个页面 `<link rel="canonical">` 指向 `https://www.baiwumm.com/...`（带尾斜杠）；`/404.html` 存在且 `noindex, follow`、不在 sitemap，`/disclaimer/` 存在且在 sitemap；非 noindex 页面的 `og:image` 指向产物中真实存在的文件；若删减标签页，标签 OG 文件断言同步移除并断言 `/tags/...` HTML 不存在。
+- **订阅、爬虫与版本**：`/rss.xml` 存在且含 `xml-stylesheet` 引用、条目数等于可见文章数且每条链接带尾斜杠与 `www` 域；`/robots.txt` 存在且含 `Sitemap` 行；`/version.json` 的 `version` 等于根 `package.json` 的 `version`。
 - **搜索索引**：`dist/pagefind/pagefind.js` 与至少一个 `index/` 分片存在（仅网页 Pagefind 搜索模块保留时；删减 Pagefind 后断言 `/search` HTML 不存在）。
 
 ## 4. 关键路径走查（无重型 E2E 框架的个人项目方案）
@@ -101,3 +102,4 @@ CI（`.github/workflows/ci.yml`）的 `verify` job（显示名 `Lint & Build`）
    - DevTools 渲染面板勾选 **Emulate CSS media feature `prefers-reduced-motion`**：刷新后全站无位移 / 缩放动画、点击返回顶部瞬间落位、页面切换无淡入位移动画。
    - 设备模拟切到 `390×844`（iPhone 尺寸，touch 模式）：打开汉堡菜单能开关、按 Esc 或点遮罩关闭；点击文章卡片跳转后返回，卡片上没有残留 hover 位移；整页无横向滚动条。
    - 窄窗口 `768px` / 宽屏 `1920px`：版心宽度不超过 `68ch`，桌面页边栏不挤压正文。
+   - 浏览器直接打开 `/rss.xml` 查看 XSL 页浅色 / 深色渲染；访问 `/404` 核对居中构图与三个按钮（回首页 / 搜索打开弹窗 / 全部文章）；访问 `/disclaimer/` 核对内容声明排版。

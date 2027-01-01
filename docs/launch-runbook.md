@@ -82,6 +82,7 @@ done
 curl -s -o /dev/null -w "sitemap: %{http_code}\n" https://www.baiwumm.com/sitemap-index.xml
 curl -s -o /dev/null -w "rss: %{http_code}\n" https://www.baiwumm.com/rss.xml
 curl -s -o /dev/null -w "og: %{http_code}\n" https://www.baiwumm.com/og.png
+curl -s -o /dev/null -w "robots: %{http_code}\n" https://www.baiwumm.com/robots.txt
 
 # 4. 生产构建确实注入了 PUBLIC_* 社交链接（第二行的 Giscus CSS 仅在保留评论模块时检查）
 curl -s https://www.baiwumm.com/ | grep -oE "github.com/baiwumm|x.com/baiwumm" | sort -u
