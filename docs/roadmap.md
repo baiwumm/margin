@@ -12,20 +12,20 @@
 
 当前位置（验收通过后把「进行中」移到下一行）：
 
-| 里程碑 | 名称                    | 状态                               |
-| ------ | ----------------------- | ---------------------------------- |
-| M0     | 文章闭环收口            | 已交付                             |
-| M1     | 文章页组件拆分          | 已交付                             |
-| 小任务 | 字体回退度量匹配（CLS） | 已交付                             |
-| M2     | 标签与归档              | **进行中**：标签、归档与接线实现中 |
-| M3     | 正文扩展与文章迁移      | 待开始                             |
-| M4     | 关于与项目              | 待开始                             |
-| M5     | 站内搜索与构建管线      | 待开始                             |
-| M6     | SEO、订阅与系统页       | 待开始                             |
-| M7     | 评论（Giscus）          | 待开始                             |
-| M8     | 工程、门禁与上线准备    | 待开始                             |
-| M9     | 小程序导出层（决策门）  | 待用户决策                         |
-| M10    | 验收、合并与发版        | 仅凭用户指令                       |
+| 里程碑 | 名称                    | 状态                            |
+| ------ | ----------------------- | ------------------------------- |
+| M0     | 文章闭环收口            | 已交付                          |
+| M1     | 文章页组件拆分          | 已交付                          |
+| 小任务 | 字体回退度量匹配（CLS） | 已交付                          |
+| M2     | 标签与归档              | 已交付                          |
+| M3     | 正文扩展与文章迁移      | **进行中**：M3a 管线工程 + 清单 |
+| M4     | 关于与项目              | 待开始                          |
+| M5     | 站内搜索与构建管线      | 待开始                          |
+| M6     | SEO、订阅与系统页       | 待开始                          |
+| M7     | 评论（Giscus）          | 待开始                          |
+| M8     | 工程、门禁与上线准备    | 待开始                          |
+| M9     | 小程序导出层（决策门）  | 待用户决策                      |
+| M10    | 验收、合并与发版        | 仅凭用户指令                    |
 
 ## 2. 总览与依赖
 
@@ -51,7 +51,6 @@
 
 - **状态**：已交付。§9「多页面实现阶段验收」首页与文章详情走查已由用户验收通过；回归口径见 [requirements.md](requirements.md) §9 与 [testing.md](testing.md) §4（light / dark × 1440 / 390、减少动态与触屏模拟）。
 - **已交付**：清理旧站 `public/pagefind/` 残留；按 §6.2 删减友链（各文档与 `SECONDARY_NAV`）；`ui-spec.md` §5.1–§5.5 设计基准、§4 圆角口径（上下篇卡 `--radius-lg`）与 §5.1 次链接下划线口径成文；修复复制反馈节点选择（`data-copy-label`）、复制链接取 canonical、代码复制定时器重置、次链接悬停动效媒体条件与正文图片键盘灯箱 / 焦点归还；CLS 遗留已由 §3「字体回退度量匹配（CLS）」小任务交付。
-- **后续拍板小项**（见 §6）：`/posts` 页头 kicker 由 `Archive` 改为 `Posts`（M2 执行）。
 
 ### M1 文章页组件拆分
 
@@ -67,28 +66,19 @@
 
 ### M2 标签与归档
 
-- **目标**：文章一族收口——`/tags`、`/tags/<tag>`、`/archives` 上线，子导航与次级导航、首页与文章页的标签全部接上真实链接。
-- **依据**：[requirements.md](requirements.md) §5.1、§5.2 第 3 条、§6（三个页面）；[ui-spec.md](ui-spec.md) §5.1（页面页头、子导航、面包屑、标签胶囊）、§5.2（`Datetime`）、§5.4（`/posts`、`/tags`、`/tags/<tag>`、`/archives`）；[architecture.md](architecture.md) §2、§4（导航接线）；[testing.md](testing.md) §2（slug / paths 单测）。
-- **范围（允许）**：
-  - 纯函数与单测：`src/lib/content/tags.ts`（标签名归一、计数、排序）、`archives.ts`（按 `pubDatetime` 年月分组）、`slug.ts`（拉丁转小写连字符、中文保留原字）。
-  - 组件：`src/components/post/PostsSubnav.astro`、`Breadcrumb.astro`、`Datetime.astro`（日期输出统一经它，替换组件里手拼的日期字符串）。
-  - 页面：`src/pages/tags/index.astro`、`src/pages/tags/[tag]/[...page].astro`、`src/pages/archives/index.astro`。
-  - 接线：`/posts` 页头 kicker 改 `Posts` 并挂子导航；`SECONDARY_NAV` 的「标签」「归档」接回 `href`（`BUILT_ROUTE_PATHS` 增加两条）；首页最新文章、列表行、页边栏、相关阅读的标签胶囊改为 `/tags/<slug>/` 链接。
-- **范围（禁止）**：标签 OG 端点（M6）、`data-pagefind-body`（M5）、标签颜色与标签描述页。
-- **验收点**：
-  1. `dist/tags/index.html`、每个标签的分页页与 `dist/archives/index.html` 生成并进 sitemap；
-  2. 标签数等于实际标签数、计数正确（单测覆盖大小写 / 空白归一与默认 `others`）；
-  3. 单标签列表每页 12 篇，与 `/posts` 同序；
-  4. 所有标签入口（首页、列表、页边栏、相关阅读、子导航、移动菜单）都是带尾斜杠的真实链接，`dist` 内无 `href="undefined"`、无死链；
-  5. 归档各月计数之和等于可见文章数，年 / 月 / 月内降序，`draft` 与定时稿不进入；
-  6. light / dark × 1440 / 390 走查：标签云折行、单标签页折叠云、时间线窄屏转单列；
-  7. 门禁 A 全绿。
-- **提交切分**：`feat(content): 标签与归档聚合、标签 slug 与单测` → `feat(ui): 面包屑、文章子导航与 Datetime 组件` → `feat(tags): 标签云与单标签分页页` → `feat(archives): 年月时间线归档页` → `feat(nav): 标签与归档路由接线并接通所有标签入口`。
+- **状态**：已交付。`/tags`、`/tags/<tag>`（分页）、`/archives` 上线，子导航、次级导航、首页与文章页的标签全部接上真实链接；回归口径见 [requirements.md](requirements.md) §9 与 [testing.md](testing.md) §4（light / dark × 1440 / 390、减少动态与触屏模拟）。
+- **已交付**：`src/lib/content/{tags,archives,slug}.ts`（标签归一 / 计数 / 排序、按 `pubDatetime` 年月分组、拉丁转小写连字符中文保留原字）与单测；`src/components/post/{PostsSubnav,Breadcrumb,Datetime}.astro`（日期输出统一经 `Datetime`）；`src/pages/tags/index.astro`、`src/pages/tags/[tag]/[...page].astro`（每页 12 篇）、`src/pages/archives/index.astro`；`/posts` 页头 kicker 改 `Posts` 并挂子导航，`SECONDARY_NAV` 的「标签」「归档」接回 `href`（`BUILT_ROUTE_PATHS` 增加两条），首页最新文章、列表行、页边栏、相关阅读的标签胶囊改为 `/tags/<slug>/` 链接。
+- **回归口径**：`dist/tags/index.html`、每个标签的分页页与 `dist/archives/index.html` 生成并进 sitemap；标签计数正确（单测覆盖大小写 / 空白归一与默认 `others`）；单标签列表每页 12 篇且与 `/posts` 同序；所有标签入口（首页、列表、页边栏、相关阅读、子导航、移动菜单）都是带尾斜杠的真实链接，`dist` 内无 `href="undefined"`、无死链；归档各月计数之和等于可见文章数，年 / 月 / 月内降序，`draft` 与定时稿不进入；标签云折行、单标签页折叠云、时间线窄屏转单列；门禁 A 全绿。
 
 ### M3 正文扩展与文章迁移
 
 - **目标**：Markdown 管线补齐 MDX 与链接卡 / 音乐卡 / 视频卡，图片压缩管线落地，把用户勾选的 `main` 文章按新 schema **部分**迁入（其余废弃、不迁、不保留）。
 - **依据**：[development.md](development.md) §6（指令与缓存）；[content.md](content.md) §1–§3（命名、frontmatter、图片压缩）；[architecture.md](architecture.md) §1（MDX）、§2（markdown 插件、缓存、媒体组件、脚本）、§5.4（媒体脚本按需加载）；[ui-spec.md](ui-spec.md) §5.3；[requirements.md](requirements.md) §4 第 8 条、§7；[release.md](release.md) §2（迁移授权边界）。
+- **分段**：拆成 M3a（管线工程 + 迁移清单，先做）与 M3b（按勾选迁移，等用户勾选清单并下达指令后开工）。
+
+#### M3a 管线工程 + 清单
+
+- **状态**：进行中。
 - **范围（允许）**：
   - 依赖 `@astrojs/mdx`；`astro.config.ts` 注册 MDX、三个 remark 插件与组件映射。
   - 管线：`src/lib/markdown/remarkLinkCard.ts`、`remarkVideo.ts`、`remarkMusic.ts`（`parseLinkCard` / `parseVideo` / `parseMusic` 为纯函数并有单测）。
@@ -96,8 +86,19 @@
   - 缓存与脚本：`src/lib/markdown/cache/`（`mediaCache.ts` 与三个缓存 JSON）、`scripts/fetch-media-cache.mjs`（`pnpm fetch-music` / `pnpm fetch-video`）。
   - 图片管线：`src/lib/content/images.ts`（`IMAGE_GLOB_EXT`）、`scripts/compress-images.mjs`（`pnpm images`，`--check` 干跑）。
   - 资产：`public/audio/`、`public/videos/`、`public/brand-logos/` 所需文件。
-  - 文章：`main` 的 `src/data/blog/` 里用户勾选的文章迁入 `src/content/blog/`（未勾选的废弃文章不迁、不保留）。
-- **开工顺序（清单勾选）**：开工先生成 `origin/main` 全部文章的清单表（标题 / 日期 / 标签 / 是否含 `::link-card`、`::video`、`::music` / 是否 `.mdx` / 图片数 / 是否系列），交用户勾选；**只迁勾选项**，未勾选的文章按「废弃」处理（不迁、不保留、不做重定向）；提交分批按勾选结果划分。
+  - 清单：从 `origin/main` 的 `src/data/blog/` 只读生成全部文章的迁移清单表（标题 / 日期 / 标签 / 三类指令 / 是否 `.mdx` / 图片数 / 是否系列 / 建议新 slug），存到仓库外交用户勾选。
+- **范围（禁止）**：迁移任何文章（含 `moments`、`galleries` 数据）；OG / RSS / Pagefind / 评论 / 导出层；改动 `main`；开 M4。
+- **验收点**：
+  1. 三类指令在临时夹具文章里渲染为卡片，light / dark × 1440 / 390 走查通过；媒体互斥（音乐卡互斥、激活 B 站 iframe 暂停音乐）、`astro:before-swap` 换页暂停、唱片仅在 `.is-playing` 旋转、减少动态下不旋转均生效；
+  2. `pnpm images --check` 退出码 0；
+  3. 迁移清单表生成并交用户勾选（含标签 / 指令 / 图片 / 系列的规划统计）；
+  4. `dist` 仍为 12 页、`src/content/blog/` 仍为 3 篇样例；门禁 A 全绿。
+- **提交切分**：`fix(content): 标签 slug 保留语义符号避免 C++/C#/C 碰撞` → `feat(markdown): 接入 MDX 与三类正文指令解析器` → `feat(media): 链接卡、音乐卡、视频卡与媒体协调器` → `build(images): 图片压缩脚本与格式清单常量`。
+
+#### M3b 按勾选迁移
+
+- **状态**：待开始（等 M3a 验收通过且用户勾选清单后开工）。
+- **开工顺序（清单勾选）**：只迁用户勾选项，未勾选的文章按「废弃」处理（不迁、不保留、不做重定向）；提交分批按勾选结果划分。
 - **迁移逐篇规则**（只迁内容，不迁实现）：可迁 = Markdown / MDX 正文、本地图片、公开事实数据；不可迁 = 任何 `.astro`、样式、脚本与配置实现。frontmatter 对齐 `content.md` §2.1，丢弃新 schema 没有的键（`author`、`hideEditPost`、显式 `draft: false`）；slug 按 [content.md](content.md) §1 的语义化规则从标题重命名（平铺 / 目录形态按有无本地图片决定），并生成「旧 slug → 新 slug」映射表留档（M7 迁移评论标题用），旧 slug 不做重定向；图片改名为「两位数字前缀 + 英文语义短名」后跑 `pnpm images`；`## Table of contents` 标记由 `remarkRemoveTocMarker` 处理，正文不改；MDX 里依赖旧组件的写法改写为等价 Markdown 或新指令；除此之外正文内容不做任何改写（错别字另案处理），保证「迁移 = 内容不变」可逐篇 diff。分批：按勾选结果分批（每批 ≤ 15 篇一个提交），顺序为先无图无指令篇 → 含 `::link-card` 篇 → 含视频 / 音乐篇 → `.mdx` 篇；每批迁完立即构建并抽查渲染。
 - **范围（禁止）**：OG / RSS / Pagefind / 评论 / 导出层；迁 `moments`、`galleries` 数据；改动 `main`。
 - **验收点**：
@@ -111,7 +112,7 @@
   8. 记录构建耗时作为后续里程碑的对比基线；
   9. 门禁 A 全绿。
 - **风险**：外链 TDK 抓取超时（缓存优先、失败降级为主机名）；超大动图（按 `content.md` §3 转 mp4）；MDX 旧组件写法。
-- **提交切分**：`feat(markdown): 接入 MDX 与三类正文指令解析器` → `feat(media): 链接卡、音乐卡、视频卡与媒体协调器` → `build(images): 图片压缩脚本与格式清单常量` → 多个 `feat(content): 迁移文章 第 N 批`（按勾选结果分批）。
+- **提交切分**：多个 `feat(content): 迁移文章 第 N 批`（按勾选结果分批）。
 
 ### M4 关于与项目
 
@@ -240,7 +241,7 @@
 | 事项                                | 所属里程碑 | 说明                                                                                                                                                          |
 | ----------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 文章闭环视觉走查签字                | M0         | `requirements.md` §9 多页面实现阶段验收的走查项                                                                                                               |
-| 文章迁移勾选清单                    | M3         | 开工先生成 `origin/main` 全部文章清单表（标题 / 日期 / 标签 / 三类指令 / `.mdx` / 图片数 / 系列）交用户勾选；只迁勾选项，废弃文章不迁、不保留；正文内容不改写 |
+| 文章迁移勾选清单                    | M3a        | 开工先生成 `origin/main` 全部文章清单表（标题 / 日期 / 标签 / 三类指令 / `.mdx` / 图片数 / 系列）交用户勾选；只迁勾选项，废弃文章不迁、不保留；正文内容不改写 |
 | 关于页文案素材、项目清单            | M4         | 简介、正在做的事、技能与工具分组、经历时间线；仓库名、`featured`、`npmUrl`                                                                                    |
 | 免责声明文案、OG 字体入库形态       | M6         | 文案须与小程序免责声明页逐句对齐；Noto Serif SC 完整 `.ttf` 或预裁子集                                                                                        |
 | 四个 `PUBLIC_GISCUS_*` 与白名单域名 | M7         | 写入 Infisical `margin` / `prod`；`giscus.json` origins                                                                                                       |
