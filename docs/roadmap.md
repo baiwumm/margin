@@ -16,8 +16,8 @@
 | ------ | ----------------------- | ---------------------------------- |
 | M0     | 文章闭环收口            | 已交付                             |
 | M1     | 文章页组件拆分          | 已交付                             |
-| 小任务 | 字体回退度量匹配（CLS） | **进行中**：度量匹配回退实现与复测 |
-| M2     | 标签与归档              | 待开始                             |
+| 小任务 | 字体回退度量匹配（CLS） | 已交付                             |
+| M2     | 标签与归档              | **进行中**：标签、归档与接线实现中 |
 | M3     | 正文扩展与文章迁移      | 待开始                             |
 | M4     | 关于与项目              | 待开始                             |
 | M5     | 站内搜索与构建管线      | 待开始                             |
@@ -50,8 +50,7 @@
 ### M0 文章闭环收口
 
 - **状态**：已交付。§9「多页面实现阶段验收」首页与文章详情走查已由用户验收通过；回归口径见 [requirements.md](requirements.md) §9 与 [testing.md](testing.md) §4（light / dark × 1440 / 390、减少动态与触屏模拟）。
-- **已交付**：清理旧站 `public/pagefind/` 残留；按 §6.2 删减友链（各文档与 `SECONDARY_NAV`）；`ui-spec.md` §5.1–§5.5 设计基准、§4 圆角口径（上下篇卡 `--radius-lg`）与 §5.1 次链接下划线口径成文；修复复制反馈节点选择（`data-copy-label`）、复制链接取 canonical、代码复制定时器重置、次链接悬停动效媒体条件与正文图片键盘灯箱 / 焦点归还；CLS 遗留登记见 §3「字体回退度量匹配（CLS）」。
-- **遗留**：字体回退未做度量匹配（文章页首屏 CLS 可达 `0.097`，§8 预算 `0.02`），转入 §3 独立小任务「字体回退度量匹配（CLS）」，排在 M1 之后、M3 之前。
+- **已交付**：清理旧站 `public/pagefind/` 残留；按 §6.2 删减友链（各文档与 `SECONDARY_NAV`）；`ui-spec.md` §5.1–§5.5 设计基准、§4 圆角口径（上下篇卡 `--radius-lg`）与 §5.1 次链接下划线口径成文；修复复制反馈节点选择（`data-copy-label`）、复制链接取 canonical、代码复制定时器重置、次链接悬停动效媒体条件与正文图片键盘灯箱 / 焦点归还；CLS 遗留已由 §3「字体回退度量匹配（CLS）」小任务交付。
 - **后续拍板小项**（见 §6）：`/posts` 页头 kicker 由 `Archive` 改为 `Posts`（M2 执行）。
 
 ### M1 文章页组件拆分
@@ -62,16 +61,9 @@
 
 ### 字体回退度量匹配（CLS）
 
-- **状态**：进行中（排在 M1 之后、M3 之前的独立小任务，不占用里程碑编号）。
-- **依据**：[ui-spec.md](ui-spec.md) §3（字体与排版）、§8（性能预算）；[architecture.md](architecture.md) §2（`styles/` 目录树）。
-- **问题**：`public/fonts/maple-mono-cn/maple-mono-cn.css` 的 229 个 `@font-face` 全无 `size-adjust`；Maple 的 CJK 步进 `1.2em`、Latin `0.6em`，系统回退 CJK 为 `1em`，首屏字体换入后标题行数变化把正文推下，文章页首屏 CLS 实测 `0.097`（预算 `0.02`）。
-- **方案（度量匹配回退）**：新建 `src/styles/font-fallbacks.css`（由 `global.css` `@import`），为字体栈里的系统回退字体声明本地 `@font-face`（`src: local(...)`，只引用系统已有字体，不新增字体文件）：CJK 面 `size-adjust: 120%`（实测 `1em` → `1.2em`），Latin 等宽面按各自步进折算（`Cascadia Code` 实测 `0.5859em` → `102.4%`，`Consolas` 实测 `0.5498em` → `109.1%`），CJK 面的 `unicode-range` 收在 CJK 区间；`tokens.css` 三个字体 token 把校准后的回退族名放在 `Maple Mono CN` 之后、原始系统名之前。不改 `public/fonts/maple-mono-cn/` 下 cn-font-split 生成的文件；不用 `font-display: optional`（229 片按 `unicode-range` 切分，会出现同页部分字用 Maple、部分用回退的混排）。
-- **验收点**：
-  1. 3 篇样例文章 × `1440px` 首屏 CLS 全部 ≤ `0.02`（Playwright 无头 Chromium，CPU `4x` 节流 + 限速网络；改前 / 改后数值与测量条件入汇报）；
-  2. 某面校准后仍超标时逐面微调 `size-adjust` 并记录每次数值与 CLS；校准值旁注释「以 Windows 常见字体实测，macOS / Linux 回退靠 line-height 锁行高兜底」；
-  3. `ui-spec.md` §3 字体加载条目与 §8 CLS 条目同步改写（回退族名、`size-adjust` 口径、由 `font-fallbacks.css` 承载），`architecture.md` §2 `styles/` 目录树加入该文件；
-  4. 门禁 A 全绿，单测 28 条不减。
-- **提交**：`fix(fonts): 回退字体度量匹配消除首屏 CLS`（代码 + 对应文档，含 `ui-spec.md` 校准口径）。
+- **状态**：已交付（排在 M1 之后、M3 之前的独立小任务，不占用里程碑编号）。
+- **已交付**：新建 `src/styles/font-fallbacks.css`（由 `global.css` `@import` 承载），为字体栈里的系统回退字体声明本地 `@font-face`（`src: local(...)`，不新增字体文件）并按 Maple 步进校准 `size-adjust`：CJK 面 `Maple Fallback CJK` `120%`（`unicode-range` 收在 CJK 区间）、Latin 面 `Maple Fallback Cascadia` `102.4%` 与 `Maple Fallback Consolas` `109.1%`；`tokens.css` 三个字体 token 把校准后的回退族名放在 `Maple Mono CN` 之后、原始系统名之前。不改 `public/fonts/maple-mono-cn/` 下 cn-font-split 生成的文件，不用 `font-display: optional`。口径见 [ui-spec.md](ui-spec.md) §3 与 §8，目录见 [architecture.md](architecture.md) §2。
+- **回归口径**：3 篇样例文章 × `1440px` 首屏 CLS 全部 ≤ `0.02`（Playwright 无头 Chromium，视口 1440×900、CPU `4x` 节流、150ms / 200KB/s 限速、禁用缓存、每页 3 次取中位与最大）；改前 / 改后：`0.0033 → 0.0021`、`0.1127 → 0`、`0.0048 → 0`。回退面步进与 `68ch` 版心宽度须与 Maple 一致（CJK `1.2em` / Latin `0.6em`）；校准值旁保留「以 Windows 常见字体实测，macOS / Linux 回退靠 line-height 锁行高兜底」注释。
 
 ### M2 标签与归档
 
