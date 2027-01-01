@@ -12,20 +12,20 @@
 
 当前位置（验收通过后把「进行中」移到下一行）：
 
-| 里程碑 | 名称                    | 状态                             |
-| ------ | ----------------------- | -------------------------------- |
-| M0     | 文章闭环收口            | 已交付                           |
-| M1     | 文章页组件拆分          | 已交付                           |
-| 小任务 | 字体回退度量匹配（CLS） | 已交付                           |
-| M2     | 标签与归档              | 已交付                           |
-| M3     | 正文扩展与文章迁移      | **进行中**：M3b-0 路径与规范前置 |
-| M4     | 关于与项目              | 待开始                           |
-| M5     | 站内搜索与构建管线      | 待开始                           |
-| M6     | SEO、订阅与系统页       | 待开始                           |
-| M7     | 评论（Giscus）          | 待开始                           |
-| M8     | 工程、门禁与上线准备    | 待开始                           |
-| M9     | 小程序导出层（决策门）  | 待用户决策                       |
-| M10    | 验收、合并与发版        | 仅凭用户指令                     |
+| 里程碑 | 名称                    | 状态                         |
+| ------ | ----------------------- | ---------------------------- |
+| M0     | 文章闭环收口            | 已交付                       |
+| M1     | 文章页组件拆分          | 已交付                       |
+| 小任务 | 字体回退度量匹配（CLS） | 已交付                       |
+| M2     | 标签与归档              | 已交付                       |
+| M3     | 正文扩展与文章迁移      | **进行中**：M3b-1 迁移 25 篇 |
+| M4     | 关于与项目              | 待开始                       |
+| M5     | 站内搜索与构建管线      | 待开始                       |
+| M6     | SEO、订阅与系统页       | 待开始                       |
+| M7     | 评论（Giscus）          | 待开始                       |
+| M8     | 工程、门禁与上线准备    | 待开始                       |
+| M9     | 小程序导出层（决策门）  | 待用户决策                   |
+| M10    | 验收、合并与发版        | 仅凭用户指令                 |
 
 ## 2. 总览与依赖
 
@@ -74,7 +74,7 @@
 
 - **目标**：Markdown 管线补齐 MDX 与链接卡 / 音乐卡 / 视频卡，图片压缩管线落地，把用户勾选的 `main` 文章按新 schema **部分**迁入（其余废弃、不迁、不保留）。
 - **依据**：[development.md](development.md) §6（指令与缓存）；[content.md](content.md) §1–§4（命名、frontmatter、图片压缩、标签与图集文章）；[architecture.md](architecture.md) §1（MDX）、§2（markdown 插件、缓存、媒体组件、脚本）、§5.4（媒体脚本按需加载）；[ui-spec.md](ui-spec.md) §5.3；[requirements.md](requirements.md) §4 第 8 条、§7；[release.md](release.md) §2（迁移授权边界）。
-- **分段**：拆成 M3a（管线工程 + 迁移清单，已交付）、M3b-0（路径与规范前置，进行中）与 M3b-1（按勾选迁移 25 篇，待开始）。
+- **分段**：拆成 M3a（管线工程 + 迁移清单，已交付）、M3b-0（路径与规范前置，已交付）与 M3b-1（按勾选迁移 25 篇，进行中）。
 
 #### M3a 管线工程 + 清单
 
@@ -84,20 +84,12 @@
 
 #### M3b-0 路径与规范前置
 
-- **状态**：进行中。
-- **范围（允许）**：文章详情路径改为 `/p/[slug]`（列表保持 `/posts/`）与站内链接识别同步（路由目录迁移、`paths.ts`、`remarkLinkCard.ts`、`navigation.ts` 的 `isNavActive` 与单测）；标签两层规范、slug 生成规则、画廊文章规则与 `::gallery` 图集指令规格的文档回写（不写实现代码）。
-- **范围（禁止）**：迁移任何文章（含画廊内容）；实现 `::gallery` 插件、`Gallery.astro` 与 `.prose-gallery` 样式（M3b-1）；OG / RSS / Pagefind / 评论 / 导出层；改动 `main`；开 M4。
-- **验收点**：
-  1. 门禁 A 全绿（`pnpm check && pnpm lint && pnpm format:check && pnpm test && pnpm build`），单测较 M3a 基线 77 条增加；
-  2. `dist/posts/` 列表页仍在，3 篇详情在 `dist/p/{nestjs-filter,deepseek-harness,vibe-coding}/index.html`，`dist/posts/` 下不再有详情目录；sitemap、canonical、首页最新文章、列表行、标签页、归档、上下篇、相关阅读、搜索弹窗 items 全部指向 `/p/<slug>/`，`dist` 内无 `/posts/<slug>/` 形态的详情链接残留（`/posts/` 列表与 `/posts/2/` 分页除外）且无死链；
-  3. 全仓 grep 源码与文档中不再有把 `/posts/<slug>/` 当详情路径的表述（roadmap / architecture 里作为「旧 → 新」说明存在的除外）；
-  4. 走查 light / dark × 1440 / 390 覆盖首页、`/posts/`、`/p/nestjs-filter/`、`/tags/`、`/archives/`，文章页「文章」导航项高亮正确；ClientRouter 从列表点进详情、上下篇、返回均正常；`pnpm exec astro build --force` 清一次内容层缓存；
-  5. 文档收口：architecture §2 树与实际文件一致，文档相对链接零失效，`git diff --check` 干净。
-- **提交切分**：`docs(roadmap): M3a 已交付并登记 M3b-0 路径与规范前置` → `feat(content): 文章详情路径改为 /p/[slug] 并同步站内链接识别` → `docs(content): 标签两层规范与图集文章规则`。
+- **状态**：已交付。文章详情路径改为 `/p/[slug]`、站内链接识别同步、标签两层规范、slug 生成规则、画廊文章规则与 `::gallery` 图集指令规格已回写真源文档；`dist/posts/` 列表与 `dist/p/{nestjs-filter,deepseek-harness,vibe-coding}/index.html` 全部指向 `/p/<slug>/`。
+- **回归口径**：`postPath` 返回 `/p/<slug>/`、`POSTS_DETAIL_SEGMENT = "p"` 与 `postSlugFromPath()` 只识别 `/p/<slug>/`（`/posts/<slug>/` 不再视为文章详情）；`isNavActive` 把 `/p/`、`tags`、`archives` 归到一级导航「文章」高亮；sitemap、canonical、首页、列表、标签页、归档、上下篇、相关阅读与搜索弹窗 items 全部指向 `/p/<slug>/`，`dist` 内无 `/posts/<slug>/` 形态详情链接残留、无死链；门禁 A 全绿，单测 80 条不减（较 M3a 基线 77 条 +3）。
 
 #### M3b-1 迁移 25 篇
 
-- **状态**：待开始（等 M3b-0 验收通过且用户下达指令后开工）。
+- **状态**：进行中（`::gallery` 图集指令与三种版式已实现并走查，待用户确认「旧 slug → 新 slug」与「旧标签 → 新标签」两张对照表后进入文章迁移）。
 - **勾选清单**：用户已勾选编号 1、2、4、5、7、8、10、12、17、21、22、23、24、25、27、28、30、32、33、76、80、81（22 篇），另加 3 篇画廊（以图集文章形式迁入），共 25 篇；只迁勾选项，未勾选的文章按「废弃」处理（不迁、不保留、不做重定向）；提交分批按勾选结果划分。
 - **迁移逐篇规则**（只迁内容，不迁实现）：可迁 = Markdown / MDX 正文、本地图片、公开事实数据；不可迁 = 任何 `.astro`、样式、脚本与配置实现。frontmatter 对齐 `content.md` §2.1，丢弃新 schema 没有的键（`author`、`hideEditPost`、显式 `draft: false`）；slug 按 [content.md](content.md) §1 的语义化规则从标题重命名（平铺 / 目录形态按有无本地图片决定），并生成「旧 slug → 新 slug」映射表留档（M7 迁移评论标题用），旧 slug 不做重定向；图片改名为「两位数字前缀 + 英文语义短名」后跑 `pnpm images`；`## Table of contents` 标记由 `remarkRemoveTocMarker` 处理，正文不改；MDX 里依赖旧组件的写法改写为等价 Markdown、新指令（`.md`）或卡片组件标签（`.mdx` 的音乐 / 视频卡，`{...}` 会被 MDX 当 JS 表达式解析）；除此之外正文内容不做任何改写（错别字另案处理），保证「迁移 = 内容不变」可逐篇 diff。分批：按勾选结果分批（每批 ≤ 15 篇一个提交），顺序为先无图无指令篇 → 含 `::link-card` 篇 → 含视频 / 音乐篇 → `.mdx` 篇；每批迁完立即构建并抽查渲染。
 - **范围（允许）**：勾选文章的正文、图片、公开事实数据与「旧 slug → 新 slug」映射表（画廊按 `content.md` §3 第 4 条以图集文章形式迁入）；`src/lib/markdown/remarkGallery.ts`、`src/components/media/Gallery.astro`、`media.css` 的 `.prose-gallery` 三版式样式、Lightbox 收集范围调整（`article .app-prose img` 排除 `.prose-gallery` 内图片，改由容器各自注册序列）。
