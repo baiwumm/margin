@@ -16,7 +16,7 @@ src/content/
 
 命名规则：
 
-- **文章 slug（即文件名 / 文件夹名）**：未由作者指定时，用 **8 位「数字 + 小写字母」随机组合**（如 `r4ac87s2`），不用中文、不写长英文句子；带图文章的目录名与文件名一致。URL 为 `/posts/<slug>/`。
+- **文章 slug（即文件名 / 文件夹名）**：语义化英文短词——小写英文 + 连字符，1–3 个词，目标 ≤ `16` 字符、硬上限 `24` 字符，从标题提炼（如 `nestjs-filter`、`deepseek-harness`、`vibe-coding`）；同系列各篇用不同语义词，不用 `-1` / `-2` 数字后缀；提炼不出时用核心工具名兜底。新文章沿用同一规则；带图文章的目录名与文件名一致。URL 为 `/posts/<slug>/`。
 - **以 `_` 开头的文件**（如 `_draft-notes.md`）会被 glob pattern 忽略，不进入集合，也不出现在任何产物与导出里。
 - **图片文件名**：一律「两位数字前缀 + 英文语义短名」，如 `01-hexo-astro-timeline.webp`、`02-desk-setup.jpg`。禁止保留 `IMG_4532.jpg`、`微信图片_xxx.png` 这类原始文件名；图片 `alt` 手写。
 - **支持格式**：`jpg` / `jpeg` / `png` / `webp` / `avif` / `gif`（含大写后缀），不支持 `.HEIC`（需先转换）。格式清单由 `src/lib/content/images.ts` 的统一常量 `IMAGE_GLOB_EXT` 定义，新增格式只改这一处。

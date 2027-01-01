@@ -224,7 +224,7 @@ Layout.astro（唯一输出 <html>/<head>/<body> 与 <slot /> 的根布局：SEO
 ## 6. 内容与路径契约
 
 - 路由尾斜杠：`astro.config.ts` 设 `trailingSlash: "always"`，所有非端点页面 canonical 带尾斜杠（`/posts/<slug>/`），`src/lib/content/paths.ts` 的 `postPath(slug)` 返回**带前导与末尾斜杠**的 `/posts/<slug>/`；站内 `<a href>` 一律调用 `postPath()` 或对应路由 helper，禁止手写无尾斜杠站内链接。
-- 内容 slug 来源：`glob` loader 的 `id`（去掉 `.md` / `.mdx` 扩展名与 `/index` 后缀）。既有文章目录名（如随机字符 id 或英文 slug）原样保留，URL 不漂移。
+- 内容 slug 来源：`glob` loader 的 `id`（去掉 `.md` / `.mdx` 扩展名与 `/index` 后缀）即 slug；slug 由作者按 [content.md](content.md) §1 的语义化规则命名（小写英文 + 连字符，1–3 个词，目标 ≤ `16` 字符、硬上限 `24` 字符），不从旧站路径继承。
 - `image.breakpoints`（`astro.config.ts`）固定为 `[640, 800, 1200, 1600]`；保留 `weappApi` 契约时，导出层 `src/lib/export/assets.ts` 的 `TIERS` 必须满足 `TIERS ⊆ image.breakpoints` 并有一条单元测试断言这一包含关系（废弃 `weappApi` 契约后删除该导出单测；`image.breakpoints` 若网页 `<Image>` 仍用则保留）。
 - 图片扩展名清单收敛为一个常量 `IMAGE_GLOB_EXT`（定义在 `src/lib/content/images.ts`，导出为 glob pattern 字符串），`content.config.ts`、各保留页面的 glob 与保留的导出层 glob 全部引用它——**禁止把扩展名清单字符串复制到多个文件里各写一份**。
 
@@ -258,6 +258,10 @@ Giscus 配置 `mapping: "pathname"` 时，**Discussion 的标题（`discussion.t
 - **过滤规则**：非 `discussion_comment` 事件（手动 Run workflow）正常退出码 `0` 跳过；`discussion.category.name` 不等于进程环境变量 `GISCUS_CATEGORY`（未设时默认 `Announcements`）跳过；评论者在 `AUTHOR_WHITELIST`（逗号分隔 GitHub 用户名）中（博主本人回复）跳过。
 - **通知 Secrets / Variables 与环境变量映射**：Repository Secrets `SMTP_HOST`、`SMTP_PORT`、`SMTP_USER`、`SMTP_PASSWORD`、`NOTIFY_EMAIL`（收信邮箱）；Repository Variables `GISCUS_CATEGORY`（可选，默认 `Announcements`）、`AUTHOR_WHITELIST`（可选）。workflow 在运行 `node send-email.js` 的 step 里用同名环境变量原样透传（`GISCUS_CATEGORY: ${{ vars.GISCUS_CATEGORY || 'Announcements' }}`），脚本内只读 `process.env.GISCUS_CATEGORY`，不读 Astro 的 `PUBLIC_GISCUS_CATEGORY`（二者命名空间区分见 `development.md` §2）。
 - **失败策略**：查标题映射失败（网络错误或 404）只降级为显示路径，**不阻断发信**；SMTP 配置缺失或发信失败则 `process.exit(1)` 让 workflow 变红暴露问题，不写任何已发状态文件。
+
+### 7.4 一次性标题迁移（旧 slug → 新 slug）
+
+`mapping: "pathname"` 下 Discussion 标题就是 pathname，文章 slug 改名会让既有 Discussion 匹配不上。本次重构只有**一次**这样的迁移：M3 迁移文章时按 [content.md](content.md) §1 的语义化 slug 规则重命名并生成「旧 slug → 新 slug」映射表，M7 接入 Giscus 后按该映射表批量把**保留文章**的 Discussion 标题从 `/posts/<旧 slug>/` 改为 `/posts/<新 slug>/`（GitHub GraphQL 的 `updateDiscussion` 可脚本化），执行前把映射表交用户确认；废弃文章的旧 Discussion 不动（不迁、不删）。迁移后页面 pathname、`comment-titles.json` 键与 Discussion 标题重新对齐；之后新文章按现行 slug 规则直接新建 Discussion，不再有第二次迁移。
 
 ## 8. 勿推翻登记（反直觉承重设计，改动前必须停下来确认）
 

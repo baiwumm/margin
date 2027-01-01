@@ -8,7 +8,7 @@
 
 - 本仓库当前处于**多页面实现阶段**（roadmap M0–M4）：首页已切到真实 `blog` 内容集合，已落地 `/posts/` 文章列表与 `/posts/<slug>/` 文章详情（含 Markdown/Shiki、页边栏目录、代码复制、阅读模式、图片灯箱、上下篇与相关阅读）；样例文章先从 `main` 迁移少量验证，其余路由、Pagefind、OG、评论与导出契约按后续里程碑实现。开发顺序、各里程碑的范围边界、验收点与待拍板事项见 [docs/roadmap.md](docs/roadmap.md)，阶段边界见 [docs/requirements.md](docs/requirements.md) §3.1。
 - 当前分支为 **`refactor/design`**，是从零开始的独立孤儿分支（无父提交、与 `main` 无共同提交历史，完全不基于 `main`）。
-- 模块范围：图片画廊、瞬间与友链已去掉；`weappApi` 小程序静态 JSON 契约保留，导出层是否接入由用户在博客核心功能完成后决策（roadmap M9）。
+- 模块范围：图片画廊、瞬间与友链已去掉；`weappApi` 小程序静态 JSON 契约保留，导出层是否接入由用户在 Web 端全部完成并上线后再讨论（roadmap M9）。
 - `refactor/design` 允许本地提交并推送到远端同名分支（`git push origin refactor/design`），用于远端备份与后续开发；推送该分支**不触发生产部署**。
 - 未经全部功能开发完成、验收通过和用户明确指令，**禁止合并或推送到 `main`**。合并或切换到 `main` 只在全部开发验收完成并由用户拍板后进行。
 

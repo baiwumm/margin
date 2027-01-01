@@ -24,7 +24,7 @@
 
 1. `redirects`：把 `$host` 为裸域的请求 301 到 `www.baiwumm.com`（`$wwwhost`），透传 path 与 query。
 2. `/giscus/*` 响应头加 `Access-Control-Allow-Origin: *`（保留评论模块时必需，删减评论模块后删除本条）：评论 iframe 运行在 `giscus.app` 域下，跨域加载自定义主题 CSS `/giscus/giscus-light.css` 需要此 CORS 头（Makers 不读 Cloudflare 风格的 `_headers` 文件）。改坏这一条会导致评论区样式整体失效。
-3. **删除某页路由时**：在 `edgeone.json` 中加 301 重定向到语义最接近的现存页面（如页面下线则重定向到 `/posts/`），并同步从 sitemap filter 与导航配置移除；从未上线过的重构新路由无需强加历史重定向（判断口径见 `requirements.md` §6.2 第 4 条）。
+3. **删除某页路由时**：不加 301，直接返回 404（不背旧路径历史包袱，见 `requirements.md` §6.2 第 4 条），并同步从 sitemap filter 与导航配置移除；`edgeone.json` 只保留裸域 → `www` 的规范域名重定向与 `/giscus/*` CORS。
 
 ## 3. CI 所需凭证与仓库配置清单
 
@@ -66,7 +66,7 @@
 
 ## 5. 上线后冒烟验证（必做，5 分钟）
 
-部署 job 变绿后逐项执行（下列命令为全量基线模板；已按 `requirements.md` §6.2 删减的模块从第 2 步 200 路由清单与第 4–6 步中对应去掉，且被删页面路由应返回 404 或 `edgeone.json` 配置的 301 跳转目标页）：
+部署 job 变绿后逐项执行（下列命令为全量基线模板；已按 `requirements.md` §6.2 删减的模块从第 2 步 200 路由清单与第 4–6 步中对应去掉，且被删页面路由应返回 404，不做 301）：
 
 ```bash
 # 1. 裸域 301 到 www（状态码必须是 301 或 308，最终落到 https://www.baiwumm.com/）
@@ -115,5 +115,5 @@ curl -sI https://www.baiwumm.com/giscus/giscus-light.css | grep -i access-contro
 调整站点架构或域名、路由形态时，最容易出的意外是「评论区全变空白」——数据其实仍在 Discussions 里，只是 Giscus 按 pathname 找不到对应的 Discussion：
 
 1. 确认 `PUBLIC_GISCUS_REPO` / `PUBLIC_GISCUS_REPO_ID` / `PUBLIC_GISCUS_CATEGORY` / `PUBLIC_GISCUS_CATEGORY_ID` 指向**存有对应 Discussion 数据的那个仓库与分类**（`giscus.app` 生成的四个值始终与目标仓库一一对应，换了仓库就要重新生成一次）。
-2. 确认文章的 pathname 没变（`/posts/<slug>/`）。Giscus `mapping: "pathname"` 按页面路径找 Discussion：只要路由与文章 slug 不变，既有评论就会自动关联回来。
+2. 确认文章的 pathname 没变（`/posts/<slug>/`）。Giscus `mapping: "pathname"` 按页面路径找 Discussion：只要路由与文章 slug 不变，既有评论就会自动关联回来；本次重构的旧 slug → 新 slug 一次性标题迁移见 `architecture.md` §7.4。
 3. 若不同部署阶段存在尾斜杠不一致的 Discussion 标题（部分带尾斜杠、部分不带），按 `architecture.md` §7.2 保持统一：页面渲染前用 `replaceState` 把 `location.pathname` 固定归一为带尾斜杠形态，所有新产生的 Discussion 标题就都是带尾斜杠的规范形式；历史个别不带尾斜杠的旧 Discussion 由作者手动改标题加上尾斜杠即可合并，不要在代码里来回切换路径形态。
