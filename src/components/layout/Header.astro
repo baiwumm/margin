@@ -7,7 +7,6 @@ import {
   PRIMARY_NAV,
   SECONDARY_NAV,
   isNavActive,
-  routeHref,
 } from "../../config/navigation.ts";
 
 const currentPath = Astro.url.pathname;
@@ -28,7 +27,7 @@ const currentPath = Astro.url.pathname;
                   class:list={["nav-link", { "is-active": active }]}
                   aria-current={active ? "page" : undefined}
                   data-nav-path={item.path}
-                  href={routeHref(item.path)}
+                  href={item.path}
                 >
                   <Icon name={item.icon} size={15} />
                   <span>{item.label}</span>

@@ -1,11 +1,7 @@
 ---
 import Icon from "../ui/Icon.astro";
 import ThemeToggle from "../ui/ThemeToggle.astro";
-import {
-  isNavActive,
-  routeHref,
-  type NavItem,
-} from "../../config/navigation.ts";
+import { isNavActive, type NavItem } from "../../config/navigation.ts";
 
 interface Props {
   primaryItems: readonly NavItem[];
@@ -28,7 +24,7 @@ const currentPath = Astro.url.pathname;
             <a
               class:list={["mobile-link", { "is-active": active }]}
               data-menu-link
-              href={routeHref(item.path)}
+              href={item.path}
             >
               <span class="mobile-link-label">
                 <Icon name={item.icon} size={18} />
@@ -55,7 +51,7 @@ const currentPath = Astro.url.pathname;
                 { "is-active": active },
               ]}
               data-menu-link
-              href={routeHref(item.path)}
+              href={item.path}
             >
               <span class="mobile-link-label">
                 <Icon name={item.icon} size={16} />

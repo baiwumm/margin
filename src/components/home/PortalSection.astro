@@ -1,7 +1,6 @@
 ---
 import Icon from "../ui/Icon.astro";
 import {
-  routeHref,
   type HomePortalItem,
   type PortalKey,
 } from "../../config/navigation.ts";
@@ -34,7 +33,7 @@ const { items, counts } = Astro.props;
       ></div>
 
       {items.map((item) => (
-        <a class="portal-item" data-portal-item href={routeHref(item.path)}>
+        <a class="portal-item" data-portal-item href={item.path}>
           <div class="portal-top">
             <span class="portal-kind">
               <span

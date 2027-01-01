@@ -2,7 +2,7 @@
 import PostRow from "../post/PostRow.astro";
 import EmptyState from "../ui/EmptyState.astro";
 import Icon from "../ui/Icon.astro";
-import { routeHref } from "../../config/navigation.ts";
+import { POSTS_LIST_PATH } from "../../lib/content/paths.ts";
 import type { BlogPostLike } from "../../lib/content/posts.ts";
 
 interface Props {
@@ -27,7 +27,7 @@ const { posts } = Astro.props;
         ))}
       </div>
       <div class="latest-more">
-        <a class="latest-more-link" href={routeHref("/posts")}>
+        <a class="latest-more-link" href={POSTS_LIST_PATH}>
           <span>全部文章</span>
           <Icon name="arrow-right" size={16} class="icon-arrow" />
         </a>

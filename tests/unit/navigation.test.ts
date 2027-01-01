@@ -30,10 +30,17 @@ describe("导航与入口配置文案", () => {
   });
 
   it("文章详情 /p/<slug>/ 与标签、归档都高亮一级导航「文章」", () => {
-    assert.equal(isNavActive("/p/nestjs-filter/", "/posts"), true);
-    assert.equal(isNavActive("/posts/", "/posts"), true);
-    assert.equal(isNavActive("/tags/", "/posts"), true);
-    assert.equal(isNavActive("/archives/", "/posts"), true);
-    assert.equal(isNavActive("/p/nestjs-filter/", "/projects"), false);
+    assert.equal(isNavActive("/p/nestjs-filter/", "/posts/"), true);
+    assert.equal(isNavActive("/posts/", "/posts/"), true);
+    assert.equal(isNavActive("/tags/", "/posts/"), true);
+    assert.equal(isNavActive("/archives/", "/posts/"), true);
+    assert.equal(isNavActive("/p/nestjs-filter/", "/projects/"), false);
+  });
+
+  it("所有导航与入口路径都带前导与尾斜杠", () => {
+    for (const item of [...PRIMARY_NAV, ...SECONDARY_NAV, ...HOME_PORTALS]) {
+      assert.ok(item.path.startsWith("/"), `${item.label} 路径缺少前导斜杠`);
+      assert.ok(item.path.endsWith("/"), `${item.label} 路径缺少尾斜杠`);
+    }
   });
 });

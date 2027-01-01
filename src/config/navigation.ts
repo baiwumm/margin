@@ -1,4 +1,11 @@
-import { POSTS_DETAIL_SEGMENT } from "../lib/content/paths.ts";
+import {
+  ABOUT_PATH,
+  ARCHIVES_PATH,
+  POSTS_DETAIL_SEGMENT,
+  POSTS_LIST_PATH,
+  PROJECTS_PATH,
+  TAGS_LIST_PATH,
+} from "../lib/content/paths.ts";
 
 export type NavIconName =
   "file-text" | "folder-git-2" | "user-round" | "tags" | "archive";
@@ -22,21 +29,21 @@ export interface HomePortalItem extends NavItem {
 }
 
 export const PRIMARY_NAV: readonly NavItem[] = [
-  { label: "文章", path: "/posts", icon: "file-text" },
-  { label: "项目", path: "/projects", icon: "folder-git-2" },
-  { label: "关于", path: "/about", icon: "user-round" },
+  { label: "文章", path: POSTS_LIST_PATH, icon: "file-text" },
+  { label: "项目", path: PROJECTS_PATH, icon: "folder-git-2" },
+  { label: "关于", path: ABOUT_PATH, icon: "user-round" },
 ];
 
 export const SECONDARY_NAV: readonly NavItem[] = [
-  { label: "标签", path: "/tags", icon: "tags" },
-  { label: "归档", path: "/archives", icon: "archive" },
+  { label: "标签", path: TAGS_LIST_PATH, icon: "tags" },
+  { label: "归档", path: ARCHIVES_PATH, icon: "archive" },
 ];
 
 export const HOME_PORTALS: readonly HomePortalItem[] = [
   {
     key: "posts",
     label: "文章",
-    path: "/posts",
+    path: POSTS_LIST_PATH,
     kindLabel: "全部文章",
     icon: "file-text",
     dotTone: "foreground",
@@ -45,7 +52,7 @@ export const HOME_PORTALS: readonly HomePortalItem[] = [
   {
     key: "projects",
     label: "项目",
-    path: "/projects",
+    path: PROJECTS_PATH,
     kindLabel: "开源",
     icon: "folder-git-2",
     dotTone: "olive",
@@ -54,7 +61,7 @@ export const HOME_PORTALS: readonly HomePortalItem[] = [
   {
     key: "about",
     label: "关于",
-    path: "/about",
+    path: ABOUT_PATH,
     kindLabel: "个人简介",
     icon: "user-round",
     dotTone: "soft",
@@ -70,22 +77,7 @@ export function isNavActive(currentPath: string, targetPath: string): boolean {
     segment === "archives" ||
     segment === POSTS_DETAIL_SEGMENT
   )
-    return targetPath === "/posts";
+    return targetPath === POSTS_LIST_PATH;
   const targetSegment = targetPath.split("/").filter(Boolean)[0] ?? "";
   return segment === targetSegment;
-}
-
-/** 当前已实现的路由集合；未建路由的导航与入口卡不输出 href。 */
-const BUILT_ROUTE_PATHS = new Set<string>(["/posts", "/tags", "/archives"]);
-
-export function isRouteBuilt(path: string): boolean {
-  const clean = path.replace(/\/+$/, "");
-  return BUILT_ROUTE_PATHS.has(clean === "" ? "/" : clean);
-}
-
-/** 已建路由统一输出带尾斜杠的 href，未建路由返回 undefined（不输出 href）。 */
-export function routeHref(path: string): string | undefined {
-  if (!isRouteBuilt(path)) return undefined;
-  const clean = path.replace(/\/+$/, "");
-  return clean === "" ? "/" : `${clean}/`;
 }
