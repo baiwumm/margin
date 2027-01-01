@@ -268,7 +268,7 @@ Giscus 配置 `mapping: "pathname"` 时，**Discussion 的标题（`discussion.t
 
 ### 7.4 一次性标题迁移（旧 slug → 新 slug）
 
-`mapping: "pathname"` 下 Discussion 标题就是 pathname，文章 slug 改名会让既有 Discussion 匹配不上。本次重构只有**一次**这样的迁移：M3 迁移文章时按 [content.md](content.md) §1 的语义化 slug 规则重命名并生成「旧 slug → 新 slug」映射表，M7 接入 Giscus 后按该映射表批量把**保留文章**的 Discussion 标题从 `/posts/<旧 slug>/` 改为 `/p/<新 slug>/`（GitHub GraphQL 的 `updateDiscussion` 可脚本化），执行前把映射表交用户确认；废弃文章的旧 Discussion 不动（不迁、不删）。迁移后页面 pathname、`comment-titles.json` 键与 Discussion 标题重新对齐；之后新文章按现行 slug 规则直接新建 Discussion，不再有第二次迁移。
+`mapping: "pathname"` 下 Discussion 标题就是 pathname，文章 slug 改名会让既有 Discussion 匹配不上。本次重构只有**一次**这样的迁移：M3 迁移文章时按 [content.md](content.md) §1 的语义化 slug 规则重命名并生成「旧 slug → 新 slug」映射表（留档于 [slug-mapping.md](slug-mapping.md)），M7 接入 Giscus 后按该映射表批量把**保留文章**的 Discussion 标题从 `/posts/<旧 slug>/` 改为 `/p/<新 slug>/`（GitHub GraphQL 的 `updateDiscussion` 可脚本化），执行前把映射表交用户确认；废弃文章的旧 Discussion 不动（不迁、不删）。迁移后页面 pathname、`comment-titles.json` 键与 Discussion 标题重新对齐；之后新文章按现行 slug 规则直接新建 Discussion，不再有第二次迁移。
 
 ## 8. 勿推翻登记（反直觉承重设计，改动前必须停下来确认）
 

@@ -89,9 +89,11 @@
 
 #### M3b-1 迁移 25 篇
 
-- **状态**：进行中（`::gallery` 图集指令与三种版式已实现并走查，待用户确认「旧 slug → 新 slug」与「旧标签 → 新标签」两张对照表后进入文章迁移）。
+- **状态**：进行中（25 篇迁移与样例标签归一已落地，门禁与走查通过，等待用户按验收点逐条确认；M3b-1 验收通过前不进入 M4）。
+- **已交付**：22 篇文章按用户确认的「旧 slug → 新 slug」「旧标签 → 新标签」两张对照表迁入（分 3 批提交）；3 篇旧站画廊以图集文章迁入（`::gallery` 容器 + 手写中文 alt）；指向废弃文章的站内链接已处理；3 篇 M0 样例文章标签已归一；「旧 slug → 新 slug」映射表留档 [slug-mapping.md](slug-mapping.md)（供 M7 迁移 Discussion 标题）。
+- **回归口径**：`dist` 文章数 = 28（逐篇对应 `dist/p/<新 slug>/index.html`）；产物内无字面量 `::link-card` / `::music` / `::video` / `::gallery` / `[!code` / `GalleryEmbed`；站内 `href` / `src` 死链 = 0（检查 3416 条）；`pnpm images --check` 退出码 0 且无图 > `600KB`；全站 20 个标签、每篇标签 ≤ 3（图集文章 ≤ 4）；`/posts` 3 页、`/archives` 年份 2021–2026；`astro build --force`（54 页）耗时 9.77s，作为 M6 构建耗时基线。
 - **勾选清单**：用户已勾选编号 1、2、4、5、7、8、10、12、17、21、22、23、24、25、27、28、30、32、33、76、80、81（22 篇），另加 3 篇画廊（以图集文章形式迁入），共 25 篇；只迁勾选项，未勾选的文章按「废弃」处理（不迁、不保留、不做重定向）；提交分批按勾选结果划分。
-- **迁移逐篇规则**（只迁内容，不迁实现）：可迁 = Markdown / MDX 正文、本地图片、公开事实数据；不可迁 = 任何 `.astro`、样式、脚本与配置实现。frontmatter 对齐 `content.md` §2.1，丢弃新 schema 没有的键（`author`、`hideEditPost`、显式 `draft: false`）；slug 按 [content.md](content.md) §1 的语义化规则从标题重命名（平铺 / 目录形态按有无本地图片决定），并生成「旧 slug → 新 slug」映射表留档（M7 迁移评论标题用），旧 slug 不做重定向；图片改名为「两位数字前缀 + 英文语义短名」后跑 `pnpm images`；`## Table of contents` 标记由 `remarkRemoveTocMarker` 处理，正文不改；MDX 里依赖旧组件的写法改写为等价 Markdown、新指令（`.md`）或卡片组件标签（`.mdx` 的音乐 / 视频卡，`{...}` 会被 MDX 当 JS 表达式解析）；除此之外正文内容不做任何改写（错别字另案处理），保证「迁移 = 内容不变」可逐篇 diff。分批：按勾选结果分批（每批 ≤ 15 篇一个提交），顺序为先无图无指令篇 → 含 `::link-card` 篇 → 含视频 / 音乐篇 → `.mdx` 篇；每批迁完立即构建并抽查渲染。
+- **迁移逐篇规则**（只迁内容，不迁实现）：可迁 = Markdown / MDX 正文、本地图片、公开事实数据；不可迁 = 任何 `.astro`、样式、脚本与配置实现。frontmatter 对齐 `content.md` §2.1，丢弃新 schema 没有的键（`author`、`hideEditPost`、显式 `draft: false`）；slug 按 [content.md](content.md) §1 的语义化规则从标题重命名（平铺 / 目录形态按有无本地图片决定），并生成「旧 slug → 新 slug」映射表留档（[slug-mapping.md](slug-mapping.md)，M7 迁移评论标题用），旧 slug 不做重定向；图片改名为「两位数字前缀 + 英文语义短名」后跑 `pnpm images`；`## Table of contents` 标记由 `remarkRemoveTocMarker` 处理，正文不改；MDX 里依赖旧组件的写法改写为等价 Markdown、新指令（`.md`）或卡片组件标签（`.mdx` 的音乐 / 视频卡，`{...}` 会被 MDX 当 JS 表达式解析）；除此之外正文内容不做任何改写（错别字另案处理），保证「迁移 = 内容不变」可逐篇 diff。分批：按勾选结果分批（每批 ≤ 15 篇一个提交），顺序为先无图无指令篇 → 含 `::link-card` 篇 → 含视频 / 音乐篇 → `.mdx` 篇；每批迁完立即构建并抽查渲染。
 - **范围（允许）**：勾选文章的正文、图片、公开事实数据与「旧 slug → 新 slug」映射表（画廊按 `content.md` §3 第 4 条以图集文章形式迁入）；`src/lib/markdown/remarkGallery.ts`、`src/components/media/Gallery.astro`、`media.css` 的 `.prose-gallery` 三版式样式、Lightbox 收集范围调整（`article .app-prose img` 排除 `.prose-gallery` 内图片，改由容器各自注册序列）。
 - **范围（禁止）**：OG / RSS / Pagefind / 评论 / 导出层；迁 `moments` 数据或设 `galleries` 集合与 `/galleries` 路由；改动 `main`。
 - **验收点**：
@@ -105,7 +107,7 @@
   8. 记录构建耗时作为后续里程碑的对比基线；
   9. 门禁 A 全绿。
 - **风险**：外链 TDK 抓取超时（缓存优先、失败降级为主机名）；超大动图（按 `content.md` §3 转 mp4）；MDX 旧组件写法。
-- **提交切分**：`feat(markdown): ::gallery 图集指令与三种版式` → 多个 `feat(content): 迁移文章 第 N 批`（按勾选结果分批）。
+- **提交切分**：`feat(markdown): ::gallery 图集指令与三种版式` → `feat(content): 迁移文章 第 1 批（无图篇）` → `feat(content): 迁移文章 第 2 批（含图篇）` → `feat(content): 迁移文章 第 3 批（含 ::link-card 篇）` → `feat(content): 迁移 3 篇画廊为图集文章` → `fix(content): 处理指向废弃文章的站内链接` → `refactor(content): 归一样例文章标签`。
 
 ### M4 关于与项目
 
