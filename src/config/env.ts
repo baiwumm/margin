@@ -1,4 +1,8 @@
 import {
+  PUBLIC_GISCUS_CATEGORY,
+  PUBLIC_GISCUS_CATEGORY_ID,
+  PUBLIC_GISCUS_REPO,
+  PUBLIC_GISCUS_REPO_ID,
   PUBLIC_GOOGLE_SITE_VERIFICATION,
   PUBLIC_SOCIAL_GITHUB,
   PUBLIC_SOCIAL_LINKEDIN,
@@ -46,3 +50,22 @@ export const SOCIAL_LINKS: readonly SocialLinkItem[] = [
 export const GOOGLE_SITE_VERIFICATION = cleanUrl(
   PUBLIC_GOOGLE_SITE_VERIFICATION,
 );
+
+export interface GiscusConfig {
+  repo: string;
+  repoId: string;
+  category: string;
+  categoryId: string;
+}
+
+function readGiscusConfig(): GiscusConfig | null {
+  const repo = cleanUrl(PUBLIC_GISCUS_REPO);
+  const repoId = cleanUrl(PUBLIC_GISCUS_REPO_ID);
+  const category = cleanUrl(PUBLIC_GISCUS_CATEGORY);
+  const categoryId = cleanUrl(PUBLIC_GISCUS_CATEGORY_ID);
+  if (!repo || !repoId || !category || !categoryId) return null;
+  return { repo, repoId, category, categoryId };
+}
+
+/** 四项全部非空才渲染评论区；组件只读这里，不直接读 import.meta.env。 */
+export const GISCUS: GiscusConfig | null = readGiscusConfig();
