@@ -57,7 +57,7 @@ margin/
 │  ├─ icp.png / gongan.png        # 页脚备案图标
 │  ├─ fonts/maple-mono-cn/        # Maple Mono CN 229 片 woff2 + maple-mono-cn.css + OFL.txt（独立于评论模块）
 │  ├─ rss.xsl                     # RSS 美化样式（色值镜像 tokens.css）
-│  ├─ giscus/                     # Giscus 自定义主题 CSS（giscus-light.css / giscus-dark.css）
+│  ├─ giscus/                     # Giscus 自定义主题 CSS（giscus-light.css / giscus-dark.css；评论模块专属）
 │  ├─ audio/ / videos/            # 正文音乐卡 / ::video 引用的本地媒体（视频按 <语义短名>/out.mp4 + .jpg 放子目录）
 │  └─ brand-logos/                # 正文中引用到的第三方品牌小图标（本地 SVG）
 │
@@ -120,8 +120,8 @@ margin/
 │  ├─ lib/                        # 纯逻辑与构建期代码（不直接操作 DOM，可在 Node 下单测）
 │  │  ├─ icons.ts                 # Lucide 内联 SVG 渲染 helper：Icon.astro 与 Markdown 媒体卡共用同一份图标输出
 │  │  ├─ content/                 # posts.ts（类型与站点排序）、blog.ts（可见文章读取封装）、filterPosts.ts（草稿 / 定时过滤的唯一实现）、tags.ts、archives.ts、slug.ts、paths.ts、datetime.ts（日期格式化 helper）、readingTime.ts、toc.ts、series.ts、related.ts、images.ts（IMAGE_GLOB_EXT）、github.ts（构建期项目卡 GitHub 数据）
-│  │  ├─ seo/                     # canonical.ts、jsonLd.ts、og/（Satori 模板与字体缓存）、rss.ts
-│  │  ├─ comments/                # giscus.ts（normalizePathname / toTitleKey；评论模块专属）
+│  │  ├─ seo/                     # canonical.ts、jsonLd.ts、og/（Satori 模板、字体缓存与 glyphs.ts 缺字检查）、rss.ts
+│  │  ├─ comments/                # giscus.ts（normalizePathname / toTitleKey / giscusThemeFor；评论模块专属）
 │  │  ├─ search/                  # pagefind.ts（客户端 Pagefind 加载器与类型封装；网页搜索模块专属）
 │  │  ├─ markdown/                # remarkMusic.ts、remarkVideo.ts、remarkLinkCard.ts、remarkGallery.ts（`::gallery` 图集指令；parse* 纯函数 + 指令插件）、directiveSyntax.ts（指令文本 / 属性解析共用）、mediaHtml.ts（三张卡与图集版式的 HTML 构建，指令插件与卡片组件共用）、remarkRemoveTocMarker.ts、rehypeExternalLinks.ts、rehypeFigure.ts（正文图 → figure + 画板 + 图注）、rehypeTableWrap.ts（表格 → 可横向滚动容器）、transformerFileName.ts
 │  │  │  └─ cache/                # link-tdk-cache.json、music-cache.json、video-cache.json 及 mediaCache.ts 读取器（网页与导出共用，入 git）
@@ -135,6 +135,7 @@ margin/
 │  │     ├─ scroll-lock.ts        # lockScroll() / unlockScroll() 引用计数滚动锁
 │  │     ├─ copy.ts               # 复制与 COPIED_DURATION=1600 工具
 │  │     ├─ code-copy.ts          # 正文代码块：客户端包裹标题栏并挂复制按钮（读页面内 <template>）
+│  │     ├─ comments.ts          # Giscus 注入、pathname 归一与主题 postMessage 换肤（评论模块专属）
 │  │     ├─ scroll.ts             # 尊重减少动态效果的滚动定位
 │  │     ├─ reveal.ts             # 列表条目首次进入视口的一次性入场（IntersectionObserver）
 │  │     ├─ shared-title.ts       # 列表 → 详情标题共享元素过渡（点击时挂 view-transition-name）

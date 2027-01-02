@@ -323,7 +323,7 @@
   - 标签 OG（`/tags/<tag>/og.png`）：标签名 Noto Serif SC `112px` + 「N 篇文章」Inter `40px` 次墨。
   - 输出 PNG 单张目标 ≤ `300KB`；长标题、长标签名各抽 1 张做溢出走查。
 - **RSS XSL 页**（`public/rss.xsl`，浏览器打开 `/rss.xml` 时渲染）：`max-width: 760px` 居中，字体栈同 §3；页头 = 站名（`1.5rem`）+ 定位文案 + 「用阅读器订阅」提示与等宽字体的订阅地址框；条目列表以 `1px` 发丝线分隔：日期（等宽 `0.8125rem` 弱墨）+ 标题（`1.125rem`，链接墨色、悬停朱红）+ 描述（`0.9375rem` 次墨）。无 JS。色值镜像：浅色 纸 `#f4f0e7` / 墨 `#241f19` / 次墨 `#5c5348` / 朱红 `#c64a30` / 发丝线 `#e6dfd2`，`@media (prefers-color-scheme: dark)` 下对应 `#1c1814` / `#f0e9dd` / `#c8beaf` / `#e8785e` / `#352f27`。
-- **Giscus 主题 CSS**（`/giscus/giscus-light.css`、`giscus-dark.css`）：容器 `.comments-box` 为 `1px --border` + `--radius-lg`、`min-height: 200px`，iframe `border: 0`；加载前居中「评论区加载中…」（等宽 `0.75rem` `--muted-foreground`，静态）；不写失败态脚本，client.js 加载失败时保留静态文案。主题文件把 Giscus 的 GitHub Primer 变量映射到 token：
+- **Giscus 主题 CSS**（`/giscus/giscus-light.css`、`giscus-dark.css`）：容器 `.comments-box` 为 `1px --border` + `--radius-lg`、`min-height: 200px`，iframe `border: 0`；加载前居中「评论区由 GitHub Discussions 提供」（等宽 `0.75rem` `--muted-foreground`，静态）；不写失败态脚本，client.js 加载失败时保留静态文案。主题文件把 Giscus 的 GitHub Primer 变量映射到 token：
 
 | Giscus 变量                                       | 取值（light / dark）                                    |
 | ------------------------------------------------- | ------------------------------------------------------- |
@@ -346,7 +346,7 @@
   - 搜索弹窗：Pagefind 索引加载期间在结果区显示 `3` 条**静态**骨架行（`--surface-subtle` 圆角块，高度 `64px`，间距 `12px`），不加闪烁 shimmer；若加载超过 `300ms` 才显示骨架，避免闪烁。
   - 图片：`astro:assets` `<Image>` 显式 `widths` / `sizes` + 固定 `aspect-ratio` 容器占位，背景 `--surface-subtle`，加载完成后 `opacity` 从 `0` 过渡到 `1`（`--dur-base`）；禁止未设尺寸直接插入大图引起 CLS。
   - 媒体卡封面与视频海报：固定比例容器占位 + `loading="lazy"`，规则同上。项目页数据在构建期拉取，浏览器端没有加载态。
-  - Giscus：占位框（见 §5）+ 居中说明「评论区加载中…」。
+  - Giscus：占位框（见 §5）+ 居中说明「评论区由 GitHub Discussions 提供」。
 - **Empty（空态）**：列表无文章 / 搜索无结果 / 标签下无内容时统一用 `EmptyState.astro`：一句中文标题（如「这里还没有文章」）+ 一句引导 + 回 `/posts` 的文字链接。
 - **Error（出错）**：外链拉取失败（GitHub 项目 stars / 贡献数据）降级为不显示该项数字而非整页报错；图片加载失败隐藏破图或回退占位色块；表单 / 复制 / 评论加载失败给行内中文提示（颜色 `--danger`，左侧 `2px` 朱红竖线），不弹浏览器 `alert`。
 

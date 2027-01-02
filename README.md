@@ -6,7 +6,7 @@
 
 ## 当前阶段与分支约定
 
-- 本仓库当前处于**完整代码阶段**（roadmap M5 起）：首页、`/posts/` 文章列表与 `/p/<slug>/` 文章详情（含 Markdown/Shiki、页边栏目录、代码复制、阅读模式、图片灯箱、上下篇与相关阅读）、`/tags/` 标签云、`/tags/<tag>/` 单标签分页页、`/archives/` 归档时间线、`/projects/` 项目页（构建期 GitHub 数据）、`/about/` 关于页、`/search/` 搜索页、`/disclaimer/` 内容声明页与 404 页已落地，`⌘K` 搜索弹窗与 `/search/` 共用构建期 Pagefind 索引；动态 OG（`/og.png`、文章与标签 OG）、`/rss.xml`、`/robots.txt`、`/version.json` 已生成；`pnpm build` 为完整串联链，`pnpm test:dist` 与 `pnpm verify` 为强制门禁；评论与导出契约按后续里程碑实现。开发顺序、各里程碑的范围边界、验收点与待拍板事项见 [docs/roadmap.md](docs/roadmap.md)，阶段边界见 [docs/requirements.md](docs/requirements.md) §3.1。
+- 本仓库当前处于**完整代码阶段**（roadmap M5 起）：首页、`/posts/` 文章列表与 `/p/<slug>/` 文章详情（含 Markdown/Shiki、页边栏目录、代码复制、阅读模式、图片灯箱、上下篇与相关阅读）、`/tags/` 标签云、`/tags/<tag>/` 单标签分页页、`/archives/` 归档时间线、`/projects/` 项目页（构建期 GitHub 数据）、`/about/` 关于页、`/search/` 搜索页、`/disclaimer/` 内容声明页与 404 页已落地，`⌘K` 搜索弹窗与 `/search/` 共用构建期 Pagefind 索引；动态 OG（`/og.png`、文章与标签 OG）、`/rss.xml`、`/robots.txt`、`/version.json` 已生成；`pnpm build` 为完整串联链，`pnpm test:dist` 与 `pnpm verify` 为强制门禁；评论已接入（Giscus，`/p/<slug>/` 评论区），导出契约待后续里程碑。开发顺序、各里程碑的范围边界、验收点与待拍板事项见 [docs/roadmap.md](docs/roadmap.md)，阶段边界见 [docs/requirements.md](docs/requirements.md) §3.1。
 - 当前分支为 **`refactor/design`**，是从零开始的独立孤儿分支（无父提交、与 `main` 无共同提交历史，完全不基于 `main`）。
 - 模块范围：图片画廊、瞬间与友链已去掉；`weappApi` 小程序静态 JSON 契约保留，导出层是否接入由用户在 Web 端全部完成并上线后再讨论（roadmap M9）。
 - `refactor/design` 允许本地提交并推送到远端同名分支（`git push origin refactor/design`），用于远端备份与后续开发；推送该分支**不触发生产部署**。
