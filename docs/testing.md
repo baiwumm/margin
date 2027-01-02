@@ -79,7 +79,7 @@ CI（`.github/workflows/ci.yml`）的 `verify` job（显示名 `Lint & Build`）
 
 ## 3. 产物契约测试（`tests/dist/`）
 
-`pnpm test:dist` 直接读构建后的 `dist/` 目录（要求先跑 `pnpm build`），断言文件真实存在且内容符合契约。下列为默认全量基线的断言，按 [roadmap.md](roadmap.md) 的里程碑增量加入（M5 已落路由存在 / 死链 / canonical / sitemap / Pagefind / 首页 JS 预算 / `/search` noindex，M6 追加 RSS / robots / OG / version / 404 与内容声明断言，之后每个里程碑追加自己的产物断言）；删减模块时必须同步删除已失效断言、补上「被删路由 HTML 不存在」的断言（`requirements.md` §6.2 规则）：
+`pnpm test:dist` 直接读构建后的 `dist/` 目录（要求先跑 `pnpm build`），断言文件真实存在且内容符合契约。下列为默认全量基线的断言，按 [roadmap.md](roadmap.md) 的里程碑增量加入（M5 已落路由存在 / 死链 / canonical / sitemap / Pagefind / 首页 JS 预算 / `/search` noindex，M6 追加 RSS / robots / OG / version / 404 与内容声明断言，M7 追加 comment-titles、Giscus 引用一致性与主题 CSS 产物断言，之后每个里程碑追加自己的产物断言）；删减模块时必须同步删除已失效断言、补上「被删路由 HTML 不存在」的断言（`requirements.md` §6.2 规则）：
 
 - **13 个 `/api/v1/*.json` 文件全部存在**（仅 `weappApi` 契约保留时；子模块删减但契约保留时，对应集合端点断言为合法空数组 `[]` 而非缺文件），外层 Envelope 结构与 `schemaVersion === 1` 正确，`buildId` 非空。
 - **体积预算**：每个导出 `.json` 文件大小 ≤ `400KB`（`search/titles.json` ≤ `64KB`）；逐篇读取详情检查 `JSON.stringify(data)` 字节数 ≤ `200KB`；超限即测试失败（`weappApi` 废弃时随整组导出断言移除）。

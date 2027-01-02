@@ -4,6 +4,7 @@
  * 直接读取 dist/，断言保留路由存在、被删路由不存在、站内链接无死链、canonical、
  * sitemap 与页面一致、Pagefind 索引存在、首页首屏 JS gzip 预算与 /search noindex；
  * M6 追加 RSS、robots / sitemap、OG 产物与体积、version、404 与内容声明、og:image 断言。
+ * M7 追加 comment-titles、Giscus 引用一致性与主题 CSS 产物断言。
  * 任一断言失败以退出码 1 结束。
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -696,6 +697,134 @@ check("非 noindex 页面 og:image 指向真实存在的文件且尺寸 meta 为
   }
   assert(problems.length === 0, problems.slice(0, 10).join("；"));
 });
+
+// 17. comment-titles.json 键集合与标题
+check(
+  "/comment-titles.json 键集合等于 28 个 p/<slug>（无首尾斜杠）且值等于文章标题",
+  () => {
+    assert(fileSet.has("comment-titles.json"), "缺少 comment-titles.json");
+    const data = JSON.parse(read("comment-titles.json"));
+    assert(
+      data && typeof data === "object" && !Array.isArray(data),
+      "comment-titles.json 不是对象",
+    );
+    const slugs = expectedPostSlugs();
+    const expectedKeys = slugs.map((slug) => `p/${slug}`).sort();
+    const actualKeys = Object.keys(data).sort();
+    assert(
+      actualKeys.length === expectedKeys.length,
+      `键数 ${actualKeys.length} ≠ ${expectedKeys.length}`,
+    );
+    const missing = expectedKeys.filter((key) => !(key in data));
+    const extra = actualKeys.filter((key) => !expectedKeys.includes(key));
+    assert(
+      missing.length === 0 && extra.length === 0,
+      `键集合不一致；缺少：${missing.slice(0, 5).join("、") || "无"}；多出：${extra.slice(0, 5).join("、") || "无"}`,
+    );
+    const slashKeys = actualKeys.filter(
+      (key) => key.startsWith("/") || key.endsWith("/"),
+    );
+    assert(
+      slashKeys.length === 0,
+      `键不应带首尾斜杠：${slashKeys.slice(0, 5).join("、")}`,
+    );
+    const badTitles = [];
+    for (const slug of slugs) {
+      const meta = postMetas.get(slug);
+      if (data[`p/${slug}`] !== meta?.title) {
+        badTitles.push(`${slug}: ${data[`p/${slug}`]} ≠ ${meta?.title}`);
+      }
+    }
+    assert(badTitles.length === 0, badTitles.slice(0, 5).join("；"));
+    return `${actualKeys.length} 个键`;
+  },
+);
+
+// 18. Giscus 引用全有或全无
+check(
+  "Giscus 引用全有或全无：28 篇全部带一致 repo 或所有 HTML 都不带，且无「待接入」",
+  () => {
+    const marker = 'data-giscus-repo="';
+    const postPages = expectedPostSlugs().map(
+      (slug) => `p/${slug}/index.html`,
+    );
+    const withMarker = [];
+    const repoValues = new Set();
+    const legacy = [];
+    for (const file of htmlFiles) {
+      const html = read(file);
+      if (html.includes("待接入")) legacy.push(file);
+      const index = html.indexOf(marker);
+      if (index === -1) continue;
+      withMarker.push(file);
+      const start = index + marker.length;
+      const end = html.indexOf('"', start);
+      repoValues.add(html.slice(start, end));
+    }
+    assert(
+      legacy.length === 0,
+      `HTML 含「待接入」：${legacy.slice(0, 5).join("、")}`,
+    );
+    assert(
+      withMarker.length === 0 || withMarker.length === postPages.length,
+      `带 Giscus 标记的 HTML ${withMarker.length} 个，应为 0 或 ${postPages.length}`,
+    );
+    if (withMarker.length > 0) {
+      const missing = postPages.filter((file) => !withMarker.includes(file));
+      assert(
+        missing.length === 0,
+        `部分文章页缺少 Giscus 标记：${missing.slice(0, 5).join("、")}`,
+      );
+      const others = withMarker.filter((file) => !postPages.includes(file));
+      assert(
+        others.length === 0,
+        `非文章页带 Giscus 标记：${others.slice(0, 5).join("、")}`,
+      );
+      assert(
+        repoValues.size === 1,
+        `data-giscus-repo 值不一致：${[...repoValues].join("、")}`,
+      );
+      const [repo] = repoValues;
+      assert(repo.trim().length > 0, "data-giscus-repo 为空");
+      return `带密钥模式：${withMarker.length} 篇文章页带 Giscus 标记`;
+    }
+    return "无密钥模式：所有 HTML 均无 Giscus 标记";
+  },
+);
+
+// 19. Giscus 主题 CSS 产物
+check(
+  "dist/giscus 两份主题 CSS 存在、声明 color-scheme 且不含旧调色板 hex",
+  () => {
+    const oldHex = [
+      "#f5f5f3",
+      "#353538",
+      "#0b0b0b",
+      "#24272c",
+      "#2a2d33",
+      "#1158d1",
+      "#008fec",
+      "#7cadff",
+      "#2264e3",
+    ];
+    for (const [file, scheme] of [
+      ["giscus/giscus-light.css", "light"],
+      ["giscus/giscus-dark.css", "dark"],
+    ]) {
+      assert(fileSet.has(file), `缺少 ${file}`);
+      const css = read(file).toLowerCase();
+      assert(
+        new RegExp(`color-scheme:\\s*${scheme}`).test(css),
+        `${file} 缺少 color-scheme: ${scheme}`,
+      );
+      const leftovers = oldHex.filter((hex) => css.includes(hex));
+      assert(
+        leftovers.length === 0,
+        `${file} 含旧调色板：${leftovers.join("、")}`,
+      );
+    }
+  },
+);
 
 for (const result of checks) {
   out(
