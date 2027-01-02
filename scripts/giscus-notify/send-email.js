@@ -117,7 +117,7 @@ async function main() {
   // 链接处理：
   // - discussion.html_url：GitHub Discussions 页（「在 GitHub 查看」按钮）
   // - giscus mapping=pathname 时，discussion.title 即文章 path，如 "p/<slug>/"
-  //   拼上站点前缀即为文章页（「前往文章」按钮）。非 posts/ 前缀（如 about、/）
+  //   拼上站点前缀即为文章页（「前往文章」按钮）。非 p/<slug> 文章详情路径（如 about、/）
   //   则回退到 Discussions 链接，保证按钮永远有效。
   const siteBase = (
     process.env.SITE_BASE_URL || "https://www.baiwumm.com"
@@ -160,8 +160,8 @@ async function main() {
   }
 
   let postUrl = discussionUrl;
-  if (/^posts\/.+/i.test(postPath)) {
-    postUrl = siteBase + "/" + postPath;
+  if (/^p\/[^/]+$/i.test(postPath)) {
+    postUrl = siteBase + "/" + postPath + "/";
   } else if (/^\//.test(postPath)) {
     postUrl = siteBase + postPath;
   }

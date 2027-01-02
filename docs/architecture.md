@@ -258,7 +258,7 @@ Giscus 配置 `mapping: "pathname"` 时，**Discussion 的标题（`discussion.t
 1. **`src/lib/comments/giscus.ts`**：导出 `normalizePathname(p)`（确保前导 `/` 与末尾 `/`，根为 `/`）与 `toTitleKey(path)`（去掉首尾的 `/`，如 `/p/a/` → `p/a`，根 `/` → 空串不收录）。
 2. **`src/scripts/client/comments.ts`**（由 `Comments.astro` 的模块脚本引入）：在注入 giscus script 前，若 `location.pathname !== normalizePathname(location.pathname)`，用 `history.replaceState(history.state, "", normalizePathname(location.pathname) + location.search + location.hash)` 原地归一（必须保留 `history.state`，传 `null` 会破坏 `ClientRouter` 的导航栈；replaceState 不触发 `ClientRouter` 导航）。
 3. **`src/pages/comment-titles.json.ts`**：输出 JSON 对象，键为 `toTitleKey(postPath(slug))`（**无前导斜杠、无尾斜杠**，形如 `p/abc12345`），值为 `title`；只收录非草稿、已到发布时间的 `blog` 文章。
-4. **`scripts/giscus-notify/send-email.js`**（CommonJS `.js`，不 import TS 文件，避免 Node 版本差异）：内联同规则字符串处理——把 `discussion.title.trim()` 去掉首尾 `/` 得到 key（若原本不带前导斜杠如 `posts/xxx/` 则直接去掉尾斜杠），用 `fetch(process.env.TITLES_URL || "https://www.baiwumm.com/comment-titles.json")` 拉表查询；查到用真实标题，查不到回退显示去掉首斜杠后的路径。
+4. **`scripts/giscus-notify/send-email.js`**（CommonJS `.js`，不 import TS 文件，避免 Node 版本差异）：内联同规则字符串处理——把 `discussion.title.trim()` 去掉首尾 `/` 得到 key（若原本不带前导斜杠如 `p/<slug>/` 则直接去掉尾斜杠），用 `fetch(process.env.TITLES_URL || "https://www.baiwumm.com/comment-titles.json")` 拉表查询；查到用真实标题，查不到回退显示去掉首斜杠后的路径。`p/<slug>/` 形态的标题拼接为带尾斜杠的文章 URL（`siteBase + "/" + postPath + "/"`）作为邮件「前往文章」链接，其它标题（如已删模块的 `friends/`）回退到 Discussion 链接。
 5. **根目录 `giscus.json`**（供 giscus.app 读取的站点配置）：固定字段：
    ```json
    {
