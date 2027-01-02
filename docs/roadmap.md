@@ -22,8 +22,8 @@
 | M4     | 关于与项目              | 已交付       |
 | M5     | 站内搜索与构建管线      | 已交付       |
 | M6     | SEO、订阅与系统页       | 已交付       |
-| M7     | 评论（Giscus）          | **进行中**   |
-| M8     | 工程、门禁与上线准备    | 待开始       |
+| M7     | 评论（Giscus）          | 已交付       |
+| M8     | 工程、门禁与上线准备    | **进行中**   |
 | M9     | 小程序导出层（决策门）  | 待用户决策   |
 | M10    | 验收、合并与发版        | 仅凭用户指令 |
 
@@ -96,26 +96,15 @@
 
 ### M7 评论（Giscus）
 
-- **目标**：文章评论区上线，四处斜杠口径一致，主题跟随站点。
-- **依据**：[requirements.md](requirements.md) D8、§8.1（`comment-titles.json`）、§6.2 第 3 条；[architecture.md](architecture.md) §7；[ui-spec.md](ui-spec.md) §5（`Comments`）、§5.5（Giscus 主题）、§6（Loading）；[development.md](development.md) §2（四个 `PUBLIC_GISCUS_*`）；[launch-runbook.md](launch-runbook.md) §4 第 3 步、§7。
-- **范围（允许）**：`Comments.astro` 内部替换占位（无环境变量时不渲染任何占位）；`src/lib/comments/giscus.ts`（`normalizePathname` / `toTitleKey` / `giscusThemeFor` 与单测）；`src/scripts/client/comments.ts`；`public/giscus/giscus-light.css`、`giscus-dark.css` 与 `tests/unit/giscusTheme.test.ts`；`src/pages/comment-titles.json.ts`；根目录 `giscus.json`；`env.schema` 与 `.env.example` 核对四个 `PUBLIC_GISCUS_*`；OG 构建期缺字检查（`src/lib/seo/og/glyphs.ts`、`render.ts` 接入与 `tests/unit/ogGlyphs.test.ts`；规划方显式扩范围）。
-- **Discussion 标题迁移（一次性，接入 Giscus 后执行）**：用 M3 生成的「旧 slug → 新 slug」映射表，批量把保留文章的 Discussion 标题从 `posts/<旧 slug>/` 改为 `p/<新 slug>/`（无前导斜杠；GitHub GraphQL 的 `updateDiscussion` 可脚本化）；执行前把映射表交用户确认；废弃文章的旧 Discussion 不动。
-- **验收点**：
-  1. `giscus.ts` 单测覆盖 `/`、`/p/a`、`/p/a/` 与多级路径的归一口径；
-  2. `/comment-titles.json` 键数等于可见文章数、键形如 `p/<slug>`（无首尾斜杠），`test:dist` 断言；
-  3. 无环境变量构建通过且不渲染评论；配置后用 `pnpm dev:secrets` / `pnpm build:secrets` 预览：评论可加载、主题切换经 `postMessage` 换肤、阅读模式隐藏评论；
-  4. 占位最小高 `200px` 防 CLS；
-  5. 保留文章的 Discussion 标题已按经用户确认的映射表改为 `p/<新 slug>/`，与页面 pathname 和 `comment-titles.json` 键一致；废弃文章的旧 Discussion 保持不动；
-  6. `pnpm verify` 退出码 0。
-- **需要用户提供**：在 Infisical `margin` / `prod` 配置四个 `PUBLIC_GISCUS_*`（评论仓库默认本仓库）；确认 `giscus.json` 白名单域名；确认「旧 slug → 新 slug」映射表（批量改 Discussion 标题前）。
-- **提交切分**：`docs(comments): 评论主题沿用旧博客方案与 M7 范围回写` → `chore(env): 评论公开变量 schema` → `feat(og): 渲染前校验字体子集缺字` → `feat(comments): Giscus 组件、主题跟随与标题映射纯函数` → `feat(comments): 移植旧博客暖纸主题 CSS` → `feat(comments): comment-titles 端点与 giscus 配置` → `docs(comments): 收口 README 与 M7 现状`。
-- **说明**：评论邮件通知的 workflow 与 Secrets 在 M8 统一接入。
+- **状态**：已交付。文章评论区上线，四处斜杠口径一致，主题跟随站点；回归口径见 [requirements.md](requirements.md) §9 与 [testing.md](testing.md) §4。
+- **已交付**：`Comments.astro` 实装（四个 `PUBLIC_GISCUS_*` 缺失时整段不渲染）；`src/lib/comments/giscus.ts`（`normalizePathname` / `toTitleKey` / `giscusThemeFor` 与单测）；`src/scripts/client/comments.ts`；`public/giscus/giscus-light.css`、`giscus-dark.css` 与 `tests/unit/giscusTheme.test.ts`；`src/pages/comment-titles.json.ts`；根目录 `giscus.json`；OG 构建期缺字检查（`src/lib/seo/og/glyphs.ts`、`render.ts` 接入与 `tests/unit/ogGlyphs.test.ts`）；保留文章的 Discussion 标题已按映射表迁移为 `p/<slug>/`（4 条），废弃文章的旧 Discussion 保持不动。
+- **回归口径**：评论四项 `PUBLIC_GISCUS_*` 缺失时整段不渲染；`/comment-titles.json` 28 键形如 `p/<slug>`（无前导 / 尾斜杠）；`public/giscus/giscus-{light,dark}.css`（`--g-*` 镜像 `tokens.css`、无阴影、`@import` 站点字体）；`src/scripts/client/comments.ts`（尾斜杠归一保留 `history.state`、`data-strict="0"`、http 退回内置主题、`postMessage` 换肤）；保留文章的 Discussion 标题已迁移为 `p/<slug>/`（4 条）；OG 构建期缺字检查；`test:dist` 19 项、单测 143 条、`pnpm verify` 退出码 0。
 
 ### M8 工程、门禁与上线准备
 
 - **目标**：CI、钩子、密钥自检、发版配置与边缘规则全部就位，使本分支具备「合入 `main` 即可按 runbook 上线」的条件。
 - **依据**：[testing.md](testing.md) §1.2（CI 构建模式）、§3；[development.md](development.md) §1（`prepare` / hooks）、§2（`secrets:check`）、§4；[release.md](release.md) §3；[launch-runbook.md](launch-runbook.md) 全文；[content.md](content.md) §3（图片压缩兜底）。
-- **范围（允许）**：`scripts/check-env.mjs` 与 `pnpm secrets:check`；`scripts/githooks/pre-commit`、`pnpm hooks`、`prepare`；`.github/workflows/{ci.yml,image-check.yml,release.yml,giscus-comment-notification.yml}`；`.release-it.json`；`edgeone.json`（只含裸域 → `www` 的规范域名 301 与 `/giscus/*`、`/fonts/maple-mono-cn/*` CORS；被删路由与文章级重定向都不做）。
+- **范围（允许）**：`scripts/check-env.mjs` 与 `pnpm secrets:check`；`scripts/githooks/pre-commit`、`pnpm hooks`、`prepare`；`.github/workflows/{ci.yml,image-check.yml,release.yml,giscus-comment-notification.yml}`；`scripts/giscus-notify/`（评论邮件通知脚本与模板）；`.release-it.json`；`edgeone.json`（只含裸域 → `www` 的规范域名 301 与 `/giscus/*`、`/fonts/maple-mono-cn/*` CORS；被删路由与文章级重定向都不做）。
 - **验收点**：
   1. 推送 `refactor/design` 只触发校验 job、不进入 `deploy-edgeone`（以 Actions 运行记录核对）；`deploy-edgeone` 的 `if` 显式包含 `github.event_name == 'push' && github.ref == 'refs/heads/main'`，`MAKERS_API_TOKEN` 只出现在该 job；
   2. `pnpm verify`、`pnpm images --check` 退出码 0；登录 Infisical 后 `pnpm secrets:check` 退出码 0；
@@ -123,7 +112,7 @@
   4. 所有文档的「当前阶段」口径为完整代码阶段，无过时的阶段括注；
   5. `requirements.md` §9 完整代码阶段验收第 1–7 项自检满足（第 8 项待用户）。
 - **需要用户拍板 / 提供**：EdgeOne / Actions 凭据配置（`launch-runbook.md` §3）。
-- **提交切分**：`build: 密钥自检、Git 钩子与 pre-commit 图片压缩` → `ci: 校验、图片检查、部署与评论通知 workflow` → `build(release): release-it 配置` → `build(edgeone): 边缘规则与规范域名重定向` → `docs(stage): 完整代码阶段口径收口`。
+- **提交切分**：`docs(stage): M7 收口与 M8 范围回写` → `build: 密钥自检、Git 钩子与 pre-commit 图片压缩` → `ci: 校验、图片检查、部署与评论通知 workflow` → `build(release): release-it 配置` → `build(edgeone): 边缘规则与规范域名重定向` → `feat(comments): 评论邮件通知脚本与模板` → `docs(stage): 完整代码阶段口径收口`。
 
 ### M9 小程序导出层（决策门）
 

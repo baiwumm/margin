@@ -69,7 +69,7 @@ margin/
 │  ├─ fetch-media-cache.mjs       # 开发期联网补全音乐 / B 站元数据缓存（构建期绝不运行；媒体指令模块专属）
 │  ├─ check-env.mjs               # Infisical 必需密钥自检（只打印 set/unset，绝不打印值）
 │  ├─ giscus-notify/              # 评论邮件通知（独立 package.json：send-email.js、email-template.sample.html；评论模块专属）
-│  └─ githooks/pre-commit         # 暂存图片自动压缩 + 格式与 lint 预检
+│  └─ githooks/pre-commit         # 暂存图片自动压缩
 │
 ├─ src/
 │  ├─ content.config.ts           # 内容集合的 glob loader（指向 src/content/）+ zod schema（仅 blog 集合）

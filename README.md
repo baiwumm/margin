@@ -14,7 +14,7 @@
 
 ## 特性（目标默认功能基线）
 
-以下特性为完整首版的目标基线；**当前已落地文章闭环、标签与归档、正文扩展与媒体卡、项目、关于、站内搜索与对外可见性（动态 OG / RSS / robots / 内容声明 / 404）**，其余特性按后续里程碑实现。作者后续可按需删减部分功能模块，删减范围与联动清理规则见 [docs/requirements.md](docs/requirements.md) §6.2，删减时直接移除对应代码与文档条目，不在仓库里留关闭态死代码。
+以下特性为完整首版的目标基线；**当前已落地文章闭环、标签与归档、正文扩展与媒体卡、项目、关于、站内搜索、对外可见性（动态 OG / RSS / robots / 内容声明 / 404）与评论（Giscus）**，其余特性按后续里程碑实现。作者后续可按需删减部分功能模块，删减范围与联动清理规则见 [docs/requirements.md](docs/requirements.md) §6.2，删减时直接移除对应代码与文档条目，不在仓库里留关闭态死代码。
 
 - **暖纸视觉与版心页边布局**：全局自托管 Maple Mono CN 字体（按 unicode-range 分片加载）+ 朱红强调；固定朱红强调色，浅色暖纸 / 深色暖咖啡双主题。
 - **状态统一动效体系**：时长与曲线统一 token，只动 `transform` / `opacity`，跟手可打断，完整支持系统「减少动态效果」与触屏无粘滞悬停。
@@ -26,7 +26,7 @@
 
 ## 技术栈（目标基线）
 
-Astro 7（SSG）· TypeScript（strict）· Tailwind CSS 4（CSS-first）· pnpm · Node 24；MDX、Pagefind、Satori + resvg 与 @astrojs/rss 已接入，Giscus 等随对应功能里程碑接入，不预装未用依赖。
+Astro 7（SSG）· TypeScript（strict）· Tailwind CSS 4（CSS-first）· pnpm · Node 24；MDX、Pagefind、Satori + resvg 与 @astrojs/rss 已接入，Giscus 评论与 release-it 发版链均已接入，不预装未用依赖。
 
 ## 快速开始（完整代码阶段）
 

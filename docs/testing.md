@@ -40,7 +40,7 @@ CI（`.github/workflows/ci.yml`）的 `verify` job（显示名 `Lint & Build`）
 两种模式的完整命令与原因：
 
 - **pull_request（含 fork / Dependabot）或 push 到非 main 分支（含 refactor/design）**（产物部署：否）：构建方式：先跑 `lint` / `format:check` / `test`，再直接跑 `pnpm build`（**不注入任何密钥**）→ `pnpm test:dist`。
-  - 原因：非 `main` 构建只验证代码可编译；无密钥时社交入口与 Giscus 按降级规则隐藏，构建仍须通过；纯文档阶段的 `refactor/design` 不含 workflow 文件，推送时不触发 Actions。
+  - 原因：非 `main` 构建只验证代码可编译；无密钥时社交入口与 Giscus 按降级规则隐藏，构建仍须通过；M8 起本分支含 workflow 文件，推送只跑无密钥校验，不进入部署；release workflow 只在 `main` 上手动触发。
 - **push 到 main**（产物部署：是）：构建方式：先跑 `lint` / `format:check` / `test`；构建步骤设置 `INFISICAL_TOKEN: ${{ secrets.INFISICAL_SERVICE_TOKEN }}` 并执行 `unset GITHUB_TOKEN` 后运行 **`npx --yes @infisical/cli@0.45.19 run --env prod --projectId e4fc7f27-9bcc-4e48-b0a2-bcc236c40ab3 -- pnpm build`**，随后 `pnpm test:dist`。
   - 原因：只设 `INFISICAL_TOKEN` 再跑裸 `pnpm build` 是不会把 Infisical 里的 `PUBLIC_*` 注入进进程环境的（那只是 CLI 自身的认证令牌）——**必须用 `infisical run ... -- pnpm build` 包裹构建命令**。
 

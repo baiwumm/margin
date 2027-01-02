@@ -52,7 +52,7 @@
 2. 设置环境变量 `MAKERS_API_TOKEN: ${{ secrets.MAKERS_API_TOKEN }}`。
 3. 运行 `npx --yes @edgeone/makers@1.0.5 deploy ./dist -n margin -a global --json`（包版本锁定 `1.0.5`，项目名 `margin`）。
 
-**分支隔离硬条件**：`deploy-edgeone` 必须 `needs: verify`，且 job 级 `if` 明确包含 `github.event_name == 'push' && github.ref == 'refs/heads/main'`。推送到 `refactor/design` 或其他任何分支只能跑非部署的构建校验（纯文档阶段的 `refactor/design` 不含 workflow 文件，推送时不触发任何 Actions），**绝不能进入部署 job 或上传产物到线上 Makers 项目**。
+**分支隔离硬条件**：`deploy-edgeone` 必须 `needs: verify`，且 job 级 `if` 明确包含 `github.event_name == 'push' && github.ref == 'refs/heads/main'`。推送到 `refactor/design` 或其他任何分支只能跑非部署的构建校验（M8 起本分支含 workflow 文件，推送只跑无密钥校验，不进入部署；release workflow 只在 `main` 上手动触发），**绝不能进入部署 job 或上传产物到线上 Makers 项目**。
 
 ## 4. 新环境首次上线步骤
 

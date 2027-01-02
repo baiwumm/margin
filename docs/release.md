@@ -31,7 +31,7 @@
 
 ## 3. 发版流程（release-it + GitHub Actions）
 
-> 适用前提：`refactor/design` 已按 §2 完成全部开发与验收、经用户明确指令合入 `main` 之后。纯文档阶段与重构分支阶段不创建 `.release-it.json` / release workflow，也不触发发版。
+> 适用前提：`refactor/design` 已按 §2 完成全部开发与验收、经用户明确指令合入 `main` 之后。M8 起本分支含 workflow 文件，推送只跑无密钥校验，不进入部署；release workflow 只在 `main` 上手动触发。
 
 ### 3.1 发版前置条件（GitHub 仓库 Secrets）
 
