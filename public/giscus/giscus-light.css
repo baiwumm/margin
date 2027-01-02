@@ -1,0 +1,638 @@
+@import url("/fonts/maple-mono-cn/maple-mono-cn.css");
+
+/*
+ * Margin light theme for Giscus
+ * 色值镜像 src/styles/tokens.css 的浅色 token（改 ui-spec.md §2 色彩表时同步）。
+ * 字体经 @import 引用站点同一份 Maple Mono CN 分片，不复制字体文件。
+ */
+
+/* 回退字体度量匹配：与 src/styles/font-fallbacks.css 同步（iframe 内拿不到站内样式表）。 */
+@font-face {
+  font-family: "Maple Fallback Cascadia";
+  src: local("Cascadia Code"), local("Cascadia Mono");
+  size-adjust: 102.4%;
+}
+
+@font-face {
+  font-family: "Maple Fallback Consolas";
+  src: local("Consolas");
+  size-adjust: 109.1%;
+}
+
+@font-face {
+  font-family: "Maple Fallback CJK";
+  src:
+    local("PingFang SC"), local("Microsoft YaHei"), local("Noto Sans CJK SC"),
+    local("Source Han Sans SC"), local("Noto Sans SC");
+  size-adjust: 120%;
+  unicode-range:
+    U+2E80-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF, U+20000-2FA1F;
+}
+
+:root {
+  color-scheme: light;
+
+  --g-bg: #f4f0e7;
+  --g-fg: #241f19;
+  --g-muted-fg: #5c5348;
+  --g-faint-fg: #847a6c;
+  --g-accent: #c64a30;
+  --g-accent-soft: #f7e3da;
+  --g-border: #e6dfd2;
+  --g-border-strong: #d3c9b7;
+  --g-border-soft: color-mix(in srgb, var(--g-border) 60%, transparent);
+  --g-card: #fffdf8;
+  --g-card-hover: #ebe5d8;
+  --g-control: color-mix(in srgb, var(--g-fg) 6%, transparent);
+  --g-control-hover: var(--g-accent-soft);
+  --g-shadow: none;
+  --g-radius: 12px;
+  --g-radius-sm: 8px;
+
+  /* Primer-compatible tokens. giscus components reference these variables;
+   * without them border-color falls back to currentColor (near-black), which
+   * is what caused the harsh black borders. Map them to the page palette. */
+  --color-canvas-default: transparent;
+  --color-canvas-overlay: var(--g-card);
+  --color-canvas-inset: transparent;
+  --color-canvas-subtle: var(--g-control);
+  --color-bg-canvas: var(--g-card);
+  --color-bg-primary: var(--g-card);
+  --color-bg-secondary: var(--g-control);
+  --color-bg-tertiary: var(--g-control);
+  --color-bg-overlay: var(--g-card);
+  --color-bg-info: var(--g-accent-soft);
+  --color-bg-canvas-inset: transparent;
+  --color-fg-default: var(--g-fg);
+  --color-fg-muted: var(--g-muted-fg);
+  --color-fg-subtle: var(--g-faint-fg);
+  --color-text-primary: var(--g-fg);
+  --color-text-secondary: var(--g-muted-fg);
+  --color-text-tertiary: var(--g-faint-fg);
+  --color-text-link: var(--g-accent);
+  --color-accent-fg: var(--g-accent);
+  --color-accent-emphasis: var(--g-accent);
+  --color-accent-muted: var(--g-accent-soft);
+  --color-accent-subtle: var(--g-accent-soft);
+  --color-border-default: var(--g-border);
+  --color-border-muted: var(--g-border);
+  --color-border-primary: var(--g-border);
+  --color-border-secondary: var(--g-border-soft);
+  --color-border-tertiary: var(--g-border-soft);
+  --color-border-info: var(--g-border);
+  --color-box-border-info: var(--g-border);
+  --color-label-border: var(--g-border-soft);
+  --color-input-bg: color-mix(in srgb, var(--g-bg) 78%, var(--g-card) 22%);
+  --color-input-contrast-bg: color-mix(
+    in srgb,
+    var(--g-bg) 78%,
+    var(--g-card) 22%
+  );
+  --color-input-border: var(--g-border-soft);
+  --color-neutral-muted: var(--g-control);
+  --color-btn-text: var(--g-fg);
+  --color-btn-bg: color-mix(in srgb, var(--g-bg) 72%, var(--g-card) 28%);
+  --color-btn-hover-bg: color-mix(in srgb, var(--g-bg) 64%, var(--g-card) 36%);
+  --color-btn-active-bg: color-mix(in srgb, var(--g-bg) 58%, var(--g-card) 42%);
+  --color-btn-selected-bg: color-mix(
+    in srgb,
+    var(--g-bg) 58%,
+    var(--g-card) 42%
+  );
+  --color-btn-border: var(--g-border-soft);
+  --color-btn-hover-border: var(--g-border);
+  --color-btn-active-border: var(--g-border);
+  --color-btn-outline-border: var(--g-border-strong);
+  --color-btn-shadow: none;
+  --color-btn-inset-shadow: none;
+  --color-btn-primary-text: #fff;
+  --color-btn-primary-bg: var(--g-accent);
+  --color-btn-primary-border: var(--g-accent);
+  --color-btn-primary-hover-bg: color-mix(in srgb, var(--g-accent) 85%, #fff);
+  --color-btn-primary-hover-border: var(--g-accent);
+  --color-btn-primary-selected-bg: color-mix(
+    in srgb,
+    var(--g-accent) 78%,
+    #fff
+  );
+  --color-btn-primary-shadow: none;
+  --color-btn-primary-inset-shadow: none;
+  --color-btn-primary-selected-shadow: none;
+  --color-btn-primary-disabled-bg: color-mix(
+    in srgb,
+    var(--g-accent) 45%,
+    #fff
+  );
+  --color-btn-primary-disabled-border: transparent;
+  --color-btn-primary-disabled-text: rgba(255, 255, 255, 0.8);
+  --color-action-list-item-default-hover-bg: var(--g-control-hover);
+  --color-segmented-control-bg: var(--g-control);
+  --color-segmented-control-button-bg: color-mix(
+    in srgb,
+    var(--g-bg) 78%,
+    var(--g-card) 22%
+  );
+  --color-segmented-control-button-selected-border: var(--g-border);
+  --color-social-reaction-bg-hover: var(--g-control-hover);
+  --color-social-reaction-bg-reacted-hover: var(--g-accent-soft);
+  --color-primer-shadow-inset: none;
+  --color-hidden-text-expander-bg: var(--g-control);
+  --color-auto-gray-7: var(--g-faint-fg);
+  --color-danger-fg: #d1242f;
+  --color-danger-muted: rgba(209, 36, 47, 0.2);
+  --color-danger-subtle: rgba(209, 36, 47, 0.08);
+  --color-attention-fg: #9a6700;
+  --color-attention-muted: rgba(154, 103, 0, 0.2);
+  --color-attention-subtle: rgba(154, 103, 0, 0.08);
+  --color-success-fg: #1a7f37;
+  --color-text-danger: #d1242f;
+  --color-text-success: #1a7f37;
+}
+
+body {
+  background: transparent;
+  color: var(--g-fg);
+  font-family:
+    "Maple Mono CN", "Maple Fallback Cascadia", "Maple Fallback Consolas",
+    "Maple Fallback CJK", ui-monospace, "SFMono-Regular", "Cascadia Code",
+    Consolas, "PingFang SC", "Microsoft YaHei", monospace;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+a {
+  color: var(--g-accent);
+}
+
+/* ===== Root ===== */
+.gsc-comments,
+.gsc-main,
+.gsc-timeline {
+  border: none;
+  font-family: inherit;
+}
+
+.gsc-comments-count {
+  color: var(--g-fg);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* ===== Comment box (composer) ===== */
+.gsc-comment-box {
+  border: 1px solid var(--g-border);
+  border-radius: var(--g-radius) !important;
+  background: var(--g-card);
+  margin-bottom: 0.75rem;
+  overflow: hidden;
+}
+
+.gsc-comment-box-tabs {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 0;
+  font-size: 0;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0.5rem 0.75rem !important;
+  border: none !important;
+  border-bottom: 1px solid var(--g-border-soft) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.gsc-comment-box-tabs > div {
+  display: contents;
+}
+
+/* Markdown 提示：与输入/预览/Aa 同一行，靠最右侧 */
+.gsc-comment-box-tabs::after {
+  content: "支持使用 Markdown 语法";
+  margin-left: auto;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--g-faint-fg);
+  white-space: nowrap;
+}
+
+.gsc-comment-box-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none !important;
+  border-radius: 0.375rem !important;
+  padding: 0.3rem 0.85rem !important;
+  color: var(--g-faint-fg);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 500;
+  margin: 0 0.125rem 0 0 !important;
+}
+
+.gsc-comment-box-tabs button:hover {
+  color: var(--g-accent);
+}
+
+.gsc-comment-box-tabs button.color-bg-canvas,
+.gsc-comment-box-tabs button[aria-selected="true"] {
+  color: var(--g-accent);
+  background: var(--g-bg);
+}
+
+.gsc-comment-box-write {
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+.gsc-comment-box-write:focus-within {
+  box-shadow: none !important;
+}
+
+.gsc-comment-box-textarea-extras {
+  display: none !important;
+}
+
+.gsc-comment-box-textarea {
+  width: 100%;
+  margin: 0;
+  background: color-mix(in srgb, var(--g-bg) 78%, var(--g-card) 22%);
+  border: 1px solid var(--g-border-soft);
+  border-style: solid;
+  border-radius: var(--g-radius-sm);
+  padding: 0.625rem 0.75rem;
+}
+
+.gsc-comment-box-textarea:focus-within {
+  border-color: var(--g-accent);
+  border-style: solid;
+  box-shadow: none;
+}
+
+.gsc-comment-box-textarea-extras {
+  border: none !important;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  background: transparent;
+}
+
+.gsc-comment-box-textarea textarea,
+.gsc-reply-box textarea {
+  background: transparent;
+  color: var(--g-fg);
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.gsc-comment-box-textarea textarea::placeholder,
+.gsc-reply-box textarea::placeholder {
+  color: var(--g-faint-fg);
+}
+
+.gsc-comment-box-buttons__primary,
+.gsc-comment-box-buttons .btn.btn-primary {
+  border: 1px solid color-mix(in srgb, var(--g-accent) 22%, transparent);
+  border-radius: 0.5rem !important;
+  background: color-mix(in srgb, var(--g-accent) 10%, transparent);
+  color: var(--g-accent);
+  padding: 0.5rem 1.1rem !important;
+  font-weight: 500;
+  font-size: 13px;
+  transition-property: color, background-color, border-color;
+  transition-duration: 160ms; /* --dur-fast */
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); /* --ease-out */
+}
+
+.gsc-comment-box-buttons__primary:hover,
+.gsc-comment-box-buttons .btn.btn-primary:hover {
+  border-color: var(--g-accent);
+  background: color-mix(in srgb, var(--g-accent) 18%, transparent);
+  color: var(--g-accent);
+}
+
+.gsc-comment-box-buttons__secondary,
+.gsc-comment-box-buttons .btn:not(.btn-primary) {
+  border: 1px solid var(--g-border-soft);
+  border-radius: 0.5rem !important;
+  background: var(--g-control);
+  color: var(--g-muted-fg);
+  padding: 0.5rem 1rem !important;
+  font-weight: 500;
+  font-size: 13px;
+  transition-property: color, background-color, border-color;
+  transition-duration: 160ms; /* --dur-fast */
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); /* --ease-out */
+}
+
+.gsc-comment-box-buttons__secondary:hover,
+.gsc-comment-box-buttons .btn:not(.btn-primary):hover {
+  color: var(--g-accent);
+  border-color: var(--g-accent);
+  background: var(--g-control-hover);
+}
+
+.gsc-md-preview {
+  border: 1px solid var(--g-border-soft);
+  border-radius: var(--g-radius-sm);
+  padding: 0.5rem 0.75rem;
+}
+
+/* ===== Reactions ===== */
+.gsc-reactions-count {
+  color: var(--g-faint-fg);
+  font-size: 12px;
+}
+
+.gsc-reactions-button {
+  border: 1px solid var(--g-border-soft);
+  border-radius: 9999px;
+  background: var(--g-card);
+  color: var(--g-muted-fg);
+  font-size: 12px;
+}
+
+.gsc-reactions-button:hover {
+  border-color: var(--g-accent);
+  color: var(--g-accent);
+}
+
+.gsc-reactions-button.popover {
+  border-color: var(--g-accent);
+}
+
+.gsc-reactions-popover {
+  background: var(--g-card);
+  border: 1px solid var(--g-border);
+  border-radius: var(--g-radius);
+}
+
+.gsc-reactions-popover div.m-2 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.375rem;
+}
+
+.gsc-reactions-popover p.m-2 {
+  margin: 0.5rem;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.gsc-emoji-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.25rem;
+  width: 2.25rem;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: transparent;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.gsc-emoji-button:hover:not(:disabled) {
+  background: var(--g-control-hover);
+  border-color: var(--g-border-soft);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .gsc-emoji-button:hover:not(:disabled) {
+    transform: scale(1.08);
+  }
+}
+
+.gsc-emoji-button.has-reacted {
+  border-color: var(--g-accent);
+  background: var(--g-accent-soft);
+}
+
+/* ===== Comment item: standalone cards ===== */
+.gsc-comment-wrap {
+  border-bottom: none !important;
+  margin-bottom: 0.75rem;
+}
+
+.gsc-comment {
+  border: 1px solid var(--g-border);
+  border-radius: var(--g-radius) !important;
+  background: var(--g-card);
+  padding: 0.9rem 1rem;
+  transition-property: background-color, border-color, color;
+  transition-duration: 160ms; /* --dur-fast */
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); /* --ease-out */
+}
+
+.gsc-comment-wrap:hover .gsc-comment {
+  background: var(--g-card-hover);
+}
+
+.gsc-comment-header {
+  color: var(--g-faint-fg);
+  font-size: 12px;
+}
+
+.gsc-comment-author {
+  color: var(--g-fg);
+  font-weight: 600;
+}
+
+.gsc-comment-author-joined-date {
+  color: var(--g-faint-fg);
+}
+
+/* ===== Commenter role badge: match the page's tag-badge look ===== */
+.gsc-comment-author > div span,
+.gsc-reply-author > div span {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1px solid color-mix(in srgb, var(--g-accent) 20%, transparent) !important;
+  border-radius: 9999px !important;
+  background: color-mix(in srgb, var(--g-accent) 5%, transparent) !important;
+  padding: 0.125rem 0.625rem !important;
+  font-size: 12px !important;
+  line-height: 1.5;
+  color: var(--g-accent) !important;
+  font-weight: 500;
+  text-transform: none !important;
+}
+
+/* 仓库所有者（博主本人）的徽章文字统一为「博主」；
+ * 选择器硬编码 GitHub 主页 URL，与 PUBLIC_SOCIAL_GITHUB 同步维护 */
+.gsc-comment-author a[href="https://github.com/baiwumm"] ~ div span,
+.gsc-reply-author a[href="https://github.com/baiwumm"] ~ div span {
+  font-size: 0 !important;
+}
+
+.gsc-comment-author a[href="https://github.com/baiwumm"] ~ div span::after,
+.gsc-reply-author a[href="https://github.com/baiwumm"] ~ div span::after {
+  content: "博主";
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--g-accent);
+}
+
+.gsc-comment-author-verified-badge {
+  border-radius: 9999px;
+}
+
+.gsc-avatar,
+.gsc-avatar img {
+  border-radius: 50%;
+  border: 1px solid var(--g-border);
+}
+
+.gsc-comment-content {
+  font-size: 15px;
+}
+
+.gsc-comment-content p {
+  margin: 0.5em 0;
+}
+
+.gsc-comment-content a {
+  color: var(--g-accent);
+}
+
+.gsc-comment-content code {
+  background: var(--g-control);
+  border-radius: 0.375rem;
+  padding: 0.15em 0.4em;
+  font-size: 0.9em;
+}
+
+.gsc-comment-content pre {
+  background: var(--g-control);
+  border: 1px solid var(--g-border-soft);
+  border-radius: var(--g-radius-sm);
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+}
+
+.gsc-comment-content pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.gsc-comment-content blockquote {
+  border-left: 3px solid var(--g-accent);
+  color: var(--g-muted-fg);
+  margin: 0.75em 0;
+  padding-left: 1rem;
+}
+
+.gsc-comment-content img {
+  border-radius: var(--g-radius-sm);
+}
+
+.gsc-comment-footer {
+  color: var(--g-faint-fg);
+  font-size: 12px;
+}
+
+.gsc-comment-footer button:not(.gsc-emoji-button) {
+  color: var(--g-muted-fg);
+  border-radius: var(--g-radius-sm);
+  background: var(--g-control);
+  padding: 2px 10px;
+  transition-property: background-color, color;
+  transition-duration: 160ms; /* --dur-fast */
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); /* --ease-out */
+}
+
+.gsc-comment-footer button:not(.gsc-emoji-button):hover {
+  color: var(--g-accent);
+  background: var(--g-control-hover);
+}
+
+/* ===== Replies ===== */
+.gsc-reply {
+  padding: 1rem 1rem 0.75rem;
+}
+
+.gsc-comment-box.gsc-comment-box-is-reply {
+  margin: 0.75rem 0.75rem 0.5rem !important;
+  width: auto !important;
+}
+
+.gsc-comment-children > .gsc-comment-wrap {
+  margin-bottom: 0.5rem;
+}
+
+.gsc-comment-children .gsc-comment {
+  background: color-mix(in srgb, var(--g-card) 72%, var(--g-bg));
+}
+
+.gsc-reply-box {
+  margin: 0.75rem 0.75rem 0.5rem;
+  border: 1px solid var(--g-border);
+  border-radius: var(--g-radius) !important;
+  background: color-mix(in srgb, var(--g-bg) 78%, var(--g-card) 22%);
+  padding: 0.75rem 0.9rem;
+  overflow: hidden;
+}
+
+.gsc-reply-box button.form-control {
+  border-color: var(--g-border-soft);
+  border-radius: var(--g-radius-sm) !important;
+  background: transparent;
+  color: var(--g-faint-fg);
+  padding: 0.55rem 0.75rem !important;
+}
+
+.gsc-reply-box button.form-control:hover {
+  border-color: var(--g-accent);
+  color: var(--g-muted-fg);
+  background: var(--g-control-hover);
+}
+
+/* ===== Pagination ===== */
+.gsc-pagination {
+  text-align: center;
+}
+
+.gsc-pagination-button {
+  border: 1px solid var(--g-border);
+  border-radius: var(--g-radius-sm);
+  background: var(--g-card);
+  color: var(--g-fg);
+  padding: 6px 18px;
+  font-size: 13px;
+}
+
+.gsc-pagination-button:hover {
+  border-color: var(--g-accent);
+  color: var(--g-accent);
+}
+
+.gsc-pagination-button:disabled {
+  opacity: 0.5;
+}
+
+/* ===== Loading & sign in ===== */
+.gsc-loading {
+  color: var(--g-faint-fg);
+}
+
+.gsc-loading-spinner {
+  border-top-color: var(--g-accent) !important;
+}
+
+.gsc-signin {
+  color: var(--g-muted-fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
