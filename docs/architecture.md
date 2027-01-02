@@ -5,23 +5,24 @@
 
 ## 1. 技术栈与版本基线
 
-| 层            | 选型速览                    | 版本基线速览   |
-| ------------- | --------------------------- | -------------- |
-| 框架          | **Astro**（纯 SSG）         | `^7.5.5`       |
-| UI 组件       | Astro Component（`.astro`） | —              |
-| 样式          | **Tailwind CSS 4**          | `^4.3.5`       |
-| 内容          | `astro:content` + `zod`     | 随 Astro       |
-| Markdown 处理 | `markdown.processor`        | `^7.4`         |
-| 代码高亮      | Shiki + transformers        | `^4.8`         |
-| 搜索          | **Pagefind**（JS API）      | `1.6`          |
-| 动态 OG       | `satori` + `resvg`          | `^0.67`/`^2.6` |
-| SEO / 订阅    | `sitemap` + `rss`           | `^3.7`/`^4.0`  |
-| 图片处理      | `sharp`                     | `^0.35`        |
-| 检索拼音      | `pinyin-pro`                | lockfile       |
-| 语言与类型    | TypeScript strict           | `^6.0.3`       |
-| 代码质量      | ESLint + Prettier           | 锁定版         |
-| 包管理        | **pnpm**                    | `pnpm@12`      |
-| 测试          | `node:test`                 | Node 24        |
+| 层            | 选型速览                                            | 版本基线速览      |
+| ------------- | --------------------------------------------------- | ----------------- |
+| 框架          | **Astro**（纯 SSG）                                 | `^7.5.5`          |
+| UI 组件       | Astro Component（`.astro`）                         | —                 |
+| 样式          | **Tailwind CSS 4**                                  | `^4.3.5`          |
+| 内容          | `astro:content` + `zod`                             | 随 Astro          |
+| Markdown 处理 | `markdown.processor`                                | `^7.4`            |
+| 代码高亮      | Shiki + transformers                                | `^4.8`            |
+| 搜索          | **Pagefind**（JS API）                              | `1.6`             |
+| 动态 OG       | `satori` + `resvg`                                  | `^0.67`/`^2.6`    |
+| SEO / 订阅    | `sitemap` + `rss`                                   | `^3.7`/`^4.0`     |
+| 图片处理      | `sharp`                                             | `^0.35`           |
+| 检索拼音      | `pinyin-pro`                                        | lockfile          |
+| 语言与类型    | TypeScript strict                                   | `^6.0.3`          |
+| 代码质量      | ESLint + Prettier                                   | 锁定版            |
+| 包管理        | **pnpm**                                            | `pnpm@12`         |
+| 测试          | `node:test`                                         | Node 24           |
+| 发版          | `release-it` + `@release-it/conventional-changelog` | `^21.3` / `^12.0` |
 
 各层完整选型、版本约束与使用边界（与上表一一对应）：
 
@@ -42,6 +43,7 @@
 - **代码质量**：选型：ESLint（flat config，`eslint-plugin-astro`，`no-console: error`）+ Prettier（`prettier-plugin-astro`、`prettier-plugin-tailwindcss`）；版本：与 `package.json` 锁定版本一致。约束：提交前钩子 + CI 全量检查。
 - **包管理**：选型：**pnpm**（`packageManager` 字段固定精确版本）；版本：`pnpm@12`。约束：`allowBuilds` / `onlyBuiltDependencies` 只放行 `esbuild`、`sharp` 等确有原生构建的包。
 - **测试**：选型：内置 `node:test`（纯函数单测，命令 `node --test --experimental-strip-types`）+ 构建产物契约测试脚本；版本：Node `24` LTS（`engines.node >= 24`，原生 type stripping 无需额外 TS 加载器）。约束：零额外测试框架依赖；产物契约测试对 `dist/` 直接断言。
+- **发版**：选型：`release-it` + `@release-it/conventional-changelog`；版本：`^21.3.0` / `^12.0.2`。约束：配置在根目录 `.release-it.json`（`requireBranch: "main"`、`tagName: v${version}`、conventionalcommits 分组与 `GH-` issue 前缀），只在 `main` 上发版；CI 由 `.github/workflows/release.yml` 手动触发，`CHANGELOG.md` 首次发版时由 release-it 生成。
 
 ## 2. 目录结构
 
