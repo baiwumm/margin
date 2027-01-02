@@ -1,0 +1,107 @@
+name: CI
+
+# PR 与任意分支推送的构建门禁：lint + build（含 astro check）。
+# 与 image-check.yml 互补：那边只管图片压缩，这边管类型检查、构建与 Pagefind。
+# 非 main 分支（含 refactor/design）与 PR 只跑无密钥校验；push 到 main 时额外产出
+# 带密钥的生产构建并直传 EdgeOne Makers：
+# 平台侧不再做 Git 构建，不消耗构建时长额度（直接上传模式）。
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    name: Lint & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6 # 版本取自 package.json 的 packageManager 字段
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Format
+        run: pnpm format:check
+
+      - name: Test
+        run: pnpm test
+
+      # 非 main 分支推送与 PR 构建不带密钥（GitHub 对 Dependabot / fork PR 隐藏 Secrets，
+      # 站点功能静默降级即可）
+      - name: Build (PR)
+        if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
+        run: pnpm build
+
+      # push 到 main 构建即生产构建：密钥仍以 Infisical 为真源（AGENTS.md「密钥」节），经服务令牌注入。
+      # CLI 只认 INFISICAL_TOKEN（Secret 名保持 INFISICAL_SERVICE_TOKEN 不变，仅此处映射）；
+      # 版本 pin 0.45.19（本地实测该版识别 INFISICAL_TOKEN，0.46+ profile 机制有行为差异，勿盲升）。
+      # 必须先 unset GITHUB_TOKEN，避免 Actions 内置 token 抢在 Infisical 注入之前生效。
+      - name: Build with secrets (push)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          INFISICAL_TOKEN: ${{ secrets.INFISICAL_SERVICE_TOKEN }}
+        run: |
+          unset GITHUB_TOKEN
+          npx --yes @infisical/cli@0.45.19 run --env prod --projectId e4fc7f27-9bcc-4e48-b0a2-bcc236c40ab3 -- pnpm build
+
+      - name: Dist contract
+        run: pnpm test:dist
+
+      # CLI 直传时应用配置（重定向 / CORS 头）读产物目录里的 edgeone.json，仓库根目录那份不会被读取。
+      # 副本必须去掉 outputDirectory：Upload 项目平台侧会按它 lstat 内层目录，
+      # 而上传的本身就是产物根目录（vibe-kit 同款扁平结构，无此字段）。
+      - name: Copy edgeone.json into dist (push)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: node -e "const fs = require('fs'); const c = JSON.parse(fs.readFileSync('edgeone.json', 'utf8')); delete c.outputDirectory; fs.writeFileSync('dist/edgeone.json', JSON.stringify(c, null, 2))"
+
+      - name: Upload site artifact (push)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: dist
+          retention-days: 7
+
+  # 产物直传 EdgeOne Makers（直接上传）：不触发平台构建，不消耗构建时长额度。
+  # 构建与部署职责分离：本 job 不 checkout 源码，只拿已验证的产物和部署凭据。
+  deploy-edgeone:
+    name: Deploy to EdgeOne Makers
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: edgeone
+      url: https://www.baiwumm.com/
+    steps:
+      - name: Download site artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: dist
+
+      # -a 仅在项目首次创建时生效；带 token 时站点归属由 token 决定。
+      # -n margin：Upload 类型项目（旧 Git 项目已删，经 margin-site 中转后重命名回归 margin）。
+      - name: Deploy to EdgeOne Makers
+        env:
+          MAKERS_API_TOKEN: ${{ secrets.MAKERS_API_TOKEN }}
+        run: npx --yes @edgeone/makers@1.0.5 deploy ./dist -n margin -a global --json

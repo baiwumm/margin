@@ -1,0 +1,137 @@
+name: Release
+
+# ── 发版流程（一键远程发版，workflow_dispatch，请在 main 上触发）──────────────
+# CI 先跑 lint / build 预检，任一失败即中止、不产生任何提交；通过后由 release-it
+# 一次性完成 版本号 → CHANGELOG.md → Release 提交 → tag → GitHub Release（直接
+# 发布，非草稿），发布说明由 conventional-changelog 按提交记录自动按类型分组生成。
+#
+# 触发方式（二选一）：
+#   · GitHub Actions 页面 → Release → Run workflow：选 patch / minor / major，
+#     或直接填自定义版本号；
+#   · gh workflow run release.yml -f bump=minor（自定义版本号用 -f version=v1.7.0）。
+#
+# 设计取舍：
+#   · 版本真源是根 package.json（release-it bump），tag 由它生成，天然不存在
+#     「tag 与 package.json 版本不一致」问题，因此无需 tag 校验步骤；
+#   · tag 名带 v 前缀（.release-it.json 的 git.tagName 显式锁定）；
+#   · 发布说明不再人工编辑：按 Conventional Commits 自动分组（见 .release-it.json），
+#     提交信息中文优先即可得到中文小节；
+#   · 发版提交推上 main 后，由 ci.yml 的 deploy-edgeone job 用 EdgeOne Makers CLI 直传产物；
+#   · 发版推送使用 RELEASE_TOKEN（见下方说明），而不是 GITHUB_TOKEN；
+#   · 权限仅 contents: write，最小化授权。
+#
+# 为什么不用 GITHUB_TOKEN 推送：ruleset「main protection」要求 Lint & Build + check
+# 两个必需检查，绕过名单只有 Repository admin；GITHUB_TOKEN 的身份是 github-actions
+# 集成而不是 admin，直推 main 会被 GH013 拒绝。而个人仓库的 ruleset 不允许把 GitHub
+# Actions 集成加进 bypass_actors（API 回 422：Actor GitHub Actions integration must
+# be part of the ruleset source or owner organization），所以只能改用属于 admin 的
+# 令牌：在仓库 Secrets 里配置 RELEASE_TOKEN（fine-grained PAT，仅本仓 Contents:
+# Read and write，建议 90 天过期），其身份在绕过名单内，既保留 main 保护又不放行 bot。
+# 未配置 RELEASE_TOKEN 时工作流会在 Release 前以清晰错误中止，不会产生半成品发布。
+#
+# 本地仍可 `pnpm release`（需本地 GITHUB_TOKEN），与 CI 共用 .release-it.json，行为一致。
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 版本类型
+        type: choice
+        required: true
+        default: patch
+        options:
+          - patch
+          - minor
+          - major
+      version:
+        description: 自定义版本号（选填，填写后覆盖版本类型，如 v1.7.0）
+        type: string
+        required: false
+
+permissions:
+  contents: write # release-it 需要推送 Release 提交与 tag，并创建 GitHub Release
+
+concurrency:
+  group: release # 同一时刻只允许一个发版流程排队
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Lint & Build & Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # release-it 需要完整 tag 历史来计算上一版本与 CHANGELOG 区间
+          fetch-depth: 0
+          # 不持久化默认 GITHUB_TOKEN 凭证，下面换成 RELEASE_TOKEN（否则 git push 仍走 bot 身份）
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6 # 版本取自 package.json 的 packageManager 字段
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Format
+        run: pnpm format:check
+
+      - name: Test
+        run: pnpm test
+
+      # 预检构建必须注入 prod 密钥（与 ci.yml 的 main 构建同款 Infisical 包裹方式），
+      # 确保发版前验证的是带完整 PUBLIC_* 的生产产物。
+      - name: Build
+        env:
+          INFISICAL_TOKEN: ${{ secrets.INFISICAL_SERVICE_TOKEN }}
+        run: |
+          unset GITHUB_TOKEN
+          npx --yes @infisical/cli@0.45.19 run --env prod --projectId e4fc7f27-9bcc-4e48-b0a2-bcc236c40ab3 -- pnpm build
+
+      - name: Dist contract
+        run: pnpm test:dist
+
+      - name: Check release token
+        env:
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          if [ -z "$RELEASE_TOKEN" ]; then
+            echo "::error::缺少 RELEASE_TOKEN。请在仓库 Settings → Secrets and variables → Actions 新增 RELEASE_TOKEN（fine-grained PAT，仅本仓 Contents: Read and write），否则 release-it 推送会被 main ruleset 拒绝（GH013）。"
+            exit 1
+          fi
+
+      - name: Configure push credentials
+        # actions/checkout 持久化的凭证是 GITHUB_TOKEN（bot 身份，不在 ruleset 绕过名单），
+        # 必须换成 RELEASE_TOKEN 才能把 release 提交推上 main。用 extraheader 而不写进 remote URL，
+        # 避免令牌出现在任何 git 输出里。
+        env:
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          BASIC=$(printf 'x-access-token:%s' "$RELEASE_TOKEN" | base64 -w0)
+          git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic $BASIC"
+
+      - name: Configure git author
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+
+      - name: Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          BUMP: ${{ inputs.bump }}
+          CUSTOM_VERSION: ${{ inputs.version }}
+        run: |
+          INCREMENT="${CUSTOM_VERSION:-$BUMP}"
+          INCREMENT="${INCREMENT#v}" # 容忍 v 前缀写法，release-it 接受纯版本号
+          echo "发版增量：${INCREMENT}"
+          # 不用 `pnpm release -- ...`：pnpm 会把 -- 原样透传给脚本，release-it 会误当成版本参数
+          pnpm exec release-it "$INCREMENT" --ci
