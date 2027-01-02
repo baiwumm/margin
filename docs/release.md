@@ -70,7 +70,7 @@ gh workflow run release.yml -f bump=patch
 workflow 顺序：
 
 1. `actions/checkout`（`fetch-depth: 0` 拉取完整历史与 tag 供 changelog 计算区间），Node `24`，`pnpm install --frozen-lockfile`。
-2. 预检：`lint` → `format:check` → `test` → `build` → `test:dist`。任何一步红立即中止，无副作用。
+2. 预检：`lint` → `format:check` → `test` → 带密钥 `build`（`INFISICAL_TOKEN` + `infisical run --env prod ... -- pnpm build`，与 `release.yml` 一致）→ `test:dist`。任何一步红立即中止，无副作用。
 3. `Check release token`：验证 `RELEASE_TOKEN` 非空，并用其覆盖本仓库推送凭证（不把 token 写进 remote URL）。
 4. `release-it`（传入 `--release-version` 或位置参数 `<bump>`，由 workflow 根据 `version` / `bump` 输入组装）`--ci`：bump 根 `package.json` 版本 → 生成 `CHANGELOG.md` 段落 → 提交 `chore(release): 版本号升至 vX.Y.Z` → 打 annotated tag `vX.Y.Z` → 创建 GitHub Release（非草稿）→ 推回 `main` 与 tag。
 5. 推送回 `main` 会再次触发 `.github/workflows/ci.yml`：完整门禁通过后由 `deploy-edgeone` job 用 `@edgeone/makers` CLI 直传 `dist/` 上线。

@@ -8,7 +8,7 @@
 - pnpm：版本以根 `package.json` 的 `"packageManager": "pnpm@x.y.z"` 为准（通过 `corepack enable` 或 `npm i -g pnpm` 安装）。
 - Git 钩子路径：仓库用 `.gitattributes` 强制 `* text=auto eol=lf`，Windows 下也保持 LF，不要删除或放宽该文件，否则 `format:check` 会因 CRLF 失败。
 
-首次拉取后只需 `pnpm install`：`package.json` 声明了 `"prepare": "pnpm hooks"`，安装依赖会自动把 `core.hooksPath` 指向 `scripts/githooks`（也可随时手动跑 `pnpm hooks`）。钩子对预提交图片运行 `node scripts/compress-images.mjs`（无参数即压缩暂存图片；传 `--check` 为干跑检查模式，只报告不修改文件，供 CI 使用）。
+首次拉取后只需 `pnpm install`：`package.json` 声明了 `"prepare": "pnpm hooks"`，安装依赖会自动把 `core.hooksPath` 指向 `scripts/githooks`（也可随时手动跑 `pnpm hooks`；依赖已是最新时 pnpm 可能跳过生命周期脚本，此时手动跑一次即可）。`pre-commit` 钩子检测到 `src/content/` 下有暂存的 jpg / jpeg / png / webp 时，先运行 `node scripts/compress-images.mjs <files>` 压缩并重新 `git add`（脚本幂等，扫描 `src/content/` 与 `public/videos/`）；传 `--check` 为干跑检查模式，只报告不修改文件，供 CI 使用。
 
 ## 2. 密钥与 Infisical
 
@@ -45,7 +45,7 @@ pnpm secrets:check                                       # 校验必需密钥全
 - `GITHUB_TOKEN` 移除条件：删除 `projects` 模块且小程序 `projects.json` 不再拉取 GitHub 时，可从配置中移除（见 `requirements.md` §6.2）。
 - `INFISICAL_TOKEN` 名称映射：GitHub Secret 名叫 `INFISICAL_SERVICE_TOKEN`，workflow 里映射为 Infisical CLI 识别的 `INFISICAL_TOKEN`。
 
-**两组评论变量命名空间不同，不要混用**：上表的 `PUBLIC_GISCUS_*` 是 Astro 构建期与浏览器评论组件读取的公开环境变量；`scripts/giscus-notify/send-email.js` 是独立 Node 脚本，只读 `GISCUS_CATEGORY`（分类名，默认 `Announcements`）、`AUTHOR_WHITELIST`、`SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD`、`NOTIFY_EMAIL` 与可选 `TITLES_URL`，由 `giscus-comment-notification.yml` 从仓库 Secrets / Variables 映射注入，不读 `PUBLIC_GISCUS_*`。
+**两组评论变量命名空间不同，不要混用**：上表的 `PUBLIC_GISCUS_*` 是 Astro 构建期与浏览器评论组件读取的公开环境变量；`scripts/giscus-notify/send-email.js` 是独立 Node 脚本，只读 `CATEGORY_NAME`（分类名，由 workflow 从仓库 Variable `GISCUS_CATEGORY` 映射，默认 `Announcements`）、`AUTHOR_WHITELIST`、`SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASSWORD`、`NOTIFY_EMAIL` 与可选 `TITLES_URL`、`SITE_BASE_URL`，由 `giscus-comment-notification.yml` 从仓库 Secrets / Variables 映射注入，不读 `PUBLIC_GISCUS_*`。
 
 ### 本地命令与 `--env prod`
 
@@ -96,14 +96,16 @@ node scripts/clean-search.mjs        # 先删除旧的 public/pagefind（防止�
 
 ## 4. 开发与预览命令
 
-| 场景           | 命令               | 说明                                                                                            |
-| -------------- | ------------------ | ----------------------------------------------------------------------------------------------- |
-| 日常开发       | `pnpm dev:secrets` | 热更新；端口默认 `4321`                                                                         |
-| 预览生产产物   | `pnpm preview`     | 跑 `astro preview` 预览 `dist/`，与线上行为最接近                                               |
-| 图片压缩       | `pnpm images`      | 全量幂等；新增图片必须跑；`--check` 为干跑校验模式（CI 用）                                     |
-| OG 字体子集    | `pnpm og:fonts`    | 按字表重裁 `src/assets/fonts/og/` 的 Noto Serif SC / Inter 子集（需本机 `fonttools`；产物入库） |
-| 产物契约测试   | `pnpm test:dist`   | 先跑 `pnpm build`；对 `dist/` 断言路由、死链、canonical、sitemap、Pagefind 与首页 JS 预算       |
-| 预检（提交前） | `pnpm verify`      | 串行执行 `lint` → `format:check` → `test` → `build` → `test:dist`                               |
+| 场景           | 命令                 | 说明                                                                                            |
+| -------------- | -------------------- | ----------------------------------------------------------------------------------------------- |
+| 日常开发       | `pnpm dev:secrets`   | 热更新；端口默认 `4321`                                                                         |
+| 预览生产产物   | `pnpm preview`       | 跑 `astro preview` 预览 `dist/`，与线上行为最接近                                               |
+| 图片压缩       | `pnpm images`        | 全量幂等；新增图片必须跑；`--check` 为干跑校验模式（CI 用）                                     |
+| OG 字体子集    | `pnpm og:fonts`      | 按字表重裁 `src/assets/fonts/og/` 的 Noto Serif SC / Inter 子集（需本机 `fonttools`；产物入库） |
+| 产物契约测试   | `pnpm test:dist`     | 先跑 `pnpm build`；对 `dist/` 断言路由、死链、canonical、sitemap、Pagefind 与首页 JS 预算       |
+| 预检（提交前） | `pnpm verify`        | 串行执行 `lint` → `format:check` → `test` → `build` → `test:dist`                               |
+| 密钥自检       | `pnpm secrets:check` | 校验必需密钥全部已设置（只打印键名与 set / MISSING，不打印值）                                  |
+| Git 钩子       | `pnpm hooks`         | 把 `core.hooksPath` 指向 `scripts/githooks`，`pnpm install` 自动执行                            |
 
 ## 5. 外部数据回源与降级
 

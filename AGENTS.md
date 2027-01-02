@@ -33,6 +33,8 @@
 | 单元测试 / 产物巡检（先 build）   | `pnpm test` / `pnpm test:dist`                                                                                                                  |
 | 全量门禁                          | `pnpm verify`（`lint → format:check → test → build → test:dist`）                                                                               |
 | 图片压缩（增换 `src/content` 图） | `pnpm images`（`--check` 为干跑校验）                                                                                                           |
+| 密钥自检                          | `pnpm secrets:check`（校验必需密钥已设置，不打印值）                                                                                            |
+| 安装 Git 钩子                     | `pnpm hooks`（把 `core.hooksPath` 指向 `scripts/githooks`，`pnpm install` 自动执行）                                                            |
 
 - 文件级检查：`pnpm exec eslint <path>`、`pnpm exec prettier --check <path>`；只格式化本次改动的文件。
 - 阶段判定与门禁：

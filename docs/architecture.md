@@ -271,9 +271,9 @@ Giscus 配置 `mapping: "pathname"` 时，**Discussion 的标题（`discussion.t
 ### 7.3 评论邮件通知机制
 
 - **触发方式**：GitHub Actions 原生事件 `discussion_comment: [created]`（`.github/workflows/giscus-comment-notification.yml`），纯事件驱动，无 cron 轮询、无状态文件、不需要服务器接收 webhook。
-- **脚本与模板**：`scripts/giscus-notify/send-email.js` + `email-template.sample.html` + 独立 `scripts/giscus-notify/package.json`（声明 `nodemailer`）。workflow 在 runner 上进入 `scripts/giscus-notify` 执行 `npm install` 后运行脚本（Node `20`）。
-- **过滤规则**：非 `discussion_comment` 事件（手动 Run workflow）正常退出码 `0` 跳过；`discussion.category.name` 不等于进程环境变量 `GISCUS_CATEGORY`（未设时默认 `Announcements`）跳过；评论者在 `AUTHOR_WHITELIST`（逗号分隔 GitHub 用户名）中（博主本人回复）跳过。
-- **通知 Secrets / Variables 与环境变量映射**：Repository Secrets `SMTP_HOST`、`SMTP_PORT`、`SMTP_USER`、`SMTP_PASSWORD`、`NOTIFY_EMAIL`（收信邮箱）；Repository Variables `GISCUS_CATEGORY`（可选，默认 `Announcements`）、`AUTHOR_WHITELIST`（可选）。workflow 在运行 `node send-email.js` 的 step 里用同名环境变量原样透传（`GISCUS_CATEGORY: ${{ vars.GISCUS_CATEGORY || 'Announcements' }}`），脚本内只读 `process.env.GISCUS_CATEGORY`，不读 Astro 的 `PUBLIC_GISCUS_CATEGORY`（二者命名空间区分见 `development.md` §2）。
+- **脚本与模板**：`scripts/giscus-notify/send-email.js` + `email-template.sample.html` + 独立 `scripts/giscus-notify/package.json`（声明 `nodemailer`）。workflow 在 runner 上进入 `scripts/giscus-notify` 执行 `npm install` 后运行脚本（Node `24`）。
+- **过滤规则**：非 `discussion_comment` 事件（手动 Run workflow）正常退出码 `0` 跳过；`discussion.category.name` 不等于进程环境变量 `CATEGORY_NAME`（由 workflow 从 `vars.GISCUS_CATEGORY` 映射，默认 `Announcements`）跳过；评论者在 `AUTHOR_WHITELIST`（逗号分隔 GitHub 用户名）中（博主本人回复）跳过。
+- **通知 Secrets / Variables 与环境变量映射**：Repository Secrets `SMTP_HOST`、`SMTP_PORT`、`SMTP_USER`、`SMTP_PASSWORD`、`NOTIFY_EMAIL`（收信邮箱）；Repository Variables `GISCUS_CATEGORY`（可选，默认 `Announcements`）、`AUTHOR_WHITELIST`（可选）。workflow 在运行 `node scripts/giscus-notify/send-email.js` 的 step 里透传环境变量（`CATEGORY_NAME: ${{ vars.GISCUS_CATEGORY || 'Announcements' }}`），脚本内只读 `process.env.CATEGORY_NAME`，不读 Astro 的 `PUBLIC_GISCUS_CATEGORY`（二者命名空间区分见 `development.md` §2）。
 - **失败策略**：查标题映射失败（网络错误或 404）只降级为显示路径，**不阻断发信**；SMTP 配置缺失或发信失败则 `process.exit(1)` 让 workflow 变红暴露问题，不写任何已发状态文件。
 
 ### 7.4 一次性标题迁移（旧 slug → 新 slug）
