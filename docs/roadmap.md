@@ -21,8 +21,8 @@
 | M3     | 正文扩展与文章迁移      | 已交付       |
 | M4     | 关于与项目              | 已交付       |
 | M5     | 站内搜索与构建管线      | 已交付       |
-| M6     | SEO、订阅与系统页       | **进行中**   |
-| M7     | 评论（Giscus）          | 待开始       |
+| M6     | SEO、订阅与系统页       | 已交付       |
+| M7     | 评论（Giscus）          | **进行中**   |
 | M8     | 工程、门禁与上线准备    | 待开始       |
 | M9     | 小程序导出层（决策门）  | 待用户决策   |
 | M10    | 验收、合并与发版        | 仅凭用户指令 |
@@ -31,19 +31,19 @@
 
 里程碑按表中顺序线性推进（后一个以前一个验收通过为前置）；M9 是决策门，M10 只在用户明确指令下执行。
 
-| 里程碑 | 一句话目标                                                         | 主要产出                                                                                                            |
-| ------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| M0     | 首页、文章列表与详情页验收签字，清掉阶段残留，计划与设计成文       | 残留清理、友链删减、本文与 `ui-spec.md` 设计章节                                                                    |
-| M1     | 详情页回归路由薄壳，零视觉与行为变化                               | `components/post/*`、`Comments.astro` 占位、`client/code-copy.ts`、`filterPosts.ts`                                 |
-| M2     | 文章一族收口：标签、单标签、归档上线并接通全部标签入口             | `/tags`、`/tags/<tag>`、`/archives`、`lib/content/{tags,archives,slug}.ts`、`Breadcrumb`、`PostsSubnav`、`Datetime` |
-| M3     | Markdown 管线补齐 MDX 与三类正文卡片，图片压缩落地，按勾选部分迁文 | `remark{LinkCard,Video,Music}`、媒体卡、`media.ts`、缓存、`pnpm images`、勾选文章                                   |
-| M4     | 主导航与首页入口全部接通，站点导航闭环                             | `/about`、`/projects`、`ProjectCard`、`about/*` 组件、删除占位 fixture 与未建路由脚手架                             |
-| M5     | Pagefind 全文搜索接入，构建脚本成链，`test:dist` / `verify` 恢复   | `lib/search/pagefind.ts`、`/search`、`clean-search` / `prune-assets`、`tests/dist/contract.mjs`                     |
-| M6     | 对外可见性补齐：RSS、robots、动态 OG、404、内容声明、version       | `lib/seo/*`、OG 端点与字体、`rss.xml.ts`、`404.astro`、`disclaimer.astro`、`rss.xsl`                                |
-| M7     | 评论上线                                                           | `Comments.astro` 实装、`giscus.ts`、`/giscus/*.css`、`comment-titles.json.ts`、`giscus.json`                        |
-| M8     | CI、钩子、密钥自检、发版与边缘规则就位                             | `.github/workflows/*`、githooks、`check-env.mjs`、`.release-it.json`、`edgeone.json`                                |
-| M9     | 决定是否接入小程序导出层并执行                                     | 接入：`lib/export/*` + `pages/api/v1/*`；废弃：整组删除并清理文档                                                   |
-| M10    | 全量验收、合入 `main`、上线冒烟、发 `v1.0.0`                       | —                                                                                                                   |
+| 里程碑 | 一句话目标                                                         | 主要产出                                                                                                                                            |
+| ------ | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M0     | 首页、文章列表与详情页验收签字，清掉阶段残留，计划与设计成文       | 残留清理、友链删减、本文与 `ui-spec.md` 设计章节                                                                                                    |
+| M1     | 详情页回归路由薄壳，零视觉与行为变化                               | `components/post/*`、`Comments.astro` 占位、`client/code-copy.ts`、`filterPosts.ts`                                                                 |
+| M2     | 文章一族收口：标签、单标签、归档上线并接通全部标签入口             | `/tags`、`/tags/<tag>`、`/archives`、`lib/content/{tags,archives,slug}.ts`、`Breadcrumb`、`PostsSubnav`、`Datetime`                                 |
+| M3     | Markdown 管线补齐 MDX 与三类正文卡片，图片压缩落地，按勾选部分迁文 | `remark{LinkCard,Video,Music}`、媒体卡、`media.ts`、缓存、`pnpm images`、勾选文章                                                                   |
+| M4     | 主导航与首页入口全部接通，站点导航闭环                             | `/about`、`/projects`、`ProjectCard`、`about/*` 组件、删除占位 fixture 与未建路由脚手架                                                             |
+| M5     | Pagefind 全文搜索接入，构建脚本成链，`test:dist` / `verify` 恢复   | `lib/search/pagefind.ts`、`/search`、`clean-search` / `prune-assets`、`tests/dist/contract.mjs`                                                     |
+| M6     | 对外可见性补齐：RSS、robots、动态 OG、404、内容声明、version       | `lib/seo/*`、OG 端点与字体、`rss.xml.ts`、`404.astro`、`disclaimer.astro`、`rss.xsl`                                                                |
+| M7     | 评论上线                                                           | `Comments.astro` 实装、`client/comments.ts`、`giscus.ts`、`/giscus/*.css`、`comment-titles.json.ts`、`giscus.json`、OG 缺字检查（规划方显式扩范围） |
+| M8     | CI、钩子、密钥自检、发版与边缘规则就位                             | `.github/workflows/*`、githooks、`check-env.mjs`、`.release-it.json`、`edgeone.json`                                                                |
+| M9     | 决定是否接入小程序导出层并执行                                     | 接入：`lib/export/*` + `pages/api/v1/*`；废弃：整组删除并清理文档                                                                                   |
+| M10    | 全量验收、合入 `main`、上线冒烟、发 `v1.0.0`                       | —                                                                                                                                                   |
 
 ## 3. 里程碑详述
 
@@ -90,25 +90,15 @@
 
 ### M6 SEO、订阅与系统页
 
-- **状态**：进行中。
-- **目标**：站点对外可见性补齐——RSS、robots、Satori 动态 OG（站点 / 文章 / 标签）、404、内容声明（`/disclaimer`）、version。
-- **依据**：[requirements.md](requirements.md) §6（`/disclaimer`、`/404`）、§6.1（OG 字体）、§8.1；[architecture.md](architecture.md) §1（satori / resvg、rss）、§2（`lib/seo/*`、端点、字体目录）；[ui-spec.md](ui-spec.md) §5.4（404、内容声明）、§5.5（OG、RSS XSL）；[launch-runbook.md](launch-runbook.md) §5 第 3 步。
-- **范围（允许）**：依赖 `@astrojs/rss`、`satori`、`@resvg/resvg-js`；字体子集与 OFL 文本 `src/assets/fonts/og/`、`scripts/subset-og-fonts.mjs`（`pnpm og:fonts`）；`src/lib/seo/{canonical.ts,jsonLd.ts,rss.ts,og/}`（把散在 `Layout` 与页面里的 SEO 组装收敛到 lib，行为不变）；端点 `og.png.ts`、`p/[slug]/index.png.ts`、`tags/[tag]/og.png.ts`、`rss.xml.ts`、`robots.txt.ts`、`version.json.ts`；`public/rss.xsl`；页面 `404.astro`、`disclaimer.astro`；`og:image` 由 `/avatar.png` 切到真实 OG（`og:image:width/height` 随之改为 `1200×630`）；`env.schema` 增加可选 `PUBLIC_GOOGLE_SITE_VERIFICATION`。
-- **验收点**：
-  1. `/rss.xml`（含 xsl 引用）、`/robots.txt`、`/sitemap-index.xml`、`/og.png`、每篇可见文章的 `index.png`、每个标签的 `og.png`、`/version.json`、`/404.html`、`/disclaimer/` 均生成，`test:dist` 增加对应断言（含「每篇非 draft 文章 `index.png` 存在」）；
-  2. OG 抽查（站点、最长标题文章、长标签名）文字不溢出、不截断；
-  3. 字体不联网下载；构建耗时相对 M3 基线的增量已记录；
-  4. RSS 条目数等于可见文章数，链接带尾斜杠与 `www` 域；
-  5. `/search`、`/404` 不在 sitemap，`/disclaimer` 在；
-  6. 走查 RSS XSL 页、404、内容声明双主题；
-  7. `pnpm verify` 退出码 0。
-- **提交切分**：`docs(seo): 回写 M6 决策与里程碑状态` → `refactor(seo): SEO 组装收敛到 lib/seo` → `feat(og): Satori 动态 OG 与字体子集入库` → `feat(rss): RSS 端点与 XSL 样式页` → `feat(pages): 404 与内容声明页` → `feat(seo): robots 与 version 端点` → `test(dist): 补 RSS、OG、robots、version 与系统页断言`。
+- **状态**：已交付。站点对外可见性补齐——RSS、robots、Satori 动态 OG（站点 / 文章 / 标签）、404、内容声明（`/disclaimer`）、version 上线；回归口径见 [requirements.md](requirements.md) §9 与 [testing.md](testing.md) §4。
+- **已交付**：`src/lib/seo/{canonical.ts,jsonLd.ts,rss.ts,og/}`（OG 模板、字体缓存与渲染）；端点 `og.png.ts`、`p/[slug]/index.png.ts`、`tags/[tag]/og.png.ts`、`rss.xml.ts`、`robots.txt.ts`、`version.json.ts`；`public/rss.xsl`；页面 `404.astro`、`disclaimer.astro`；OG 字体子集与 OFL 文本 `src/assets/fonts/og/`（`scripts/subset-og-fonts.mjs` / `pnpm og:fonts`）；`og:image` 切到真实 OG（`1200×630`、`twitter:card` 为 `summary_large_image`）；`env.schema` 增加可选 `PUBLIC_GOOGLE_SITE_VERIFICATION`；`test:dist` 16 项断言。
+- **回归口径**：OG 47 张（26 文章 + 20 标签，1200×630、单张 ≤300KB，字体子集 Inter + Noto Serif SC 共 1.57MB）；RSS 28 条 + XSL；`/robots.txt`、`/sitemap-index.xml`、`/version.json`；404 与「内容声明」页；`test:dist` 16 项、单测 97 条、`pnpm verify` 退出码 0。
 
 ### M7 评论（Giscus）
 
 - **目标**：文章评论区上线，四处斜杠口径一致，主题跟随站点。
 - **依据**：[requirements.md](requirements.md) D8、§8.1（`comment-titles.json`）、§6.2 第 3 条；[architecture.md](architecture.md) §7；[ui-spec.md](ui-spec.md) §5（`Comments`）、§5.5（Giscus 主题）、§6（Loading）；[development.md](development.md) §2（四个 `PUBLIC_GISCUS_*`）；[launch-runbook.md](launch-runbook.md) §4 第 3 步、§7。
-- **范围（允许）**：`Comments.astro` 内部替换占位（无环境变量时不渲染任何占位）；`src/lib/comments/giscus.ts`（`normalizePathname` / `toTitleKey` 与单测）；`public/giscus/giscus-light.css`、`giscus-dark.css`；`src/pages/comment-titles.json.ts`；根目录 `giscus.json`；`env.schema` 与 `.env.example` 增加四个 `PUBLIC_GISCUS_*`。
+- **范围（允许）**：`Comments.astro` 内部替换占位（无环境变量时不渲染任何占位）；`src/lib/comments/giscus.ts`（`normalizePathname` / `toTitleKey` / `giscusThemeFor` 与单测）；`src/scripts/client/comments.ts`；`public/giscus/giscus-light.css`、`giscus-dark.css` 与 `tests/unit/giscusTheme.test.ts`；`src/pages/comment-titles.json.ts`；根目录 `giscus.json`；`env.schema` 与 `.env.example` 核对四个 `PUBLIC_GISCUS_*`；OG 构建期缺字检查（`src/lib/seo/og/glyphs.ts`、`render.ts` 接入与 `tests/unit/ogGlyphs.test.ts`；规划方显式扩范围）。
 - **Discussion 标题迁移（一次性，接入 Giscus 后执行）**：用 M3 生成的「旧 slug → 新 slug」映射表，批量把保留文章的 Discussion 标题从 `/posts/<旧 slug>/` 改为 `/p/<新 slug>/`（GitHub GraphQL 的 `updateDiscussion` 可脚本化）；执行前把映射表交用户确认；废弃文章的旧 Discussion 不动。
 - **验收点**：
   1. `giscus.ts` 单测覆盖 `/`、`/p/a`、`/p/a/` 与多级路径的归一口径；
@@ -118,18 +108,18 @@
   5. 保留文章的 Discussion 标题已按经用户确认的映射表改为 `/p/<新 slug>/`，与页面 pathname 和 `comment-titles.json` 键一致；废弃文章的旧 Discussion 保持不动；
   6. `pnpm verify` 退出码 0。
 - **需要用户提供**：在 Infisical `margin` / `prod` 配置四个 `PUBLIC_GISCUS_*`（评论仓库默认本仓库）；确认 `giscus.json` 白名单域名；确认「旧 slug → 新 slug」映射表（批量改 Discussion 标题前）。
-- **提交切分**：`feat(comments): Giscus 组件、主题 CSS 与标题映射纯函数` → `feat(comments): comment-titles 端点与 giscus 配置` → `chore(env): 评论公开变量 schema 与示例`。
+- **提交切分**：`docs(comments): 评论主题沿用旧博客方案与 M7 范围回写` → `chore(env): 评论公开变量 schema` → `feat(og): 渲染前校验字体子集缺字` → `feat(comments): Giscus 组件、主题跟随与标题映射纯函数` → `feat(comments): 移植旧博客暖纸主题 CSS` → `feat(comments): comment-titles 端点与 giscus 配置` → `docs(comments): 收口 README 与 M7 现状`。
 - **说明**：评论邮件通知的 workflow 与 Secrets 在 M8 统一接入。
 
 ### M8 工程、门禁与上线准备
 
 - **目标**：CI、钩子、密钥自检、发版配置与边缘规则全部就位，使本分支具备「合入 `main` 即可按 runbook 上线」的条件。
 - **依据**：[testing.md](testing.md) §1.2（CI 构建模式）、§3；[development.md](development.md) §1（`prepare` / hooks）、§2（`secrets:check`）、§4；[release.md](release.md) §3；[launch-runbook.md](launch-runbook.md) 全文；[content.md](content.md) §3（图片压缩兜底）。
-- **范围（允许）**：`scripts/check-env.mjs` 与 `pnpm secrets:check`；`scripts/githooks/pre-commit`、`pnpm hooks`、`prepare`；`.github/workflows/{ci.yml,image-check.yml,release.yml,giscus-comment-notification.yml}`；`.release-it.json`；`edgeone.json`（只含裸域 → `www` 的规范域名 301 与 `/giscus/*` CORS；被删路由与文章级重定向都不做）。
+- **范围（允许）**：`scripts/check-env.mjs` 与 `pnpm secrets:check`；`scripts/githooks/pre-commit`、`pnpm hooks`、`prepare`；`.github/workflows/{ci.yml,image-check.yml,release.yml,giscus-comment-notification.yml}`；`.release-it.json`；`edgeone.json`（只含裸域 → `www` 的规范域名 301 与 `/giscus/*`、`/fonts/maple-mono-cn/*` CORS；被删路由与文章级重定向都不做）。
 - **验收点**：
   1. 推送 `refactor/design` 只触发校验 job、不进入 `deploy-edgeone`（以 Actions 运行记录核对）；`deploy-edgeone` 的 `if` 显式包含 `github.event_name == 'push' && github.ref == 'refs/heads/main'`，`MAKERS_API_TOKEN` 只出现在该 job；
   2. `pnpm verify`、`pnpm images --check` 退出码 0；登录 Infisical 后 `pnpm secrets:check` 退出码 0；
-  3. `edgeone.json` 合法且与 `launch-runbook.md` §2 一致，只含裸域 → `www` 规范域名重定向与 `/giscus/*` CORS，无被删路由或文章级 301 规则；
+  3. `edgeone.json` 合法且与 `launch-runbook.md` §2 一致，只含裸域 → `www` 规范域名重定向与 `/giscus/*`、`/fonts/maple-mono-cn/*` CORS，无被删路由或文章级 301 规则；
   4. 所有文档的「当前阶段」口径为完整代码阶段，无过时的阶段括注；
   5. `requirements.md` §9 完整代码阶段验收第 1–7 项自检满足（第 8 项待用户）。
 - **需要用户拍板 / 提供**：EdgeOne / Actions 凭据配置（`launch-runbook.md` §3）。

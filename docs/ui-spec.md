@@ -323,7 +323,7 @@
   - 标签 OG（`/tags/<tag>/og.png`）：标签名 Noto Serif SC `112px` + 「N 篇文章」Inter `40px` 次墨。
   - 输出 PNG 单张目标 ≤ `300KB`；长标题、长标签名各抽 1 张做溢出走查。
 - **RSS XSL 页**（`public/rss.xsl`，浏览器打开 `/rss.xml` 时渲染）：`max-width: 760px` 居中，字体栈同 §3；页头 = 站名（`1.5rem`）+ 定位文案 + 「用阅读器订阅」提示与等宽字体的订阅地址框；条目列表以 `1px` 发丝线分隔：日期（等宽 `0.8125rem` 弱墨）+ 标题（`1.125rem`，链接墨色、悬停朱红）+ 描述（`0.9375rem` 次墨）。无 JS。色值镜像：浅色 纸 `#f4f0e7` / 墨 `#241f19` / 次墨 `#5c5348` / 朱红 `#c64a30` / 发丝线 `#e6dfd2`，`@media (prefers-color-scheme: dark)` 下对应 `#1c1814` / `#f0e9dd` / `#c8beaf` / `#e8785e` / `#352f27`。
-- **Giscus 主题 CSS**（`/giscus/giscus-light.css`、`giscus-dark.css`）：容器 `.comments-box` 为 `1px --border` + `--radius-lg`、`min-height: 200px`，iframe `border: 0`；加载前居中「评论区加载中…」（等宽 `0.75rem` `--muted-foreground`，静态），脚本失败时按 §6 Error 行内提示并给出仓库 Discussions 链接。主题文件把 Giscus 的 GitHub Primer 变量映射到 token：
+- **Giscus 主题 CSS**（`/giscus/giscus-light.css`、`giscus-dark.css`）：容器 `.comments-box` 为 `1px --border` + `--radius-lg`、`min-height: 200px`，iframe `border: 0`；加载前居中「评论区加载中…」（等宽 `0.75rem` `--muted-foreground`，静态）；不写失败态脚本，client.js 加载失败时保留静态文案。主题文件把 Giscus 的 GitHub Primer 变量映射到 token：
 
 | Giscus 变量                                       | 取值（light / dark）                                    |
 | ------------------------------------------------- | ------------------------------------------------------- |
@@ -336,7 +336,7 @@
 | `--color-accent-muted` / `--color-accent-subtle`  | `--accent-soft`：`#f7e3da` / `rgba(232, 120, 94, 0.14)` |
 | `--color-btn-outline-border`                      | `--border-strong`：`#d3c9b7` / `#4b4338`                |
 
-两个文件分别声明 `color-scheme: light` / `dark`，`font-family` 用 §3 的 Maple Mono CN 字体栈，评论框圆角 `12px`、无阴影、无 `backdrop-filter`。主题切换经 `postMessage({ giscus: { setConfig: { theme: <对应 CSS 的绝对 URL> } } })`；`/giscus/*` 的跨域响应头在 `edgeone.json`（`launch-runbook.md` §2）。
+两个文件分别声明 `color-scheme: light` / `dark`，`font-family` 用 §3 的 Maple Mono CN 字体栈（字体经 `@import url("/fonts/maple-mono-cn/maple-mono-cn.css")` 引用站点同一份分片，不复制字体；回退 `@font-face` 与 `src/styles/font-fallbacks.css` 保持同步），评论卡圆角 `12px`、无阴影、无 `backdrop-filter`。主题切换经 `postMessage({ giscus: { setConfig: { theme: <对应 CSS 的绝对 URL> } } })`；`/giscus/*` 与 `/fonts/maple-mono-cn/*` 的跨域响应头在 `edgeone.json`（`launch-runbook.md` §2）。
 
 ## 6. 页面基准状态
 

@@ -150,7 +150,7 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
 1. **先回写本文件**：把被删模块从 §5 导航与首页、§6 页面清单、§6.1 行为要求和 §9 验收标准中移除或改写，并在 §4「明确不做」补上被砍掉的功能名，防止后续开发又加回来。
 2. **按下面清单删代码与文档**：逐条执行「删文件与入口」「改配置与共用件」「契约与测试」「清理专题文档」四步；每条标注的**保留项**不要误删。
 3. **机器兜底查残留**：代码实现阶段删完后跑 `pnpm build && pnpm test:dist`，用站内死链断言找出所有仍指向已删路由的 `<a href>` 并清干净；确认被删页面的 HTML 不再生成。
-4. **旧链接处理**：被删路由与废弃文章都不做 301（不背旧路径历史包袱），直接返回 404；`edgeone.json` 只保留裸域 → `www` 的规范域名重定向与 `/giscus/*` CORS。
+4. **旧链接处理**：被删路由与废弃文章都不做 301（不背旧路径历史包袱），直接返回 404；`edgeone.json` 只保留裸域 → `www` 的规范域名重定向与 `/giscus/*`、`/fonts/maple-mono-cn/*` CORS。
 5. **纯文档阶段删减**：如果删减发生在代码实现之前（只改文档），跳过第 3 步的构建命令，只做文档格式检查、文档相对链接检查，并确认各文档之间不再引用已删文件路径或已删小节。
 
 **全站共用底座（不随单个模块删减而删除）**：根布局 `Layout` 与 `MainLayout` / `PostLayout`、浅/深主题切换与防闪脚本、`blog` 内容集合与 `/`、`/posts`、`/p/<slug>` 核心文章页、`filterPosts.ts`、基础 SEO（canonical / OG / sitemap / RSS）；以及被多处复用的基础件——`Lightbox.astro`（只要文章正文图仍在用就保留）、`--olive` 色彩 token（复制成功态与首页项目入口色点仍在用）、`src/scripts/client/copy.ts` 与 `1600ms` 常量（代码块与分享复制也在用）。
@@ -169,7 +169,7 @@ Header 右侧固定控件：搜索按钮（打开搜索弹窗，快捷键 `⌘K`
 
 3. **Comments（Giscus 评论）**
    - 删文件与入口：`src/components/comments/Comments.astro`、`src/lib/comments/giscus.ts`、`public/giscus/`、`src/pages/comment-titles.json.ts`、根目录 `giscus.json`、`scripts/giscus-notify/`、`.github/workflows/giscus-comment-notification.yml`；删除所有保留页面（文章页等）对 `<Comments />` 的引用。
-   - 改配置与共用件：从 `astro.config.ts` `env.schema`、`.env.example`、Infisical 与 `scripts/check-env.mjs` 必需项中同步移除 `PUBLIC_GISCUS_REPO`、`PUBLIC_GISCUS_REPO_ID`、`PUBLIC_GISCUS_CATEGORY`、`PUBLIC_GISCUS_CATEGORY_ID` 四项；从 `edgeone.json` 移除 `/giscus/*` 的 CORS 响应头规则。
+   - 改配置与共用件：从 `astro.config.ts` `env.schema`、`.env.example`、Infisical 与 `scripts/check-env.mjs` 必需项中同步移除 `PUBLIC_GISCUS_REPO`、`PUBLIC_GISCUS_REPO_ID`、`PUBLIC_GISCUS_CATEGORY`、`PUBLIC_GISCUS_CATEGORY_ID` 四项；从 `edgeone.json` 移除 `/giscus/*` 与 `/fonts/maple-mono-cn/*` 的 CORS 响应头规则。
    - 契约与测试：13 个 `/api/v1/*` 端点**不包含评论数据**，删除 Giscus 不影响 `weappApi` JSON 契约；删除 `giscus.ts` 单测、本文件 §9 第 7 条以及 `test:dist` 的 `comment-titles.json` 断言。
    - 清理专题文档：`requirements.md` D8、§6、§8.1、§9，`architecture.md` §2 树、§3、§7 整节、§8 评论条目，`ui-spec.md` `Comments.astro` 基准与 §6 Giscus Loading，`development.md` §2 密钥表与必需项说明，`testing.md` §1.2 CI 说明/§2/§4，`launch-runbook.md` §2/§4/§5/§6/§7。
 

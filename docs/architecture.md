@@ -244,10 +244,16 @@ Giscus 配置 `mapping: "pathname"` 时，**Discussion 的标题（`discussion.t
 
 评论存放仓库与分类由 `PUBLIC_GISCUS_REPO`、`PUBLIC_GISCUS_REPO_ID`、`PUBLIC_GISCUS_CATEGORY`（分类名）、`PUBLIC_GISCUS_CATEGORY_ID` 四个环境变量指定——默认是当前仓库，但若要与已积累的 Discussions 保持连续，这四个变量可以指向存有历史评论的仓库；`Comments` 只读这四个环境变量，不把仓库名写死。
 
+嵌入参数固定为：`data-mapping="pathname"`、`data-strict="1"`（标题只认与规范 pathname 完全相等，避免近似 slug 误匹配）、`data-reactions-enabled="1"`、`data-emit-metadata="1"`、`data-input-position="top"`、`data-lang="zh-CN"`、`data-loading="lazy"`、`crossorigin="anonymous"` 与 `async`；`data-repo` / `data-repo-id` / `data-category` / `data-category-id` 由 `.comments-box` 上的 `data-giscus-*` 属性传入。
+
+主题 URL 规则：https 下用 `location.origin + "/giscus/giscus-{light|dark}.css"`；非 https（本地 dev / preview）退回 giscus 内置主题 `noborder_light` / `transparent_dark`；字体经主题 CSS 内的 `@import url("/fonts/maple-mono-cn/maple-mono-cn.css")` 引用站点同一份分片，不复制字体。
+
+博主徽章：主题 CSS 里用 GitHub 主页 URL 选择器硬编码标识博主（静态 CSS 读不到环境变量），与 `PUBLIC_SOCIAL_GITHUB` 同步维护。
+
 ### 7.2 四处口径必须一致（改一处必查四处）
 
 1. **`src/lib/comments/giscus.ts`**：导出 `normalizePathname(p)`（确保前导 `/` 与末尾 `/`，根为 `/`）与 `toTitleKey(path)`（去掉首尾的 `/`，如 `/p/a/` → `p/a`，根 `/` → 空串不收录）。
-2. **`src/components/comments/Comments.astro`**：在注入 giscus script 前，若 `location.pathname !== normalizePathname(location.pathname)`，用 `history.replaceState(null, "", normalizePathname(location.pathname) + location.search + location.hash)` 原地归一（replaceState 不触发 `ClientRouter` 导航）。
+2. **`src/scripts/client/comments.ts`**（由 `Comments.astro` 的模块脚本引入）：在注入 giscus script 前，若 `location.pathname !== normalizePathname(location.pathname)`，用 `history.replaceState(history.state, "", normalizePathname(location.pathname) + location.search + location.hash)` 原地归一（必须保留 `history.state`，传 `null` 会破坏 `ClientRouter` 的导航栈；replaceState 不触发 `ClientRouter` 导航）。
 3. **`src/pages/comment-titles.json.ts`**：输出 JSON 对象，键为 `toTitleKey(postPath(slug))`（**无前导斜杠、无尾斜杠**，形如 `p/abc12345`），值为 `title`；只收录非草稿、已到发布时间的 `blog` 文章。
 4. **`scripts/giscus-notify/send-email.js`**（CommonJS `.js`，不 import TS 文件，避免 Node 版本差异）：内联同规则字符串处理——把 `discussion.title.trim()` 去掉首尾 `/` 得到 key（若原本不带前导斜杠如 `posts/xxx/` 则直接去掉尾斜杠），用 `fetch(process.env.TITLES_URL || "https://www.baiwumm.com/comment-titles.json")` 拉表查询；查到用真实标题，查不到回退显示去掉首斜杠后的路径。
 5. **根目录 `giscus.json`**（供 giscus.app 读取的站点配置）：固定字段：

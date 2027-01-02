@@ -23,8 +23,8 @@
 必须保留的语义：
 
 1. `redirects`：把 `$host` 为裸域的请求 301 到 `www.baiwumm.com`（`$wwwhost`），透传 path 与 query。
-2. `/giscus/*` 响应头加 `Access-Control-Allow-Origin: *`（保留评论模块时必需，删减评论模块后删除本条）：评论 iframe 运行在 `giscus.app` 域下，跨域加载自定义主题 CSS `/giscus/giscus-light.css` 需要此 CORS 头（Makers 不读 Cloudflare 风格的 `_headers` 文件）。改坏这一条会导致评论区样式整体失效。
-3. **删除某页路由时**：不加 301，直接返回 404（不背旧路径历史包袱，见 `requirements.md` §6.2 第 4 条），并同步从 sitemap filter 与导航配置移除；`edgeone.json` 只保留裸域 → `www` 的规范域名重定向与 `/giscus/*` CORS。
+2. `/giscus/*` 与 `/fonts/maple-mono-cn/*` 响应头加 `Access-Control-Allow-Origin: *`（保留评论模块时必需，删减评论模块后删除本条）：评论 iframe 运行在 `giscus.app` 域下，跨域加载自定义主题 CSS `/giscus/giscus-light.css` 与主题 CSS 内 `@import` 的站点字体 `/fonts/maple-mono-cn/maple-mono-cn.css`（及其分片 `.woff2`）需要此 CORS 头（字体在 iframe 内按 CORS 模式拉取；Makers 不读 Cloudflare 风格的 `_headers` 文件）。改坏这一条会导致评论区样式与字体整体失效。
+3. **删除某页路由时**：不加 301，直接返回 404（不背旧路径历史包袱，见 `requirements.md` §6.2 第 4 条），并同步从 sitemap filter 与导航配置移除；`edgeone.json` 只保留裸域 → `www` 的规范域名重定向与 `/giscus/*`、`/fonts/maple-mono-cn/*` CORS。
 
 ## 3. CI 所需凭证与仓库配置清单
 
@@ -92,8 +92,9 @@ curl -s -o /dev/null -w "giscus config present: %{http_code}\n" https://www.baiw
 curl -sI https://www.baiwumm.com/api/v1/manifest.json | grep -iE "HTTP/|cache-control|etag"
 curl -s https://www.baiwumm.com/api/v1/site.json | head -c 300
 
-# 6. Giscus 主题 CSS 的跨域响应头（保留评论模块时检查，必须包含 access-control-allow-origin: *）
+# 6. Giscus 主题 CSS 与字体的跨域响应头（保留评论模块时检查，必须包含 access-control-allow-origin: *）
 curl -sI https://www.baiwumm.com/giscus/giscus-light.css | grep -i access-control-allow-origin
+curl -sI https://www.baiwumm.com/fonts/maple-mono-cn/maple-mono-cn.css | grep -i access-control-allow-origin
 ```
 
 浏览器人工确认：
@@ -111,7 +112,7 @@ curl -sI https://www.baiwumm.com/giscus/giscus-light.css | grep -i access-contro
 
 ## 7. 评论数据连续性（保留 Giscus 评论模块时适用）
 
-> 若按 `requirements.md` §6.2 删减评论模块，本节、`edgeone.json` 中的 `/giscus/*` CORS 规则、`scripts/giscus-notify/` 与对应 workflow 一并移除；若保留评论模块，调整站点架构或域名、路由形态时按下面核对。
+> 若按 `requirements.md` §6.2 删减评论模块，本节、`edgeone.json` 中的 `/giscus/*` 与 `/fonts/maple-mono-cn/*` CORS 规则、`scripts/giscus-notify/` 与对应 workflow 一并移除；若保留评论模块，调整站点架构或域名、路由形态时按下面核对。
 
 调整站点架构或域名、路由形态时，最容易出的意外是「评论区全变空白」——数据其实仍在 Discussions 里，只是 Giscus 按 pathname 找不到对应的 Discussion：
 
