@@ -1,6 +1,7 @@
 import { Resvg } from "@resvg/resvg-js";
 import satori from "satori";
 import { getOgFonts } from "./fonts.ts";
+import { assertGlyphsCovered } from "./glyphs.ts";
 import { OG_HEIGHT, OG_WIDTH } from "./theme.ts";
 
 /** Satori 接受 React 风格的纯对象节点；项目不引入 React，这里用最小节点工厂拼树。 */
@@ -26,10 +27,12 @@ export function h(
 }
 
 export async function renderOgImage(element: OgNode): Promise<Buffer> {
+  const fonts = getOgFonts();
+  assertGlyphsCovered(element, fonts);
   const svg = await satori(element as Parameters<typeof satori>[0], {
     width: OG_WIDTH,
     height: OG_HEIGHT,
-    fonts: getOgFonts(),
+    fonts,
   });
   // Satori 已把文字转成路径，resvg 不需要也不应该读取系统字体。
   const resvg = new Resvg(svg, {
