@@ -99,13 +99,13 @@
 - **目标**：文章评论区上线，四处斜杠口径一致，主题跟随站点。
 - **依据**：[requirements.md](requirements.md) D8、§8.1（`comment-titles.json`）、§6.2 第 3 条；[architecture.md](architecture.md) §7；[ui-spec.md](ui-spec.md) §5（`Comments`）、§5.5（Giscus 主题）、§6（Loading）；[development.md](development.md) §2（四个 `PUBLIC_GISCUS_*`）；[launch-runbook.md](launch-runbook.md) §4 第 3 步、§7。
 - **范围（允许）**：`Comments.astro` 内部替换占位（无环境变量时不渲染任何占位）；`src/lib/comments/giscus.ts`（`normalizePathname` / `toTitleKey` / `giscusThemeFor` 与单测）；`src/scripts/client/comments.ts`；`public/giscus/giscus-light.css`、`giscus-dark.css` 与 `tests/unit/giscusTheme.test.ts`；`src/pages/comment-titles.json.ts`；根目录 `giscus.json`；`env.schema` 与 `.env.example` 核对四个 `PUBLIC_GISCUS_*`；OG 构建期缺字检查（`src/lib/seo/og/glyphs.ts`、`render.ts` 接入与 `tests/unit/ogGlyphs.test.ts`；规划方显式扩范围）。
-- **Discussion 标题迁移（一次性，接入 Giscus 后执行）**：用 M3 生成的「旧 slug → 新 slug」映射表，批量把保留文章的 Discussion 标题从 `/posts/<旧 slug>/` 改为 `/p/<新 slug>/`（GitHub GraphQL 的 `updateDiscussion` 可脚本化）；执行前把映射表交用户确认；废弃文章的旧 Discussion 不动。
+- **Discussion 标题迁移（一次性，接入 Giscus 后执行）**：用 M3 生成的「旧 slug → 新 slug」映射表，批量把保留文章的 Discussion 标题从 `posts/<旧 slug>/` 改为 `p/<新 slug>/`（无前导斜杠；GitHub GraphQL 的 `updateDiscussion` 可脚本化）；执行前把映射表交用户确认；废弃文章的旧 Discussion 不动。
 - **验收点**：
   1. `giscus.ts` 单测覆盖 `/`、`/p/a`、`/p/a/` 与多级路径的归一口径；
   2. `/comment-titles.json` 键数等于可见文章数、键形如 `p/<slug>`（无首尾斜杠），`test:dist` 断言；
   3. 无环境变量构建通过且不渲染评论；配置后用 `pnpm dev:secrets` / `pnpm build:secrets` 预览：评论可加载、主题切换经 `postMessage` 换肤、阅读模式隐藏评论；
   4. 占位最小高 `200px` 防 CLS；
-  5. 保留文章的 Discussion 标题已按经用户确认的映射表改为 `/p/<新 slug>/`，与页面 pathname 和 `comment-titles.json` 键一致；废弃文章的旧 Discussion 保持不动；
+  5. 保留文章的 Discussion 标题已按经用户确认的映射表改为 `p/<新 slug>/`，与页面 pathname 和 `comment-titles.json` 键一致；废弃文章的旧 Discussion 保持不动；
   6. `pnpm verify` 退出码 0。
 - **需要用户提供**：在 Infisical `margin` / `prod` 配置四个 `PUBLIC_GISCUS_*`（评论仓库默认本仓库）；确认 `giscus.json` 白名单域名；确认「旧 slug → 新 slug」映射表（批量改 Discussion 标题前）。
 - **提交切分**：`docs(comments): 评论主题沿用旧博客方案与 M7 范围回写` → `chore(env): 评论公开变量 schema` → `feat(og): 渲染前校验字体子集缺字` → `feat(comments): Giscus 组件、主题跟随与标题映射纯函数` → `feat(comments): 移植旧博客暖纸主题 CSS` → `feat(comments): comment-titles 端点与 giscus 配置` → `docs(comments): 收口 README 与 M7 现状`。
@@ -165,11 +165,11 @@
 
 ## 6. 需要用户提供或拍板的事项
 
-| 事项                                | 所属里程碑 | 说明                                                                                             |
-| ----------------------------------- | ---------- | ------------------------------------------------------------------------------------------------ |
-| 文章闭环视觉走查签字                | M0         | `requirements.md` §9 多页面实现阶段验收的走查项                                                  |
-| 四个 `PUBLIC_GISCUS_*` 与白名单域名 | M7         | 写入 Infisical `margin` / `prod`；`giscus.json` origins                                          |
-| 评论标题迁移映射表                  | M7         | M3 生成的「旧 slug → 新 slug」映射表，确认后批量把保留文章的 Discussion 标题改为 `/p/<新 slug>/` |
-| EdgeOne / Actions 凭据              | M8         | `launch-runbook.md` §3 的 Secrets                                                                |
-| 是否接入小程序导出层                | M9         | 接入或整组废弃（废弃前先让旧客户端停止访问）；决策时机为 Web 端全部完成并上线后                  |
-| 合入 `main`、上线与发 `v1.0.0`      | M10        | 仅凭用户明确指令                                                                                 |
+| 事项                                | 所属里程碑 | 说明                                                                                            |
+| ----------------------------------- | ---------- | ----------------------------------------------------------------------------------------------- |
+| 文章闭环视觉走查签字                | M0         | `requirements.md` §9 多页面实现阶段验收的走查项                                                 |
+| 四个 `PUBLIC_GISCUS_*` 与白名单域名 | M7         | 写入 Infisical `margin` / `prod`；`giscus.json` origins                                         |
+| 评论标题迁移映射表                  | M7         | M3 生成的「旧 slug → 新 slug」映射表，确认后批量把保留文章的 Discussion 标题改为 `p/<新 slug>/` |
+| EdgeOne / Actions 凭据              | M8         | `launch-runbook.md` §3 的 Secrets                                                               |
+| 是否接入小程序导出层                | M9         | 接入或整组废弃（废弃前先让旧客户端停止访问）；决策时机为 Web 端全部完成并上线后                 |
+| 合入 `main`、上线与发 `v1.0.0`      | M10        | 仅凭用户明确指令                                                                                |

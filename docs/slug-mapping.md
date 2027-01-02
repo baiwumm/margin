@@ -1,6 +1,6 @@
 # 旧 slug → 新 slug 映射表（slug-mapping.md）
 
-> 本表是 M3b-1 迁移 25 篇文章与 M0 阶段 3 篇样例文章的「旧 slug → 新 slug」留档，供 M7 批量把保留文章的 Giscus Discussion 标题从 `/posts/<旧 slug>/` 改为 `/p/<新 slug>/` 使用；废弃文章不做迁移、不做重定向。
+> 本表是 M3b-1 迁移 25 篇文章与 M0 阶段 3 篇样例文章的「旧 slug → 新 slug」留档，供 M7 批量把保留文章的 Giscus Discussion 标题从 `posts/<旧 slug>/` 改为 `p/<新 slug>/`（无前导斜杠）使用；废弃文章不做迁移、不做重定向。
 > 新 slug 的命名规则见 [content.md](content.md) §1；映射范围与迁移逐篇规则见 [roadmap.md](roadmap.md) M3b-1 与 [release.md](release.md) §2。
 
 ## 1. 迁移文章（M3b-1 勾选清单，22 篇）

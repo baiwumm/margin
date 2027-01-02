@@ -240,11 +240,11 @@ Layout.astro（唯一输出 <html>/<head>/<body> 与 <slot /> 的根布局：SEO
 
 ### 7.1 Giscus 映射与标题格式（先理解原理）
 
-Giscus 配置 `mapping: "pathname"` 时，**Discussion 的标题（`discussion.title`）不是文章中文标题，而是页面的 pathname 字符串**。例如页面 `https://www.baiwumm.com/p/abc12345/`，对应的 Discussion 标题就是 `/p/abc12345/`。`send-email.js` 收到的 `discussion.title` 是路径字符串，所以需要拿它去查一张「路径 → 中文标题」映射表（`comment-titles.json`）来发一封写着文章中文名的邮件。
+Giscus 配置 `mapping: "pathname"` 时，**Discussion 的标题（`discussion.title`）不是文章中文标题，而是页面的 pathname 字符串**（giscus 写入时去掉前导斜杠）。例如页面 `https://www.baiwumm.com/p/abc12345/`，对应的 Discussion 标题就是 `p/abc12345/`。`send-email.js` 收到的 `discussion.title` 是路径字符串，所以需要拿它去查一张「路径 → 中文标题」映射表（`comment-titles.json`）来发一封写着文章中文名的邮件。
 
 评论存放仓库与分类由 `PUBLIC_GISCUS_REPO`、`PUBLIC_GISCUS_REPO_ID`、`PUBLIC_GISCUS_CATEGORY`（分类名）、`PUBLIC_GISCUS_CATEGORY_ID` 四个环境变量指定——默认是当前仓库，但若要与已积累的 Discussions 保持连续，这四个变量可以指向存有历史评论的仓库；`Comments` 只读这四个环境变量，不把仓库名写死。
 
-嵌入参数固定为：`data-mapping="pathname"`、`data-strict="1"`（标题只认与规范 pathname 完全相等，避免近似 slug 误匹配）、`data-reactions-enabled="1"`、`data-emit-metadata="1"`、`data-input-position="top"`、`data-lang="zh-CN"`、`data-loading="lazy"`、`crossorigin="anonymous"` 与 `async`；`data-repo` / `data-repo-id` / `data-category` / `data-category-id` 由 `.comments-box` 上的 `data-giscus-*` 属性传入。
+嵌入参数固定为：`data-mapping="pathname"`、`data-strict="0"`（strict 按正文 sha1 标记匹配，历史讨论没有该标记，必须用 0）、`data-reactions-enabled="1"`、`data-emit-metadata="1"`、`data-input-position="top"`、`data-lang="zh-CN"`、`data-loading="lazy"`、`crossorigin="anonymous"` 与 `async`；`data-repo` / `data-repo-id` / `data-category` / `data-category-id` 由 `.comments-box` 上的 `data-giscus-*` 属性传入。
 
 主题 URL 规则：https 下用 `location.origin + "/giscus/giscus-{light|dark}.css"`；非 https（本地 dev / preview）退回 giscus 内置主题 `noborder_light` / `transparent_dark`；字体经主题 CSS 内的 `@import url("/fonts/maple-mono-cn/maple-mono-cn.css")` 引用站点同一份分片，不复制字体。
 
@@ -275,7 +275,7 @@ Giscus 配置 `mapping: "pathname"` 时，**Discussion 的标题（`discussion.t
 
 ### 7.4 一次性标题迁移（旧 slug → 新 slug）
 
-`mapping: "pathname"` 下 Discussion 标题就是 pathname，文章 slug 改名会让既有 Discussion 匹配不上。本次重构只有**一次**这样的迁移：M3 迁移文章时按 [content.md](content.md) §1 的语义化 slug 规则重命名并生成「旧 slug → 新 slug」映射表（留档于 [slug-mapping.md](slug-mapping.md)），M7 接入 Giscus 后按该映射表批量把**保留文章**的 Discussion 标题从 `/posts/<旧 slug>/` 改为 `/p/<新 slug>/`（GitHub GraphQL 的 `updateDiscussion` 可脚本化），执行前把映射表交用户确认；废弃文章的旧 Discussion 不动（不迁、不删）。迁移后页面 pathname、`comment-titles.json` 键与 Discussion 标题重新对齐；之后新文章按现行 slug 规则直接新建 Discussion，不再有第二次迁移。
+`mapping: "pathname"` 下 Discussion 标题就是 pathname，文章 slug 改名会让既有 Discussion 匹配不上。本次重构只有**一次**这样的迁移：M3 迁移文章时按 [content.md](content.md) §1 的语义化 slug 规则重命名并生成「旧 slug → 新 slug」映射表（留档于 [slug-mapping.md](slug-mapping.md)），M7 接入 Giscus 后按该映射表批量把**保留文章**的 Discussion 标题从 `posts/<旧 slug>/` 改为 `p/<新 slug>/`（无前导斜杠；GitHub GraphQL 的 `updateDiscussion` 可脚本化），执行前把映射表交用户确认；废弃文章的旧 Discussion 不动（不迁、不删）。迁移后页面 pathname、`comment-titles.json` 键与 Discussion 标题重新对齐；之后新文章按现行 slug 规则直接新建 Discussion，不再有第二次迁移。
 
 ## 8. 勿推翻登记（反直觉承重设计，改动前必须停下来确认）
 
@@ -293,7 +293,7 @@ Giscus 配置 `mapping: "pathname"` 时，**Discussion 的标题（`discussion.t
 
 - **13 个端点**：新增字段只允许「有值才写」的可选键；删减站内子模块但契约保留时按 `api-contract.md` §1 输出合法空数组；只有用户明确整体废弃小程序端契约时，才按 `requirements.md` §6.2 第 8 条整组移除。
 - **排序双轨**：站点列表与「上一篇/下一篇」按 `modDatetime ?? pubDatetime` 降序；导出层列表与 `PostDetail.prev/next` 按 `pubDatetime` 降序（见 `api-contract.md`）。
-- **斜杠口径**：`mapping: "pathname"` 下 Discussion 标题即 pathname（带尾斜杠），而 `comment-titles.json` 键为 `p/<slug>`（无首/尾斜杠），邮件脚本查表前先剥斜杠。
+- **斜杠口径**：`mapping: "pathname"` 下 Discussion 标题为去掉前导斜杠的 pathname（带尾斜杠，如 `p/<slug>/`），而 `comment-titles.json` 键为 `p/<slug>`（无首/尾斜杠），邮件脚本查表前先剥斜杠。
 - **`site.json` 强调色**：从 `tokens.css` 解析 `--accent`；若在 CSS 里改写法（如改 `oklch()` 或拆到别的文件），解析正则必须有对应单元测试兜底。
 - **`prune-assets`**：`import.meta.glob` 为取宽高会落盘无引用原图，`prune-assets` 负责回收；Pagefind 索引生成与拷回仅网页搜索模块保留时适用；绝不能删掉「有引用但 URL 改写后匹配不到」的文件。
 - **禁布局动画**：所有过渡显式列出属性（`transform` / `opacity` / `clip-path` 及小面积颜色），不图省事写 `all`。
